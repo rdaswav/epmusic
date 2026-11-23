@@ -1,0 +1,342 @@
+// Signed, expiring download links (C-04). Stateless: a token carries the order
+// id, the R2 object key and an expiry, signed with HMAC-SHA256 under the Worker
+// secret DOWNLOAD_SIGNING_KEY. Web Crypto only.
+//
+// Token (v1):  <payload>.<signature>, both base64url without padding.
+//   payload bytes:  [0]      version (0x01)
+//                   [1..4]   expiry, unix seconds, uint32 big-endian
+//                   [5]      order id length n (1..255), then n bytes UTF-8
+//                   [..+2]   object key length m (1..1024, uint16 BE), then m bytes UTF-8
+//   signature:      HMAC-SHA256(key, "epmusic-dl." + <payload as base64url text>), 32 bytes
+//
+// The /dl/ route (download-handler.ts) also checks the order's status in D1 and
+// that the key belongs to the order, so a refund revokes every link at once.
+import type { Catalogue, CatalogueProduct } from './catalogue';
+import type { OrderItem, OrderRow } from './db';
+import type { R2Bucket } from './r2';
+
+export const TOKEN_VERSION = 1;
+export const MIN_SIGNING_KEY_BYTES = 32;
+/** Link lifetime when DOWNLOAD_LINK_DAYS is unset. See DECISIONS.md [C-04]. */
+export const DEFAULT_LINK_DAYS = 30;
+export const MAX_LINK_DAYS = 366;
+/** Longest token accepted before any decoding (a 1024-byte key is ~1.8 KB). */
+export const MAX_TOKEN_LENGTH = 2048;
+const MAX_ORDER_ID_BYTES = 255;
+const MAX_KEY_BYTES = 1024;
+const SIG_BYTES = 32;
+const SIGNING_CONTEXT = 'epmusic-dl.';
+
+/** Prefix for product files in the DELIVERABLES bucket: products/<sku>/<file>. */
+export const PRODUCT_PREFIX = 'products/';
+/** Prefix for per-order licence PDFs (stored by C-05): licences/<order id>/<licence number>.pdf. */
+export const LICENCE_PREFIX = 'licences/';
+
+/** Missing or unusable link configuration (signing key, lifetime, site URL). */
+export class LinkConfigError extends Error {}
+
+export interface LinkEnv {
+  DOWNLOAD_SIGNING_KEY?: string;
+  DOWNLOAD_LINK_DAYS?: string;
+  SITE_URL?: string;
+  DELIVERABLES?: R2Bucket;
+  [binding: string]: unknown;
+}
+
+export interface LinkClaims {
+  version: number;
+  orderId: string;
+  key: string;
+  /** Unix seconds. The link works while now < exp. */
+  exp: number;
+}
+
+export type VerifyFailure = 'malformed' | 'bad_signature' | 'unsupported_version' | 'expired';
+export type VerifyResult = { ok: true; claims: LinkClaims } | { ok: false; reason: VerifyFailure };
+
+export interface DownloadLink {
+  label: string;
+  url: string;
+}
+
+const enc = new TextEncoder();
+const strictDec = new TextDecoder('utf-8', { fatal: true });
+
+// ---------------------------------------------------------------- base64url
+
+export function b64urlEncode(bytes: Uint8Array): string {
+  let s = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+/** Strict decode: base64url alphabet, no padding, canonical. Null on anything else. */
+export function b64urlDecode(s: string): Uint8Array<ArrayBuffer> | null {
+  if (!/^[A-Za-z0-9_-]*$/.test(s) || s.length % 4 === 1) return null;
+  let bin: string;
+  try {
+    bin = atob(s.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - (s.length % 4)) % 4));
+  } catch {
+    return null;
+  }
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  // Reject non-canonical encodings (stray trailing bits), so one token has one spelling.
+  return b64urlEncode(out) === s ? out : null;
+}
+
+// ---------------------------------------------------------------- key
+
+let cachedKey: { secret: string; key: Promise<CryptoKey> } | null = null;
+
+/** Throws LinkConfigError when the secret is unset or shorter than 32 bytes. */
+function signingKey(secret: string | undefined): Promise<CryptoKey> {
+  if (!secret) throw new LinkConfigError('DOWNLOAD_SIGNING_KEY is not set');
+  const raw = enc.encode(secret);
+  if (raw.length < MIN_SIGNING_KEY_BYTES) {
+    throw new LinkConfigError(`DOWNLOAD_SIGNING_KEY must be at least ${MIN_SIGNING_KEY_BYTES} bytes`);
+  }
+  if (cachedKey?.secret !== secret) {
+    cachedKey = {
+      secret,
+      key: crypto.subtle.importKey('raw', raw, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']),
+    };
+  }
+  return cachedKey.key;
+}
+
+async function mac(key: CryptoKey, payloadB64: string): Promise<Uint8Array> {
+  return new Uint8Array(await crypto.subtle.sign('HMAC', key, enc.encode(SIGNING_CONTEXT + payloadB64)));
+}
+
+/** Constant-time comparison of two equal-length byte arrays (length is not secret here). */
+export function timingSafeEqual(a: Uint8Array, b: Uint8Array): boolean {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a[i] ^ b[i];
+  return diff === 0;
+}
+
+// ---------------------------------------------------------------- tokens
+
+function encodePayload(c: Omit<LinkClaims, 'version'>, version = TOKEN_VERSION): Uint8Array {
+  const id = enc.encode(c.orderId);
+  const key = enc.encode(c.key);
+  if (id.length < 1 || id.length > MAX_ORDER_ID_BYTES) throw new Error('order id length out of range');
+  if (key.length < 1 || key.length > MAX_KEY_BYTES) throw new Error('object key length out of range');
+  if (!Number.isInteger(c.exp) || c.exp < 1 || c.exp > 0xffffffff) throw new Error('expiry out of range');
+  const out = new Uint8Array(1 + 4 + 1 + id.length + 2 + key.length);
+  const dv = new DataView(out.buffer);
+  let o = 0;
+  dv.setUint8(o, version); o += 1;
+  dv.setUint32(o, c.exp); o += 4;
+  dv.setUint8(o, id.length); o += 1;
+  out.set(id, o); o += id.length;
+  dv.setUint16(o, key.length); o += 2;
+  out.set(key, o);
+  return out;
+}
+
+function decodePayload(b: Uint8Array): LinkClaims | 'unsupported_version' | null {
+  if (b.length < 1) return null;
+  if (b[0] !== TOKEN_VERSION) return 'unsupported_version';
+  const dv = new DataView(b.buffer, b.byteOffset, b.byteLength);
+  let o = 1;
+  if (b.length < o + 4 + 1) return null;
+  const exp = dv.getUint32(o); o += 4;
+  const n = dv.getUint8(o); o += 1;
+  if (n < 1 || b.length < o + n + 2) return null;
+  const idBytes = b.subarray(o, o + n); o += n;
+  const m = dv.getUint16(o); o += 2;
+  if (m < 1 || m > MAX_KEY_BYTES || b.length !== o + m) return null;
+  const keyBytes = b.subarray(o, o + m);
+  try {
+    return { version: TOKEN_VERSION, exp, orderId: strictDec.decode(idBytes), key: strictDec.decode(keyBytes) };
+  } catch {
+    return null;
+  }
+}
+
+/** Signs one link token. Throws LinkConfigError for a missing or short secret. */
+export async function signToken(c: { orderId: string; key: string; exp: number }, secret: string | undefined): Promise<string> {
+  const key = await signingKey(secret);
+  const payload = b64urlEncode(encodePayload(c));
+  return `${payload}.${b64urlEncode(await mac(key, payload))}`;
+}
+
+/**
+ * Verifies a token: format, then signature (constant time), then version and
+ * expiry. Throws LinkConfigError for a missing or short secret; every problem
+ * with the token itself is a { ok: false } result.
+ */
+export async function verifyToken(token: string, secret: string | undefined, nowSeconds: number): Promise<VerifyResult> {
+  const key = await signingKey(secret);
+  const fail = (reason: VerifyFailure): VerifyResult => ({ ok: false, reason });
+  if (typeof token !== 'string' || token.length > MAX_TOKEN_LENGTH) return fail('malformed');
+  const parts = token.split('.');
+  if (parts.length !== 2 || !parts[0]) return fail('malformed');
+  const [payloadB64, sigB64] = parts;
+  const payload = b64urlDecode(payloadB64);
+  const sig = b64urlDecode(sigB64);
+  if (!payload || !sig || sig.length !== SIG_BYTES) return fail('malformed');
+  if (!timingSafeEqual(await mac(key, payloadB64), sig)) return fail('bad_signature');
+  const claims = decodePayload(payload);
+  if (claims === 'unsupported_version') return fail('unsupported_version');
+  if (!claims) return fail('malformed');
+  if (nowSeconds >= claims.exp) return fail('expired');
+  return { ok: true, claims };
+}
+
+// ---------------------------------------------------------------- R2 keys
+
+const SAFE_SEGMENT = /^[^\u0000-\u001f\u007f\\]+$/;
+
+/**
+ * The one place catalogue `files` entries become R2 keys. An entry is either a
+ * full key `products/<sku>/<path>` or a path relative to `products/<sku>/`
+ * (e.g. "Script.pdf" or "tracks/01 Overture.mp3"); a leading "/" is ignored.
+ * Anything that would leave the sku's folder (another sku's prefix, "." or
+ * ".." segments, empty segments, backslashes, control characters) gives null.
+ */
+export function normaliseFileKey(sku: string, entry: unknown): string | null {
+  if (typeof entry !== 'string' || !sku || sku.includes('/')) return null;
+  let s = entry.trim().replace(/^\/+/, '');
+  if (!s) return null;
+  const own = `${PRODUCT_PREFIX}${sku}/`;
+  if (s.startsWith(PRODUCT_PREFIX)) {
+    if (!s.startsWith(own)) return null;
+  } else {
+    s = own + s;
+  }
+  const rest = s.slice(own.length).split('/');
+  if (!rest.length || rest.some((seg) => !seg || seg === '.' || seg === '..' || !SAFE_SEGMENT.test(seg))) return null;
+  if (enc.encode(s).length > MAX_KEY_BYTES) return null;
+  return s;
+}
+
+/** R2 keys for a product's catalogue files, in catalogue order, invalid entries dropped. */
+export function productObjectKeys(product: CatalogueProduct): string[] {
+  const out: string[] = [];
+  for (const f of product.files ?? []) {
+    const k = normaliseFileKey(product.sku, f);
+    if (k && !out.includes(k)) out.push(k);
+  }
+  return out;
+}
+
+/** Catalogue entries that do not map to a key (logged by callers; never served). */
+export function invalidFileEntries(product: CatalogueProduct): unknown[] {
+  return (product.files ?? []).filter((f) => normaliseFileKey(product.sku, f) === null);
+}
+
+const SAFE_ID = /^[A-Za-z0-9_-]{1,128}$/;
+
+/**
+ * Hook for C-05: where an order's licence PDF lives in DELIVERABLES. C-05 must
+ * store the PDF at exactly this key; the /dl/ route then allows it for the
+ * order and signDownloadLinks links it. Null when the order has no licence.
+ */
+export function licencePdfKey(order: Pick<OrderRow, 'id' | 'licence_number'>): string | null {
+  const n = order.licence_number;
+  if (!n || !SAFE_ID.test(order.id) || !SAFE_ID.test(n)) return null;
+  return `${LICENCE_PREFIX}${order.id}/${n}.pdf`;
+}
+
+/**
+ * Every key an order may download: the catalogue files of each product in its
+ * stored items, plus its licence PDF. Read from the current catalogue, so a
+ * file the editor removes stops being served.
+ */
+export function orderObjectKeys(order: OrderRow, catalogue: Catalogue): Set<string> {
+  const keys = new Set<string>();
+  let items: OrderItem[] = [];
+  try {
+    const v = JSON.parse(order.items_json) as unknown;
+    if (Array.isArray(v)) items = v as OrderItem[];
+  } catch { /* no items: only the licence */ }
+  for (const it of items) {
+    const sku = it && typeof it.sku === 'string' ? it.sku : '';
+    if (!sku || !Object.hasOwn(catalogue.products, sku)) continue;
+    for (const k of productObjectKeys(catalogue.products[sku])) keys.add(k);
+  }
+  const lic = licencePdfKey(order);
+  if (lic) keys.add(lic);
+  return keys;
+}
+
+export const basename = (key: string) => key.slice(key.lastIndexOf('/') + 1);
+
+// ---------------------------------------------------------------- links
+
+/** DOWNLOAD_LINK_DAYS (whole days, 1..366); 30 when unset. Throws LinkConfigError if set but invalid. */
+export function linkLifetimeDays(env: Pick<LinkEnv, 'DOWNLOAD_LINK_DAYS'>): number {
+  const v = env.DOWNLOAD_LINK_DAYS;
+  if (v === undefined || v === null || String(v).trim() === '') return DEFAULT_LINK_DAYS;
+  const s = String(v).trim();
+  const n = /^\d{1,3}$/.test(s) ? Number(s) : NaN;
+  if (!Number.isInteger(n) || n < 1 || n > MAX_LINK_DAYS) {
+    throw new LinkConfigError(`DOWNLOAD_LINK_DAYS must be a whole number from 1 to ${MAX_LINK_DAYS}`);
+  }
+  return n;
+}
+
+/** Expiry (unix seconds) for links signed at `now`. */
+export function linkExpiry(env: Pick<LinkEnv, 'DOWNLOAD_LINK_DAYS'>, now: Date): number {
+  return Math.floor(now.getTime() / 1000) + linkLifetimeDays(env) * 86400;
+}
+
+/** SITE_URL without a trailing slash; https only (http for localhost). */
+export function siteOrigin(env: Pick<LinkEnv, 'SITE_URL'>): string {
+  const raw = typeof env.SITE_URL === 'string' ? env.SITE_URL.trim() : '';
+  let u: URL;
+  try {
+    u = new URL(raw);
+  } catch {
+    throw new LinkConfigError('SITE_URL is not set or not a URL');
+  }
+  const local = u.hostname === 'localhost' || u.hostname === '127.0.0.1';
+  if (u.protocol !== 'https:' && !(local && u.protocol === 'http:')) {
+    throw new LinkConfigError('SITE_URL must be https');
+  }
+  return (u.origin + u.pathname).replace(/\/+$/, '');
+}
+
+export interface SignLinksOptions {
+  /**
+   * Include the licence PDF (licencePdfKey). true: C-05 has stored it;
+   * false: never; undefined (default): include it when DELIVERABLES has it.
+   */
+  licencePdf?: boolean;
+  log?: (fields: Record<string, unknown>) => void;
+}
+
+/**
+ * One link per file in the product's catalogue `files` (label = file name),
+ * then the licence PDF when stored. Throws LinkConfigError when the signing
+ * key, lifetime or SITE_URL is unusable.
+ */
+export async function signDownloadLinks(
+  order: OrderRow, product: CatalogueProduct, env: LinkEnv, now: Date = new Date(), opts: SignLinksOptions = {},
+): Promise<DownloadLink[]> {
+  // Fail on configuration before any work.
+  await signingKey(env.DOWNLOAD_SIGNING_KEY);
+  const origin = siteOrigin(env);
+  const exp = linkExpiry(env, now);
+
+  const bad = invalidFileEntries(product);
+  if (bad.length) opts.log?.({ outcome: 'invalid_file_entries', sku: product.sku, count: bad.length });
+
+  const keys = productObjectKeys(product);
+  const lic = licencePdfKey(order);
+  if (lic && opts.licencePdf !== false) {
+    const stored = opts.licencePdf === true || (env.DELIVERABLES ? (await env.DELIVERABLES.head(lic)) !== null : false);
+    if (stored) keys.push(lic);
+  }
+
+  const links: DownloadLink[] = [];
+  for (const key of keys) {
+    const token = await signToken({ orderId: order.id, key, exp }, env.DOWNLOAD_SIGNING_KEY);
+    links.push({ label: basename(key), url: `${origin}/dl/${token}` });
+  }
+  return links;
+}
