@@ -1,0 +1,37 @@
+{
+  "_template": "home",
+  "seo": {
+    "title": "EPmusic - Primary School Musicals",
+    "description": "EPmusic creates affordable, funny and modern primary school musicals. The scripts are relatable for primary school aged children and the songs are catchy, encompass a variety of styles and are bound to have the audience singing along!"
+  },
+  "heroHeading": "Primary School Musicals",
+  "heroImage": "/uploads/04d64a_af0c8948104740c7bbd5f367320f0890~mv2_d_4685_2418_s_4_2.jpg",
+  "heroImageAlt": "Cast of an EPmusic primary school musical on stage",
+  "musicalsHeading": "Check us out",
+  "musicalsIntro": "We currently have four exciting primary school musicals available for purchase, with a fifth one coming soon! Check them out here. Listen to the songs, read excerpts from the scripts and drop us an email if you are interested in purchasing one for your next production!",
+  "aboutHeading": "about.",
+  "sections": [
+    {
+      "heading": "EPmusic - Primary School Musicals",
+      "body": "EPmusic - Primary School Musicals is an Australian company that is solely dedicated to creating musicals suitable for primary school aged students all over the world. Our primary school musicals are written by experienced teachers and writers with school performances in mind. The scripts are exciting, modern, funny and deliver an important message that children can relate to. The musical numbers are catchy, encompass a variety of styles and are bound to have the audience singing along! Check out the 'our clients' page to see who is putting on wonderful productions of EPmusic musicals."
+    },
+    {
+      "heading": "",
+      "body": "Each musical can be easily adapted to suit schools of any size. You can have a lead cast and a small chorus or the entire school participating. The musicals come complete with performance tracks for the production as well as rehearsal tracks to aid in the teaching process and make it possible for any school to take part, regardless of whether there is a performing arts teacher on staff."
+    },
+    {
+      "heading": "Why should your primary school put on a musical?",
+      "body": "Putting on a primary school musical is an excellent way of showcasing the talents of the students in your school. They provide a platform for students to express themselves creatively, work in a collaborative environment, and develop their vocal, acting and dancing skills. Most importantly, being part of a musical can help students gain confidence and for many students, it is often the most memorable experience they will have in their 7 years of primary school."
+    },
+    {
+      "heading": "Workshops and Support",
+      "body": "EPmusic is here to provide support during your musical journey in any way that we can. We are just an email or a phone call away and always more than happy to help! Our clients based in Victoria (Australia) have the option of hiring a member of our team to teach the material to the students, providing direction and/or choreography workshops. Head to the 'our team' page to find out about our presenters. Our team members can have as much or as little involvement as your school requires. Check out the 'workshops' page to find out more."
+    },
+    {
+      "heading": "Pricing",
+      "body": "At EPmusic, we provide total musical packages at great prices. We do NOT charge royalties. The price quoted includes everything you need to perform the musical: script, rehearsal tracks, performance tracks (including sound effects) and one performing rights licence. Find out more on our 'buy' page."
+    }
+  ],
+  "signOff": "Warmest wishes,\nFrom the team at EPmusic.",
+  "contactHeading": "contact."
+}

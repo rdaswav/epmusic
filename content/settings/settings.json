@@ -5,9 +5,9 @@
     "phone": "+61 414 697 761",
     "phoneHref": "tel:+61414697761",
     "email": "epmusicmail@gmail.com",
-    "instagram": "",
-    "facebook": "",
-    "youtube": ""
+    "instagram": "https://www.instagram.com/epmusicmusicals/",
+    "facebook": "https://www.facebook.com/profile.php?id=61555543258840",
+    "youtube": "https://www.youtube.com/channel/UCwZsu4S_US6ceOp1tmmuMlQ?app=desktop"
   },
   "nav": [
     {
@@ -63,7 +63,17 @@
       "inFooter": true
     }
   ],
-  "trust": [],
+  "trust": [
+    {
+      "text": "We do NOT charge royalties."
+    },
+    {
+      "text": "Our primary school musicals are written by experienced teachers and writers with school performances in mind."
+    },
+    {
+      "text": "Our musicals have been performed by primary schools and theatre groups all around Australia, in New Zealand and India!"
+    }
+  ],
   "factLabels": {
     "ages": "Ages",
     "duration": "Duration",

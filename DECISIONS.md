@@ -43,7 +43,32 @@ Judgement calls made during the build (one line each), plus copy flags for the c
 - [C-01] DB tests use wrangler's `getPlatformProxy({ persist: false })` (in-memory Miniflare D1) and apply the migration SQL directly; no new devDependency.
 - [C-01] `markOrderPaid` only moves `pending`/`failed` orders, so a replayed event cannot regress a `fulfilled` order; it returns false when nothing changed.
 - [C-01] `promo_credits` columns: `earned_order_id`, `redeemed_order_id`, with a CHECK that redeemed order and time are set together.
+- [A-06] Team files are `content/team/*.md` and posts `content/posts/*.md` because `tina/collections/people.ts` sets `format: 'md'` for both; the brief said `.json` for team. Schema kept.
+- [A-06] Page files carry `_template` (home, listing, simple, workshops, videos, contact). Tina's union resolver reads it to pick the template, so it is required; `check:copy` reports it as wording (see the blocker in the A-06 report).
+- [A-06] Reviews: 14 files from the golden reviews page (Phase 1 §3.12 counts 13; the Wyana O'Keeffe Talent Show review is in golden but not in Phase 1). Each `order` follows the page; `featured` is false on all because the golden home page shows no reviews.
+- [A-06] A review's `musical` holds the parenthetical the live page prints after the quote (e.g. "(When I Grow Up)"). Shows named only inside the quote text are left empty.
+- [A-06] Joined multi-paragraph reviews with a blank line inside the `quote` string (M Chadwick's review, 6 paragraphs).
+- [A-06] Team: Elisa is `founder: true` (principal writer, shown as the writer on home and show pages); `fullName` from the credits page; `workshopRole` from the workshops page; `shortBio` empty (no separate short bio on the live site).
+- [A-06] Laura's role is "Choreographer" as printed under her name on the golden team page (Phase 1 flag 21 says it is missing).
+- [A-06] Clients are one file `content/clients/ourclients.json` (singleton: create and delete disabled in the schema); 64 schools in golden order.
+- [A-06] Posts: `date` and `updated` come from the golden post pages; `heroImage` is the thumbnail shown in that post's blog-listing card (alt = the card's live alt), except The Christmas Story. The auditions post's caption is in `heroCaption`, attached to its listing thumbnail (the golden page does not say which image it belongs to).
+- [A-06] Post bodies are generated from the golden blocks; the "Musical Audition Form Template .pdf / Download PDF" button (auditions and how-to posts) is not placed: no file name in golden.
+- [A-06] Home: hero heading "Primary School Musicals" and hero image (alt drafted: the live alt is empty); the about, workshops, pricing and "Why should…" blocks are `sections`; "Check us out" is `musicalsHeading`. No home-page reviews or price line exist in golden, so `reviewsHeading` and `heroPriceLine` are empty.
+- [A-06] Trust strip: three lines, each copied verbatim from golden (royalty line, the writers line, the clients line).
+- [A-06] Settings: social links filled from the golden footer links; `business.abn` and `mailingList.kitFormId` left empty (not in golden / developer-managed).
+- [A-06] Workshops: three photo captions are in `photos` without an image; the golden page does not say which photo each caption belongs to, so the image paths need a human to pair them.
+- [A-06] Image alts drafted (not in golden): home hero, team headshots use the live alts, clients photo (live alt is a file name "IMG_5105.jpg", replaced with a description per the Deliverable B convention).
 
 ## Copy flags
 
 See `phase1/content-inventory.md` §8 for the 23 flags found in the audit.
+
+- [A-06] Reviews attribution typo "NEWBOUROUGH" (St Mary's, Newborough) kept; "Newborough" is correct on the clients list.
+- [A-06] Team bio typo "euducator" (Elisa's bio) kept.
+- [A-06] Videos page description typo "memborable" kept.
+- [A-06] Workshops: meta description says "Melbourne Metropolitan area", body says "Victoria (Australia)"; kept both.
+- [A-06] Contact page `<title>` reuses the shop page title (kept as seo.title).
+- [A-06] Clients list has "St Mary's School, Newborough" and "St Mary's Primary School, Newborough", and two St John's Lutheran entries; all kept.
+- [A-06] Reviews page: the Loreto review's attribution reads "PRODUCTION DIRECTOR/" with a trailing slash, and the Wyana O'Keeffe attribution is "WYANA O'KEEFFE/ PRODUCTION DIRECTOR/"; kept.
+- [A-06] Submissions list items are stored as plain lines, not bullets: the simple template has no list field and the checker reads JSON strings line by line.
+- [A-06] Home page: "Check us out" line says "four" musicals with "a fifth one coming soon" (already in Site settings > Wording to review).
