@@ -31,7 +31,7 @@ Download any file in `mockups/` and open it in a browser — images are embedded
 
 ## Picking this up in a new session
 
-1. Work lives on branch `claude/ep-music-redesign-brief-nwm81m` of `rdaswav/epmusic`. No other branch exists yet, so select this branch when starting a session (a session on a default branch would find nothing).
+1. Everything is on `main` of `rdaswav/epmusic`. Start the session from `main`; the session works on its own branch and opens a pull request back into `main`.
 2. A new session starts with no memory of past conversations. It reads `CLAUDE.md` automatically; point it at `BUILD_STATUS.md` (what's done, what needs a human or a decision) and `deliverables/F-build-plan.md` (the plan and the agent roster).
 3. `/build-phase <N>` runs a phase; `.claude/agents/` holds the sub-agents.
 4. The proposal doc and the mockups page above live in the claude.ai account, not the repo.
