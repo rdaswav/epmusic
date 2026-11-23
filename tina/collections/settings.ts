@@ -57,6 +57,7 @@ export const settings: Collection = {
       fields: [
         { type: 'boolean', name: 'performanceCount', label: 'Let schools choose how many performances at checkout' },
         { type: 'number', name: 'maxPerformances', label: 'Most performances selectable' },
+        { type: 'number', name: 'includedPerformances', label: 'Performances included with a package' },
         { type: 'boolean', name: 'datesAndVenue', label: 'Ask for performance dates and venue' },
         { type: 'boolean', name: 'extraLicenceByNumber', label: 'Extra licences quote the original licence number' },
         { type: 'boolean', name: 'perusalCredit', label: 'Perusal script purchase emails a credit code' },

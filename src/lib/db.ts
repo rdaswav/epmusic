@@ -42,6 +42,8 @@ export interface OrderRow {
 const now = () => new Date().toISOString();
 
 export interface NewOrder {
+  /** Optional pre-generated id (checkout puts it in Stripe metadata). */
+  id?: string;
   stripeSessionId: string;
   customerEmail: string;
   schoolName: string;
@@ -53,7 +55,7 @@ export interface NewOrder {
 }
 
 export async function createPendingOrder(db: D1Database, o: NewOrder): Promise<string> {
-  const id = crypto.randomUUID();
+  const id = o.id ?? crypto.randomUUID();
   const t = now();
   await db
     .prepare(

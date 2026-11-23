@@ -23,6 +23,7 @@ export interface Catalogue {
   licence: {
     performanceCount: boolean;
     maxPerformances: number;
+    includedPerformances?: number;
     datesAndVenue: boolean;
     extraLicenceByNumber: boolean;
     perusalCredit: boolean;

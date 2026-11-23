@@ -43,6 +43,15 @@ Judgement calls made during the build (one line each), plus copy flags for the c
 - [C-01] DB tests use wrangler's `getPlatformProxy({ persist: false })` (in-memory Miniflare D1) and apply the migration SQL directly; no new devDependency.
 - [C-01] `markOrderPaid` only moves `pending`/`failed` orders, so a replayed event cannot regress a `fulfilled` order; it returns false when nothing changed.
 - [C-01] `promo_credits` columns: `earned_order_id`, `redeemed_order_id`, with a CHECK that redeemed order and time are set together.
+- [C-02] Bindings and secrets are read with `import { env } from 'cloudflare:workers'` in `src/pages/api/checkout.ts` (Astro 6 / adapter 13 removed `locals.runtime`); logic lives in `src/lib/checkout-handler.ts`, which takes `env` and an optional fetch so tests need no Worker runtime.
+- [C-02] New checkout UI strings (custom field labels, "No GST has been charged.", "Tax Invoice", "ABN") are in the exported `CHECKOUT_TEXT` constant in `src/lib/checkout.ts`, to be moved to settings later; they are not site copy.
+- [C-02] Pending orders store empty strings for `customer_email` and `school_name` (both are NOT NULL; the webhook fills them), so no 0002 migration was needed; `createPendingOrder` gained an optional `id` so the order id can be put in Stripe metadata first.
+- [C-02] `cancel_url` is always `/product-page/<sku>` built from the validated sku, ignoring the Referer header (no open-redirect surface; the page exists for every sku).
+- [C-02] ABN is shown as an invoice custom field (name "ABN") so the footer stays exactly "No GST has been charged."; the GST-registered case sets the description "Tax Invoice" and no footer.
+- [C-02] A package with `performances` below the included count is treated as the included count (the package covers it); `performanceCount: false` makes the endpoint ignore `performances` (package = included, licence = 1).
+- [C-02] The licence-number custom field appears only for the licence sku when no number was supplied and `extraLicenceByNumber` is true; the dates and venue field only for package and licence skus when `datesAndVenue` is true (so at most 3 fields).
+- [C-02] If the pending-order insert fails after Stripe created the session, the error is logged and the customer still goes to Checkout (the webhook, C-03, can rebuild the order from session metadata) rather than blocking a payment.
+- [C-02] Stripe client is created per request with `Stripe.createFetchHttpClient()` and `maxNetworkRetries: 1`; the live-key guard returns 500 before any Stripe call.
 
 ## Copy flags
 

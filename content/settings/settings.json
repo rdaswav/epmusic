@@ -93,6 +93,7 @@
   "licence": {
     "performanceCount": true,
     "maxPerformances": 6,
+    "includedPerformances": 2,
     "datesAndVenue": false,
     "extraLicenceByNumber": true,
     "perusalCredit": true,

@@ -22,7 +22,8 @@
     "@astrojs/cloudflare": "13.7.0",
     "@astrojs/sitemap": "3.7.6",
     "@tinacms/astro": "0.8.0",
-    "astro": "6.4.8"
+    "astro": "6.4.8",
+    "stripe": "^23.2.0"
   },
   "devDependencies": {
     "@playwright/test": "1.63.0",
