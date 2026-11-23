@@ -1,0 +1,69 @@
+---
+import type { Settings } from '../lib/data';
+interface Props { settings: Settings; }
+const { settings } = Astro.props;
+const ui = settings.ui ?? {};
+const contact = settings.contact ?? {};
+const ml = settings.mailingList;
+const navItems = (settings.nav ?? []).filter((n) => n?.inFooter);
+const socials = [
+  { href: contact.instagram, label: ui.instagramLabel },
+  { href: contact.facebook, label: ui.facebookLabel },
+  { href: contact.youtube, label: ui.youtubeLabel },
+].filter((s) => s.href && s.label);
+---
+<footer class="site-footer" data-component="site-footer">
+  <div class="container site-footer__inner">
+    <div class="site-footer__zone" data-zone="contact">
+      <ul class="site-footer__list">
+        {contact.email && (
+          <li><a class="site-footer__link" href={`mailto:${contact.email}`}>{contact.emailLabel && <>{contact.emailLabel}{" "}</>}{contact.email}</a></li>
+        )}
+        {contact.phone && (
+          <li><a class="site-footer__link" href={contact.phoneHref ?? undefined}>{contact.phoneLabel && <>{contact.phoneLabel}{" "}</>}{contact.phone}</a></li>
+        )}
+      </ul>
+      {socials.length > 0 && (
+        <nav aria-label={ui.socialNavLabel ?? undefined}>
+          <ul class="site-footer__list site-footer__list--row">
+            {socials.map((s) => <li><a class="site-footer__link" href={s.href!}>{s.label}</a></li>)}
+          </ul>
+        </nav>
+      )}
+    </div>
+    {navItems.length > 0 && (
+      <nav class="site-footer__zone" data-zone="nav" aria-label={ui.footerNavLabel ?? undefined}>
+        <ul class="site-footer__list">
+          {navItems.map((n) => <li><a class="site-footer__link" href={n!.href}>{n!.label}</a></li>)}
+        </ul>
+      </nav>
+    )}
+    {ml && (
+      <form class="site-footer__zone site-footer__form" data-zone="mailing-list" data-kit-form-id={ml.kitFormId || undefined} method="post">
+        {ml.text && <p id="mailing-list-text">{ml.text}</p>}
+        <div class="site-footer__field">
+          <input type="email" name="email" required autocomplete="email" placeholder={ml.placeholder ?? undefined}
+            aria-label={ui.mailingListLabel ?? ml.placeholder ?? undefined} aria-describedby={ml.text ? 'mailing-list-text' : undefined} />
+          {ml.button && <button type="submit">{ml.button}</button>}
+        </div>
+      </form>
+    )}
+    {settings.copyright && <p class="site-footer__copyright">{settings.copyright}</p>}
+  </div>
+</footer>
+<style>
+  .site-footer { background: var(--color-surface); border-block-start: 1px solid var(--color-border); margin-block-start: var(--space-8); padding-block: var(--space-6); }
+  .site-footer__inner { display: grid; gap: var(--space-6); }
+  .site-footer__zone { display: grid; gap: var(--space-3); align-content: start; }
+  .site-footer__list { list-style: none; padding: 0; display: flex; flex-direction: column; }
+  .site-footer__list--row { flex-direction: row; flex-wrap: wrap; column-gap: var(--space-4); }
+  .site-footer__link { display: inline-flex; align-items: center; min-height: var(--tap-target); }
+  .site-footer__field { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .site-footer__field input { flex: 1 1 12rem; min-height: var(--tap-target); padding: var(--space-2) var(--space-3); background: var(--color-bg); border: 1px solid var(--color-border); border-radius: var(--radius-sm); }
+  .site-footer__field button { min-height: var(--tap-target); padding: var(--space-2) var(--space-4); background: var(--color-accent); color: var(--color-accent-contrast); border: 1px solid var(--color-accent); border-radius: var(--radius-sm); cursor: pointer; }
+  .site-footer__copyright { color: var(--color-text-muted); font-size: var(--step--1); }
+  @media (min-width: 48rem) {
+    .site-footer__inner { grid-template-columns: repeat(3, 1fr); }
+    .site-footer__copyright { grid-column: 1 / -1; }
+  }
+</style>

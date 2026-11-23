@@ -3,6 +3,26 @@
     {
       "text": "Success! Message received.",
       "reason": "Home-page contact form's success message on the live site. It is in the page source but hidden until a form is sent, so the rendered crawl cannot capture it. Verified with curl on 23 Nov 2026."
+    },
+    {
+      "text": "Menu",
+      "reason": "A-09: new UI label for the mobile menu button (D-build-handoff-spec section 3 calls it Menu). Not on the live site; editable in Site settings > Menu and link labels."
+    },
+    {
+      "text": "Close",
+      "reason": "A-09: new UI label for the mobile menu button when open. Not on the live site."
+    },
+    {
+      "text": "Footer",
+      "reason": "A-09: screen-reader-only name of the footer navigation landmark. Not visible."
+    },
+    {
+      "text": "Social media",
+      "reason": "A-09: screen-reader-only name of the social links landmark. Not visible."
+    },
+    {
+      "text": "YouTube",
+      "reason": "A-09: social link text as written in D-build-handoff-spec section 3 (live site writes Youtube)."
     }
   ]
 }

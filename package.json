@@ -27,6 +27,7 @@
     "stripe": "^23.2.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.0",
     "@playwright/test": "1.63.0",
     "@tinacms/cli": "4.0.5",
     "@types/node": "^22.10.0",

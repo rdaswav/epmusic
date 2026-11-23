@@ -24,6 +24,17 @@ export const settings: Collection = {
       ],
     },
     {
+      type: 'object', name: 'ui', label: 'Menu and link labels',
+      description: 'Short labels used by the menu button and for screen readers.',
+      fields: [
+        text('menuLabel', 'Menu button (opens the menu)'), text('closeLabel', 'Menu button (closes the menu)'),
+        text('primaryNavLabel', 'Screen-reader name of the main menu'), text('footerNavLabel', 'Screen-reader name of the footer menu'),
+        text('socialNavLabel', 'Screen-reader name of the social links'),
+        text('instagramLabel', 'Instagram link text'), text('facebookLabel', 'Facebook link text'), text('youtubeLabel', 'YouTube link text'),
+        text('mailingListLabel', 'Screen-reader name of the email box'),
+      ],
+    },
+    {
       type: 'object', name: 'nav', label: 'Menu', list: true,
       ui: { itemProps: (item) => ({ label: item?.label }) },
       fields: [text('label', 'Label', { required: true }), text('href', 'Link', { required: true }), { type: 'boolean', name: 'inFooter', label: 'Footer only' }],
