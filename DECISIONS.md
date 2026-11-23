@@ -15,6 +15,11 @@ Judgement calls made during the build (one line each), plus copy flags for the c
 - [A-02] Menu labels default to the current site's ("about", "musicals", "our team", ...) so no wording changes; they are editable in Site settings.
 - [A-02] Licence and invoice defaults set in Site settings per H2-02: performance count (up to 6), extra licence by number, perusal credit, 18-month validity; not GST-registered, so documents are titled "Invoice".
 - [A-02] Trust-strip lines are an editable list in Site settings, empty until content migration fills it.
+- [A-03] Golden copy frozen from the rendered live site: 33 URLs, 1,847 text blocks. A private member-profile URL in the sitemap (/members-area/...) was excluded.
+- [A-03] Corrected my A-02 transcription of the royalty note to the live text ("*EPmusic is royalty free!...", no space after the asterisk). The audit extraction had inserted the space.
+- [A-03] Allowlisted "Success! Message received.": the live home-page form's success message, present in the page source but hidden until a form is sent, so the rendered crawl cannot see it.
+- [process] Sub-agent worktrees are created from `main`, which lacks the build until the branch is merged. Every brief now starts by fast-forwarding the worktree to the working branch.
+- [process] Verification uses the deterministic check scripts (build, test, check:copy, check:links, e2e), run by the orchestrator directly; `qa-verifier` is dispatched for the QA tasks that need judgement (A-08, A-16, C-10, S-03).
 
 ## Copy flags
 

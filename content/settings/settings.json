@@ -10,18 +10,58 @@
     "youtube": ""
   },
   "nav": [
-    { "label": "about", "href": "/" },
-    { "label": "musicals", "href": "/musicals" },
-    { "label": "our team", "href": "/ourteam" },
-    { "label": "reviews", "href": "/reviews" },
-    { "label": "buy", "href": "/shopprimaryschoolmusicals" },
-    { "label": "workshops", "href": "/workshops" },
-    { "label": "contact", "href": "/contact-8" },
-    { "label": "blog", "href": "/blog" },
-    { "label": "our clients", "href": "/ourclients", "inFooter": true },
-    { "label": "submissions", "href": "/submissions", "inFooter": true },
-    { "label": "videos", "href": "/videos", "inFooter": true },
-    { "label": "credits", "href": "/credits", "inFooter": true }
+    {
+      "label": "about",
+      "href": "/"
+    },
+    {
+      "label": "musicals",
+      "href": "/musicals"
+    },
+    {
+      "label": "our team",
+      "href": "/ourteam"
+    },
+    {
+      "label": "reviews",
+      "href": "/reviews"
+    },
+    {
+      "label": "buy",
+      "href": "/shopprimaryschoolmusicals"
+    },
+    {
+      "label": "workshops",
+      "href": "/workshops"
+    },
+    {
+      "label": "contact",
+      "href": "/contact-8"
+    },
+    {
+      "label": "blog",
+      "href": "/blog"
+    },
+    {
+      "label": "our clients",
+      "href": "/ourclients",
+      "inFooter": true
+    },
+    {
+      "label": "submissions",
+      "href": "/submissions",
+      "inFooter": true
+    },
+    {
+      "label": "videos",
+      "href": "/videos",
+      "inFooter": true
+    },
+    {
+      "label": "credits",
+      "href": "/credits",
+      "inFooter": true
+    }
   ],
   "trust": [],
   "factLabels": {
@@ -32,7 +72,7 @@
     "songs": "Songs",
     "cost": "Cost"
   },
-  "royaltyNote": "* EPmusic is royalty free! We do NOT take a percentage of your ticket sales.",
+  "royaltyNote": "*EPmusic is royalty free! We do NOT take a percentage of your ticket sales.",
   "mailingList": {
     "text": "Join our mailing list and never miss out on an update or special offer!",
     "placeholder": "Email Address",

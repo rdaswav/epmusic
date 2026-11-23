@@ -1,3 +1,8 @@
 {
-  "entries": []
+  "entries": [
+    {
+      "text": "Success! Message received.",
+      "reason": "Home-page contact form's success message on the live site. It is in the page source but hidden until a form is sent, so the rendered crawl cannot capture it. Verified with curl on 23 Nov 2026."
+    }
+  ]
 }
