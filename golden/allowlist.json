@@ -19,10 +19,6 @@
     {
       "text": "Social media",
       "reason": "A-09: screen-reader-only name of the social links landmark. Not visible."
-    },
-    {
-      "text": "YouTube",
-      "reason": "A-09: social link text as written in D-build-handoff-spec section 3 (live site writes Youtube)."
     }
   ]
 }
