@@ -1,0 +1,417 @@
+{
+  "generatedBy": "scripts/assets-download.mjs",
+  "files": [
+    {
+      "path": "/uploads/04d64a_00af61b110cf4a76aa3200d5acefa36c~mv2.jpg",
+      "source": "https://static.wixstatic.com/media/04d64a_00af61b110cf4a76aa3200d5acefa36c~mv2.jpg/v1/fit/w_2400,h_2400,q_90/04d64a_00af61b110cf4a76aa3200d5acefa36c~mv2.jpg",
+      "kind": "image",
+      "bytes": 852495,
+      "sha256": "c761c5fc9eed401922937acc1ca89a262f0f08d13a3a57c793498907064a64c0",
+      "width": 2121,
+      "height": 2121,
+      "referencedBy": [
+        "content/products/the-talent-show-choreography-videos.md",
+        "content/products/the-talent-show-musical-package.md"
+      ]
+    },
+    {
+      "path": "/uploads/04d64a_11484e3cf569419d843a1f51c9868d99~mv2.jpg",
+      "source": "https://static.wixstatic.com/media/04d64a_11484e3cf569419d843a1f51c9868d99~mv2.jpg/v1/fit/w_2400,h_2400,q_90/04d64a_11484e3cf569419d843a1f51c9868d99~mv2.jpg",
+      "kind": "image",
+      "bytes": 948223,
+      "sha256": "4ec03a5ef9b2e59c7d0f2a09877fa22bcead3d7bfcfa5c594282bafe1329cd11",
+      "width": 1696,
+      "height": 2400,
+      "referencedBy": [
+        "content/musicals/the-talent-show.md"
+      ]
+    },
+    {
+      "path": "/uploads/04d64a_11ca7989036b42c691f09655314931bd~mv2.png",
+      "source": "https://static.wixstatic.com/media/04d64a_11ca7989036b42c691f09655314931bd~mv2.png/v1/fit/w_2400,h_2400,q_90/04d64a_11ca7989036b42c691f09655314931bd~mv2.png",
+      "kind": "image",
+      "bytes": 7537042,
+      "sha256": "a8cc0db827bb23f2078b88b174784d21aca6bdf157ea8716fe07cd0dc8945636",
+      "width": 1696,
+      "height": 2400,
+      "referencedBy": [
+        "content/musicals/whenigrowup.md"
+      ]
+    },
+    {
+      "path": "/uploads/04d64a_123c8a5f627642798ded18785f4a3615~mv2_d_5184_3456_s_4_2.jpg",
+      "source": "https://static.wixstatic.com/media/04d64a_123c8a5f627642798ded18785f4a3615~mv2_d_5184_3456_s_4_2.jpg/v1/fit/w_2400,h_2400,q_90/04d64a_123c8a5f627642798ded18785f4a3615~mv2_d_5184_3456_s_4_2.jpg",
+      "kind": "image",
+      "bytes": 1293828,
+      "sha256": "3048ff186ab5cc5d32a18686728af9707ff012fa9b670c324646397a78fa8105",
+      "width": 2400,
+      "height": 1600,
+      "referencedBy": [
+        "content/pages/home.json"
+      ]
+    },
+    {
+      "path": "/uploads/04d64a_29a36cc6030c46f381ff315cb4873702~mv2.jpg",
+      "source": "https://static.wixstatic.com/media/04d64a_29a36cc6030c46f381ff315cb4873702~mv2.jpg/v1/fit/w_2400,h_2400,q_90/04d64a_29a36cc6030c46f381ff315cb4873702~mv2.jpg",
+      "kind": "image",
+      "bytes": 259291,
+      "sha256": "5f30a1ef7ef93bfa3c65f1b9af936dd02b9b9d348ee84313954ce4e4f93d8864",
+      "width": 1124,
+      "height": 1117,
+      "referencedBy": [
+        "content/clients/ourclients.json"
+      ]
+    },
+    {
+      "path": "/uploads/04d64a_2b576cb0a5ba46298df331b138fef88b~mv2.png",
+      "source": "https://static.wixstatic.com/media/04d64a_2b576cb0a5ba46298df331b138fef88b~mv2.png/v1/fit/w_2400,h_2400,q_90/04d64a_2b576cb0a5ba46298df331b138fef88b~mv2.png",
+      "kind": "image",
+      "bytes": 666987,
+      "sha256": "1670c23abedb87214edbb6eacd247b641c393d2030bd91e16e5f3819024a563a",
+      "width": 918,
+      "height": 1350,
+      "referencedBy": [
+        "content/team/laura.md"
+      ]
+    },
+    {
+      "path": "/uploads/04d64a_3220998a62814bafbf0b139f7d46d377~mv2.jpg",
+      "source": "https://static.wixstatic.com/media/04d64a_3220998a62814bafbf0b139f7d46d377~mv2.jpg/v1/fit/w_2400,h_2400,q_90/04d64a_3220998a62814bafbf0b139f7d46d377~mv2.jpg",
+      "kind": "image",
+      "bytes": 967755,
+      "sha256": "a4f1525cc412025547100e03d28edd6606c3497c27dfe8569ddae18540e89193",
+      "width": 2400,
+      "height": 1599,
+      "referencedBy": [
+        "content/pages/submissions.json",
+        "content/posts/how-to-prepare-for-your-primary-school-production.md"
+      ]
+    },
+    {
+      "path": "/uploads/04d64a_33109d20a0d747d0af0166c9018172f6~mv2.jpg",
+      "source": "https://static.wixstatic.com/media/04d64a_33109d20a0d747d0af0166c9018172f6~mv2.jpg/v1/fit/w_2400,h_2400,q_90/04d64a_33109d20a0d747d0af0166c9018172f6~mv2.jpg",
+      "kind": "image",
+      "bytes": 1089662,
+      "sha256": "eca71de03e7fac953257237737a85ef7435e0ef37a1f09698a51bbc4f6a9dbbf",
+      "width": 2121,
+      "height": 2121,
+      "referencedBy": [
+        "content/products/the-christmas-story.md"
+      ]
+    },
+    {
+      "path": "/uploads/04d64a_59b38fce705b440b8dfc57312770c32b~mv2.jpg",
+      "source": "https://static.wixstatic.com/media/04d64a_59b38fce705b440b8dfc57312770c32b~mv2.jpg/v1/fit/w_2400,h_2400,q_90/04d64a_59b38fce705b440b8dfc57312770c32b~mv2.jpg",
+      "kind": "image",
+      "bytes": 423944,
+      "sha256": "edb2fc4076a0bd8b8aaf7ee4b2122046dd3ba6a9be72fd0d99266d01699b6b02",
+      "width": 1125,
+      "height": 2000,
+      "referencedBy": [
+        "content/posts/horsham-primary-in-when-i-grow-up.md"
+      ]
+    },
+    {
+      "path": "/uploads/04d64a_66d494e7a79b4ef094559168d88275bc~mv2.png",
+      "source": "https://static.wixstatic.com/media/04d64a_66d494e7a79b4ef094559168d88275bc~mv2.png/v1/fit/w_2400,h_2400,q_90/04d64a_66d494e7a79b4ef094559168d88275bc~mv2.png",
+      "kind": "image",
+      "bytes": 8685397,
+      "sha256": "e87cf36b6e68969a0d0e5d48ed7248dc9dac97df0f65ebf61af012ca9cba3bf9",
+      "width": 2121,
+      "height": 2121,
+      "referencedBy": [
+        "content/products/the-prize-choreography-video.md",
+        "content/products/the-prize-complete-musical-package.md"
+      ]
+    },
+    {
+      "path": "/uploads/04d64a_6975da14d8d34f38a988c57b1be0c688~mv2.png",
+      "source": "https://static.wixstatic.com/media/04d64a_6975da14d8d34f38a988c57b1be0c688~mv2.png/v1/fit/w_2400,h_2400,q_90/04d64a_6975da14d8d34f38a988c57b1be0c688~mv2.png",
+      "kind": "image",
+      "bytes": 4087732,
+      "sha256": "e8c0374bca741481825d4d2c48570500fdd93af07978394daf03e97017ce544c",
+      "width": 1696,
+      "height": 1272,
+      "referencedBy": [
+        "content/musicals/christmasmusical.md"
+      ]
+    },
+    {
+      "path": "/uploads/04d64a_72d406f95b714f6c9334edaa5305e5a2~mv2.jpg",
+      "source": "https://static.wixstatic.com/media/04d64a_72d406f95b714f6c9334edaa5305e5a2~mv2.jpg/v1/fit/w_2400,h_2400,q_90/04d64a_72d406f95b714f6c9334edaa5305e5a2~mv2.jpg",
+      "kind": "image",
+      "bytes": 561757,
+      "sha256": "0fca75e3d00d869e11510990eeb5d303e3878ac527343848e90b31cd7072a0f6",
+      "width": 1810,
+      "height": 1810,
+      "referencedBy": [
+        "content/products/it-s-a-jungle-out-there-complete-script-rehearsal-tracks-performance-tracks.md"
+      ]
+    },
+    {
+      "path": "/uploads/04d64a_777d30b025b24690ab1c5943cf13544b~mv2.png",
+      "source": "https://static.wixstatic.com/media/04d64a_777d30b025b24690ab1c5943cf13544b~mv2.png/v1/fit/w_2400,h_2400,q_90/04d64a_777d30b025b24690ab1c5943cf13544b~mv2.png",
+      "kind": "image",
+      "bytes": 8520168,
+      "sha256": "530dabdbad30c0eee99a629f892a6832a02b1825585a80eac766661043ee6701",
+      "width": 1696,
+      "height": 2400,
+      "referencedBy": [
+        "content/musicals/the-prize.md"
+      ]
+    },
+    {
+      "path": "/uploads/04d64a_85f8c826faf04859880fc2ab4daa43f0~mv2_d_4976_3106_s_4_2.jpg",
+      "source": "https://static.wixstatic.com/media/04d64a_85f8c826faf04859880fc2ab4daa43f0~mv2_d_4976_3106_s_4_2.jpg/v1/fit/w_2400,h_2400,q_90/04d64a_85f8c826faf04859880fc2ab4daa43f0~mv2_d_4976_3106_s_4_2.jpg",
+      "kind": "image",
+      "bytes": 983856,
+      "sha256": "00b2c870944652b75ca5c23cd804c0fe841c2a1275b4cae25115c7bd60beaa04",
+      "width": 2400,
+      "height": 1498,
+      "referencedBy": [
+        "content/pages/home.json"
+      ]
+    },
+    {
+      "path": "/uploads/04d64a_863b1444d3864598adc3f9a52ed1bc67~mv2.jpg",
+      "source": "https://static.wixstatic.com/media/04d64a_863b1444d3864598adc3f9a52ed1bc67~mv2.jpg/v1/fit/w_2400,h_2400,q_90/04d64a_863b1444d3864598adc3f9a52ed1bc67~mv2.jpg",
+      "kind": "image",
+      "bytes": 541300,
+      "sha256": "e1cf8b80a24bc82782b24770d1b706d771e3931083d0e2eefc1cd9e8f97df88d",
+      "width": 2048,
+      "height": 1536,
+      "referencedBy": [
+        "content/pages/workshops.json"
+      ]
+    },
+    {
+      "path": "/uploads/04d64a_af0c8948104740c7bbd5f367320f0890~mv2_d_4685_2418_s_4_2.jpg",
+      "source": "https://static.wixstatic.com/media/04d64a_af0c8948104740c7bbd5f367320f0890~mv2_d_4685_2418_s_4_2.jpg/v1/fit/w_2400,h_2400,q_90/04d64a_af0c8948104740c7bbd5f367320f0890~mv2_d_4685_2418_s_4_2.jpg",
+      "kind": "image",
+      "bytes": 870701,
+      "sha256": "cd90f94fa1421573c568b054b60baaae03201884fffea37a4e63f588ee110ddc",
+      "width": 2400,
+      "height": 1238,
+      "referencedBy": [
+        "content/pages/home.json"
+      ]
+    },
+    {
+      "path": "/uploads/04d64a_b05aa52221ce489283f9886d8de1b503~mv2.png",
+      "source": "https://static.wixstatic.com/media/04d64a_b05aa52221ce489283f9886d8de1b503~mv2.png/v1/fit/w_2400,h_2400,q_90/04d64a_b05aa52221ce489283f9886d8de1b503~mv2.png",
+      "kind": "image",
+      "bytes": 29785,
+      "sha256": "247183e4e5c905bfa6cac04d6aa3a96000d0d86cbe1e985bd30a1d6ea340a246",
+      "width": 968,
+      "height": 844,
+      "referencedBy": [
+        "content/products/additional-performing-rights-licence.md",
+        "content/products/perusal-scripts-1.md"
+      ]
+    },
+    {
+      "path": "/uploads/04d64a_b079a06459d743a5a825a624453a825d~mv2.jpg",
+      "source": "https://static.wixstatic.com/media/04d64a_b079a06459d743a5a825a624453a825d~mv2.jpg/v1/fit/w_2400,h_2400,q_90/04d64a_b079a06459d743a5a825a624453a825d~mv2.jpg",
+      "kind": "image",
+      "bytes": 101283,
+      "sha256": "1ad9c1ab20f25988602a5f52d507a7099fde718b28e455a3c76bde647b606193",
+      "width": 772,
+      "height": 574,
+      "referencedBy": [
+        "content/posts/a-guide-to-running-auditions-and-casting-your-primary-school-musical.md"
+      ]
+    },
+    {
+      "path": "/uploads/04d64a_b9631e9559d24b4d8b972590ea583987~mv2.png",
+      "source": "https://static.wixstatic.com/media/04d64a_b9631e9559d24b4d8b972590ea583987~mv2.png/v1/fit/w_2400,h_2400,q_90/04d64a_b9631e9559d24b4d8b972590ea583987~mv2.png",
+      "kind": "image",
+      "bytes": 9326924,
+      "sha256": "ee297b4153d16b90e061765ccc8e26c91c555dee924d34109ab9222e1144c07c",
+      "width": 1696,
+      "height": 2400,
+      "referencedBy": [
+        "content/musicals/christmasmusical.md"
+      ]
+    },
+    {
+      "path": "/uploads/04d64a_bd644a17d2f64c5388d2771997924819~mv2.png",
+      "source": "https://static.wixstatic.com/media/04d64a_bd644a17d2f64c5388d2771997924819~mv2.png/v1/fit/w_2400,h_2400,q_90/04d64a_bd644a17d2f64c5388d2771997924819~mv2.png",
+      "kind": "image",
+      "bytes": 4955078,
+      "sha256": "67f7a5eee148df5b9d7cc24e6f3569b24c4f7934369b46ee78960788802e5a93",
+      "width": 2014,
+      "height": 1436,
+      "referencedBy": [
+        "content/posts/it-s-a-jungle-out-there-makes-headlines-in-horsham.md"
+      ]
+    },
+    {
+      "path": "/uploads/04d64a_bf9e8631dafa4d6cb658bdd99999c985~mv2.jpg",
+      "source": "https://static.wixstatic.com/media/04d64a_bf9e8631dafa4d6cb658bdd99999c985~mv2.jpg/v1/fit/w_2400,h_2400,q_90/04d64a_bf9e8631dafa4d6cb658bdd99999c985~mv2.jpg",
+      "kind": "image",
+      "bytes": 122396,
+      "sha256": "bbf81aa3a8a366d736fb5d1d60001cd6599618d86712704a9c53d6b3a882f9a8",
+      "width": 720,
+      "height": 1080,
+      "referencedBy": [
+        "content/team/annabelle.md"
+      ]
+    },
+    {
+      "path": "/uploads/04d64a_c7d42f20bfa041b9b5feb7fda18f2bac~mv2.jpg",
+      "source": "https://static.wixstatic.com/media/04d64a_c7d42f20bfa041b9b5feb7fda18f2bac~mv2.jpg/v1/fit/w_2400,h_2400,q_90/04d64a_c7d42f20bfa041b9b5feb7fda18f2bac~mv2.jpg",
+      "kind": "image",
+      "bytes": 31599,
+      "sha256": "db0cd1defbdeafc64af11b9ed92fdea18ca30ada3d63b97b1e4f81cc4ea5838c",
+      "width": 309,
+      "height": 537,
+      "referencedBy": [
+        "content/team/elisa.md"
+      ]
+    },
+    {
+      "path": "/uploads/04d64a_da96c9278a4449d0b0ec1170199f536b~mv2.jpg",
+      "source": "https://static.wixstatic.com/media/04d64a_da96c9278a4449d0b0ec1170199f536b~mv2.jpg/v1/fit/w_2400,h_2400,q_90/04d64a_da96c9278a4449d0b0ec1170199f536b~mv2.jpg",
+      "kind": "image",
+      "bytes": 823900,
+      "sha256": "8489fc5c280bd3e27ba800b5c02f0c5464bef327aa83a7a21f61fe21b292a023",
+      "width": 2121,
+      "height": 2121,
+      "referencedBy": [
+        "content/products/when-i-grow-up-choreography-video.md",
+        "content/products/when-i-grow-up-complete-musical-pack.md"
+      ]
+    },
+    {
+      "path": "/uploads/04d64a_e76c7d7d127b4cf88fc1609db0edb8a9~mv2.jpeg",
+      "source": "https://static.wixstatic.com/media/04d64a_e76c7d7d127b4cf88fc1609db0edb8a9~mv2.jpeg/v1/fit/w_2400,h_2400,q_90/04d64a_e76c7d7d127b4cf88fc1609db0edb8a9~mv2.jpeg",
+      "kind": "image",
+      "bytes": 875560,
+      "sha256": "aac95474a60caf25a158b30759fc5d5a65dd71223bf0362477703e7ddcb9cd9d",
+      "width": 1696,
+      "height": 2400,
+      "referencedBy": [
+        "content/musicals/itsajungleoutthere.md"
+      ]
+    },
+    {
+      "path": "/uploads/04d64a_f024ff590ae8496db220e26b8477598d~mv2.jpg",
+      "source": "https://static.wixstatic.com/media/04d64a_f024ff590ae8496db220e26b8477598d~mv2.jpg/v1/fit/w_2400,h_2400,q_90/04d64a_f024ff590ae8496db220e26b8477598d~mv2.jpg",
+      "kind": "image",
+      "bytes": 561306,
+      "sha256": "7b14c16a0826b6e58a8e82c70cc5757fb25f0fc19a6cf87b34803214dabb4dc0",
+      "width": 1810,
+      "height": 1810,
+      "referencedBy": [
+        "content/products/it-s-a-jungle-out-there-choreography-video.md"
+      ]
+    },
+    {
+      "path": "/uploads/04d64a_f297e84b408c4f79a62024fb094d2fc4~mv2.png",
+      "source": "https://static.wixstatic.com/media/04d64a_f297e84b408c4f79a62024fb094d2fc4~mv2.png/v1/fit/w_2400,h_2400,q_90/04d64a_f297e84b408c4f79a62024fb094d2fc4~mv2.png",
+      "kind": "image",
+      "bytes": 2232468,
+      "sha256": "462067f7eac6fd6f126cab0eb544632928e7b573658d1d6a362ac1e8a325442a",
+      "width": 964,
+      "height": 1378,
+      "referencedBy": [
+        "content/team/renata.md"
+      ]
+    },
+    {
+      "path": "/uploads/04d64a_fbec7949773741e9b6108dbaacaa3165~mv2.png",
+      "source": "https://static.wixstatic.com/media/04d64a_fbec7949773741e9b6108dbaacaa3165~mv2.png/v1/fit/w_2400,h_2400,q_90/04d64a_fbec7949773741e9b6108dbaacaa3165~mv2.png",
+      "kind": "image",
+      "bytes": 1988998,
+      "sha256": "8ce16dbfaacef945154b86a0811cb683eedad89bfd159c545d5318e3c8765b66",
+      "width": 1220,
+      "height": 842,
+      "referencedBy": [
+        "content/posts/st-joey-s-in-the-christmas-story.md"
+      ]
+    },
+    {
+      "path": "/uploads/files/04d64a_0abc7e15a07048589b02a8ea6869bfc6.pdf",
+      "source": "https://www.epmusic.com.au/_files/ugd/04d64a_0abc7e15a07048589b02a8ea6869bfc6.pdf",
+      "kind": "file",
+      "bytes": 6313229,
+      "sha256": "4e1eba6af3af2c7df7a4631febef5c7729a372a58b57044832d57c0ee4c7304b",
+      "referencedBy": [
+        "content/musicals/whenigrowup.md"
+      ]
+    },
+    {
+      "path": "/uploads/files/04d64a_218a05155aab4a728f5fb7784fe7d0eb.pdf",
+      "source": "https://www.epmusic.com.au/_files/ugd/04d64a_218a05155aab4a728f5fb7784fe7d0eb.pdf",
+      "kind": "file",
+      "bytes": 83347,
+      "sha256": "2790e60237359f52a3d347c6c4b861f4ed7463a23598ab6ddf9380ce4a9b98b9",
+      "referencedBy": [
+        "content/musicals/whenigrowup.md"
+      ]
+    },
+    {
+      "path": "/uploads/files/04d64a_26b2e6e7db4d4ba39d2fb3b8ba4591a1.pdf",
+      "source": "https://www.epmusic.com.au/_files/ugd/04d64a_26b2e6e7db4d4ba39d2fb3b8ba4591a1.pdf",
+      "kind": "file",
+      "bytes": 96539,
+      "sha256": "6577db03d3f23824158c1fc9da9ab43b547d6c7cf10f3478ebdcab5f9511a912",
+      "referencedBy": [
+        "content/musicals/christmasmusical.md",
+        "content/musicals/itsajungleoutthere.md",
+        "content/musicals/the-prize.md",
+        "content/musicals/the-talent-show.md"
+      ]
+    },
+    {
+      "path": "/uploads/files/04d64a_30f094c997934d4697ad40130ea31435.pdf",
+      "source": "https://www.epmusic.com.au/_files/ugd/04d64a_30f094c997934d4697ad40130ea31435.pdf",
+      "kind": "file",
+      "bytes": 11105316,
+      "sha256": "50c20d317370eaf141bbb5245ae4ead28c0be747d9db49611d2148e0f8623f12",
+      "referencedBy": [
+        "content/musicals/the-talent-show.md"
+      ]
+    },
+    {
+      "path": "/uploads/files/04d64a_3bee50a1515c40098d25d49944fc4657.pdf",
+      "source": "https://www.epmusic.com.au/_files/ugd/04d64a_3bee50a1515c40098d25d49944fc4657.pdf",
+      "kind": "file",
+      "bytes": 709738,
+      "sha256": "123eaa7716e9c599042c55623beb7e3be2856f743c5c6f01c19e84ea67c0ba93",
+      "referencedBy": [
+        "content/musicals/itsajungleoutthere.md"
+      ]
+    },
+    {
+      "path": "/uploads/files/04d64a_814d89ba9f97407bbbac4e39e30d966e.pdf",
+      "source": "https://www.epmusic.com.au/_files/ugd/04d64a_814d89ba9f97407bbbac4e39e30d966e.pdf",
+      "kind": "file",
+      "bytes": 19060125,
+      "sha256": "8eeeb9490bd998860deb6a120500b14a8c47a8bb1ce9cae01abb1acb9550806d",
+      "referencedBy": [
+        "content/musicals/christmasmusical.md"
+      ]
+    },
+    {
+      "path": "/uploads/files/04d64a_8e7717701e4a420d8ccfa714de9c405b.pdf",
+      "source": "https://www.epmusic.com.au/_files/ugd/04d64a_8e7717701e4a420d8ccfa714de9c405b.pdf",
+      "kind": "file",
+      "bytes": 811356,
+      "sha256": "d2256cc60d0c4b4367feda4e2b88e65cb067802e09369440c8d4fd0a2c8aaaf1",
+      "referencedBy": [
+        "content/musicals/the-prize.md"
+      ]
+    },
+    {
+      "path": "/uploads/files/04d64a_8ef5bc3f3c804d49b3620f3fa2d94cda.pdf",
+      "source": "https://www.epmusic.com.au/_files/ugd/04d64a_8ef5bc3f3c804d49b3620f3fa2d94cda.pdf",
+      "kind": "file",
+      "bytes": 96872,
+      "sha256": "02f01a6ea00c23442230289b8c81249572fc306a6e33ff551b2be12bb1b64426",
+      "referencedBy": [
+        "content/musicals/whenigrowup.md"
+      ]
+    }
+  ]
+}

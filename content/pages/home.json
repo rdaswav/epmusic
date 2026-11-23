@@ -33,9 +33,17 @@
     }
   ],
   "gallery": [
-    { "caption": "It's A Jungle Out There King Raja on Throne" },
+    {
+      "image": "/uploads/04d64a_123c8a5f627642798ded18785f4a3615~mv2_d_5184_3456_s_4_2.jpg",
+      "imageAlt": "Performer in a tiger costume seated on a throne of wooden swords on stage",
+      "caption": "It's A Jungle Out There King Raja on Throne"
+    },
     { "caption": "When I Grow Up" },
-    { "caption": "It's A Jungle Out There Frog Jai" },
+    {
+      "image": "/uploads/04d64a_85f8c826faf04859880fc2ab4daa43f0~mv2_d_4976_3106_s_4_2.jpg",
+      "imageAlt": "Frog character in It's A Jungle Out There",
+      "caption": "It's A Jungle Out There Frog Jai"
+    },
     { "caption": "When I Grow Up Rachel Character" },
     { "caption": "When I Grow Up Ashley character" },
     { "caption": "When I Grow Up Sheldon Character" }
