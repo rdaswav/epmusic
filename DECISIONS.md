@@ -30,6 +30,14 @@ Judgement calls made during the build (one line each), plus copy flags for the c
 - [A-05] Kept "Coming Soon!" wording on The Talent Show page as-is (verbatim rule) and listed it with the other audit issues in Site settings > Wording to review, which the editor shows and the site does not.
 - [process] Sub-agent worktrees are created from `main`, which lacks the build until the branch is merged. Every brief now starts by fast-forwarding the worktree to the working branch.
 - [process] Verification uses the deterministic check scripts (build, test, check:copy, check:links, e2e), run by the orchestrator directly; `qa-verifier` is dispatched for the QA tasks that need judgement (A-08, A-16, C-10, S-03).
+- [C-01] Catalogue price is the product `price` (AUD dollars, incl. GST) times 100 rounded to integer cents; `musical` reference paths ("content/musicals/x.md") become slugs. Duplicate-sku check exists but cannot trigger from the filesystem (sku = file name).
+- [C-01] `src/generated/` is git-ignored; `pnpm build` regenerates it first, and tests read content directly via `buildCatalogue()` (the generated file is only compared if present).
+- [C-01] D1 helpers declare a minimal structural `D1Database` type in `src/lib/db.ts` because `@cloudflare/workers-types` is not installed; the real binding satisfies it. Swap for the global type if workers-types is added.
+- [C-01] Orders store `performance_details` (one nullable text for dates and venue) rather than two columns; the `datesAndVenue` setting decides whether it is collected.
+- [C-01] Licence numbers come from a `licence_counters(year, last)` table via one atomic upsert-RETURNING (EP-YYYY-NNNN, 4-digit padded); gaps are possible if an insert later fails, duplicates are not.
+- [C-01] DB tests use wrangler's `getPlatformProxy({ persist: false })` (in-memory Miniflare D1) and apply the migration SQL directly; no new devDependency.
+- [C-01] `markOrderPaid` only moves `pending`/`failed` orders, so a replayed event cannot regress a `fulfilled` order; it returns false when nothing changed.
+- [C-01] `promo_credits` columns: `earned_order_id`, `redeemed_order_id`, with a CHECK that redeemed order and time are set together.
 
 ## Copy flags
 

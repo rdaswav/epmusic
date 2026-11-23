@@ -8,6 +8,7 @@
   },
   "scripts": {
     "dev": "tinacms dev -c \"astro dev\"",
+    "catalogue": "node scripts/build-catalogue.mjs",
     "build": "node scripts/build.mjs",
     "preview": "astro preview",
     "astro": "astro",

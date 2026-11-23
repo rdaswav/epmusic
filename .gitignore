@@ -7,6 +7,8 @@ dist/
 .env.*
 !.env.example
 tina/__generated__/
+# Build output of scripts/build-catalogue.mjs
+src/generated/
 public/admin/
 test-results/
 playwright-report/

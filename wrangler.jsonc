@@ -4,5 +4,20 @@
   // Cloudflare account exists (H1-01); local dev and tests use emulation.
   "name": "epmusic",
   "compatibility_date": "2026-06-01",
-  "compatibility_flags": ["nodejs_compat"]
+  "compatibility_flags": ["nodejs_compat"],
+  // Placeholder database_id: local wrangler/miniflare accepts it. Replace it
+  // with the real ID at H1-01 (wrangler d1 create epmusic).
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "epmusic",
+      "database_id": "local-placeholder-replace-at-H1-01",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Private bucket for paid downloads. Never make it public: files are served
+  // only through signed /dl/ links.
+  "r2_buckets": [
+    { "binding": "DELIVERABLES", "bucket_name": "epmusic-deliverables" }
+  ]
 }
