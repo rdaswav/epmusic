@@ -168,6 +168,9 @@ export function allowlistSet(allowlist) {
 /**
  * Check candidate strings against the corpus.
  * items: [{ file, key, text }]. Returns { checked, failures: [{ file, key, text }] }.
+ * @param {{ file?: string, key?: string, text: string }[]} items
+ * @param {string} corpusText
+ * @param {{ entries: { text: string, reason?: string }[] }} [allowlist]
  */
 export function checkStrings(items, corpusText, allowlist = { entries: [] }) {
   const allowed = allowlistSet(allowlist);

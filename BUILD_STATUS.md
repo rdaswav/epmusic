@@ -20,7 +20,7 @@ How the loop reads this file (`/build`, see `deliverables/F-build-plan.md` §5):
 - [x] A-01 AUTO (orchestrator) needs: none: scaffold Astro + `@astrojs/cloudflare` adapter + `@tinacms/astro` integration + `wrangler.jsonc` (`nodejs_compat`, pinned `SESSION` KV) + scripts (`build` = `tinacms build && astro build`, `check:copy`, `check:links`, `test`, `test:e2e`, `detect`) + `scripts/detect.mjs` + CI workflow file
 - [x] A-02 AUTO (orchestrator) needs: A-01: `tina/config.ts` schema for musicals, reviews, team, clients, posts, pages, settings (field names fixed before content migration). `settings` holds licence options and feature flags so later choices are edits, not code
 - [x] A-03 AUTO (content-migrator) needs: A-01: re-crawl the 33 URLs and freeze verbatim extracts into `golden/`
-- [ ] A-04 AUTO (component-builder) needs: A-01: neutral `wireframe` theme: semantic tokens in `src/styles/tokens.css`, `src/themes/wireframe.css` (system fonts, greys, plain spacing, no brand colour)
+- [x] A-04 AUTO (component-builder) needs: A-01: neutral `wireframe` theme: semantic tokens in `src/styles/tokens.css`, `src/themes/wireframe.css` (system fonts, greys, plain spacing, no brand colour)
 - [x] A-05 AUTO (content-migrator) needs: A-02, A-03: `content/musicals/` (5 entries: facts, synopsis, songs, inclusions, reviews, plus `compare` values `roles`, `minutes`, `season`) and `content/products/` (all 11 products, the sole source of prices)
 - [ ] A-06 AUTO (content-migrator) needs: A-02, A-03: reviews, team, clients, posts, page singletons, settings
 - [ ] A-07 AUTO (content-migrator) needs: A-03: download images, PDFs and audio from the Wix CDN into `public/uploads` with a manifest; draft alt text
@@ -38,7 +38,7 @@ How the loop reads this file (`/build`, see `deliverables/F-build-plan.md` §5):
 
 Emulation used until keys exist: wrangler/miniflare for D1, R2 and KV; Stripe SDK with mocked HTTP and correctly signed webhook fixtures; Resend mocked; Turnstile's public test keys; Tina local mode.
 
-- [ ] C-01 AUTO (worker-engineer) needs: A-05: D1 schema (orders, licence numbers, event idempotency); `catalogue.json` generated from content
+- [x] C-01 AUTO (worker-engineer) needs: A-05: D1 schema (orders, licence numbers, event idempotency); `catalogue.json` generated from content
 - [ ] C-02 AUTO (worker-engineer) needs: C-01: `/api/checkout` (custom fields: school, performances, optional dates and venue; extra-performance line item; `invoice_creation`; promotion codes)
 - [ ] C-03 AUTO (worker-engineer, model: opus) needs: C-01: webhook with signature check and idempotency
 - [ ] C-04 AUTO (worker-engineer, model: opus) needs: C-01: signed, expiring `/dl/` links from R2; resend endpoint behind Cloudflare Access
