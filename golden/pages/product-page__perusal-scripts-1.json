@@ -1,0 +1,319 @@
+{
+  "url": "https://www.epmusic.com.au/product-page/perusal-scripts-1",
+  "finalUrl": "https://www.epmusic.com.au/product-page/perusal-scripts-1",
+  "status": 200,
+  "title": "Perusal Scripts | EPmusic",
+  "metaDescription": null,
+  "blocks": [
+    {
+      "tag": "button",
+      "text": "Skip to Main Content"
+    },
+    {
+      "tag": "h1",
+      "text": "EPmusic"
+    },
+    {
+      "tag": "a",
+      "text": "0",
+      "href": "https://www.epmusic.com.au/cart"
+    },
+    {
+      "tag": "button",
+      "text": "Log In"
+    },
+    {
+      "tag": "h1",
+      "text": "Primary School Musicals"
+    },
+    {
+      "tag": "li",
+      "text": "about"
+    },
+    {
+      "tag": "li",
+      "text": "musicals"
+    },
+    {
+      "tag": "li",
+      "text": "our team"
+    },
+    {
+      "tag": "li",
+      "text": "reviews"
+    },
+    {
+      "tag": "li",
+      "text": "buy"
+    },
+    {
+      "tag": "li",
+      "text": "workshops"
+    },
+    {
+      "tag": "li",
+      "text": "More..."
+    },
+    {
+      "tag": "a",
+      "text": "Home",
+      "href": "https://www.epmusic.com.au/"
+    },
+    {
+      "tag": "span",
+      "text": "/"
+    },
+    {
+      "tag": "a",
+      "text": "Perusal Scripts",
+      "href": ""
+    },
+    {
+      "tag": "p",
+      "text": "Perusal copies of scripts are available for all of our musicals. The cost of the perusal copy will be subtracted from your total should you choose to go ahead with purchasing the musical. Once EPmusic has received the payment, a PDF file of the full script will be sent to you within 24 hours."
+    },
+    {
+      "tag": "h1",
+      "text": "Perusal Scripts"
+    },
+    {
+      "tag": "span",
+      "text": "$50.00"
+    },
+    {
+      "tag": "span",
+      "text": "Price"
+    },
+    {
+      "tag": "button",
+      "text": "Add to Cart"
+    },
+    {
+      "tag": "button",
+      "text": "Buy now via PayPal"
+    },
+    {
+      "tag": "p",
+      "text": "If you would prefer to pay directly via credit card or bank transfer please email us and request an invoice. Please specify how you would prefer to pay."
+    },
+    {
+      "tag": "a",
+      "text": "email us",
+      "href": "https://www.epmusic.com.au/contact-8"
+    },
+    {
+      "tag": "p",
+      "text": "Please note: due to the non-returnable nature of digital products, there are no refunds."
+    },
+    {
+      "tag": "p",
+      "text": "​"
+    },
+    {
+      "tag": "p",
+      "text": "*If you would like to order a physical, ring-bound copy of the script, please let us know!"
+    },
+    {
+      "tag": "a",
+      "text": "let us know",
+      "href": "https://www.epmusic.com.au/contact-8"
+    },
+    {
+      "tag": "a",
+      "text": "Back to 'buy' page",
+      "href": "https://www.epmusic.com.au/shopprimaryschoolmusicals"
+    },
+    {
+      "tag": "p",
+      "text": "Copyright © EPmusic"
+    }
+  ],
+  "inputs": [
+    {
+      "tag": "button",
+      "type": "",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "",
+      "label": "",
+      "text": "Skip to Main Content",
+      "visible": true
+    },
+    {
+      "tag": "button",
+      "type": "",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "",
+      "label": "",
+      "text": "Log In",
+      "visible": true
+    },
+    {
+      "tag": "input",
+      "type": "search",
+      "name": "q",
+      "placeholder": "Search...",
+      "ariaLabel": "Search...",
+      "label": "",
+      "text": "",
+      "visible": true
+    },
+    {
+      "tag": "button",
+      "type": "submit",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "Search...",
+      "label": "",
+      "text": "",
+      "visible": false
+    },
+    {
+      "tag": "input",
+      "type": "submit",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "",
+      "label": "",
+      "text": "Search...",
+      "visible": false
+    },
+    {
+      "tag": "button",
+      "type": "button",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "",
+      "label": "",
+      "text": "Add to Cart",
+      "visible": true
+    },
+    {
+      "tag": "button",
+      "type": "button",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "",
+      "label": "",
+      "text": "Buy now via PayPal",
+      "visible": true
+    },
+    {
+      "tag": "button",
+      "type": "button",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "",
+      "label": "",
+      "text": "",
+      "visible": false
+    }
+  ],
+  "images": [
+    {
+      "src": "https://static.wixstatic.com/media/8d6893330740455c96d218258a458aa4.png",
+      "alt": "Instagram"
+    },
+    {
+      "src": "https://static.wixstatic.com/media/11062b_2381e8a6e7444f4f902e7b649aa3f0ac~mv2.png",
+      "alt": "Facebook"
+    },
+    {
+      "src": "https://static.wixstatic.com/media/11062b_8dcadfa428954b1d919f8499f75aa27a~mv2.png",
+      "alt": "Youtube "
+    },
+    {
+      "src": "https://static.wixstatic.com/media/04d64a_b05aa52221ce489283f9886d8de1b503~mv2.png",
+      "alt": "Perusal Scripts"
+    }
+  ],
+  "iframes": [],
+  "links": [
+    {
+      "text": "",
+      "href": "https://www.epmusic.com.au/"
+    },
+    {
+      "text": "0",
+      "href": "https://www.epmusic.com.au/cart"
+    },
+    {
+      "text": "",
+      "href": "https://www.instagram.com/epmusicmusicals/"
+    },
+    {
+      "text": "",
+      "href": "https://www.facebook.com/profile.php?id=61555543258840"
+    },
+    {
+      "text": "",
+      "href": "https://www.youtube.com/channel/UCwZsu4S_US6ceOp1tmmuMlQ?app=desktop"
+    },
+    {
+      "text": "about",
+      "href": "https://www.epmusic.com.au/"
+    },
+    {
+      "text": "musicals",
+      "href": "https://www.epmusic.com.au/musicals"
+    },
+    {
+      "text": "our team",
+      "href": "https://www.epmusic.com.au/ourteam"
+    },
+    {
+      "text": "reviews",
+      "href": "https://www.epmusic.com.au/reviews"
+    },
+    {
+      "text": "buy",
+      "href": "https://www.epmusic.com.au/shopprimaryschoolmusicals"
+    },
+    {
+      "text": "workshops",
+      "href": "https://www.epmusic.com.au/workshops"
+    },
+    {
+      "text": "",
+      "href": "https://www.epmusic.com.au/contact-8"
+    },
+    {
+      "text": "",
+      "href": "https://www.epmusic.com.au/blog"
+    },
+    {
+      "text": "",
+      "href": "https://www.epmusic.com.au/ourclients"
+    },
+    {
+      "text": "",
+      "href": "https://www.epmusic.com.au/submissions"
+    },
+    {
+      "text": "",
+      "href": "https://www.epmusic.com.au/videos"
+    },
+    {
+      "text": "",
+      "href": "https://www.epmusic.com.au/credits"
+    },
+    {
+      "text": "Home",
+      "href": "https://www.epmusic.com.au/"
+    },
+    {
+      "text": "email us",
+      "href": "https://www.epmusic.com.au/contact-8"
+    },
+    {
+      "text": "let us know",
+      "href": "https://www.epmusic.com.au/contact-8"
+    },
+    {
+      "text": "Back to 'buy' page",
+      "href": "https://www.epmusic.com.au/shopprimaryschoolmusicals"
+    }
+  ],
+  "crawledAt": "2026-11-23T20:18:44.217Z"
+}

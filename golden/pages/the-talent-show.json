@@ -1,0 +1,894 @@
+{
+  "url": "https://www.epmusic.com.au/the-talent-show",
+  "finalUrl": "https://www.epmusic.com.au/the-talent-show",
+  "status": 200,
+  "title": "The Talent Show | EPmusic",
+  "metaDescription": "Olivia is a talented musician with a bright future. When a school talent show is announced, she is overwhelmed with anxiety at the thought of performing in front of an audience. She comes face to face with her fears when she meets Worry, a pessimistic, sarcastic troublemaker who casts fear and doubt into the hearts of everyone he meets. Olivia soon learns she’s not the only one who struggles with Worry. An unlikely group forms an alliance and attempt to conquer Worry before the talent show.",
+  "blocks": [
+    {
+      "tag": "button",
+      "text": "Skip to Main Content"
+    },
+    {
+      "tag": "h1",
+      "text": "EPmusic"
+    },
+    {
+      "tag": "a",
+      "text": "0",
+      "href": "https://www.epmusic.com.au/cart"
+    },
+    {
+      "tag": "button",
+      "text": "Log In"
+    },
+    {
+      "tag": "h1",
+      "text": "Primary School Musicals"
+    },
+    {
+      "tag": "li",
+      "text": "about"
+    },
+    {
+      "tag": "li",
+      "text": "musicals"
+    },
+    {
+      "tag": "li",
+      "text": "our team"
+    },
+    {
+      "tag": "li",
+      "text": "reviews"
+    },
+    {
+      "tag": "li",
+      "text": "buy"
+    },
+    {
+      "tag": "li",
+      "text": "workshops"
+    },
+    {
+      "tag": "li",
+      "text": "More..."
+    },
+    {
+      "tag": "h6",
+      "text": "The Talent Show"
+    },
+    {
+      "tag": "h1",
+      "text": "Ages"
+    },
+    {
+      "tag": "h6",
+      "text": "8-12 years (lead cast)"
+    },
+    {
+      "tag": "h1",
+      "text": "Duration"
+    },
+    {
+      "tag": "h6",
+      "text": "60 mins (70 mins with optional material)"
+    },
+    {
+      "tag": "h1",
+      "text": "Featured Roles"
+    },
+    {
+      "tag": "h6",
+      "text": "29 (flexible)"
+    },
+    {
+      "tag": "h1",
+      "text": "Ensemble Size"
+    },
+    {
+      "tag": "h6",
+      "text": "Adjustable (whole school or small ensemble)"
+    },
+    {
+      "tag": "h1",
+      "text": "Songs"
+    },
+    {
+      "tag": "h6",
+      "text": "11"
+    },
+    {
+      "tag": "h1",
+      "text": "Cost"
+    },
+    {
+      "tag": "h6",
+      "text": "$250. Digital package includes: script, all tracks, backdrops, performing rights licence (up to two performances)."
+    },
+    {
+      "tag": "h4",
+      "text": "synopsis."
+    },
+    {
+      "tag": "p",
+      "text": "Olivia is a talented musician with a bright future. When a school talent show is announced, Olivia finds herself overwhelmed with anxiety at the prospect of performing in front of an audience. She comes face to face with her fears when she meets Worry, a pessimistic, sarcastic troublemaker who casts fear and doubt into the heart of everyone he meets. Olivia tries to learn from her classmates, who seem to cruise through life without a care in the world. Natasha; an effortlessly talented dancer, Steven; an insufferable know-it-all, Camryn; the star basketball player and Blake; the meanest, toughest kid in school. But things are not as they seem, and Olivia soon learns that she’s not the only one who struggles with Worry. The motley crew form an alliance and set out to conquer Worry in time for the talent show."
+    },
+    {
+      "tag": "p",
+      "text": "Will they find a way to defeat Worry? Will Olivia find the courage to enter the talent show? And who will win the giant jar of lollies?! Find out in…"
+    },
+    {
+      "tag": "p",
+      "text": "The Talent Show"
+    },
+    {
+      "tag": "p",
+      "text": "Themes:"
+    },
+    {
+      "tag": "li",
+      "text": "Anxiety"
+    },
+    {
+      "tag": "li",
+      "text": "Self-acceptance"
+    },
+    {
+      "tag": "li",
+      "text": "Courage"
+    },
+    {
+      "tag": "li",
+      "text": "Friendship"
+    },
+    {
+      "tag": "h4",
+      "text": "script sample."
+    },
+    {
+      "tag": "a",
+      "text": "The Talent Show",
+      "href": "https://www.epmusic.com.au/_files/ugd/04d64a_30f094c997934d4697ad40130ea31435.pdf"
+    },
+    {
+      "tag": "h4",
+      "text": "musical numbers."
+    },
+    {
+      "tag": "p",
+      "text": "1. The Talent Show"
+    },
+    {
+      "tag": "p",
+      "text": "2. What If..."
+    },
+    {
+      "tag": "p",
+      "text": "3. Perfect"
+    },
+    {
+      "tag": "p",
+      "text": "4. Cuber Club (optional)"
+    },
+    {
+      "tag": "p",
+      "text": "5. Gaming (optional)"
+    },
+    {
+      "tag": "p",
+      "text": "6. Fight for the Win"
+    },
+    {
+      "tag": "p",
+      "text": "7. Don't Try"
+    },
+    {
+      "tag": "p",
+      "text": "8. The Teacher's Lounge"
+    },
+    {
+      "tag": "p",
+      "text": "9. War on Worry"
+    },
+    {
+      "tag": "p",
+      "text": "10. Just Play"
+    },
+    {
+      "tag": "p",
+      "text": "11. The Talent Show (Finale)"
+    },
+    {
+      "tag": "h4",
+      "text": "music samples."
+    },
+    {
+      "tag": "span",
+      "text": "The Talent Show"
+    },
+    {
+      "tag": "span",
+      "text": "00:00 / 01:02"
+    },
+    {
+      "tag": "span",
+      "text": "What If..."
+    },
+    {
+      "tag": "span",
+      "text": "00:00 / 01:06"
+    },
+    {
+      "tag": "span",
+      "text": "Perfect"
+    },
+    {
+      "tag": "span",
+      "text": "00:00 / 01:02"
+    },
+    {
+      "tag": "span",
+      "text": "Cuber Club"
+    },
+    {
+      "tag": "span",
+      "text": "00:00 / 00:40"
+    },
+    {
+      "tag": "span",
+      "text": "Gaming"
+    },
+    {
+      "tag": "span",
+      "text": "00:00 / 01:04"
+    },
+    {
+      "tag": "span",
+      "text": "Fight for the Win"
+    },
+    {
+      "tag": "span",
+      "text": "00:00 / 01:08"
+    },
+    {
+      "tag": "span",
+      "text": "Don't Try"
+    },
+    {
+      "tag": "span",
+      "text": "00:00 / 00:51"
+    },
+    {
+      "tag": "span",
+      "text": "The Teacher's Lounge"
+    },
+    {
+      "tag": "span",
+      "text": "00:00 / 01:04"
+    },
+    {
+      "tag": "span",
+      "text": "War on Worry"
+    },
+    {
+      "tag": "span",
+      "text": "00:00 / 01:13"
+    },
+    {
+      "tag": "span",
+      "text": "Just Play"
+    },
+    {
+      "tag": "span",
+      "text": "00:00 / 00:59"
+    },
+    {
+      "tag": "span",
+      "text": "The Talent Show (Finale)"
+    },
+    {
+      "tag": "span",
+      "text": "00:00 / 01:03"
+    },
+    {
+      "tag": "h4",
+      "text": "cost. AU$250"
+    },
+    {
+      "tag": "p",
+      "text": "Includes everything you need to rehearse and perform the show:​"
+    },
+    {
+      "tag": "li",
+      "text": "Script (PDF)"
+    },
+    {
+      "tag": "li",
+      "text": "FREE editable script (Word file)"
+    },
+    {
+      "tag": "li",
+      "text": "Rehearsal tracks - with vocals (MP3)"
+    },
+    {
+      "tag": "li",
+      "text": "Performance tracks - backing tracks and sound effects (MP3)"
+    },
+    {
+      "tag": "li",
+      "text": "Sheet music - Includes chords, lyrics, melody line notation​​​​​​​"
+    },
+    {
+      "tag": "p",
+      "text": "​"
+    },
+    {
+      "tag": "p",
+      "text": "​​"
+    },
+    {
+      "tag": "p",
+      "text": "​"
+    },
+    {
+      "tag": "p",
+      "text": "​​​​​"
+    },
+    {
+      "tag": "p",
+      "text": "​​"
+    },
+    {
+      "tag": "li",
+      "text": "8 Digital Backdrops (JPEG)"
+    },
+    {
+      "tag": "p",
+      "text": "​"
+    },
+    {
+      "tag": "p",
+      "text": "​​"
+    },
+    {
+      "tag": "li",
+      "text": "Cover artwork that can be used on programs, posters, and other advertising material (JPEG)"
+    },
+    {
+      "tag": "li",
+      "text": "Performing Rights Licence - entitles you to TWO performances of the show (if performing the show more than twice, you will require an additional licence at AU$35 per additional performance)"
+    },
+    {
+      "tag": "a",
+      "text": "Performing Rights Licence",
+      "href": "https://www.epmusic.com.au/_files/ugd/04d64a_26b2e6e7db4d4ba39d2fb3b8ba4591a1.pdf"
+    },
+    {
+      "tag": "p",
+      "text": "If you would like to order a physical, ring-bound copy of the script, please let us know! It will be an additional AU$25 plus shipping."
+    },
+    {
+      "tag": "a",
+      "text": "let us know",
+      "href": "https://www.epmusic.com.au/contact-8"
+    },
+    {
+      "tag": "p",
+      "text": "​"
+    },
+    {
+      "tag": "p",
+      "text": "*EPmusic is royalty free! We do NOT take a percentage of your ticket sales."
+    },
+    {
+      "tag": "a",
+      "text": "Buy musical",
+      "href": "https://www.epmusic.com.au/product-page/the-talent-show-musical-package"
+    },
+    {
+      "tag": "h4",
+      "text": "choreography video (optional extra)."
+    },
+    {
+      "tag": "p",
+      "text": "If choreography is not your strong suit or if you'd just like to save some time, 'The Talent Show Choreography Video' will soon be available for purchase. In these instructional videos, Elisa will take you through each step for the following numbers in 'The Talent Show':"
+    },
+    {
+      "tag": "p",
+      "text": "​"
+    },
+    {
+      "tag": "li",
+      "text": "​The Talent Show (Opening Number)"
+    },
+    {
+      "tag": "li",
+      "text": "Perfect"
+    },
+    {
+      "tag": "li",
+      "text": "Cuber Club"
+    },
+    {
+      "tag": "li",
+      "text": "Gaming"
+    },
+    {
+      "tag": "li",
+      "text": "Fight for the Win"
+    },
+    {
+      "tag": "li",
+      "text": "Don't Try"
+    },
+    {
+      "tag": "li",
+      "text": "The Teacher's Lounge"
+    },
+    {
+      "tag": "li",
+      "text": "War on Worry"
+    },
+    {
+      "tag": "li",
+      "text": "The Talent Show (Finale)"
+    },
+    {
+      "tag": "p",
+      "text": "Cost: AU$100."
+    },
+    {
+      "tag": "p",
+      "text": "The videos are free for schools that purchase choreography workshops."
+    },
+    {
+      "tag": "span",
+      "text": "Coming Soon!"
+    },
+    {
+      "tag": "h4",
+      "text": "audience/staff reviews."
+    },
+    {
+      "tag": "p",
+      "text": "\"Just wanted to drop you a quick note to say how amazed (and impressed!) I was with 'The Talent Show'. It was absolutely fantastic, it was honestly hard to believe that they're in primary school. No doubt a mountain of time, thought and effort went into producing such a wonderful show.\""
+    },
+    {
+      "tag": "p",
+      "text": "​"
+    },
+    {
+      "tag": "h4",
+      "text": "student reviews."
+    },
+    {
+      "tag": "p",
+      "text": "\"My favourite song from The Talent Show is ‘What If’ because sometimes I get a little anxiety speaking in public\"."
+    },
+    {
+      "tag": "p",
+      "text": "​​"
+    },
+    {
+      "tag": "p",
+      "text": "\"I am excited about the musical because the story sounds really interesting and the songs are very catchy\".​"
+    },
+    {
+      "tag": "h4",
+      "text": "The Talent Show trailer"
+    },
+    {
+      "tag": "a",
+      "text": "Back to 'musicals'",
+      "href": "https://www.epmusic.com.au/musicals"
+    },
+    {
+      "tag": "p",
+      "text": "Copyright © EPmusic"
+    }
+  ],
+  "inputs": [
+    {
+      "tag": "button",
+      "type": "",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "",
+      "label": "",
+      "text": "Skip to Main Content",
+      "visible": true
+    },
+    {
+      "tag": "button",
+      "type": "",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "",
+      "label": "",
+      "text": "Log In",
+      "visible": true
+    },
+    {
+      "tag": "input",
+      "type": "search",
+      "name": "q",
+      "placeholder": "Search...",
+      "ariaLabel": "Search...",
+      "label": "",
+      "text": "",
+      "visible": true
+    },
+    {
+      "tag": "button",
+      "type": "submit",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "Search...",
+      "label": "",
+      "text": "",
+      "visible": false
+    },
+    {
+      "tag": "input",
+      "type": "submit",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "",
+      "label": "",
+      "text": "Search...",
+      "visible": false
+    },
+    {
+      "tag": "button",
+      "type": "button",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "Play",
+      "label": "",
+      "text": "",
+      "visible": true
+    },
+    {
+      "tag": "input",
+      "type": "range",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "",
+      "label": "",
+      "text": "",
+      "visible": true
+    },
+    {
+      "tag": "button",
+      "type": "button",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "Play",
+      "label": "",
+      "text": "",
+      "visible": true
+    },
+    {
+      "tag": "input",
+      "type": "range",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "",
+      "label": "",
+      "text": "",
+      "visible": true
+    },
+    {
+      "tag": "button",
+      "type": "button",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "Play",
+      "label": "",
+      "text": "",
+      "visible": true
+    },
+    {
+      "tag": "input",
+      "type": "range",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "",
+      "label": "",
+      "text": "",
+      "visible": true
+    },
+    {
+      "tag": "button",
+      "type": "button",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "Play",
+      "label": "",
+      "text": "",
+      "visible": true
+    },
+    {
+      "tag": "input",
+      "type": "range",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "",
+      "label": "",
+      "text": "",
+      "visible": true
+    },
+    {
+      "tag": "button",
+      "type": "button",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "Play",
+      "label": "",
+      "text": "",
+      "visible": true
+    },
+    {
+      "tag": "input",
+      "type": "range",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "",
+      "label": "",
+      "text": "",
+      "visible": true
+    },
+    {
+      "tag": "button",
+      "type": "button",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "Play",
+      "label": "",
+      "text": "",
+      "visible": true
+    },
+    {
+      "tag": "input",
+      "type": "range",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "",
+      "label": "",
+      "text": "",
+      "visible": true
+    },
+    {
+      "tag": "button",
+      "type": "button",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "Play",
+      "label": "",
+      "text": "",
+      "visible": true
+    },
+    {
+      "tag": "input",
+      "type": "range",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "",
+      "label": "",
+      "text": "",
+      "visible": true
+    },
+    {
+      "tag": "button",
+      "type": "button",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "Play",
+      "label": "",
+      "text": "",
+      "visible": true
+    },
+    {
+      "tag": "input",
+      "type": "range",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "",
+      "label": "",
+      "text": "",
+      "visible": true
+    },
+    {
+      "tag": "button",
+      "type": "button",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "Play",
+      "label": "",
+      "text": "",
+      "visible": true
+    },
+    {
+      "tag": "input",
+      "type": "range",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "",
+      "label": "",
+      "text": "",
+      "visible": true
+    },
+    {
+      "tag": "button",
+      "type": "button",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "Play",
+      "label": "",
+      "text": "",
+      "visible": true
+    },
+    {
+      "tag": "input",
+      "type": "range",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "",
+      "label": "",
+      "text": "",
+      "visible": true
+    },
+    {
+      "tag": "button",
+      "type": "button",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "Play",
+      "label": "",
+      "text": "",
+      "visible": true
+    },
+    {
+      "tag": "input",
+      "type": "range",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "",
+      "label": "",
+      "text": "",
+      "visible": true
+    }
+  ],
+  "images": [
+    {
+      "src": "https://static.wixstatic.com/media/04d64a_af0c8948104740c7bbd5f367320f0890~mv2_d_4685_2418_s_4_2.jpg",
+      "alt": ""
+    },
+    {
+      "src": "https://static.wixstatic.com/media/8d6893330740455c96d218258a458aa4.png",
+      "alt": "Instagram"
+    },
+    {
+      "src": "https://static.wixstatic.com/media/11062b_2381e8a6e7444f4f902e7b649aa3f0ac~mv2.png",
+      "alt": "Facebook"
+    },
+    {
+      "src": "https://static.wixstatic.com/media/11062b_8dcadfa428954b1d919f8499f75aa27a~mv2.png",
+      "alt": "Youtube "
+    },
+    {
+      "src": "https://static.wixstatic.com/media/04d64a_11484e3cf569419d843a1f51c9868d99~mv2.jpg",
+      "alt": "The Talent Show Cover.jpg"
+    },
+    {
+      "src": "https://static.wixstatic.com/media/40d80b8089c8418a961cb75d96d491f7.png",
+      "alt": "The Talent Show"
+    },
+    {
+      "src": "https://static.wixstatic.com/media/04d64a_8a40ef767043477684dbb59cc059ca7b~mv2.png",
+      "alt": "Sheet music sample.png"
+    },
+    {
+      "src": "https://static.wixstatic.com/media/04d64a_9448735a233344b8b02ef291977c65e0~mv2.png",
+      "alt": "Sample backdrops.png"
+    }
+  ],
+  "iframes": [
+    {
+      "src": "https://www.youtube.com/embed/7h53RuExlhI?autoplay=0&mute=0&controls=1&loop=0&origin=https%3A%2F%2Fwww.epmusic.com.au&playsinline=1&enablejsapi=1&widgetid=1&forigin=https%3A%2F%2Fwww.epmusic.com.au%2Fthe-talent-show&aoriginsup=1&vf=6",
+      "youtubeId": "7h53RuExlhI"
+    }
+  ],
+  "links": [
+    {
+      "text": "",
+      "href": "https://www.epmusic.com.au/"
+    },
+    {
+      "text": "0",
+      "href": "https://www.epmusic.com.au/cart"
+    },
+    {
+      "text": "",
+      "href": "https://www.instagram.com/epmusicmusicals/"
+    },
+    {
+      "text": "",
+      "href": "https://www.facebook.com/profile.php?id=61555543258840"
+    },
+    {
+      "text": "",
+      "href": "https://www.youtube.com/channel/UCwZsu4S_US6ceOp1tmmuMlQ?app=desktop"
+    },
+    {
+      "text": "about",
+      "href": "https://www.epmusic.com.au/"
+    },
+    {
+      "text": "musicals",
+      "href": "https://www.epmusic.com.au/musicals"
+    },
+    {
+      "text": "our team",
+      "href": "https://www.epmusic.com.au/ourteam"
+    },
+    {
+      "text": "reviews",
+      "href": "https://www.epmusic.com.au/reviews"
+    },
+    {
+      "text": "buy",
+      "href": "https://www.epmusic.com.au/shopprimaryschoolmusicals"
+    },
+    {
+      "text": "workshops",
+      "href": "https://www.epmusic.com.au/workshops"
+    },
+    {
+      "text": "",
+      "href": "https://www.epmusic.com.au/contact-8"
+    },
+    {
+      "text": "",
+      "href": "https://www.epmusic.com.au/blog"
+    },
+    {
+      "text": "",
+      "href": "https://www.epmusic.com.au/ourclients"
+    },
+    {
+      "text": "",
+      "href": "https://www.epmusic.com.au/submissions"
+    },
+    {
+      "text": "",
+      "href": "https://www.epmusic.com.au/videos"
+    },
+    {
+      "text": "",
+      "href": "https://www.epmusic.com.au/credits"
+    },
+    {
+      "text": "The Talent Show",
+      "href": "https://www.epmusic.com.au/_files/ugd/04d64a_30f094c997934d4697ad40130ea31435.pdf"
+    },
+    {
+      "text": "Performing Rights Licence",
+      "href": "https://www.epmusic.com.au/_files/ugd/04d64a_26b2e6e7db4d4ba39d2fb3b8ba4591a1.pdf"
+    },
+    {
+      "text": "let us know",
+      "href": "https://www.epmusic.com.au/contact-8"
+    },
+    {
+      "text": "Buy musical",
+      "href": "https://www.epmusic.com.au/product-page/the-talent-show-musical-package"
+    },
+    {
+      "text": "Back to 'musicals'",
+      "href": "https://www.epmusic.com.au/musicals"
+    }
+  ],
+  "crawledAt": "2026-11-23T20:20:33.576Z"
+}

@@ -1,0 +1,933 @@
+{
+  "url": "https://www.epmusic.com.au/itsajungleoutthere",
+  "finalUrl": "https://www.epmusic.com.au/itsajungleoutthere",
+  "status": 200,
+  "title": "It's A Jungle Out There | EPmusic",
+  "metaDescription": "It's A Jungle Out There is a funny and powerful musical with an anti-bullying message. In the heart of the jungle, all of the animals have an important role to play. All except the frogs. King Raja has deemed them to be insignificant outcasts and they get pushed around and disrespected by the other animals. When an unlikely friendship forms between a frog and a lion, the order is thrown into disarray. Moral: Don't be afraid to go against what is popular in order to stand up for what is right.",
+  "blocks": [
+    {
+      "tag": "button",
+      "text": "Skip to Main Content"
+    },
+    {
+      "tag": "h1",
+      "text": "EPmusic"
+    },
+    {
+      "tag": "a",
+      "text": "0",
+      "href": "https://www.epmusic.com.au/cart"
+    },
+    {
+      "tag": "button",
+      "text": "Log In"
+    },
+    {
+      "tag": "h1",
+      "text": "Primary School Musicals"
+    },
+    {
+      "tag": "li",
+      "text": "about"
+    },
+    {
+      "tag": "li",
+      "text": "musicals"
+    },
+    {
+      "tag": "li",
+      "text": "our team"
+    },
+    {
+      "tag": "li",
+      "text": "reviews"
+    },
+    {
+      "tag": "li",
+      "text": "buy"
+    },
+    {
+      "tag": "li",
+      "text": "workshops"
+    },
+    {
+      "tag": "li",
+      "text": "More..."
+    },
+    {
+      "tag": "p",
+      "text": "It's A Jungle Out There"
+    },
+    {
+      "tag": "h1",
+      "text": "Ages"
+    },
+    {
+      "tag": "h6",
+      "text": "8-12 years (lead cast)"
+    },
+    {
+      "tag": "h1",
+      "text": "Duration"
+    },
+    {
+      "tag": "h6",
+      "text": "80 minutes (approx.)"
+    },
+    {
+      "tag": "h1",
+      "text": "Featured Roles"
+    },
+    {
+      "tag": "h6",
+      "text": "25 (flexible)"
+    },
+    {
+      "tag": "h1",
+      "text": "Ensemble Size"
+    },
+    {
+      "tag": "h6",
+      "text": "Adjustable (Whole school or small ensemble)"
+    },
+    {
+      "tag": "h1",
+      "text": "Songs"
+    },
+    {
+      "tag": "h6",
+      "text": "13"
+    },
+    {
+      "tag": "h1",
+      "text": "Cost"
+    },
+    {
+      "tag": "h6",
+      "text": "$250 - Digital package includes: script, sheet music, all tracks, backdrop, performing rights licence (up to two performances)"
+    },
+    {
+      "tag": "h4",
+      "text": "synopsis."
+    },
+    {
+      "tag": "p",
+      "text": "In the heart of Chanda, an Indian jungle, all of the animals have an important role to play. All except the frogs. King Raja has deemed the frogs to be insignificant outcasts and they get pushed around and disrespected by the other animals."
+    },
+    {
+      "tag": "p",
+      "text": "When an unlikely friendship forms between a frog and a lion (Jai and Frankie), the other animals are not quite sure what to make of it. Frankie hopes that if he can help Jai be more like the other animals, the frogs might find a way to fit in. Maybe they could learn to sing like the birds, be tough like the lions, wise like the owls or funny like the monkeys."
+    },
+    {
+      "tag": "p",
+      "text": "But alas, Jai fails in his pursuits. And to make matters worse, when King Raja hears of the new friendship, he threatens to exile the frogs and any animal found to be associating with them."
+    },
+    {
+      "tag": "p",
+      "text": "Will the other animals ever learn to appreciate the frogs? Will Jai learn to stand up for himself? Or will the evil King Raja continue to rule Chanda through fear and intimidation? Find out in the powerful and entertaining comedy drama: It’s A Jungle Out There."
+    },
+    {
+      "tag": "p",
+      "text": "​"
+    },
+    {
+      "tag": "p",
+      "text": "Moral: Don’t be afraid to go against what is popular, in order to stand up for what is right. It's A Jungle Out There is an uplifting musical that embraces diversity and has a strong anti-bullying message."
+    },
+    {
+      "tag": "p",
+      "text": "​​"
+    },
+    {
+      "tag": "h4",
+      "text": "script sample."
+    },
+    {
+      "tag": "a",
+      "text": "It’s A Jungle Out There",
+      "href": "https://www.epmusic.com.au/_files/ugd/04d64a_3bee50a1515c40098d25d49944fc4657.pdf?index=true"
+    },
+    {
+      "tag": "h4",
+      "text": "musical numbers.​"
+    },
+    {
+      "tag": "p",
+      "text": "​"
+    },
+    {
+      "tag": "li",
+      "text": "It's A Jungle Out There"
+    },
+    {
+      "tag": "li",
+      "text": "Without Me"
+    },
+    {
+      "tag": "li",
+      "text": "Who Do They Think They Are?"
+    },
+    {
+      "tag": "li",
+      "text": "Who Do They Think They Are? (Reprise)"
+    },
+    {
+      "tag": "li",
+      "text": "The Family"
+    },
+    {
+      "tag": "li",
+      "text": "The Bird's Song"
+    },
+    {
+      "tag": "li",
+      "text": "Believe in Yourself"
+    },
+    {
+      "tag": "li",
+      "text": "Good Time"
+    },
+    {
+      "tag": "li",
+      "text": "Without Me (Reprise)"
+    },
+    {
+      "tag": "li",
+      "text": "For You"
+    },
+    {
+      "tag": "li",
+      "text": "Now or Never"
+    },
+    {
+      "tag": "li",
+      "text": "Believe in Yourself (Reprise)"
+    },
+    {
+      "tag": "li",
+      "text": "It's A Jungle Out There (Finale)"
+    },
+    {
+      "tag": "h4",
+      "text": "cost. AU$250"
+    },
+    {
+      "tag": "p",
+      "text": "Includes everything you need to rehearse and perform the show:"
+    },
+    {
+      "tag": "p",
+      "text": "​"
+    },
+    {
+      "tag": "li",
+      "text": "Script (PDF)"
+    },
+    {
+      "tag": "li",
+      "text": "FREE editable script (Word file)"
+    },
+    {
+      "tag": "li",
+      "text": "Rehearsal tracks - with vocals (MP3)"
+    },
+    {
+      "tag": "li",
+      "text": "Performance tracks - backing tracks and sound effects (MP3)"
+    },
+    {
+      "tag": "li",
+      "text": "Sheet music - includes chords, lyrics and melody line notation"
+    },
+    {
+      "tag": "p",
+      "text": "​"
+    },
+    {
+      "tag": "li",
+      "text": "Digital backdrops (JPEG)"
+    },
+    {
+      "tag": "p",
+      "text": "​"
+    },
+    {
+      "tag": "p",
+      "text": "​​"
+    },
+    {
+      "tag": "p",
+      "text": "​"
+    },
+    {
+      "tag": "p",
+      "text": "Jungle Backdrop (Cartoon)"
+    },
+    {
+      "tag": "p",
+      "text": "​"
+    },
+    {
+      "tag": "p",
+      "text": "​​​​"
+    },
+    {
+      "tag": "p",
+      "text": "​"
+    },
+    {
+      "tag": "p",
+      "text": "​​"
+    },
+    {
+      "tag": "p",
+      "text": "Jungle Backdrop (Realistic)"
+    },
+    {
+      "tag": "p",
+      "text": "​"
+    },
+    {
+      "tag": "li",
+      "text": "Cover artwork that can be used on programs, posters, and other advertising material (PNG)"
+    },
+    {
+      "tag": "li",
+      "text": "Performing Rights Licence - entitles you to TWO performances of the show (if performing the show more than twice, you will require an additional licence at AU$35 per additional performance)"
+    },
+    {
+      "tag": "a",
+      "text": "Performing Rights Licence",
+      "href": "https://www.epmusic.com.au/_files/ugd/04d64a_26b2e6e7db4d4ba39d2fb3b8ba4591a1.pdf"
+    },
+    {
+      "tag": "p",
+      "text": "​"
+    },
+    {
+      "tag": "p",
+      "text": "If you would like to order a physical, ring- bound copy of the script, please let us know! It will be an additional AU$25 plus shipping."
+    },
+    {
+      "tag": "a",
+      "text": "let us know",
+      "href": "https://www.epmusic.com.au/contact-8"
+    },
+    {
+      "tag": "p",
+      "text": "​​"
+    },
+    {
+      "tag": "p",
+      "text": "*EPmusic is royalty free! We do NOT take a percentage of your ticket sales."
+    },
+    {
+      "tag": "a",
+      "text": "Buy musical",
+      "href": "https://www.epmusic.com.au/product-page/it-s-a-jungle-out-there-complete-script-rehearsal-tracks-performance-tracks"
+    },
+    {
+      "tag": "h4",
+      "text": "music samples."
+    },
+    {
+      "tag": "span",
+      "text": "It's A Jungle Out There"
+    },
+    {
+      "tag": "span",
+      "text": "-"
+    },
+    {
+      "tag": "span",
+      "text": "EPmusic"
+    },
+    {
+      "tag": "span",
+      "text": "00:00"
+    },
+    {
+      "tag": "span",
+      "text": "00:56"
+    },
+    {
+      "tag": "span",
+      "text": "Without Me"
+    },
+    {
+      "tag": "span",
+      "text": "-"
+    },
+    {
+      "tag": "span",
+      "text": "EPmusic"
+    },
+    {
+      "tag": "span",
+      "text": "00:00"
+    },
+    {
+      "tag": "span",
+      "text": "The Family"
+    },
+    {
+      "tag": "span",
+      "text": "-"
+    },
+    {
+      "tag": "span",
+      "text": "EPmusic"
+    },
+    {
+      "tag": "span",
+      "text": "00:00"
+    },
+    {
+      "tag": "span",
+      "text": "The Bird's Song"
+    },
+    {
+      "tag": "span",
+      "text": "-"
+    },
+    {
+      "tag": "span",
+      "text": "EPmusic"
+    },
+    {
+      "tag": "span",
+      "text": "00:00"
+    },
+    {
+      "tag": "span",
+      "text": "Good Time"
+    },
+    {
+      "tag": "span",
+      "text": "-"
+    },
+    {
+      "tag": "span",
+      "text": "EPmusic"
+    },
+    {
+      "tag": "span",
+      "text": "00:00"
+    },
+    {
+      "tag": "span",
+      "text": "For You"
+    },
+    {
+      "tag": "span",
+      "text": "-"
+    },
+    {
+      "tag": "span",
+      "text": "EPmusic"
+    },
+    {
+      "tag": "span",
+      "text": "00:00"
+    },
+    {
+      "tag": "span",
+      "text": "Now or Never"
+    },
+    {
+      "tag": "span",
+      "text": "-"
+    },
+    {
+      "tag": "span",
+      "text": "EPmusic"
+    },
+    {
+      "tag": "span",
+      "text": "00:00"
+    },
+    {
+      "tag": "h4",
+      "text": "choreography videos (optional extra)."
+    },
+    {
+      "tag": "p",
+      "text": "If choreography is not your strong suit, or if you'd just like to save some time, add 'It's a Jungle Out There - Choreography Videos' to your musical purchase. Elisa, our talented co-choreographers, will take you through each step for all of the 'It's a Jungle Out There' dance numbers in these instructional videos."
+    },
+    {
+      "tag": "p",
+      "text": "​"
+    },
+    {
+      "tag": "p",
+      "text": "The cost of the videos is AU$100. The videos are free for schools that purchase choreography workshops."
+    },
+    {
+      "tag": "a",
+      "text": "Buy video",
+      "href": "https://www.epmusic.com.au/product-page/it-s-a-jungle-out-there-choreography-video"
+    },
+    {
+      "tag": "h4",
+      "text": "audience/staff reviews."
+    },
+    {
+      "tag": "p",
+      "text": "\"What a great message for the students. So relevant and powerful and it was delivered in such a comical way.\""
+    },
+    {
+      "tag": "p",
+      "text": "\"It was absolutely brilliant. The music was outstanding.\""
+    },
+    {
+      "tag": "p",
+      "text": "​"
+    },
+    {
+      "tag": "p",
+      "text": "\"The best primary school musical I've ever seen!\""
+    },
+    {
+      "tag": "p",
+      "text": "​"
+    },
+    {
+      "tag": "h4",
+      "text": "student reviews."
+    },
+    {
+      "tag": "p",
+      "text": "\"I love dancing, singing and acting which is what gave me inspiration to audition for the amazing, spooky and funny musical ‘It’s A Jungle Out There’.\""
+    },
+    {
+      "tag": "p",
+      "text": "​"
+    },
+    {
+      "tag": "p",
+      "text": "\"I always wanted to be part of a school musical and here I am playing the role of a lion. Dreams can come true.\""
+    },
+    {
+      "tag": "p",
+      "text": "​"
+    },
+    {
+      "tag": "p",
+      "text": "\"I've loved this year for many reasons but most of all, because I have made it into this incredible musical! I've loved the way it has all come together and my favourite songs are probably 'Now or Never' and 'For You'.\""
+    },
+    {
+      "tag": "h4",
+      "text": "It's A Jungle Out There - Trailer"
+    },
+    {
+      "tag": "a",
+      "text": "Back to Musicals",
+      "href": "https://www.epmusic.com.au/musicals"
+    },
+    {
+      "tag": "p",
+      "text": "Copyright © EPmusic"
+    }
+  ],
+  "inputs": [
+    {
+      "tag": "button",
+      "type": "",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "",
+      "label": "",
+      "text": "Skip to Main Content",
+      "visible": true
+    },
+    {
+      "tag": "button",
+      "type": "",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "",
+      "label": "",
+      "text": "Log In",
+      "visible": true
+    },
+    {
+      "tag": "input",
+      "type": "search",
+      "name": "q",
+      "placeholder": "Search...",
+      "ariaLabel": "Search...",
+      "label": "",
+      "text": "",
+      "visible": true
+    },
+    {
+      "tag": "button",
+      "type": "submit",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "Search...",
+      "label": "",
+      "text": "",
+      "visible": false
+    },
+    {
+      "tag": "input",
+      "type": "submit",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "",
+      "label": "",
+      "text": "Search...",
+      "visible": false
+    },
+    {
+      "tag": "button",
+      "type": "button",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "Play",
+      "label": "",
+      "text": "",
+      "visible": true
+    },
+    {
+      "tag": "button",
+      "type": "",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "Mute",
+      "label": "",
+      "text": "",
+      "visible": true
+    },
+    {
+      "tag": "input",
+      "type": "range",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "",
+      "label": "",
+      "text": "",
+      "visible": true
+    },
+    {
+      "tag": "button",
+      "type": "button",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "Play",
+      "label": "",
+      "text": "",
+      "visible": true
+    },
+    {
+      "tag": "button",
+      "type": "",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "Mute",
+      "label": "",
+      "text": "",
+      "visible": true
+    },
+    {
+      "tag": "input",
+      "type": "range",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "",
+      "label": "",
+      "text": "",
+      "visible": true
+    },
+    {
+      "tag": "button",
+      "type": "button",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "Play",
+      "label": "",
+      "text": "",
+      "visible": true
+    },
+    {
+      "tag": "button",
+      "type": "",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "Mute",
+      "label": "",
+      "text": "",
+      "visible": true
+    },
+    {
+      "tag": "input",
+      "type": "range",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "",
+      "label": "",
+      "text": "",
+      "visible": true
+    },
+    {
+      "tag": "button",
+      "type": "button",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "Play",
+      "label": "",
+      "text": "",
+      "visible": true
+    },
+    {
+      "tag": "button",
+      "type": "",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "Mute",
+      "label": "",
+      "text": "",
+      "visible": true
+    },
+    {
+      "tag": "input",
+      "type": "range",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "",
+      "label": "",
+      "text": "",
+      "visible": true
+    },
+    {
+      "tag": "button",
+      "type": "button",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "Play",
+      "label": "",
+      "text": "",
+      "visible": true
+    },
+    {
+      "tag": "button",
+      "type": "",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "Mute",
+      "label": "",
+      "text": "",
+      "visible": true
+    },
+    {
+      "tag": "input",
+      "type": "range",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "",
+      "label": "",
+      "text": "",
+      "visible": true
+    },
+    {
+      "tag": "button",
+      "type": "button",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "Play",
+      "label": "",
+      "text": "",
+      "visible": true
+    },
+    {
+      "tag": "button",
+      "type": "",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "Mute",
+      "label": "",
+      "text": "",
+      "visible": true
+    },
+    {
+      "tag": "input",
+      "type": "range",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "",
+      "label": "",
+      "text": "",
+      "visible": true
+    },
+    {
+      "tag": "button",
+      "type": "button",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "Play",
+      "label": "",
+      "text": "",
+      "visible": true
+    },
+    {
+      "tag": "button",
+      "type": "",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "Mute",
+      "label": "",
+      "text": "",
+      "visible": true
+    },
+    {
+      "tag": "input",
+      "type": "range",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "",
+      "label": "",
+      "text": "",
+      "visible": true
+    }
+  ],
+  "images": [
+    {
+      "src": "https://static.wixstatic.com/media/8d6893330740455c96d218258a458aa4.png",
+      "alt": "Instagram"
+    },
+    {
+      "src": "https://static.wixstatic.com/media/11062b_2381e8a6e7444f4f902e7b649aa3f0ac~mv2.png",
+      "alt": "Facebook"
+    },
+    {
+      "src": "https://static.wixstatic.com/media/11062b_8dcadfa428954b1d919f8499f75aa27a~mv2.png",
+      "alt": "Youtube "
+    },
+    {
+      "src": "https://static.wixstatic.com/media/04d64a_e76c7d7d127b4cf88fc1609db0edb8a9~mv2.jpeg",
+      "alt": "It's A Jungle Out There Cover"
+    },
+    {
+      "src": "https://static.wixstatic.com/media/40d80b8089c8418a961cb75d96d491f7.png",
+      "alt": "It’s A Jungle Out There "
+    },
+    {
+      "src": "https://static.wixstatic.com/media/04d64a_415ddb49fc8e413d9e2017a844a46729~mv2.png",
+      "alt": "Sheet music example for It's A Jungle Out There"
+    },
+    {
+      "src": "https://static.wixstatic.com/media/04d64a_441ee30abb5642c5be3d4774165ee650~mv2.png",
+      "alt": "Jungle Backdrop (Realistic) Image by Frimufilms on Freepik .png"
+    },
+    {
+      "src": "https://static.wixstatic.com/media/04d64a_08b4ccfaa0e84c62be213b88748c8340~mv2.png",
+      "alt": "Jungle Backdrop (Cartoon) Image by Freepik.png"
+    }
+  ],
+  "iframes": [
+    {
+      "src": "https://www.youtube.com/embed/-8m2Jo1R5_4?autoplay=0&mute=0&controls=1&loop=0&origin=https%3A%2F%2Fwww.epmusic.com.au&playsinline=1&enablejsapi=1&widgetid=1&forigin=https%3A%2F%2Fwww.epmusic.com.au%2Fitsajungleoutthere&aoriginsup=1&vf=6",
+      "youtubeId": "-8m2Jo1R5_4"
+    },
+    {
+      "src": "https://www.youtube.com/embed/PDRdRy0yKnQ?wmode=transparent&autoplay=0&mute=0&theme=dark&controls=1&autohide=0&loop=0&showinfo=0&rel=0&enablejsapi=0",
+      "youtubeId": "PDRdRy0yKnQ"
+    }
+  ],
+  "links": [
+    {
+      "text": "",
+      "href": "https://www.epmusic.com.au/"
+    },
+    {
+      "text": "0",
+      "href": "https://www.epmusic.com.au/cart"
+    },
+    {
+      "text": "",
+      "href": "https://www.instagram.com/epmusicmusicals/"
+    },
+    {
+      "text": "",
+      "href": "https://www.facebook.com/profile.php?id=61555543258840"
+    },
+    {
+      "text": "",
+      "href": "https://www.youtube.com/channel/UCwZsu4S_US6ceOp1tmmuMlQ?app=desktop"
+    },
+    {
+      "text": "about",
+      "href": "https://www.epmusic.com.au/"
+    },
+    {
+      "text": "musicals",
+      "href": "https://www.epmusic.com.au/musicals"
+    },
+    {
+      "text": "our team",
+      "href": "https://www.epmusic.com.au/ourteam"
+    },
+    {
+      "text": "reviews",
+      "href": "https://www.epmusic.com.au/reviews"
+    },
+    {
+      "text": "buy",
+      "href": "https://www.epmusic.com.au/shopprimaryschoolmusicals"
+    },
+    {
+      "text": "workshops",
+      "href": "https://www.epmusic.com.au/workshops"
+    },
+    {
+      "text": "",
+      "href": "https://www.epmusic.com.au/contact-8"
+    },
+    {
+      "text": "",
+      "href": "https://www.epmusic.com.au/blog"
+    },
+    {
+      "text": "",
+      "href": "https://www.epmusic.com.au/ourclients"
+    },
+    {
+      "text": "",
+      "href": "https://www.epmusic.com.au/submissions"
+    },
+    {
+      "text": "",
+      "href": "https://www.epmusic.com.au/videos"
+    },
+    {
+      "text": "",
+      "href": "https://www.epmusic.com.au/credits"
+    },
+    {
+      "text": "It’s A Jungle Out There",
+      "href": "https://www.epmusic.com.au/_files/ugd/04d64a_3bee50a1515c40098d25d49944fc4657.pdf?index=true"
+    },
+    {
+      "text": "Performing Rights Licence",
+      "href": "https://www.epmusic.com.au/_files/ugd/04d64a_26b2e6e7db4d4ba39d2fb3b8ba4591a1.pdf"
+    },
+    {
+      "text": "let us know",
+      "href": "https://www.epmusic.com.au/contact-8"
+    },
+    {
+      "text": "Buy musical",
+      "href": "https://www.epmusic.com.au/product-page/it-s-a-jungle-out-there-complete-script-rehearsal-tracks-performance-tracks"
+    },
+    {
+      "text": "Buy video",
+      "href": "https://www.epmusic.com.au/product-page/it-s-a-jungle-out-there-choreography-video"
+    },
+    {
+      "text": "Back to Musicals",
+      "href": "https://www.epmusic.com.au/musicals"
+    }
+  ],
+  "crawledAt": "2026-11-23T20:21:30.862Z"
+}

@@ -1,0 +1,414 @@
+{
+  "url": "https://www.epmusic.com.au/product-page/the-prize-choreography-video",
+  "finalUrl": "https://www.epmusic.com.au/product-page/the-prize-choreography-video",
+  "status": 200,
+  "title": "The Prize - Choreography Videos | EPmusic",
+  "metaDescription": null,
+  "blocks": [
+    {
+      "tag": "button",
+      "text": "Skip to Main Content"
+    },
+    {
+      "tag": "h1",
+      "text": "EPmusic"
+    },
+    {
+      "tag": "a",
+      "text": "0",
+      "href": "https://www.epmusic.com.au/cart"
+    },
+    {
+      "tag": "button",
+      "text": "Log In"
+    },
+    {
+      "tag": "h1",
+      "text": "Primary School Musicals"
+    },
+    {
+      "tag": "li",
+      "text": "about"
+    },
+    {
+      "tag": "li",
+      "text": "musicals"
+    },
+    {
+      "tag": "li",
+      "text": "our team"
+    },
+    {
+      "tag": "li",
+      "text": "reviews"
+    },
+    {
+      "tag": "li",
+      "text": "buy"
+    },
+    {
+      "tag": "li",
+      "text": "workshops"
+    },
+    {
+      "tag": "li",
+      "text": "More..."
+    },
+    {
+      "tag": "a",
+      "text": "Home",
+      "href": "https://www.epmusic.com.au/"
+    },
+    {
+      "tag": "span",
+      "text": "/"
+    },
+    {
+      "tag": "a",
+      "text": "The Prize - Choreography Videos",
+      "href": ""
+    },
+    {
+      "tag": "a",
+      "text": "The Prize",
+      "href": "https://www.epmusic.com.au/the-prize"
+    },
+    {
+      "tag": "p",
+      "text": "If choreography is not your strong suit, or if you'd just like to save some time, add 'The Prize Choreography Video' to your musical purchase. In these videos, our talented choreographer, Annabelle, will take you through the steps for each musical number in 'The Prize'."
+    },
+    {
+      "tag": "p",
+      "text": "1. The Silvercliff"
+    },
+    {
+      "tag": "p",
+      "text": "2. Eyes on the Prize"
+    },
+    {
+      "tag": "p",
+      "text": "3. Stay Grounded"
+    },
+    {
+      "tag": "p",
+      "text": "4. Daisy Chain"
+    },
+    {
+      "tag": "p",
+      "text": "5. Go with the Flow"
+    },
+    {
+      "tag": "p",
+      "text": "6. Get Excited"
+    },
+    {
+      "tag": "p",
+      "text": "7. Love Is"
+    },
+    {
+      "tag": "p",
+      "text": "8. Nearly There"
+    },
+    {
+      "tag": "p",
+      "text": "9. The Journey"
+    },
+    {
+      "tag": "p",
+      "text": "10. Silvercliff (Finale)"
+    },
+    {
+      "tag": "p",
+      "text": "The video is free for schools that purchase choreography or direction workshops. During these workshops, a member of our team will come to your school and teach the steps to your classes, help to polish their performance and give them a boost of confidence and motivation! The number of workshops is entirely up to you and your budget."
+    },
+    {
+      "tag": "h1",
+      "text": "The Prize - Choreography Videos"
+    },
+    {
+      "tag": "span",
+      "text": "$100.00"
+    },
+    {
+      "tag": "span",
+      "text": "Price"
+    },
+    {
+      "tag": "button",
+      "text": "Add to Cart"
+    },
+    {
+      "tag": "button",
+      "text": "Buy now via PayPal"
+    },
+    {
+      "tag": "p",
+      "text": "If you would prefer to pay directly via credit card or bank transfer please email us and request an invoice. Please specify how you would prefer to pay."
+    },
+    {
+      "tag": "a",
+      "text": "email us",
+      "href": "https://www.epmusic.com.au/contact-8"
+    },
+    {
+      "tag": "p",
+      "text": "Please note: due to the non-returnable nature of digital products, there are no refunds."
+    },
+    {
+      "tag": "p",
+      "text": "​"
+    },
+    {
+      "tag": "p",
+      "text": "*If you would like to order a physical, ring-bound copy of the script, please let us know!"
+    },
+    {
+      "tag": "a",
+      "text": "let us know",
+      "href": "https://www.epmusic.com.au/contact-8"
+    },
+    {
+      "tag": "a",
+      "text": "Back to 'buy' page",
+      "href": "https://www.epmusic.com.au/shopprimaryschoolmusicals"
+    },
+    {
+      "tag": "p",
+      "text": "Copyright © EPmusic"
+    }
+  ],
+  "inputs": [
+    {
+      "tag": "button",
+      "type": "",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "",
+      "label": "",
+      "text": "Skip to Main Content",
+      "visible": true
+    },
+    {
+      "tag": "button",
+      "type": "",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "",
+      "label": "",
+      "text": "Log In",
+      "visible": true
+    },
+    {
+      "tag": "input",
+      "type": "search",
+      "name": "q",
+      "placeholder": "Search...",
+      "ariaLabel": "Search...",
+      "label": "",
+      "text": "",
+      "visible": true
+    },
+    {
+      "tag": "button",
+      "type": "submit",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "Search...",
+      "label": "",
+      "text": "",
+      "visible": false
+    },
+    {
+      "tag": "input",
+      "type": "submit",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "",
+      "label": "",
+      "text": "Search...",
+      "visible": false
+    },
+    {
+      "tag": "button",
+      "type": "button",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "",
+      "label": "",
+      "text": "",
+      "visible": true
+    },
+    {
+      "tag": "button",
+      "type": "button",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "",
+      "label": "",
+      "text": "",
+      "visible": true
+    },
+    {
+      "tag": "button",
+      "type": "button",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "",
+      "label": "",
+      "text": "",
+      "visible": true
+    },
+    {
+      "tag": "button",
+      "type": "button",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "",
+      "label": "",
+      "text": "Add to Cart",
+      "visible": true
+    },
+    {
+      "tag": "button",
+      "type": "button",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "",
+      "label": "",
+      "text": "Buy now via PayPal",
+      "visible": true
+    },
+    {
+      "tag": "button",
+      "type": "button",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "",
+      "label": "",
+      "text": "",
+      "visible": false
+    }
+  ],
+  "images": [
+    {
+      "src": "https://static.wixstatic.com/media/8d6893330740455c96d218258a458aa4.png",
+      "alt": "Instagram"
+    },
+    {
+      "src": "https://static.wixstatic.com/media/11062b_2381e8a6e7444f4f902e7b649aa3f0ac~mv2.png",
+      "alt": "Facebook"
+    },
+    {
+      "src": "https://static.wixstatic.com/media/11062b_8dcadfa428954b1d919f8499f75aa27a~mv2.png",
+      "alt": "Youtube "
+    },
+    {
+      "src": "https://static.wixstatic.com/media/04d64a_66d494e7a79b4ef094559168d88275bc~mv2.png",
+      "alt": "The Prize - Choreography Videos"
+    },
+    {
+      "src": "https://static.wixstatic.com/media/04d64a_d5821e3a8a5b4671b3a24292a7c922d2~mv2.png",
+      "alt": "Annabelle in The Prize Choreography video"
+    },
+    {
+      "src": "https://static.wixstatic.com/media/04d64a_66d494e7a79b4ef094559168d88275bc~mv2.png",
+      "alt": "Thumbnail: The Prize - Choreography Videos"
+    },
+    {
+      "src": "https://static.wixstatic.com/media/04d64a_d5821e3a8a5b4671b3a24292a7c922d2~mv2.png",
+      "alt": "Thumbnail: Annabelle in The Prize Choreography video"
+    }
+  ],
+  "iframes": [],
+  "links": [
+    {
+      "text": "",
+      "href": "https://www.epmusic.com.au/"
+    },
+    {
+      "text": "0",
+      "href": "https://www.epmusic.com.au/cart"
+    },
+    {
+      "text": "",
+      "href": "https://www.instagram.com/epmusicmusicals/"
+    },
+    {
+      "text": "",
+      "href": "https://www.facebook.com/profile.php?id=61555543258840"
+    },
+    {
+      "text": "",
+      "href": "https://www.youtube.com/channel/UCwZsu4S_US6ceOp1tmmuMlQ?app=desktop"
+    },
+    {
+      "text": "about",
+      "href": "https://www.epmusic.com.au/"
+    },
+    {
+      "text": "musicals",
+      "href": "https://www.epmusic.com.au/musicals"
+    },
+    {
+      "text": "our team",
+      "href": "https://www.epmusic.com.au/ourteam"
+    },
+    {
+      "text": "reviews",
+      "href": "https://www.epmusic.com.au/reviews"
+    },
+    {
+      "text": "buy",
+      "href": "https://www.epmusic.com.au/shopprimaryschoolmusicals"
+    },
+    {
+      "text": "workshops",
+      "href": "https://www.epmusic.com.au/workshops"
+    },
+    {
+      "text": "",
+      "href": "https://www.epmusic.com.au/contact-8"
+    },
+    {
+      "text": "",
+      "href": "https://www.epmusic.com.au/blog"
+    },
+    {
+      "text": "",
+      "href": "https://www.epmusic.com.au/ourclients"
+    },
+    {
+      "text": "",
+      "href": "https://www.epmusic.com.au/submissions"
+    },
+    {
+      "text": "",
+      "href": "https://www.epmusic.com.au/videos"
+    },
+    {
+      "text": "",
+      "href": "https://www.epmusic.com.au/credits"
+    },
+    {
+      "text": "Home",
+      "href": "https://www.epmusic.com.au/"
+    },
+    {
+      "text": "The Prize",
+      "href": "https://www.epmusic.com.au/the-prize"
+    },
+    {
+      "text": "email us",
+      "href": "https://www.epmusic.com.au/contact-8"
+    },
+    {
+      "text": "let us know",
+      "href": "https://www.epmusic.com.au/contact-8"
+    },
+    {
+      "text": "Back to 'buy' page",
+      "href": "https://www.epmusic.com.au/shopprimaryschoolmusicals"
+    }
+  ],
+  "crawledAt": "2026-11-23T20:19:49.857Z"
+}

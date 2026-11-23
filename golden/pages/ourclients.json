@@ -1,0 +1,518 @@
+{
+  "url": "https://www.epmusic.com.au/ourclients",
+  "finalUrl": "https://www.epmusic.com.au/ourclients",
+  "status": 200,
+  "title": "Our clients | EPmusic Primary School Musicals",
+  "metaDescription": "Our primary school musicals have been performed by primary schools and theatre groups all around Australia, in New Zealand and India! Here are just some of the groups and schools putting on wonderful productions of EPmusic musicals.",
+  "blocks": [
+    {
+      "tag": "button",
+      "text": "Skip to Main Content"
+    },
+    {
+      "tag": "h1",
+      "text": "EPmusic"
+    },
+    {
+      "tag": "a",
+      "text": "0",
+      "href": "https://www.epmusic.com.au/cart"
+    },
+    {
+      "tag": "button",
+      "text": "Log In"
+    },
+    {
+      "tag": "h1",
+      "text": "Primary School Musicals"
+    },
+    {
+      "tag": "li",
+      "text": "about"
+    },
+    {
+      "tag": "li",
+      "text": "musicals"
+    },
+    {
+      "tag": "li",
+      "text": "our team"
+    },
+    {
+      "tag": "li",
+      "text": "reviews"
+    },
+    {
+      "tag": "li",
+      "text": "buy"
+    },
+    {
+      "tag": "li",
+      "text": "workshops"
+    },
+    {
+      "tag": "li",
+      "text": "More..."
+    },
+    {
+      "tag": "h2",
+      "text": "our clients."
+    },
+    {
+      "tag": "p",
+      "text": "Our musicals have been performed by primary schools and theatre groups all around Australia, in New Zealand and India! Below is a list of just a few of the groups and schools putting on wonderful productions of EPmusic musicals..."
+    },
+    {
+      "tag": "p",
+      "text": "​"
+    },
+    {
+      "tag": "p",
+      "text": "Students from Canberra Girls Grammar School rehearsing for 'When I Grow Up'"
+    },
+    {
+      "tag": "a",
+      "text": "When I Grow Up",
+      "href": "https://www.epmusic.com.au/whenigrowup"
+    },
+    {
+      "tag": "h1",
+      "text": "Just some of our fabulous clients..."
+    },
+    {
+      "tag": "li",
+      "text": "​Wembley Primary School, Yarraville, Melbourne, VIC, Australia"
+    },
+    {
+      "tag": "li",
+      "text": "St Bridget's Primary School, Greythorn, Melbourne, VIC, Australia"
+    },
+    {
+      "tag": "li",
+      "text": "Linden Park Primary School, Adelaide, SA, Australia"
+    },
+    {
+      "tag": "li",
+      "text": "Oakey State School, Oakey, QLD, Australia"
+    },
+    {
+      "tag": "li",
+      "text": "St Aidan's Catholic Primary School, Maroubra, Sydney, NSW, Australia"
+    },
+    {
+      "tag": "li",
+      "text": "St Mel's Primary School, Mooroopna, Shepparton, VIC, Australia"
+    },
+    {
+      "tag": "li",
+      "text": "Reidy Park Primary School, Mount Gambier, SA, Australia"
+    },
+    {
+      "tag": "li",
+      "text": "Walkerville Primary School, Adelaide, SA, Australia"
+    },
+    {
+      "tag": "li",
+      "text": "Watervale Primary School, Watervale, SA, Australia"
+    },
+    {
+      "tag": "li",
+      "text": "Ascot Vale West Primary School, Melbourne, VIC, Australia"
+    },
+    {
+      "tag": "li",
+      "text": "Government Higher Primary School, Govindarajanagar, Bangalore, India"
+    },
+    {
+      "tag": "li",
+      "text": "Banyan Fields Primary School, Carrum Downs, VIC, Australia"
+    },
+    {
+      "tag": "li",
+      "text": "St Joseph's Primary School, Bombala, NSW, Australia"
+    },
+    {
+      "tag": "li",
+      "text": "Williams Primary School, Williams, WA, Australia"
+    },
+    {
+      "tag": "li",
+      "text": "Spreyton Primary School, Spreyton, TAS, Australia"
+    },
+    {
+      "tag": "li",
+      "text": "Beaconsfield Upper Primary School, Beaconsfield Upper, VIC, Australia"
+    },
+    {
+      "tag": "li",
+      "text": "Weetangera Primary School, Weetangera, ACT, Australia"
+    },
+    {
+      "tag": "li",
+      "text": "Emerson School, Dandenong, VIC, Australia"
+    },
+    {
+      "tag": "li",
+      "text": "Nowra East Public School, Nowra, NSW, Australia"
+    },
+    {
+      "tag": "li",
+      "text": "St Mary's School, Newborough, VIC, Australia"
+    },
+    {
+      "tag": "li",
+      "text": "St Luke's Primary School, Wantirna, Melbourne, VIC, Australia"
+    },
+    {
+      "tag": "li",
+      "text": "Bellingen Primary School, Bellingen, NSW, Australia"
+    },
+    {
+      "tag": "li",
+      "text": "St Mark's Primary School, Drummoyne, NSW, Australia"
+    },
+    {
+      "tag": "li",
+      "text": "St Joseph's Catholic Primary School, North Mackay, QLD, Australia"
+    },
+    {
+      "tag": "li",
+      "text": "Apollo Parkways Primary School, Greensborough, VIC, Australia"
+    },
+    {
+      "tag": "li",
+      "text": "St John's Lutheran Primary School, Bundaberg, QLD, Australia"
+    },
+    {
+      "tag": "li",
+      "text": "Eltham North Primary School, Eltham North, VIC, Australia"
+    },
+    {
+      "tag": "li",
+      "text": "Nhill Lutheran Primary School, Nhill, VIC, Australia"
+    },
+    {
+      "tag": "li",
+      "text": "St Mary's Primary School, Newborough, VIC, Australia"
+    },
+    {
+      "tag": "li",
+      "text": "Depot Hill Primary School, Depot Hill, QLD, Australia"
+    },
+    {
+      "tag": "li",
+      "text": "Forestville Public School, Forestville, NSW, Australia"
+    },
+    {
+      "tag": "li",
+      "text": "Canberra Girls Grammar School, Canberra, ACT, Australia"
+    },
+    {
+      "tag": "li",
+      "text": "Horsham Primary School, Horsham, VIC, Australia"
+    },
+    {
+      "tag": "li",
+      "text": "The Southern Highlands Youth Arts Council, Bowral, NSW, Australia"
+    },
+    {
+      "tag": "li",
+      "text": "St John's Lutheran School, Bundaberg, QLD, Australia"
+    },
+    {
+      "tag": "li",
+      "text": "Sawyers Valley Primary School, Sawyers Valley, WA, Australia"
+    },
+    {
+      "tag": "li",
+      "text": "Port Melbourne Primary School, Port Melbourne, VIC, Australia"
+    },
+    {
+      "tag": "li",
+      "text": "Morwell Park Primary School, Morwell, VIC, Australia"
+    },
+    {
+      "tag": "li",
+      "text": "Te Ara Koropiko West Spreydon School, Christchurch, New Zealand"
+    },
+    {
+      "tag": "li",
+      "text": "Our Lady of Fatima School, Rosebud, VIC, Australia"
+    },
+    {
+      "tag": "li",
+      "text": "St John Vianney, Greenacre, NSW, Australia"
+    },
+    {
+      "tag": "li",
+      "text": "Altona West Primary School, Altona, VIC, Australia"
+    },
+    {
+      "tag": "li",
+      "text": "Hannam Vale Public School, Hannam Vale, NSW, Australia"
+    },
+    {
+      "tag": "li",
+      "text": "St Paul Apostle North Primary School, Endeavour Hills, VIC, Australia"
+    },
+    {
+      "tag": "li",
+      "text": "St Simon The Apostle School, Rowville, VIC, Australia"
+    },
+    {
+      "tag": "li",
+      "text": "Liverpool West Public School, Liverpool, NSW, Australia"
+    },
+    {
+      "tag": "li",
+      "text": "St Peter's Primary School, Coleambally, NSW, Australia"
+    },
+    {
+      "tag": "li",
+      "text": "Christ the King Primary School, Newcombe, NSW, Australia"
+    },
+    {
+      "tag": "li",
+      "text": "Boambee Public School, Boambee, NSW, Australia"
+    },
+    {
+      "tag": "li",
+      "text": "Kingswood College, Boxhill South, VIC, Australia"
+    },
+    {
+      "tag": "li",
+      "text": "Loreto Mandeville Hall, Toorak, VIC, Australia"
+    },
+    {
+      "tag": "li",
+      "text": "Orange Anglican Grammar School, Orange, NSW, Australia"
+    },
+    {
+      "tag": "li",
+      "text": "Lower Plenty Primary School, Lower Plenty, VIC, Australia"
+    },
+    {
+      "tag": "li",
+      "text": "Cheltenham Primary School, Cheltenham, VIC, Australia"
+    },
+    {
+      "tag": "li",
+      "text": "Templestowe Heights, Templestowe, VIC, Australia"
+    },
+    {
+      "tag": "li",
+      "text": "St Michael's Primary School, Coolamon, NSW, Australia"
+    },
+    {
+      "tag": "li",
+      "text": "St Paul's Catholic Primary School, Casuarina, NT, Australia"
+    },
+    {
+      "tag": "li",
+      "text": "Sacred Heart Catholic Primary School, Woodroffe, NT, Australia"
+    },
+    {
+      "tag": "li",
+      "text": "St Patrick's Primary School, Koroit, VIC, Australia"
+    },
+    {
+      "tag": "li",
+      "text": "Rupanyup Primary School, Rupanyup, VIC, Australia"
+    },
+    {
+      "tag": "li",
+      "text": "St Kilda Primary School, St Kilda, VIC, Australia"
+    },
+    {
+      "tag": "li",
+      "text": "St Jude's Primary School, Langwarrin, VIC, Australia"
+    },
+    {
+      "tag": "li",
+      "text": "Albert Park Primary School, Albert Park, VIC, Australia"
+    },
+    {
+      "tag": "li",
+      "text": "Billanook Primary School, Montrose, VIC, Australia​"
+    },
+    {
+      "tag": "a",
+      "text": "Home",
+      "href": "https://www.epmusic.com.au/"
+    },
+    {
+      "tag": "p",
+      "text": "Copyright © EPmusic"
+    }
+  ],
+  "inputs": [
+    {
+      "tag": "button",
+      "type": "",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "",
+      "label": "",
+      "text": "Skip to Main Content",
+      "visible": true
+    },
+    {
+      "tag": "button",
+      "type": "",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "",
+      "label": "",
+      "text": "Log In",
+      "visible": true
+    },
+    {
+      "tag": "input",
+      "type": "search",
+      "name": "q",
+      "placeholder": "Search...",
+      "ariaLabel": "Search...",
+      "label": "",
+      "text": "",
+      "visible": true
+    },
+    {
+      "tag": "button",
+      "type": "submit",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "Search...",
+      "label": "",
+      "text": "",
+      "visible": false
+    },
+    {
+      "tag": "input",
+      "type": "submit",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "",
+      "label": "",
+      "text": "Search...",
+      "visible": false
+    }
+  ],
+  "images": [
+    {
+      "src": "https://static.wixstatic.com/media/04d64a_af0c8948104740c7bbd5f367320f0890~mv2_d_4685_2418_s_4_2.jpg",
+      "alt": ""
+    },
+    {
+      "src": "https://static.wixstatic.com/media/8d6893330740455c96d218258a458aa4.png",
+      "alt": "Instagram"
+    },
+    {
+      "src": "https://static.wixstatic.com/media/11062b_2381e8a6e7444f4f902e7b649aa3f0ac~mv2.png",
+      "alt": "Facebook"
+    },
+    {
+      "src": "https://static.wixstatic.com/media/11062b_8dcadfa428954b1d919f8499f75aa27a~mv2.png",
+      "alt": "Youtube "
+    },
+    {
+      "src": "https://static.wixstatic.com/media/11062b_603340b7bcb14e7785c7b65b233cd9f9~mv2.png",
+      "alt": "Instagram"
+    },
+    {
+      "src": "https://static.wixstatic.com/media/11062b_f4e3e7f537ff4762a1914aa14e3e36b9~mv2.png",
+      "alt": "Facebook"
+    },
+    {
+      "src": "https://static.wixstatic.com/media/04d64a_29a36cc6030c46f381ff315cb4873702~mv2.jpg",
+      "alt": "IMG_5105.jpg"
+    }
+  ],
+  "iframes": [],
+  "links": [
+    {
+      "text": "",
+      "href": "https://www.epmusic.com.au/"
+    },
+    {
+      "text": "0",
+      "href": "https://www.epmusic.com.au/cart"
+    },
+    {
+      "text": "",
+      "href": "https://www.instagram.com/epmusicmusicals/"
+    },
+    {
+      "text": "",
+      "href": "https://www.facebook.com/profile.php?id=61555543258840"
+    },
+    {
+      "text": "",
+      "href": "https://www.youtube.com/channel/UCwZsu4S_US6ceOp1tmmuMlQ?app=desktop"
+    },
+    {
+      "text": "about",
+      "href": "https://www.epmusic.com.au/"
+    },
+    {
+      "text": "musicals",
+      "href": "https://www.epmusic.com.au/musicals"
+    },
+    {
+      "text": "our team",
+      "href": "https://www.epmusic.com.au/ourteam"
+    },
+    {
+      "text": "reviews",
+      "href": "https://www.epmusic.com.au/reviews"
+    },
+    {
+      "text": "buy",
+      "href": "https://www.epmusic.com.au/shopprimaryschoolmusicals"
+    },
+    {
+      "text": "workshops",
+      "href": "https://www.epmusic.com.au/workshops"
+    },
+    {
+      "text": "",
+      "href": "https://www.epmusic.com.au/contact-8"
+    },
+    {
+      "text": "",
+      "href": "https://www.epmusic.com.au/blog"
+    },
+    {
+      "text": "",
+      "href": "https://www.epmusic.com.au/ourclients"
+    },
+    {
+      "text": "",
+      "href": "https://www.epmusic.com.au/submissions"
+    },
+    {
+      "text": "",
+      "href": "https://www.epmusic.com.au/videos"
+    },
+    {
+      "text": "",
+      "href": "https://www.epmusic.com.au/credits"
+    },
+    {
+      "text": "",
+      "href": "https://www.instagram.com/epmusicmusicals/"
+    },
+    {
+      "text": "",
+      "href": "https://www.facebook.com/wix"
+    },
+    {
+      "text": "When I Grow Up",
+      "href": "https://www.epmusic.com.au/whenigrowup"
+    },
+    {
+      "text": "Home",
+      "href": "https://www.epmusic.com.au/"
+    }
+  ],
+  "crawledAt": "2026-11-23T20:22:07.917Z"
+}
