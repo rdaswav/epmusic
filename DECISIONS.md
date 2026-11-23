@@ -28,6 +28,11 @@ Judgement calls made during the build (one line each), plus copy flags for the c
 - [A-05] Trailer and preview video IDs confirmed against YouTube's own titles: Jungle trailer PDRdRy0yKnQ, When I Grow Up trailer LfQOkOwtEy8, The Prize xDxx-8CAUl0, The Talent Show 7h53RuExlhI; choreography previews -8m2Jo1R5_4 (Jungle) and FjncbCnqhW0 (When I Grow Up), stored in a new optional field `choreography.youtubeId`. Videos page: PrJhxq82N2g = "IT scene" clip, IrDC8x8iDCQ = "Now or Never".
 - [A-05] Added The Prize review's school line and the ring-bound script note under every product's buy button (both on the live pages; the agent had missed them).
 - [A-05] Kept "Coming Soon!" wording on The Talent Show page as-is (verbatim rule) and listed it with the other audit issues in Site settings > Wording to review, which the editor shows and the site does not.
+- [A-04] tokens.css declares colour and font tokens with empty values (`--color-bg:;`) and the theme file, imported after it, sets them; a missing theme value therefore fails the contrast/coverage test rather than silently falling back.
+- [A-04] Wireframe greys: border #8c8c8c (3.3:1 on white), link is #1a1a1a (same as text, distinguished by underline); only success (#1a7f37) and error (#c62828) carry hue.
+- [A-04] Skip link text "Skip to content" is a UI string hard-coded in Base.astro (not site copy); revisit if the client wants it editable.
+- [A-04] Layout primitives take optional custom properties (`--stack-gap`, `--cluster-gap`, `--grid-gap`) for per-use spacing; `.grid-auto` uses `minmax(min(18rem,100%),1fr)` so it collapses to one column at 360px. The utility for tabular numbers is `.tabular`.
+- [A-04] `p` has `max-width: var(--measure)` globally; body uses `overflow-x: clip` as a guard against horizontal scroll.
 - [process] Sub-agent worktrees are created from `main`, which lacks the build until the branch is merged. Every brief now starts by fast-forwarding the worktree to the working branch.
 - [process] Verification uses the deterministic check scripts (build, test, check:copy, check:links, e2e), run by the orchestrator directly; `qa-verifier` is dispatched for the QA tasks that need judgement (A-08, A-16, C-10, S-03).
 

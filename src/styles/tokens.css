@@ -1,0 +1,66 @@
+/* Semantic design tokens, named by role. Structure and non-colour defaults live
+   here; the active theme (src/themes/*.css, chosen in theme.css) supplies every
+   colour and font value. */
+:root {
+  /* colour: values come from the theme */
+  --color-bg:;
+  --color-surface:;
+  --color-surface-alt:;
+  --color-text:;
+  --color-text-muted:;
+  --color-border:;
+  --color-accent:;
+  --color-accent-contrast:;
+  --color-link:;
+  --color-focus:;
+  --color-success:;
+  --color-error:;
+
+  /* type: font stacks come from the theme */
+  --font-body:;
+  --font-heading:;
+  --font-mono:;
+  --step--1: clamp(0.8rem, 0.77rem + 0.15vw, 0.9rem);
+  --step-0: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+  --step-1: clamp(1.2rem, 1.12rem + 0.4vw, 1.4rem);
+  --step-2: clamp(1.44rem, 1.3rem + 0.7vw, 1.75rem);
+  --step-3: clamp(1.73rem, 1.5rem + 1.15vw, 2.2rem);
+  --step-4: clamp(2.07rem, 1.7rem + 1.85vw, 2.75rem);
+  --step-5: clamp(2.49rem, 1.9rem + 2.95vw, 3.5rem);
+  --leading-body: 1.6;
+  --leading-heading: 1.2;
+  --measure: 65ch;
+
+  /* space (0.25rem base) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+  --space-9: 6rem;
+  --space-10: 8rem;
+
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 1rem;
+  --radius-pill: 999px;
+  --shadow-card: 0 1px 3px rgb(0 0 0 / 0.12);
+
+  --container: 72rem;
+  --gutter: max(16px, env(safe-area-inset-left, 0px));
+  --tap-target: 44px;
+
+  /* motion */
+  --duration-fast: 120ms;
+  --duration-base: 240ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+  }
+}

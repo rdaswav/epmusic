@@ -1,0 +1,21 @@
+/* Neutral wireframe theme: system fonts, greys only. Track S replaces this. */
+:root {
+  color-scheme: light;
+
+  --color-bg: #ffffff;
+  --color-surface: #f7f7f7;
+  --color-surface-alt: #eeeeee;
+  --color-text: #1a1a1a;
+  --color-text-muted: #595959;
+  --color-border: #8c8c8c;
+  --color-accent: #333333;
+  --color-accent-contrast: #ffffff;
+  --color-link: #1a1a1a;
+  --color-focus: #333333;
+  --color-success: #1a7f37;
+  --color-error: #c62828;
+
+  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-heading: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
