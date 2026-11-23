@@ -18,6 +18,8 @@ Judgement calls made during the build (one line each), plus copy flags for the c
 - [A-03] Golden copy frozen from the rendered live site: 33 URLs, 1,847 text blocks. A private member-profile URL in the sitemap (/members-area/...) was excluded.
 - [A-03] Corrected my A-02 transcription of the royalty note to the live text ("*EPmusic is royalty free!...", no space after the asterisk). The audit extraction had inserted the space.
 - [A-03] Allowlisted "Success! Message received.": the live home-page form's success message, present in the page source but hidden until a form is sent, so the rendered crawl cannot see it.
+- [A-05] Products are created with the musicals in A-05 (not A-06) because musicals reference their products and C-01 needs them.
+- [A-05/A-07] Asset path convention, so content can point at files before they are downloaded: images `/uploads/<Wix media file name>` (e.g. `/uploads/04d64a_e76c7d7d127b4cf88fc1609db0edb8a9~mv2.jpeg`), PDFs `/uploads/files/<file name from the /_files/ugd/ URL>`.
 - [process] Sub-agent worktrees are created from `main`, which lacks the build until the branch is merged. Every brief now starts by fast-forwarding the worktree to the working branch.
 - [process] Verification uses the deterministic check scripts (build, test, check:copy, check:links, e2e), run by the orchestrator directly; `qa-verifier` is dispatched for the QA tasks that need judgement (A-08, A-16, C-10, S-03).
 
