@@ -14,6 +14,7 @@ jobs:
       - run: pnpm build
       - run: pnpm test
       - run: pnpm check:copy
+      - run: pnpm check:coverage
       - run: pnpm check:links
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm test:e2e

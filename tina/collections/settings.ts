@@ -15,7 +15,9 @@ export const settings: Collection = {
       fields: [
         text('phone', 'Phone (as shown)'),
         text('phoneHref', 'Phone (for tap-to-call, e.g. tel:+61414697761)'),
+        text('phoneLabel', 'Label before the phone number'),
         text('email', 'Email'),
+        text('emailLabel', 'Label before the email address'),
         text('instagram', 'Instagram link'),
         text('facebook', 'Facebook link'),
         text('youtube', 'YouTube link'),

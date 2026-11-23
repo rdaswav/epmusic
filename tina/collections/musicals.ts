@@ -13,6 +13,9 @@ export const musicals: Collection = {
     { type: 'number', name: 'order', label: 'Order on lists' },
     longText('tagline', 'One-line hook on cards'),
     ...image('poster', 'Poster'),
+    text('cardAges', 'Age line on the musicals list (e.g. "Ages 8-12 (lead cast)")'),
+    text('buyLabel', 'Button label for the musical package (e.g. "Buy musical")'),
+    text('synopsisHeading', 'Heading above the synopsis'),
     {
       type: 'object', name: 'facts', label: 'Facts',
       fields: [
@@ -30,6 +33,7 @@ export const musicals: Collection = {
       ],
     },
     { type: 'reference', name: 'package', label: 'Package product (sets the price)', collections: ['products'] },
+    text('scriptSamplesHeading', 'Heading above the script samples'),
     {
       type: 'object', name: 'scriptSamples', label: 'Script samples', list: true,
       ui: { itemProps: (item) => ({ label: item?.label }) },
@@ -37,6 +41,7 @@ export const musicals: Collection = {
     },
     text('songsHeading', 'Heading above the song list'),
     textList('songList', 'Musical numbers'),
+    text('musicSamplesHeading', 'Heading above the song samples'),
     {
       type: 'object', name: 'musicSamples', label: 'Song samples', list: true,
       ui: { itemProps: (item) => ({ label: item?.title }) },
@@ -62,6 +67,7 @@ export const musicals: Collection = {
         longText('priceNote', 'Price and workshop note'),
         text('youtubeId', 'Preview video (YouTube ID)'),
         { type: 'reference', name: 'product', label: 'Product', collections: ['products'] },
+        text('buyLabel', 'Button label for the video product (e.g. "Buy video")'),
       ],
     },
     {
@@ -70,6 +76,7 @@ export const musicals: Collection = {
       fields: [longText('quote', 'Quote'), text('attribution', 'Who said it')],
     },
     text('reviewsHeading', 'Heading above the reviews'),
+    text('studentReviewsHeading', 'Heading above the student reviews'),
     {
       type: 'object', name: 'studentReviews', label: 'Student reviews', list: true,
       ui: { itemProps: (item) => ({ label: item?.quote?.slice(0, 60) }) },

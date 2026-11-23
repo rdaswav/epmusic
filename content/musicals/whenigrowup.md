@@ -4,6 +4,9 @@ order: 2
 tagline: "When I Grow Up is the story of a young girl searching to find her place in the world."
 poster: "/uploads/04d64a_11ca7989036b42c691f09655314931bd~mv2.png"
 posterAlt: "When I Grow Up poster artwork"
+cardAges: "Ages 8-12 (lead cast)"
+buyLabel: "Buy musical"
+synopsisHeading: "synopsis."
 facts:
   ages: "8-12 years (lead cast)"
   duration: "60 mins (approx.)"
@@ -16,6 +19,7 @@ compare:
   minutes: 60
   season: "any"
 package: "content/products/when-i-grow-up-complete-musical-pack.md"
+scriptSamplesHeading: "script samples."
 scriptSamples:
   - label: "Cover to Scene1"
     file: "/uploads/files/04d64a_0abc7e15a07048589b02a8ea6869bfc6.pdf"
@@ -34,6 +38,30 @@ songList:
   - "Plumbing Week to Week"
   - "The Deep Blue Sea"
   - "The Whole World at Your Fingertips (Finale)"
+musicSamplesHeading: "song samples."
+musicSamples:
+  - title: "The Whole World at My Fingetips"
+    file: ""
+  - title: "If I'm Just Me"
+    file: ""
+  - title: "Bend the Truth"
+    file: ""
+  - title: "Keep Them In Line"
+    file: ""
+  - title: "Don't Drop the Scalpel"
+    file: ""
+  - title: "I Know What's Best"
+    file: ""
+  - title: "Turn it Off and On"
+    file: ""
+  - title: "We're The Police"
+    file: ""
+  - title: "Plumbing Week to Week"
+    file: ""
+  - title: "The Deep Blue Sea"
+    file: ""
+  - title: "The Whole Word at Your Fingertips"
+    file: ""
 included:
   heading: "cost. AU$250"
   intro: "Includes everything you need to rehearse and perform the show:"
@@ -53,6 +81,7 @@ choreography:
   body: "If choreography is not your strong suit, or you'd just like to save some time, add 'When I Grow Up - Choreography Videos' to your musical purchase. Elisa will take you through each step for nine of the 'When I Grow Up' numbers in these instructional videos. Choreography by Laura Evans."
   priceNote: "The cost of the videos is AU$100. The videos are free for schools that purchase choreography workshops."
   product: "content/products/when-i-grow-up-choreography-video.md"
+  buyLabel: "Buy video"
   youtubeId: FjncbCnqhW0
 reviewsHeading: "audience/staff reviews."
 reviews:
@@ -64,6 +93,7 @@ reviews:
     attribution: "Parent, St Luke's Primary School Wantirna, Melbourne"
   - quote: "“I couldn't stop smiling and even had a tear in my eye!”"
     attribution: "Grandmother, St Luke's Primary School Wantirna, Melbourne"
+studentReviewsHeading: "student reviews."
 studentReviews:
   - quote: "\"The musical has been a delight. I have learnt to project my voice and read my lines clearly.\""
   - quote: "\"I have enjoyed my role as the main character ‘Ashley’ in the musical because it is fun to see everyone putting in their all. When I grow up I want to become a famous singer and see my name in lights!\""

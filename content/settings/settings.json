@@ -3,8 +3,10 @@
   "tagline": "Primary School Musicals",
   "contact": {
     "phone": "+61 414 697 761",
+    "phoneLabel": "Call us on",
     "phoneHref": "tel:+61414697761",
     "email": "epmusicmail@gmail.com",
+    "emailLabel": "Email us at",
     "instagram": "https://www.instagram.com/epmusicmusicals/",
     "facebook": "https://www.facebook.com/profile.php?id=61555543258840",
     "youtube": "https://www.youtube.com/channel/UCwZsu4S_US6ceOp1tmmuMlQ?app=desktop"
