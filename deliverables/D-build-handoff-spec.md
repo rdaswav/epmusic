@@ -1,5 +1,7 @@
 # Deliverable D — Build Handoff Spec
 
+> ⚠️ **Platform sections superseded (23 Nov 2026).** The client is leaving Wix. §1 (tech stack), the Wix-specific notes in §3–4, and the "no CMS migration / no new payment provider" items in §6 are on hold pending the platform decision in [`E-platform-options.md`](E-platform-options.md). The content-to-component mapping (§3) and the interaction specs (§4) still apply. **Do not start a build from this document until it is revised.**
+
 **Audience:** the coding agent that will build the chosen direction from Deliverable C.
 **Inputs you must read first:** `phase1/content-inventory.md` (the only source of copy — use it verbatim), `deliverables/A-design-system-spec.md` (tokens + components), the chosen mockup in `mockups/`.
 **Golden rule:** you are re-skinning and restructuring, **not rewriting**. Every heading, paragraph, testimonial, price and label comes character-for-character from Phase 1. If copy seems wrong (see Phase 1 §8 flags), leave it and log it — the client decides.
