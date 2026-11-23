@@ -46,6 +46,8 @@ export function normalise(input) {
 /** True when a JSON key (or the last segment of a dotted path) must not be checked. */
 export function isExcludedKey(key, parentKey = '') {
   if (typeof key !== 'string') return false;
+  // Keys starting with "_" are Tina's own bookkeeping (e.g. _template, _sys), never visitor copy.
+  if (key.startsWith('_')) return true;
   if (key.endsWith('Alt') || EXCLUDED_KEYS.has(key)) return true;
   // SEO titles follow the new SEO pattern, so they are not checked.
   if (key === 'title' && parentKey === 'seo') return true;

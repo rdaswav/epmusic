@@ -93,6 +93,12 @@ describe('excluded keys', () => {
     expect(isExcludedKey('title', 'musical')).toBe(false);
   });
 
+  it('ignores Tina bookkeeping keys that start with an underscore', () => {
+    expect(isExcludedKey('_template')).toBe(true);
+    expect(isExcludedKey('_sys')).toBe(true);
+    expect(isExcludedKey('caption')).toBe(false);
+  });
+
   it('does not collect strings under an excluded key', () => {
     const items = collectStrings({
       heading: 'Visible copy',

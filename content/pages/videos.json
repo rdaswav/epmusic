@@ -1,0 +1,38 @@
+{
+  "_template": "videos",
+  "seo": {
+    "title": "Primary School Musicals EPmusic Videos",
+    "description": "EPmusic Primary School Musicals create high-quality and memborable productions. See for yourself in these videos!"
+  },
+  "heading": "videos.",
+  "videos": [
+    {
+      "title": "When I Grow Up - Trailer",
+      "youtubeId": "LfQOkOwtEy8"
+    },
+    {
+      "title": "It's A Jungle Out There - Trailer",
+      "youtubeId": "PDRdRy0yKnQ"
+    },
+    {
+      "title": "Clip from the 'IT Scene' in When I Grow Up",
+      "youtubeId": "PrJhxq82N2g"
+    },
+    {
+      "title": "'Now or Never' from It's A Jungle Out There",
+      "youtubeId": "IrDC8x8iDCQ"
+    },
+    {
+      "title": "The Prize - Trailer",
+      "youtubeId": "xDxx-8CAUl0"
+    },
+    {
+      "title": "When I Grow Up Choreography Preview",
+      "youtubeId": "FjncbCnqhW0"
+    },
+    {
+      "title": "It's A Jungle Out There Choreography Preview",
+      "youtubeId": "-8m2Jo1R5_4"
+    }
+  ]
+}

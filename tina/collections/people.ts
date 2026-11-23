@@ -59,6 +59,11 @@ export const posts: Collection = {
   fields: [
     text('title', 'Title', { isTitle: true, required: true }),
     { type: 'datetime', name: 'date', label: 'Published' },
+    {
+      type: 'object', name: 'downloads', label: 'Download buttons', list: true,
+      ui: { itemProps: (item) => ({ label: item?.label }) },
+      fields: [text('label', 'Button text'), text('file', 'File (e.g. /uploads/files/...)')],
+    },
     { type: 'datetime', name: 'updated', label: 'Updated' },
     ...image('heroImage', 'Main image'),
     longText('heroCaption', 'Caption under the main image'),
