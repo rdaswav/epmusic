@@ -40,7 +40,7 @@ Emulation used until keys exist: wrangler/miniflare for D1, R2 and KV; Stripe SD
 
 - [x] C-01 AUTO (worker-engineer) needs: A-05: D1 schema (orders, licence numbers, event idempotency); `catalogue.json` generated from content
 - [x] C-02 AUTO (worker-engineer) needs: C-01: `/api/checkout` (custom fields: school, performances, optional dates and venue; extra-performance line item; `invoice_creation`; promotion codes)
-- [ ] C-03 AUTO (worker-engineer, model: opus) needs: C-01: webhook with signature check and idempotency
+- [x] C-03 AUTO (worker-engineer, model: opus) needs: C-01: webhook with signature check and idempotency
 - [ ] C-04 AUTO (worker-engineer, model: opus) needs: C-01: signed, expiring `/dl/` links from R2; resend endpoint behind Cloudflare Access
 - [ ] C-05 AUTO (worker-engineer) needs: C-01: licence PDF from current Performing Rights Licence conditions; options read from `settings` (default: standard + performance count + signature + extra-licence number). Writes a sample PDF to `samples/` for client review
 - [ ] C-06 AUTO (worker-engineer) needs: C-03, C-05: buyer email (links, licence, invoice) and owner notification

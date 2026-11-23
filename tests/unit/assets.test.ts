@@ -2,7 +2,6 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-// @ts-expect-error plain ESM script without type declarations
 import { collectReferences, CONTENT_DIR, parseContentFile, ROOT, UPLOADS_DIR, walk } from '../../scripts/assets-inventory.mjs';
 
 type Manifest = { files: { path: string; sha256: string; bytes: number; kind: string; referencedBy: string[]; width?: number; height?: number }[] };

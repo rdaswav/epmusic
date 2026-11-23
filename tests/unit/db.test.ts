@@ -1,20 +1,15 @@
-import { readFileSync } from 'node:fs';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { getPlatformProxy } from 'wrangler';
 import type { D1Database } from '../../src/lib/db';
 import {
-  createPendingOrder, createPromoCredit, getOrderBySession, insertLicence, markEventProcessed,
-  markOrderPaid, nextLicenceNumber, redeemPromoCredit,
+  claimEvent, completeEvent, createPendingOrder, createPromoCredit, getOrderById, getOrderBySession, insertLicence,
+  markEventProcessed, markOrderFailed, markOrderPaid, markOrderRefunded, nextLicenceNumber, redeemPromoCredit,
+  releaseEvent, setOrderInvoiceId, updateOrderDetails,
 } from '../../src/lib/db';
+import { resetDb } from './helpers/d1';
 
 let db: D1Database;
 let dispose: () => Promise<void>;
-
-const sql = readFileSync(new URL('../../migrations/0001_init.sql', import.meta.url), 'utf8')
-  .replace(/--.*$/gm, '')
-  .split(';')
-  .map((s) => s.trim())
-  .filter(Boolean);
 
 beforeAll(async () => {
   const proxy = await getPlatformProxy<{ DB: any }>({ persist: false });
@@ -27,12 +22,7 @@ afterAll(async () => {
 });
 
 beforeEach(async () => {
-  await db.batch(
-    ['promo_credits', 'licences', 'processed_events', 'licence_counters', 'orders'].map((t) =>
-      db.prepare(`DROP TABLE IF EXISTS ${t}`),
-    ),
-  );
-  await db.batch(sql.map((s) => db.prepare(s)));
+  await resetDb(db);
 });
 
 const order = (sessionId = 'cs_test_1') =>
@@ -74,6 +64,65 @@ describe('processed_events', () => {
     expect(await markEventProcessed(db, 'evt_1', 'checkout.session.completed')).toBe(true);
     expect(await markEventProcessed(db, 'evt_1', 'checkout.session.completed')).toBe(false);
     expect(await markEventProcessed(db, 'evt_2', 'invoice.paid')).toBe(true);
+  });
+
+  it('claimEvent: one claim, done is final, release makes it retryable', async () => {
+    const c = await claimEvent(db, 'evt_1', 'checkout.session.completed');
+    expect(c.status).toBe('claimed');
+    expect(await claimEvent(db, 'evt_1', 'checkout.session.completed')).toEqual({ status: 'in_progress' });
+    // A stale token never removes the live claim.
+    expect(await releaseEvent(db, 'evt_1', '2000-01-01T00:00:00.000Z')).toBe(false);
+    expect(await releaseEvent(db, 'evt_1', (c as { token: string }).token)).toBe(true);
+    const again = await claimEvent(db, 'evt_1', 'checkout.session.completed');
+    expect(again.status).toBe('claimed');
+    await completeEvent(db, 'evt_1');
+    expect(await claimEvent(db, 'evt_1', 'checkout.session.completed')).toEqual({ status: 'done' });
+    // Done events can never be released or taken over.
+    expect(await releaseEvent(db, 'evt_1', (again as { token: string }).token)).toBe(false);
+    expect(await claimEvent(db, 'evt_1', 'x', { nowMs: Date.now() + 86_400_000 })).toEqual({ status: 'done' });
+    // markEventProcessed rows count as done.
+    await markEventProcessed(db, 'evt_3', 'invoice.paid');
+    expect(await claimEvent(db, 'evt_3', 'invoice.paid')).toEqual({ status: 'done' });
+  });
+
+  it('claimEvent: an abandoned claim is taken over after the lease, by one delivery only', async () => {
+    const t0 = Date.parse('2026-11-23T00:00:00.000Z');
+    expect((await claimEvent(db, 'evt_1', 't', { nowMs: t0 })).status).toBe('claimed');
+    expect((await claimEvent(db, 'evt_1', 't', { nowMs: t0 + 60_000 })).status).toBe('in_progress');
+    const later = t0 + 121_000;
+    const both = await Promise.all([claimEvent(db, 'evt_1', 't', { nowMs: later }), claimEvent(db, 'evt_1', 't', { nowMs: later + 1 })]);
+    expect(both.filter((c) => c.status === 'claimed')).toHaveLength(1);
+  });
+
+  it('concurrent first claims: exactly one wins', async () => {
+    const all = await Promise.all(Array.from({ length: 5 }, () => claimEvent(db, 'evt_c', 't')));
+    expect(all.filter((c) => c.status === 'claimed')).toHaveLength(1);
+  });
+});
+
+describe('order status helpers', () => {
+  it('failed, refunded and invoice id never regress or overwrite', async () => {
+    const id = await order();
+    expect(await updateOrderDetails(db, id, { customerEmail: 'b@example.com', schoolName: 'X', performances: 3,
+      paymentIntentId: 'pi_9', invoiceId: 'in_1', amountTotal: 100, currency: 'AUD' })).toBe(true);
+    let row = await getOrderById(db, id);
+    expect(row).toMatchObject({ customer_email: 'b@example.com', school_name: 'X', performances: 3,
+      stripe_payment_intent_id: 'pi_9', stripe_invoice_id: 'in_1', amount_total: 100, currency: 'aud' });
+    // Empty or missing values leave fields as they are; an invoice id is never replaced.
+    await updateOrderDetails(db, id, { customerEmail: '', schoolName: null, performances: 0, invoiceId: 'in_2' });
+    row = await getOrderById(db, id);
+    expect(row).toMatchObject({ customer_email: 'b@example.com', school_name: 'X', performances: 3, stripe_invoice_id: 'in_1' });
+    expect(await setOrderInvoiceId(db, id, 'in_2')).toBe(false);
+    expect(await setOrderInvoiceId(db, id, 'in_1')).toBe(true);
+
+    expect(await markOrderRefunded(db, 'pi_9')).toBe(false); // pending: nothing to refund
+    expect(await markOrderFailed(db, id)).toBe(true);
+    expect(await markOrderPaid(db, 'cs_test_1')).toBe(true);
+    expect(await markOrderFailed(db, id)).toBe(false);
+    expect(await markOrderRefunded(db, 'pi_9')).toBe(true);
+    expect(await markOrderPaid(db, 'cs_test_1')).toBe(false);
+    expect(await updateOrderDetails(db, id, { schoolName: 'Y' })).toBe(false);
+    expect((await getOrderById(db, id))?.status).toBe('refunded');
   });
 });
 

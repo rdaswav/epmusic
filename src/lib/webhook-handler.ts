@@ -1,0 +1,316 @@
+// HTTP layer for /api/webhook (Stripe). Separated from the route so tests can
+// pass an env, steps and a fake fetch. Order of operations is load-bearing:
+//   1. config check (secret, test-mode key)     -> 500, no DB access
+//   2. raw body + signature verification        -> 400 "invalid signature", no DB access
+//   3. atomic claim of the event id             -> duplicate: 200, in progress: 409
+//   4. handle; on any error release the claim   -> 500 so Stripe retries
+import Stripe from 'stripe';
+import { getCatalogue, type Catalogue, type CatalogueProduct } from './catalogue';
+import { assertKeyAllowed, DEFAULT_INCLUDED_PERFORMANCES, LICENCE_NUMBER_RE } from './checkout';
+import {
+  claimEvent, completeEvent, createPendingOrder, getOrderById, getOrderByPaymentIntent, getOrderBySession,
+  markOrderFailed, markOrderRefunded, releaseEvent, setOrderInvoiceId, updateOrderDetails,
+  type D1Database, type OrderDetails, type OrderItem, type OrderRow,
+} from './db';
+import { findProduct, fulfilOrder, FulfilmentBusyError, type FulfilmentContext, type FulfilmentStep } from './fulfilment';
+import { fulfilmentSteps } from './fulfilment-steps';
+
+export interface WebhookEnv {
+  DB: D1Database;
+  STRIPE_SECRET_KEY?: string;
+  STRIPE_WEBHOOK_SECRET?: string;
+  STRIPE_LIVE_ALLOWED?: string;
+  /** Other bindings (R2, Resend...) are passed through to fulfilment steps. */
+  [binding: string]: unknown;
+}
+
+export interface WebhookDeps {
+  catalogue?: Catalogue;
+  /** Defaults to the registered list in fulfilment-steps.ts. */
+  steps?: readonly FulfilmentStep[];
+  /** Fetch used by the Stripe client handed to steps. Tests inject a mock. */
+  fetch?: typeof fetch;
+  now?: () => Date;
+}
+
+const text = (body: string, status: number, headers: Record<string, string> = {}) =>
+  new Response(body, { status, headers: { 'content-type': 'text/plain; charset=utf-8', ...headers } });
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
+
+/** One structured line per event. Only ids and outcomes: no email, school or names. */
+function logLine(fields: Record<string, unknown>) {
+  console.log(JSON.stringify({ src: 'webhook', ...fields }));
+}
+
+const idOf = (v: string | { id: string } | null | undefined): string | null =>
+  typeof v === 'string' ? v : v && typeof v.id === 'string' ? v.id : null;
+
+const posInt = (v: unknown): number | null => {
+  const n = typeof v === 'string' && /^\d{1,4}$/.test(v) ? Number(v) : typeof v === 'number' ? v : NaN;
+  return Number.isInteger(n) && n >= 1 ? n : null;
+};
+
+/** Normalises a buyer-typed licence number; keeps unrecognised text (trimmed) for the record. */
+export function normaliseLicenceNumber(v: string | null | undefined): string | null {
+  if (!v) return null;
+  const t = v.trim();
+  if (!t) return null;
+  const n = t.toUpperCase().replace(/[\s–—-]+/g, '-');
+  return LICENCE_NUMBER_RE.test(n) ? n : t.slice(0, 64);
+}
+
+function customField(s: Stripe.Checkout.Session, key: string): string | null {
+  const f = (s.custom_fields ?? []).find((c) => c.key === key);
+  const v = f?.text?.value;
+  return typeof v === 'string' && v.trim() ? v.trim() : null;
+}
+
+export function detailsFromSession(s: Stripe.Checkout.Session): OrderDetails {
+  const md = s.metadata ?? {};
+  return {
+    customerEmail: s.customer_details?.email ?? s.customer_email ?? null,
+    schoolName: customField(s, 'schoolname'),
+    performances: posInt(md.performances),
+    performanceDetails: customField(s, 'datesandvenue'),
+    paymentIntentId: idOf(s.payment_intent),
+    invoiceId: idOf(s.invoice),
+    amountTotal: s.amount_total,
+    currency: s.currency,
+    // Metadata was validated by /api/checkout; the custom field is free text.
+    existingLicenceNumber: normaliseLicenceNumber(md.licenceNumber ?? customField(s, 'licencenumber')),
+  };
+}
+
+/** Same item rules as buildCheckout, from session metadata and the catalogue. */
+export function itemsFromMetadata(
+  catalogue: Catalogue, product: CatalogueProduct, performances: number, included: number,
+): OrderItem[] {
+  const item = (p: CatalogueProduct, quantity: number) => ({ sku: p.sku, quantity, unitAmount: p.unitAmount });
+  if (product.kind === 'package') {
+    const items = [item(product, 1)];
+    const extra = performances - included;
+    const licenceSku = Object.values(catalogue.products).find((p) => p.kind === 'licence');
+    if (extra > 0 && licenceSku) items.push(item(licenceSku, extra));
+    return items;
+  }
+  if (product.kind === 'licence') return [item(product, performances)];
+  return [item(product, 1)];
+}
+
+class NotOurSession extends Error {}
+
+/**
+ * The pending order for a session, rebuilt from session metadata and the
+ * catalogue when /api/checkout's insert failed. Sessions without our metadata
+ * (e.g. a Payment Link made in the Dashboard) throw NotOurSession.
+ */
+async function ensureOrder(
+  db: D1Database, s: Stripe.Checkout.Session, catalogue: Catalogue, log: (f: Record<string, unknown>) => void,
+): Promise<OrderRow> {
+  const found = await getOrderBySession(db, s.id);
+  if (found) return found;
+  const md = s.metadata ?? {};
+  if (!md.sku || !md.orderId) throw new NotOurSession();
+  const product = findProduct(catalogue, md.sku);
+  // Retryable: the owner can restore the product and Stripe will redeliver.
+  if (!product) throw new Error('cannot rebuild order: sku not in catalogue');
+  const other = await getOrderById(db, md.orderId);
+  if (other) throw new Error('order id already belongs to another session');
+
+  const included = posInt(md.includedPerformances)
+    ?? Math.max(1, catalogue.licence.includedPerformances ?? DEFAULT_INCLUDED_PERFORMANCES);
+  const performances = posInt(md.performances) ?? (product.kind === 'package' ? included : 1);
+  const items = itemsFromMetadata(catalogue, product, performances, included);
+  try {
+    await createPendingOrder(db, {
+      id: md.orderId,
+      stripeSessionId: s.id,
+      customerEmail: '',
+      schoolName: '',
+      performances,
+      items,
+      amountTotal: items.reduce((t, i) => t + i.unitAmount * i.quantity, 0),
+      currency: s.currency ?? catalogue.currency,
+    });
+    log({ orderId: md.orderId, outcome: 'order_rebuilt' });
+  } catch (e) {
+    // A concurrent delivery may have rebuilt it first.
+    const again = await getOrderBySession(db, s.id);
+    if (again) return again;
+    throw e;
+  }
+  const row = await getOrderBySession(db, s.id);
+  if (!row) throw new Error('rebuilt order not found');
+  return row;
+}
+
+/**
+ * Orders created by /api/checkout carry a Checkout Session id (cs_...). Their
+ * invoice comes from `invoice_creation` and is informational only.
+ * C-08 must store a non-"cs_" value in stripe_session_id for its orders.
+ */
+export const isCheckoutOrder = (o: OrderRow) => o.stripe_session_id.startsWith('cs_');
+
+interface Handled { orderId?: string | null; outcome: string }
+
+async function dispatch(event: Stripe.Event, base: Omit<FulfilmentContext, 'details' | 'session' | 'invoice'>,
+  log: (f: Record<string, unknown>) => void, seen: { orderId?: string }): Promise<Handled> {
+  const { db, catalogue } = base;
+  const track = (o: OrderRow) => { seen.orderId = o.id; return o; };
+
+  const fulfilSession = async (s: Stripe.Checkout.Session): Promise<Handled> => {
+    const order = track(await ensureOrder(db, s, catalogue, log));
+    const r = await fulfilOrder(order, { ...base, session: s, details: detailsFromSession(s) });
+    return { orderId: order.id, outcome: r.outcome };
+  };
+
+  try {
+    switch (event.type) {
+      case 'checkout.session.completed': {
+        const s = event.data.object;
+        if (s.payment_status === 'paid' || s.payment_status === 'no_payment_required') return await fulfilSession(s);
+        // Async payment methods: keep the buyer's details, wait for async_payment_succeeded.
+        const order = track(await ensureOrder(db, s, catalogue, log));
+        await updateOrderDetails(db, order.id, detailsFromSession(s));
+        return { orderId: order.id, outcome: 'awaiting_payment' };
+      }
+      case 'checkout.session.async_payment_succeeded': {
+        const s = event.data.object;
+        if (s.payment_status !== 'paid') {
+          return { orderId: s.metadata?.orderId ?? null, outcome: 'not_paid_ignored' };
+        }
+        return await fulfilSession(s);
+      }
+      case 'checkout.session.async_payment_failed': {
+        const s = event.data.object;
+        const order = track(await ensureOrder(db, s, catalogue, log));
+        await updateOrderDetails(db, order.id, detailsFromSession(s));
+        const changed = await markOrderFailed(db, order.id);
+        return { orderId: order.id, outcome: changed ? 'failed' : 'unchanged' };
+      }
+      case 'invoice.paid': {
+        const inv = event.data.object;
+        const orderId = inv.metadata?.orderId;
+        if (!orderId) return { outcome: 'ignored_no_order' };
+        const order = await getOrderById(db, orderId);
+        // A checkout invoice can arrive before its order row is written (or after
+        // a failed insert); checkout.session.completed stores session.invoice anyway.
+        if (!order) return { orderId, outcome: 'order_not_found' };
+        track(order);
+        if (isCheckoutOrder(order)) {
+          const stored = inv.id ? await setOrderInvoiceId(db, order.id, inv.id) : false;
+          return { orderId, outcome: stored ? 'invoice_recorded' : 'invoice_unchanged' };
+        }
+        // C-08 invoice-request flow: same fulfilment as a paid checkout.
+        // TODO(C-08): (1) create the order before sending the invoice, with
+        //   stripe_session_id set to a non-"cs_" unique value (e.g. the invoice id)
+        //   and invoice metadata { orderId }; (2) put school, performances and any
+        //   existing licence number on the order at creation, or in invoice
+        //   metadata and map them into `details` here; (3) set paymentIntentId
+        //   from the invoice payment (inv.payments) so charge.refunded can match;
+        //   (4) add webhook tests for invoice.paid with a C-08 order.
+        const r = await fulfilOrder(order, {
+          ...base,
+          invoice: inv,
+          details: {
+            customerEmail: inv.customer_email,
+            invoiceId: inv.id ?? null,
+            amountTotal: inv.amount_paid,
+            currency: inv.currency,
+          },
+        });
+        return { orderId, outcome: r.outcome };
+      }
+      case 'charge.refunded': {
+        const ch = event.data.object;
+        const pi = idOf(ch.payment_intent);
+        if (!pi) return { outcome: 'no_payment_intent' };
+        const order = await getOrderByPaymentIntent(db, pi);
+        if (!order) return { outcome: 'order_not_found' };
+        if (!(ch.refunded || ch.amount_refunded >= ch.amount)) return { orderId: order.id, outcome: 'partial_refund' };
+        const changed = await markOrderRefunded(db, pi);
+        return { orderId: order.id, outcome: changed ? 'refunded' : 'unchanged' };
+      }
+      default:
+        return { outcome: 'ignored' };
+    }
+  } catch (e) {
+    if (e instanceof NotOurSession) return { outcome: 'ignored_not_our_session' };
+    throw e;
+  }
+}
+
+export async function handleWebhook(request: Request, env: WebhookEnv, deps: WebhookDeps = {}): Promise<Response> {
+  if (request.method !== 'POST') return text('Method not allowed', 405, { allow: 'POST' });
+
+  const secret = env.STRIPE_WEBHOOK_SECRET;
+  let key: string;
+  try {
+    if (!secret) throw new Error('STRIPE_WEBHOOK_SECRET is not set');
+    key = assertKeyAllowed(env.STRIPE_SECRET_KEY, env.STRIPE_LIVE_ALLOWED);
+  } catch (e) {
+    logLine({ outcome: 'config_error', error: (e as Error).message });
+    return text('Webhook is not configured.', 500);
+  }
+
+  // Raw body first: the signature covers the exact bytes Stripe sent.
+  const body = await request.text();
+  const sig = request.headers.get('stripe-signature');
+  if (!sig) {
+    logLine({ outcome: 'invalid_signature', reason: 'missing header' });
+    return text('invalid signature', 400);
+  }
+
+  const stripe = new Stripe(key, { httpClient: Stripe.createFetchHttpClient(deps.fetch), maxNetworkRetries: 1 });
+  let event: Stripe.Event;
+  try {
+    // Default tolerance (300 s) rejects stale or replayed-later signatures.
+    event = await stripe.webhooks.constructEventAsync(body, sig, secret, undefined, Stripe.createSubtleCryptoProvider());
+  } catch {
+    logLine({ outcome: 'invalid_signature' });
+    return text('invalid signature', 400);
+  }
+
+  const base = { type: event.type, eventId: event.id };
+  if (event.livemode && env.STRIPE_LIVE_ALLOWED !== 'true') {
+    // A genuine live event on a test-mode deployment: refuse without touching
+    // data, and fail so Stripe keeps it for retry once live mode is configured.
+    logLine({ ...base, outcome: 'livemode_refused' });
+    return text('Live events are not accepted.', 500);
+  }
+
+  const db = env.DB;
+  const claim = await claimEvent(db, event.id, event.type);
+  if (claim.status === 'done') {
+    logLine({ ...base, outcome: 'duplicate' });
+    return json({ received: true, duplicate: true });
+  }
+  if (claim.status === 'in_progress') {
+    logLine({ ...base, outcome: 'in_progress' });
+    return json({ received: true, retry: true }, 409);
+  }
+
+  const seen: { orderId?: string } = {};
+  const log = (f: Record<string, unknown>) => logLine({ ...base, ...f });
+  try {
+    const r = await dispatch(event, {
+      db,
+      catalogue: deps.catalogue ?? getCatalogue(),
+      steps: deps.steps ?? fulfilmentSteps,
+      env,
+      stripe,
+      event: { id: event.id, type: event.type },
+      now: deps.now,
+      log,
+    }, log, seen);
+    await completeEvent(db, event.id);
+    log({ orderId: r.orderId ?? null, outcome: r.outcome });
+    return json({ received: true });
+  } catch (e) {
+    await releaseEvent(db, event.id, claim.token).catch(() => false);
+    const busy = e instanceof FulfilmentBusyError;
+    log({ orderId: seen.orderId ?? null, outcome: busy ? 'in_progress' : 'error', error: (e as Error).message });
+    return busy ? json({ received: true, retry: true }, 409) : text('Webhook handling failed.', 500);
+  }
+}
