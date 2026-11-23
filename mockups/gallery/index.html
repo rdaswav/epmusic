@@ -1,0 +1,147 @@
+<title>EPmusic Website Mockups</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  /* Layout: a quiet review sheet. Header with the brief, then a grid of seven
+     thumbnail cards that each open the full mockup in the same tab. */
+  :root{
+    --bg:#f5f8f8; --surface:#ffffff; --fg:#14272b; --muted:#53686c; --line:#d6e0e1;
+    --accent:#1c6a66; --accent-fg:#ffffff; --tag-bg:#e0efed; --tag-fg:#14524e;
+    --font-body:"Inter","Segoe UI",system-ui,sans-serif;
+    --font-head:"Space Grotesk","Inter","Segoe UI",system-ui,sans-serif;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#0f1a1c; --surface:#17262a; --fg:#e8f1f1; --muted:#9db3b6; --line:#2a3d41;
+      --accent:#5cc2b9; --accent-fg:#0c1f1e; --tag-bg:#1f3a39; --tag-fg:#9fe0d9; color-scheme:dark;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#0f1a1c; --surface:#17262a; --fg:#e8f1f1; --muted:#9db3b6; --line:#2a3d41;
+    --accent:#5cc2b9; --accent-fg:#0c1f1e; --tag-bg:#1f3a39; --tag-fg:#9fe0d9; color-scheme:dark;
+  }
+  *{box-sizing:border-box}
+  body{
+    background:var(--bg); color:var(--fg); font:400 16px/1.6 var(--font-body);
+    padding-block:2.5rem 4rem;
+    padding-left:max(16px, env(safe-area-inset-left, 0px));
+    padding-right:max(16px, env(safe-area-inset-right, 0px));
+  }
+  .wrap{max-width:68rem;margin:0 auto}
+  header{display:grid;gap:1rem;margin-bottom:2.25rem;max-width:46rem}
+  .eyebrow{font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:600}
+  h1{font:600 clamp(1.9rem,4.5vw,2.8rem)/1.1 var(--font-head);margin:0;text-wrap:balance}
+  header p{margin:0;color:var(--muted)}
+  .how{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:1rem 1.15rem;font-size:.94rem}
+  .how ul{margin:.4rem 0 0;padding-left:1.15rem;display:grid;gap:.25rem}
+  .how b{font-weight:600}
+
+  .grid{display:grid;gap:1.5rem;grid-template-columns:repeat(auto-fill,minmax(min(100%,19rem),1fr))}
+  .card{
+    display:flex;flex-direction:column;min-width:0;text-decoration:none;color:inherit;
+    background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;
+    transition:border-color .15s ease, transform .15s ease;
+  }
+  .card:hover{border-color:var(--accent);transform:translateY(-2px)}
+  .card:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+  .card img{display:block;width:100%;height:auto;aspect-ratio:8/5;object-fit:cover;object-position:top;border-bottom:1px solid var(--line);background:var(--line)}
+  .body{display:grid;gap:.45rem;padding:1rem 1.1rem 1.15rem;flex:1;align-content:start}
+  .row{display:flex;align-items:baseline;justify-content:space-between;gap:.75rem;flex-wrap:wrap}
+  h2{font:600 1.2rem/1.2 var(--font-head);margin:0}
+  .tag{font-size:.72rem;font-weight:600;padding:.15rem .55rem;border-radius:999px;background:var(--tag-bg);color:var(--tag-fg);white-space:nowrap}
+  .card p{margin:0;color:var(--muted);font-size:.93rem}
+  .open{margin-top:.35rem;font-weight:600;font-size:.92rem;color:var(--accent)}
+  .card:hover .open{text-decoration:underline}
+
+  footer{margin-top:2.5rem;max-width:46rem;color:var(--muted);font-size:.9rem}
+  footer p{margin:0 0 .6rem}
+  @media (prefers-reduced-motion: reduce){.card{transition:none}.card:hover{transform:none}}
+</style>
+
+<div class="wrap">
+  <header>
+    <span class="eyebrow">Design review</span>
+    <h1>EPmusic website mockups</h1>
+    <p>Seven homepage directions for the new EPmusic site. Every one uses your own words, photos, prices and reviews, and every one shows price, cast size, running time and Elisa on the first screens.</p>
+    <div class="how">
+      <b>How to use this page</b>
+      <ul>
+        <li>Open each mockup and scroll the whole page. Try it on your phone too.</li>
+        <li>These are pictures of a design: buttons, forms and links don't do anything yet.</li>
+        <li>Mix freely. For example, one look with another's comparison table or filters.</li>
+      </ul>
+    </div>
+  </header>
+
+  <main class="grid">
+    <a class="card" href="mockups/05-familiar.html">
+      <img src="thumbs/05-familiar.jpg" alt="Familiar: teal header with the black EPmusic wordmark, stage photo and Elisa's card" width="640" height="400" loading="lazy">
+      <div class="body">
+        <div class="row"><h2>Familiar</h2><span class="tag">Closest to today</span></div>
+        <p>Today's site, reorganised. Same teal, wordmark, lowercase headings and coloured fact labels, with price and facts brought forward. Includes a show page.</p>
+        <span class="open">Open mockup →</span>
+      </div>
+    </a>
+
+    <a class="card" href="mockups/07-show-finder.html">
+      <img src="thumbs/07-show-finder.jpg" alt="Show Finder: filter panel beside the list of musicals, with Elisa's help card" width="640" height="400" loading="lazy">
+      <div class="body">
+        <div class="row"><h2>Show Finder</h2><span class="tag">Try the filters</span></div>
+        <p>Opens as a decision tool. Filter the five shows by featured roles, running time and time of year. Elisa is the "help me choose" contact.</p>
+        <span class="open">Open mockup →</span>
+      </div>
+    </a>
+
+    <a class="card" href="mockups/02-front-office.html">
+      <img src="thumbs/02-front-office.jpg" alt="Front Office: clean white page with price, show count and Elisa's card" width="640" height="400" loading="lazy">
+      <div class="body">
+        <div class="row"><h2>Front Office</h2><span class="tag">Comparison table</span></div>
+        <p>Clean and modern. All five shows side by side in one table, with a show page and a buy panel at the bottom.</p>
+        <span class="open">Open mockup →</span>
+      </div>
+    </a>
+
+    <a class="card" href="mockups/06-classroom.html">
+      <img src="thumbs/06-classroom.jpg" alt="Classroom: graph-paper background, highlighted heading and an index card with Elisa" width="640" height="400" loading="lazy">
+      <div class="body">
+        <div class="row"><h2>Classroom</h2></div>
+        <p>The look of a good teaching resource: graph paper, index-card show cards with a price stamp, sticky-note reviews and a permission-slip form.</p>
+        <span class="open">Open mockup →</span>
+      </div>
+    </a>
+
+    <a class="card" href="mockups/01-curtain-call.html">
+      <img src="thumbs/01-curtain-call.jpg" alt="Curtain Call: stage photo with a gold price banner and Elisa's card" width="640" height="400" loading="lazy">
+      <div class="body">
+        <div class="row"><h2>Curtain Call</h2></div>
+        <p>Warm community theatre in cream, curtain red and gold. Feels like the joy of a school show.</p>
+        <span class="open">Open mockup →</span>
+      </div>
+    </a>
+
+    <a class="card" href="mockups/03-storybook.html">
+      <img src="thumbs/03-storybook.jpg" alt="Storybook: centred serif cover with a Written by Elisa card" width="640" height="400" loading="lazy">
+      <div class="body">
+        <div class="row"><h2>Storybook</h2></div>
+        <p>Each show is a chapter in a picture-book anthology, with its moral pulled out. Elisa is billed as the author.</p>
+        <span class="open">Open mockup →</span>
+      </div>
+    </a>
+
+    <a class="card" href="mockups/04-playbill.html">
+      <img src="thumbs/04-playbill.jpg" alt="Playbill: dark theatre-poster page with a yellow headline and ticket-stub price" width="640" height="400" loading="lazy">
+      <div class="body">
+        <div class="row"><h2>Playbill</h2><span class="tag">Boldest</span></div>
+        <p>A theatre poster wall in near-black and spotlight yellow, with ticket-stub prices. The biggest change from today.</p>
+        <span class="open">Open mockup →</span>
+      </div>
+    </a>
+  </main>
+
+  <footer>
+    <p>Prices shown are AU$200 to AU$250 for a complete package with no royalties, as on the current site.</p>
+    <p>Use your browser's back button to return here from a mockup.</p>
+  </footer>
+</div>
