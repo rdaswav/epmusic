@@ -1,0 +1,6 @@
+{
+  "extends": "astro/tsconfigs/strict",
+  "include": [".astro/types.d.ts", "**/*"],
+  "exclude": ["dist", "public", "tina/__generated__", "mockups", "index.html"],
+  "compilerOptions": { "strictNullChecks": true }
+}

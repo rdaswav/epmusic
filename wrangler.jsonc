@@ -1,0 +1,8 @@
+{
+  // nodejs_compat exposes node:async_hooks, which Tina's visual-editing
+  // island route needs. Binding IDs for D1, R2 and KV are added when the
+  // Cloudflare account exists (H1-01); local dev and tests use emulation.
+  "name": "epmusic",
+  "compatibility_date": "2026-06-01",
+  "compatibility_flags": ["nodejs_compat"]
+}

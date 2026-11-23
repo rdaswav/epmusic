@@ -1,0 +1,38 @@
+{
+  "name": "epmusic",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "engines": {
+    "node": ">=22.22.0"
+  },
+  "scripts": {
+    "dev": "tinacms dev -c \"astro dev\"",
+    "build": "node scripts/build.mjs",
+    "preview": "astro preview",
+    "astro": "astro",
+    "check:copy": "node scripts/check-copy.mjs",
+    "check:links": "node scripts/check-links.mjs",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "detect": "node scripts/detect.mjs"
+  },
+  "dependencies": {
+    "@astrojs/cloudflare": "13.7.0",
+    "@astrojs/sitemap": "3.7.6",
+    "@tinacms/astro": "0.8.0",
+    "astro": "6.4.8"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0",
+    "@tinacms/cli": "4.0.5",
+    "@types/node": "^22.10.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "tinacms": "3.15.2",
+    "typescript": "5.9.3",
+    "vitest": "^4.0.0",
+    "wrangler": "^4.83.0"
+  },
+  "packageManager": "pnpm@10.28.0"
+}

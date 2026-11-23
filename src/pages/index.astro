@@ -1,0 +1,10 @@
+---
+// A-01 scaffold placeholder. Replaced by the real home page in A-12.
+import client from '../../tina/__generated__/client';
+const { data } = await client.queries.settings({ relativePath: 'settings.json' });
+---
+<!doctype html>
+<html lang="en-AU">
+  <head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>{data.settings.siteName}</title></head>
+  <body><p>{data.settings.siteName}</p></body>
+</html>
