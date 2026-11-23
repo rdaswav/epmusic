@@ -12,6 +12,7 @@ Redesign package for [www.epmusic.com.au](https://www.epmusic.com.au) (EPmusic â
 | **C** | [`mockups/`](mockups/) | Four self-contained HTML mockups (open directly in a browser, no setup): **Curtain Call**, **Front Office** (incl. musical detail page), **Storybook**, **Playbill**. See [`mockups/README.md`](mockups/README.md) for rationales and the buyer-persona compliance matrix. |
 | **D** | [`deliverables/D-build-handoff-spec.md`](deliverables/D-build-handoff-spec.md) | Build handoff for the implementation agent: stack recommendation, page-by-page contentâ†’component mapping, interactions/states, acceptance checklist, out-of-scope list. *(Platform sections on hold pending E.)* |
 | **E** | [`deliverables/E-platform-options.md`](deliverables/E-platform-options.md) | Platform options for leaving Wix: hosting, client editing (CMS), payments and digital delivery, cost comparison, recommendation, Wix exit checklist, open questions for the client. |
+| **F** | [`deliverables/F-build-plan.md`](deliverables/F-build-plan.md) | Final decisions (Astro + Cloudflare + Pages CMS + Stripe), repo layout, phases with exit checks and gates, cheap sub-agent roster, and the `/build-phase` loop. Live state in [`BUILD_STATUS.md`](BUILD_STATUS.md); agent rules in [`CLAUDE.md`](CLAUDE.md). |
 
 ## How to review the mockups
 
