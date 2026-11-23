@@ -57,12 +57,7 @@ async function collectContent() {
       for (const s of collectStrings(data)) items.push({ file: rel, key: s.path, text: s.text });
     } else if (full.endsWith('.md')) {
       const { frontMatter, body } = splitFrontMatter(text);
-      for (const [key, value] of Object.entries(frontMatter)) {
-        if (typeof value !== 'string' || value.trim() === '') continue;
-        // Reuse the JSON key rules for front-matter keys.
-        const [s] = collectStrings({ [key]: value });
-        if (s) items.push({ file: rel, key, text: s.text });
-      }
+      for (const st of collectStrings(frontMatter)) items.push({ file: rel, key: st.path, text: st.text });
       markdownStrings(body).forEach((t, i) => items.push({ file: rel, key: `body[${i}]`, text: t }));
     }
   }

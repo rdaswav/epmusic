@@ -23,7 +23,13 @@ conditions:
   - "This licence entitles you to record the performance and sell the DVDs without royalty payments applying;"
   - "If your performance is not covered by the conditions of this licence, please contact EPmusic;"
   - "EPmusic retains the right to revoke or refuse licences at any time."
-purchaseNote: "If you would prefer to pay directly via credit card or bank transfer please email us and request an invoice. Please specify how you would prefer to pay.\n\nPlease note: due to the non-returnable nature of digital products, there are no refunds."
+purchaseNote: "If you would prefer to pay directly via credit card or bank transfer please email us and request an invoice. Please specify how you would prefer to pay.
+
+
+  Please note: due to the non-returnable nature of digital products, there are no refunds.
+
+
+  *If you would like to order a physical, ring-bound copy of the script, please let us know!"
 files: []
 seo:
   title: "Additional Performing Rights Licence | EPmusic"

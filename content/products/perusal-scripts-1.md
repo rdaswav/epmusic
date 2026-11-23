@@ -6,7 +6,13 @@ order: 11
 image: "/uploads/04d64a_b05aa52221ce489283f9886d8de1b503~mv2.png"
 imageAlt: "Perusal Scripts artwork"
 available: true
-purchaseNote: "If you would prefer to pay directly via credit card or bank transfer please email us and request an invoice. Please specify how you would prefer to pay.\n\nPlease note: due to the non-returnable nature of digital products, there are no refunds."
+purchaseNote: "If you would prefer to pay directly via credit card or bank transfer please email us and request an invoice. Please specify how you would prefer to pay.
+
+
+  Please note: due to the non-returnable nature of digital products, there are no refunds.
+
+
+  *If you would like to order a physical, ring-bound copy of the script, please let us know!"
 files: []
 seo:
   title: "Perusal Scripts | EPmusic"

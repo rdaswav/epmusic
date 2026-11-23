@@ -53,6 +53,7 @@ choreography:
   body: "If choreography is not your strong suit, or you'd just like to save some time, add 'When I Grow Up - Choreography Videos' to your musical purchase. Elisa will take you through each step for nine of the 'When I Grow Up' numbers in these instructional videos. Choreography by Laura Evans."
   priceNote: "The cost of the videos is AU$100. The videos are free for schools that purchase choreography workshops."
   product: "content/products/when-i-grow-up-choreography-video.md"
+  youtubeId: FjncbCnqhW0
 reviewsHeading: "audience/staff reviews."
 reviews:
   - quote: "\"As a graduate teacher, I was feeling overwhelmed with the task put upon me; to put on a whole school production. The task was made much easier with EPmusic's 'When I Grow Up'. The script is hilarious, the music is catchy and so much fun, and the parents were saying that it was the best school production they had ever seen! The children of St Bridget's are still singing the songs weeks later! Elisa from EPmusic was so helpful and supported me throughout the entire process. When the time comes to put on another school production, I will definitely select another EPmusic musical. Thank you!\""
@@ -69,7 +70,7 @@ studentReviews:
   - quote: "\"I have enjoyed the musical a lot. It has been really fun to watch it all come together. When I grow up I would like to become a teacher or an actor.\""
 trailer:
   heading: "When I Grow Up - Trailer"
-  youtubeId: "FjncbCnqhW0"
+  youtubeId: "LfQOkOwtEy8"
 seo:
   title: "When I Grow Up | EPmusic"
   description: "When I Grow Up is the story of a young girl searching to find her place in the world. Ashley is under pressure from her parents to find a career path she can work towards. After receving a less than satisfactory report one term, Ashley's Dad decides to take her out into the 'real world' to snap her out of her daydreaming and help her find her niche. Join Ashely on her journey of self-discovery."

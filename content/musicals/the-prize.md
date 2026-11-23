@@ -41,7 +41,9 @@ included:
     - text: "Performance tracks - backing tracks and sound effects (MP3)"
     - text: "Sheet music - includes chords, lyrics, melody line notation"
     - text: "2 Digital Backdrops (JPEG)"
-      detail: "Silvercliff Backdrop\nForest of Maisha Backdrop"
+      detail: "Silvercliff Backdrop
+
+        Forest of Maisha Backdrop"
     - text: "Cover artwork that can be used on programs, posters, and other advertising material (PNG)"
     - text: "Performing Rights Licence - entitles you to TWO performances of the show (if performing the show more than twice, you will require an additional licence at AU$35 per additional performance)"
       link: "/uploads/files/04d64a_26b2e6e7db4d4ba39d2fb3b8ba4591a1.pdf"
@@ -54,7 +56,9 @@ choreography:
 reviewsHeading: "reviews."
 reviews:
   - quote: "\"The rehearsals are going great. The whole school is singing these sweet lyrics and dancing their hearts out... Our deputy said this song is written for our school. Such a wholesome musical.\""
-    attribution: "Diane Macdonald, Performing Arts Teacher"
+    attribution: "Diane Macdonald, Performing Arts Teacher
+
+      St John's Bundaberg, Queensland"
 trailer:
   heading: "The Prize trailer"
   intro: "In 2020, St Luke's Primary School produced an 'online' version of The Prize due to Covid-19 restrictions. Here is a sneak peak from the world premiere of The Prize!"

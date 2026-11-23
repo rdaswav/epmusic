@@ -107,5 +107,12 @@
     "musicalsFilter": false,
     "comparisonTable": false
   },
-  "copyFlags": []
+  "copyFlags": [
+    "Home page: says there are four musicals with a fifth coming soon; five are now available.",
+    "The Talent Show page: choreography videos are marked 'Coming Soon!' and 'will soon be available', but they are on sale.",
+    "Additional Performing Rights Licence: the conditions contain the placeholder '(INSERT NUMBER)' twice.",
+    "Product pages: the payment note refers to emailing for an invoice instead of paying by card; schools can now pay by card or use the invoice request form.",
+    "Physical script price: AU$25 on four shows, AU$20 on The Christmas Story. Check this is intended.",
+    "The Prize facts: label reads 'Feature Roles' on the old site; the new site uses 'Featured Roles' for every show."
+  ]
 }

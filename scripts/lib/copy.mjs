@@ -1,4 +1,5 @@
 // Pure functions for the verbatim-copy checker (scripts/check-copy.mjs).
+import { parse as parseYaml } from 'yaml';
 // Kept free of I/O so tests/unit/check-copy.test.ts can import them directly.
 
 // Keys whose string values are not visitor-facing copy (see CLAUDE.md / A-03 spec).
@@ -59,8 +60,11 @@ export function collectStrings(value, path = [], out = []) {
   if (typeof value === 'string') {
     const key = path.length ? String(path[path.length - 1]) : '';
     const parentKey = path.length > 1 ? String(path[path.length - 2]) : '';
-    if (key && !isExcludedKey(key, parentKey) && normalise(value) !== '') {
-      out.push({ key, path: path.join('.'), text: value });
+    if (key && !isExcludedKey(key, parentKey)) {
+      // A multi-paragraph value is checked one paragraph (line) at a time.
+      for (const part of value.split(/\r?\n+/)) {
+        if (normalise(part) !== '') out.push({ key, path: path.join('.'), text: part });
+      }
     }
     return out;
   }
@@ -124,22 +128,13 @@ export function markdownStrings(body) {
 }
 
 /**
- * Split a Markdown file into { frontMatter: {key: value}, body }.
- * Front matter is read as simple `key: value` lines (values may be quoted); nested YAML is not
- * expanded, which is enough for the string fields this project uses.
+ * Split a Markdown file into { frontMatter, body }. Front matter is parsed as full YAML, so
+ * nested objects and lists (facts, song lists, reviews, ...) are checked like JSON content.
  */
 export function splitFrontMatter(text) {
   const m = String(text).match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/);
   if (!m) return { frontMatter: {}, body: String(text) };
-  const frontMatter = {};
-  for (const line of m[1].split(/\r?\n/)) {
-    const kv = line.match(/^([A-Za-z_][\w-]*):\s*(.*)$/);
-    if (!kv) continue;
-    let v = kv[2].trim();
-    if (/^(["']).*\1$/.test(v)) v = v.slice(1, -1);
-    frontMatter[kv[1]] = v;
-  }
-  return { frontMatter, body: m[2] };
+  return { frontMatter: parseYaml(m[1]) ?? {}, body: m[2] };
 }
 
 /**

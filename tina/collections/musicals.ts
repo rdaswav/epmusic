@@ -60,6 +60,7 @@ export const musicals: Collection = {
         text('heading', 'Heading'), longText('body', 'Text'),
         textList('numbers', 'Numbers covered'),
         longText('priceNote', 'Price and workshop note'),
+        text('youtubeId', 'Preview video (YouTube ID)'),
         { type: 'reference', name: 'product', label: 'Product', collections: ['products'] },
       ],
     },

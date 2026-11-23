@@ -8,7 +8,13 @@ order: 6
 image: "/uploads/04d64a_f024ff590ae8496db220e26b8477598d~mv2.jpg"
 imageAlt: "It's A Jungle Out There choreography videos artwork"
 available: true
-purchaseNote: "If you would prefer to pay directly via credit card or bank transfer please email us and request an invoice. Please specify how you would prefer to pay.\n\nPlease note: due to the non-returnable nature of digital products, there are no refunds."
+purchaseNote: "If you would prefer to pay directly via credit card or bank transfer please email us and request an invoice. Please specify how you would prefer to pay.
+
+
+  Please note: due to the non-returnable nature of digital products, there are no refunds.
+
+
+  *If you would like to order a physical, ring-bound copy of the script, please let us know!"
 files: []
 seo:
   title: "It's a Jungle Out There - Choreography Videos | EPmusic"

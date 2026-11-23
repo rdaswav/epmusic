@@ -44,7 +44,9 @@ included:
     - text: "Performance tracks - backing tracks and sound effects (MP3)"
     - text: "Sheet music - includes chords, lyrics and melody line notation"
     - text: "Digital backdrops (JPEG)"
-      detail: "Jungle Backdrop (Cartoon)\nJungle Backdrop (Realistic)"
+      detail: "Jungle Backdrop (Cartoon)
+
+        Jungle Backdrop (Realistic)"
     - text: "Cover artwork that can be used on programs, posters, and other advertising material (PNG)"
     - text: "Performing Rights Licence - entitles you to TWO performances of the show (if performing the show more than twice, you will require an additional licence at AU$35 per additional performance)"
       link: "/uploads/files/04d64a_26b2e6e7db4d4ba39d2fb3b8ba4591a1.pdf"
@@ -54,6 +56,7 @@ choreography:
   body: "If choreography is not your strong suit, or if you'd just like to save some time, add 'It's a Jungle Out There - Choreography Videos' to your musical purchase. Elisa, our talented co-choreographers, will take you through each step for all of the 'It's a Jungle Out There' dance numbers in these instructional videos."
   priceNote: "The cost of the videos is AU$100. The videos are free for schools that purchase choreography workshops."
   product: "content/products/it-s-a-jungle-out-there-choreography-video.md"
+  youtubeId: -8m2Jo1R5_4
 reviewsHeading: "audience/staff reviews."
 reviews:
   - quote: "\"What a great message for the students. So relevant and powerful and it was delivered in such a comical way.\""
@@ -65,7 +68,7 @@ studentReviews:
   - quote: "\"I've loved this year for many reasons but most of all, because I have made it into this incredible musical! I've loved the way it has all come together and my favourite songs are probably 'Now or Never' and 'For You'.\""
 trailer:
   heading: "It's A Jungle Out There - Trailer"
-  youtubeId: "-8m2Jo1R5_4"
+  youtubeId: "PDRdRy0yKnQ"
 seo:
   title: "It's A Jungle Out There | EPmusic"
   description: "It's A Jungle Out There is a funny and powerful musical with an anti-bullying message. In the heart of the jungle, all of the animals have an important role to play. All except the frogs. King Raja has deemed them to be insignificant outcasts and they get pushed around and disrespected by the other animals. When an unlikely friendship forms between a frog and a lion, the order is thrown into disarray. Moral: Don't be afraid to go against what is popular in order to stand up for what is right."
