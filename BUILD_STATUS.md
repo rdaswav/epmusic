@@ -9,7 +9,7 @@ Legend: `AUTO` = loop runs it · `HUMAN` = needs a person · `DECISION` = materi
 ## Phase 0: Decisions & accounts
 - [ ] P0-01 DECISION: design direction chosen (proposal decision 1)
 - [ ] P0-02 DECISION: licence options (proposal decision 2)
-- [ ] P0-03 DECISION: pay-by-invoice at launch, yes/no (decision 3)
+- [x] P0-03 DECISION: pay-by-invoice at launch: **yes** (decided 23 Nov 2026)
 - [ ] P0-04 DECISION: approve copy-fix list (decision 4)
 - [ ] P0-05 DECISION: launch window (decision 8)
 - [ ] P0-06 HUMAN: client GitHub org created; repo transferred; you added as admin
@@ -50,7 +50,7 @@ Legend: `AUTO` = loop runs it · `HUMAN` = needs a person · `DECISION` = materi
 - [ ] P3-05 AUTO (worker-engineer): licence PDF (template from current PRL conditions; options from P0-02)
 - [ ] P3-06 AUTO (worker-engineer): buyer email + owner notification via Resend
 - [ ] P3-07 AUTO (worker-engineer): perusal → one-use $50 promotion code; extra licence → amended licence by licence number
-- [ ] P3-08 AUTO (worker-engineer): invoice-request flow (only if P0-03 = yes)
+- [ ] P3-08 AUTO (worker-engineer): invoice-request flow: school submits form → Stripe invoice sent (card or bank transfer) → `invoice.paid` webhook runs the same fulfilment (files, licence, owner notification)
 - [ ] P3-09 AUTO (qa-verifier): e2e test purchase for every SKU; replay webhook; expiry test
 - [ ] P3-10 DECISION: client approves licence PDF and invoice layout
 - [ ] P3-11 HUMAN: live keys and webhook secret set; live webhook endpoint registered
