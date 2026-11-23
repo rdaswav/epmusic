@@ -5,29 +5,13 @@ import { existsSync } from 'node:fs';
 import { readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import {
-  buildCorpus,
-  checkStrings,
-  collectStrings,
-  markdownStrings,
-  splitFrontMatter,
-} from './lib/copy.mjs';
+import { buildCorpus, checkStrings } from './lib/copy.mjs';
+import { collectContent } from './lib/content-files.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const GOLDEN = path.join(ROOT, 'golden');
 const CONTENT = path.join(ROOT, 'content');
 const TAG = '[check:copy]';
-
-async function walk(dir) {
-  if (!existsSync(dir)) return [];
-  const out = [];
-  for (const entry of await readdir(dir, { withFileTypes: true })) {
-    const full = path.join(dir, entry.name);
-    if (entry.isDirectory()) out.push(...(await walk(full)));
-    else out.push(full);
-  }
-  return out;
-}
 
 async function loadCorpus() {
   const pagesDir = path.join(GOLDEN, 'pages');
@@ -46,26 +30,8 @@ async function loadAllowlist() {
   return JSON.parse(await readFile(file, 'utf8'));
 }
 
-async function collectContent() {
-  const items = [];
-  const files = (await walk(CONTENT)).sort();
-  for (const full of files) {
-    const rel = path.relative(ROOT, full).split(path.sep).join('/');
-    const text = await readFile(full, 'utf8');
-    if (full.endsWith('.json')) {
-      const data = JSON.parse(text);
-      for (const s of collectStrings(data)) items.push({ file: rel, key: s.path, text: s.text });
-    } else if (full.endsWith('.md')) {
-      const { frontMatter, body } = splitFrontMatter(text);
-      for (const st of collectStrings(frontMatter)) items.push({ file: rel, key: st.path, text: st.text });
-      markdownStrings(body).forEach((t, i) => items.push({ file: rel, key: `body[${i}]`, text: t }));
-    }
-  }
-  return items;
-}
-
 async function main() {
-  const items = await collectContent();
+  const { items } = await collectContent(CONTENT, ROOT);
   const corpus = await loadCorpus();
 
   if (items.length === 0) {

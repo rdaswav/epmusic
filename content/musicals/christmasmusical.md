@@ -6,6 +6,9 @@ poster: "/uploads/04d64a_b9631e9559d24b4d8b972590ea583987~mv2.png"
 posterAlt: "The Christmas Story poster artwork"
 heroImage: "/uploads/04d64a_6975da14d8d34f38a988c57b1be0c688~mv2.png"
 heroImageAlt: "The Christmas Story production photo: students on stage around a Christmas tree"
+cardAges: "Ages 8-12 (lead cast)"
+buyLabel: "Buy musical"
+synopsisHeading: "synopsis."
 facts:
   ages: "8-12 years (lead cast)"
   duration: "60 mins (approx.)"
@@ -18,6 +21,7 @@ compare:
   minutes: 60
   season: "christmas"
 package: "content/products/the-christmas-story.md"
+scriptSamplesHeading: "script sample."
 scriptSamples:
   - label: "The Christmas Story"
     file: "/uploads/files/04d64a_814d89ba9f97407bbbac4e39e30d966e.pdf"
@@ -34,6 +38,18 @@ songList:
   - "Deck the Halls"
   - "O Holy Night"
   - "We Wish You a Merry Christmas"
+musicSamplesHeading: "music samples."
+musicSamples:
+  - title: "Up on the Housetop"
+    file: ""
+  - title: "Away in a Manger"
+    file: ""
+  - title: "We Three Kings"
+    file: ""
+  - title: "Deck the Halls"
+    file: ""
+  - title: "We Wish You A Merry Christmas"
+    file: ""
 included:
   heading: "cost. AU$200"
   intro: "Includes everything you need to rehearse and perform the show:"

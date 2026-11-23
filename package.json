@@ -13,6 +13,7 @@
     "preview": "astro preview",
     "astro": "astro",
     "check:copy": "node scripts/check-copy.mjs",
+    "check:coverage": "node scripts/check-coverage.mjs",
     "check:links": "node scripts/check-links.mjs",
     "test": "vitest run",
     "test:e2e": "playwright test",

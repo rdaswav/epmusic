@@ -4,6 +4,9 @@ order: 3
 tagline: "In the town of Silvercliff, the villagers are alway on the lookout for 'The Prize'."
 poster: "/uploads/04d64a_777d30b025b24690ab1c5943cf13544b~mv2.png"
 posterAlt: "The Prize poster artwork"
+cardAges: "Ages 8-12 (lead cast)"
+buyLabel: "Buy musical"
+synopsisHeading: "synopsis."
 facts:
   ages: "8-12 years (lead cast)"
   duration: "65 mins (approx.)"
@@ -16,6 +19,7 @@ compare:
   minutes: 65
   season: "any"
 package: "content/products/the-prize-complete-musical-package.md"
+scriptSamplesHeading: "script sample."
 scriptSamples:
   - label: "The Prize"
     file: "/uploads/files/04d64a_8e7717701e4a420d8ccfa714de9c405b.pdf"
@@ -31,6 +35,18 @@ songList:
   - "Nearly There"
   - "The Journey"
   - "Silvercliff (Finale)"
+musicSamplesHeading: "music samples."
+musicSamples:
+  - title: "Silvercliff"
+    file: ""
+  - title: "Eyes On the Prize"
+    file: ""
+  - title: "Daisy Chain"
+    file: ""
+  - title: "Go With the Flow"
+    file: ""
+  - title: "Love Is"
+    file: ""
 included:
   heading: "cost. AU$250"
   intro: "Includes everything you need to rehearse and perform the show:"
@@ -53,6 +69,7 @@ choreography:
   body: "If choreography is not your strong suit or if you'd just like to save some time, add 'The Prize Choreography Video' to your musical purchase. Our talented choreographer, Annabelle, will take you through each step for all ten of The Prize songs in these instructional videos at a cost of AU$100."
   priceNote: "The videos are free for schools that purchase choreography workshops."
   product: "content/products/the-prize-choreography-video.md"
+  buyLabel: "Buy video"
 reviewsHeading: "reviews."
 reviews:
   - quote: "\"The rehearsals are going great. The whole school is singing these sweet lyrics and dancing their hearts out... Our deputy said this song is written for our school. Such a wholesome musical.\""

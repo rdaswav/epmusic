@@ -4,6 +4,9 @@ order: 4
 tagline: "Olivia is a talented musician with a bright future."
 poster: "/uploads/04d64a_11484e3cf569419d843a1f51c9868d99~mv2.jpg"
 posterAlt: "The Talent Show poster artwork"
+cardAges: "Ages 8-12 (lead cast)"
+buyLabel: "Buy musical"
+synopsisHeading: "synopsis."
 facts:
   ages: "8-12 years (lead cast)"
   duration: "60 mins (70 mins with optional material)"
@@ -16,6 +19,7 @@ compare:
   minutes: 60
   season: "any"
 package: "content/products/the-talent-show-musical-package.md"
+scriptSamplesHeading: "script sample."
 scriptSamples:
   - label: "The Talent Show"
     file: "/uploads/files/04d64a_30f094c997934d4697ad40130ea31435.pdf"
@@ -32,6 +36,30 @@ songList:
   - "War on Worry"
   - "Just Play"
   - "The Talent Show (Finale)"
+musicSamplesHeading: "music samples."
+musicSamples:
+  - title: "The Talent Show"
+    file: ""
+  - title: "What If..."
+    file: ""
+  - title: "Perfect"
+    file: ""
+  - title: "Cuber Club"
+    file: ""
+  - title: "Gaming"
+    file: ""
+  - title: "Fight for the Win"
+    file: ""
+  - title: "Don't Try"
+    file: ""
+  - title: "The Teacher's Lounge"
+    file: ""
+  - title: "War on Worry"
+    file: ""
+  - title: "Just Play"
+    file: ""
+  - title: "The Talent Show (Finale)"
+    file: ""
 included:
   heading: "cost. AU$250"
   intro: "Includes everything you need to rehearse and perform the show:"
@@ -64,6 +92,7 @@ choreography:
 reviewsHeading: "audience/staff reviews."
 reviews:
   - quote: "\"Just wanted to drop you a quick note to say how amazed (and impressed!) I was with 'The Talent Show'. It was absolutely fantastic, it was honestly hard to believe that they're in primary school. No doubt a mountain of time, thought and effort went into producing such a wonderful show.\""
+studentReviewsHeading: "student reviews."
 studentReviews:
   - quote: "\"My favourite song from The Talent Show is ‘What If’ because sometimes I get a little anxiety speaking in public\"."
   - quote: "\"I am excited about the musical because the story sounds really interesting and the songs are very catchy\"."
