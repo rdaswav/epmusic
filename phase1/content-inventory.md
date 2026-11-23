@@ -800,3 +800,13 @@ Followed by full licence conditions (18-month validity; 800-person audience cap;
 - **PDFs:** script samples ×6 (Jungle, WIGU ×2, Prize, Talent Show, Christmas Story), Performing Rights Licence ×2 variants, Musical Audition Form Template.
 - **Video:** YouTube — WIGU trailer `LfQOkOwtEy8`, Jungle trailer `PDRdRy0yKnQ`, plus five more players on `/videos` and per-show trailers/samples (lazy-loaded).
 - **Audio:** Wix audio players for song samples on each musical detail page (files hosted by Wix; will need re-export or direct linking in a rebuild).
+
+---
+
+## Addendum (23 Nov 2026): visual audit of the live site
+
+Found while capturing screenshots for Mockup 5 (these are client-side widgets, so they were invisible to the HTML crawl):
+
+24. **Entry popup.** A full-screen magenta "Welcome to EPmusic" mailing-list popup ("Enter your email address to receive discounts and updates!", buttons **Send** / **No thanks**) covers the home page on arrival. That's a first-impression barrier for the buyer persona; all mockups drop it in favour of the footer signup.
+25. **Google reviews badge.** A floating widget shows **4.9 ★ from 8 Google reviews**. This is a strong trust signal not captured in §3. Mockup 5 surfaces it in the trust strip; the rebuild should confirm the live figure from the client's Google Business Profile at launch rather than hard-coding it.
+26. **Visual identity in use:** teal `#2B7C74` / deep teal `#004D4E` header and section backgrounds; sage background on show pages; black block wordmark in a condensed sans with "Primary School Musicals" in Georgia; Georgia lowercase section headings ("about.", "contact."); gradient teal nav tabs with Georgia labels; colour-coded fact pills on show pages (green, dark green, dusty pink, maroon, mustard, brown). The mustard and pink pills use white text, which fails WCAG contrast.
