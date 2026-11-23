@@ -32,6 +32,14 @@
       "body": "At EPmusic, we provide total musical packages at great prices. We do NOT charge royalties. The price quoted includes everything you need to perform the musical: script, rehearsal tracks, performance tracks (including sound effects) and one performing rights licence. Find out more on our 'buy' page."
     }
   ],
+  "gallery": [
+    { "caption": "It's A Jungle Out There King Raja on Throne" },
+    { "caption": "When I Grow Up" },
+    { "caption": "It's A Jungle Out There Frog Jai" },
+    { "caption": "When I Grow Up Rachel Character" },
+    { "caption": "When I Grow Up Ashley character" },
+    { "caption": "When I Grow Up Sheldon Character" }
+  ],
   "signOff": "Warmest wishes,\nFrom the team at EPmusic.",
   "contactHeading": "contact."
 }

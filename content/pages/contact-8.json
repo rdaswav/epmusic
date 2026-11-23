@@ -7,5 +7,13 @@
   "heading": "contact.",
   "phoneLabel": "Phone",
   "emailLabel": "Email",
-  "socialLabel": "Social Media"
+  "socialLabel": "Social Media",
+  "formLabels": {
+    "name": "Name",
+    "school": "Name of school/theatre group",
+    "email": "Email (please check for accuracy)",
+    "subject": "Subject",
+    "message": "Message",
+    "submit": "Send"
+  }
 }

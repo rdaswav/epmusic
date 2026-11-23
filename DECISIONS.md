@@ -57,6 +57,12 @@ Judgement calls made during the build (one line each), plus copy flags for the c
 - [A-06] Trust strip: three lines, each copied verbatim from golden (royalty line, the writers line, the clients line).
 - [A-06] Settings: social links filled from the golden footer links; `business.abn` and `mailingList.kitFormId` left empty (not in golden / developer-managed).
 - [A-06] Workshops: three photo captions are in `photos` without an image; the golden page does not say which photo each caption belongs to, so the image paths need a human to pair them.
+- [A-06 follow-up] Checker: keys starting with `_` (Tina's `_template`, `_sys`) are not copy; `scripts/lib/copy.mjs` `isExcludedKey` skips them, with a unit test.
+- [A-06 follow-up] Schema, optional fields only: home `gallery` (image, imageAlt, caption); simple template `image`/`imageAlt`, `listItems` (bulleted list), `closing`; contact `formLabels` (name, school, email, subject, message, submit); posts `downloads` (label, file). No existing field renamed or removed.
+- [A-06 follow-up] Home gallery: six captions stored with no image, because golden's image list does not say which photo each caption belongs to.
+- [A-06 follow-up] Posts: the two "Download PDF" buttons keep their visible text; `file` is empty because golden has no `/_files/ugd/` link for either (A-07 to find the PDFs).
+- [A-06 follow-up] Submissions: the bulleted list is `listItems`, the sentence after it is `closing`; the photo is `image`.
+- [A-06 follow-up] Elisa's `shortBio` stays empty.
 - [A-06] Image alts drafted (not in golden): home hero, team headshots use the live alts, clients photo (live alt is a file name "IMG_5105.jpg", replaced with a description per the Deliverable B convention).
 
 ## Copy flags
@@ -71,4 +77,5 @@ See `phase1/content-inventory.md` §8 for the 23 flags found in the audit.
 - [A-06] Clients list has "St Mary's School, Newborough" and "St Mary's Primary School, Newborough", and two St John's Lutheran entries; all kept.
 - [A-06] Reviews page: the Loreto review's attribution reads "PRODUCTION DIRECTOR/" with a trailing slash, and the Wyana O'Keeffe attribution is "WYANA O'KEEFFE/ PRODUCTION DIRECTOR/"; kept.
 - [A-06] Submissions list items are stored as plain lines, not bullets: the simple template has no list field and the checker reads JSON strings line by line.
+- [A-06] Copy flag, human must pair images: the home gallery's six captions and the workshops' three captions have no image paths, because golden does not say which photo belongs to each caption.
 - [A-06] Home page: "Check us out" line says "four" musicals with "a fifth one coming soon" (already in Site settings > Wording to review).
