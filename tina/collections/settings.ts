@@ -65,6 +65,7 @@ export const settings: Collection = {
         { type: 'boolean', name: 'perusalCredit', label: 'Perusal script purchase emails a credit code' },
         { type: 'number', name: 'validityMonths', label: 'Licence valid for (months)' },
         { type: 'image', name: 'signature', label: 'Signature image on the licence' },
+        { type: 'boolean', name: 'fillInsertNumber', label: 'Fill in "(INSERT NUMBER)" in the conditions with the included performances' },
       ],
     },
     {

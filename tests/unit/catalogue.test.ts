@@ -30,6 +30,15 @@ describe('catalogue from real content', () => {
     }
   });
 
+  it('carries the licence conditions verbatim on the additional licence', () => {
+    const lic = products.find((p) => p.kind === 'licence');
+    expect(lic.conditions).toHaveLength(16);
+    expect(lic.conditions[3]).toContain('(INSERT NUMBER)');
+    expect(lic.conditions[10]).toContain('“An EPmusic Musical”');
+    // Only the additional licence carries a conditions field today; every other product has [].
+    for (const p of products.filter((p) => p.kind !== 'licence')) expect(p.conditions).toEqual([]);
+  });
+
   it('carries licence and business settings', () => {
     expect(cat.currency).toBe('aud');
     expect(cat.licence.validityMonths).toBe(18);

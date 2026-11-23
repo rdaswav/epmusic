@@ -17,13 +17,15 @@
     "check:links": "node scripts/check-links.mjs",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "detect": "node scripts/detect.mjs"
+    "detect": "node scripts/detect.mjs",
+    "samples:licence": "node scripts/sample-licence.mjs"
   },
   "dependencies": {
     "@astrojs/cloudflare": "13.7.0",
     "@astrojs/sitemap": "3.7.6",
     "@tinacms/astro": "0.8.0",
     "astro": "6.4.8",
+    "pdf-lib": "^1.17.1",
     "stripe": "^23.2.0"
   },
   "devDependencies": {

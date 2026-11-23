@@ -14,6 +14,8 @@ export interface CatalogueProduct {
   musicalTitle: string | null;
   available: boolean;
   files: string[];
+  /** Performing Rights Licence conditions, verbatim from the product (empty when none). */
+  conditions?: string[];
 }
 
 export interface Catalogue {
@@ -28,6 +30,10 @@ export interface Catalogue {
     extraLicenceByNumber: boolean;
     perusalCredit: boolean;
     validityMonths: number;
+    /** Image path (e.g. /uploads/signature.png); empty or absent: a signature line. */
+    signature?: string;
+    /** Replace "(INSERT NUMBER)" in the conditions with the included count. Default false (H2-03). */
+    fillInsertNumber?: boolean;
   };
   business: { legalName: string; abn: string; gstRegistered: boolean };
 }

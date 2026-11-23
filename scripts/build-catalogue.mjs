@@ -36,6 +36,8 @@ export function buildCatalogue(root) {
     products[sku] = {
       sku, name: fm.name ?? sku, kind: fm.kind, unitAmount: cents, musical, musicalTitle,
       available: fm.available !== false, files: Array.isArray(fm.files) ? fm.files : [],
+      // Performing Rights Licence conditions, verbatim (C-05 prints them on the PDF).
+      conditions: Array.isArray(fm.conditions) ? fm.conditions.map(String) : [],
     };
   }
   const settings = JSON.parse(readFileSync(join(root, 'content/settings/settings.json'), 'utf8'));
