@@ -1,4 +1,4 @@
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -36,7 +36,7 @@ describe('catalogue from real content', () => {
     expect(cat.business).toHaveProperty('gstRegistered');
   });
 
-  it('matches the generated file when present', () => {
+  it.skipIf(!existsSync(join(root, 'src/generated/catalogue.json')))('matches the generated file when present', () => {
     const gen = JSON.parse(readFileSync(join(root, 'src/generated/catalogue.json'), 'utf8'));
     expect(Object.keys(gen.products).sort()).toEqual(Object.keys(cat.products).sort());
   });
