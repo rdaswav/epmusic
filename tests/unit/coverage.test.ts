@@ -136,10 +136,8 @@ describe('checkCoverage', () => {
     expect(r.total).toBe(5);
     expect(r.found).toBe(1);
     expect(r.ignored).toBe(2);
-    expect(r.missing).toEqual([
-      { page: 'home', text: 'Missing text' },
-      { page: 'shop', text: 'Gone' },
-    ]);
+    expect(r.missing).toEqual([{ page: 'home', text: 'Missing text' }]);
+    expect(r.altDifferences).toEqual([{ page: 'shop', text: 'Gone' }]);
   });
 
   it('counts ignore hits per pattern', () => {
@@ -165,5 +163,20 @@ describe('checkCoverage', () => {
     ];
     const r = checkCoverage(pages, index, ignores);
     expect(r.missing).toEqual([]);
+  });
+});
+
+import { checkCoverage as checkCoverage2, isFound as isFound2 } from '../../scripts/lib/coverage.mjs';
+describe('orchestrator follow-up rules', () => {
+  const index = { text: 'The Talent Show\nHello there', raw: '', musicals: [] };
+  it('matches an all-capitals golden heading to title-case content', () => {
+    expect(isFound2('THE TALENT SHOW', index)).toBe(true);
+    expect(isFound2('THE PRIZE', index)).toBe(false);
+  });
+  it('reports image alts separately and does not fail on them', () => {
+    const page = { blocks: [{ text: 'Hello there' }], images: [{ alt: 'A live alt' }] };
+    const r = checkCoverage2([{ name: 'p', page }], index, []);
+    expect(r.missing).toEqual([]);
+    expect(r.altDifferences).toEqual([{ page: 'p', text: 'A live alt' }]);
   });
 });

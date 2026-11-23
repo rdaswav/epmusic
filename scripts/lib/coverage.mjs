@@ -7,20 +7,20 @@ import { normalise } from './copy.mjs';
  * link text and image alt. Returns normalised strings, in page order, without duplicates and
  * without empty strings.
  */
-export function pageGoldenStrings(page) {
+export function pageGoldenStrings(page, { withKind = false } = {}) {
   const raw = [];
-  for (const b of page.blocks || []) raw.push(b.text);
-  for (const i of page.inputs || []) raw.push(i.placeholder, i.label, i.ariaLabel, i.text);
-  for (const l of page.links || []) raw.push(l.text);
-  for (const img of page.images || []) raw.push(img.alt);
+  for (const b of page.blocks || []) raw.push([b.text, 'text']);
+  for (const i of page.inputs || []) for (const v of [i.placeholder, i.label, i.ariaLabel, i.text]) raw.push([v, 'text']);
+  for (const l of page.links || []) raw.push([l.text, 'text']);
+  for (const img of page.images || []) raw.push([img.alt, 'alt']);
   const seen = new Set();
   const out = [];
-  for (const s of raw) {
+  for (const [s, kind] of raw) {
     if (typeof s !== 'string') continue;
     const n = normalise(s);
     if (n === '' || seen.has(n)) continue;
     seen.add(n);
-    out.push(n);
+    out.push(withKind ? { text: n, kind } : n);
   }
   return out;
 }
@@ -72,7 +72,14 @@ export function stripMusicalLabel(norm, labels) {
 
 export function isFound(norm, index) {
   const key = stripMusicalLabel(stripListMarker(norm), index.musicals || []);
-  return index.text.includes(key) || index.raw.includes(key);
+  if (index.text.includes(key) || index.raw.includes(key)) return true;
+  // The live site sets some headings in capitals by typing them that way; the site now does it
+  // with CSS (text-transform), so an all-capitals golden string matches its title-case content.
+  if (/[A-Z]/.test(key) && key === key.toUpperCase()) {
+    const upper = (s) => s.toUpperCase();
+    return upper(index.text).includes(key) || upper(index.raw).includes(key);
+  }
+  return false;
 }
 
 /**
@@ -109,8 +116,11 @@ export function checkCoverage(pages, index, ignores = []) {
   let found = 0;
   let ignored = 0;
   const missing = [];
+  // Image alt text is accessibility text the build may draft (A-03 spec: `*Alt` keys are not
+  // checked against golden), so a live alt that content does not carry is reported, not failed.
+  const altDifferences = [];
   for (const { name, page } of pages) {
-    for (const norm of pageGoldenStrings(page)) {
+    for (const { text: norm, kind } of pageGoldenStrings(page, { withKind: true })) {
       total += 1;
       if (isFound(norm, index)) {
         found += 1;
@@ -122,8 +132,9 @@ export function checkCoverage(pages, index, ignores = []) {
         ignoreHits[hit].count += 1;
         continue;
       }
-      missing.push({ page: name, text: norm });
+      if (kind === 'alt') altDifferences.push({ page: name, text: norm });
+      else missing.push({ page: name, text: norm });
     }
   }
-  return { total, found, ignored, missing, ignoreHits };
+  return { total, found, ignored, missing, altDifferences, ignoreHits };
 }

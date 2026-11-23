@@ -1,7 +1,7 @@
 // Golden coverage check: every visitor-facing string on the frozen golden/ pages must appear in
 // content/ (or be on the ignore list with a reason). Complements check-copy, which checks the
 // other direction (content -> golden). See CLAUDE.md and golden/coverage-ignore.json.
-// Usage: node scripts/check-coverage.mjs [--report-ignores]   (exit 1 if any string is missing)
+// Usage: node scripts/check-coverage.mjs [--report-ignores] [--report-alts]   (exit 1 if any string is missing)
 import { existsSync } from 'node:fs';
 import { readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
@@ -45,7 +45,7 @@ async function main() {
   const result = checkCoverage(pages, index, ignores);
 
   console.log(
-    `${TAG} ${result.total} golden strings, ${result.found} found, ${result.ignored} ignored, ${result.missing.length} missing`,
+    `${TAG} ${result.total} golden strings, ${result.found} found, ${result.ignored} ignored, ${result.missing.length} missing, ${result.altDifferences.length} live alts not carried (info)`,
   );
   let current = null;
   for (const m of result.missing) {
@@ -54,6 +54,10 @@ async function main() {
       console.log(`${m.page}:`);
     }
     console.log(`  - ${JSON.stringify(m.text)}`);
+  }
+  if (process.argv.includes('--report-alts')) {
+    console.log(`${TAG} live alts not carried (content alt may be drafted instead):`);
+    for (const a of result.altDifferences) console.log(`  ${a.page}: ${JSON.stringify(a.text)}`);
   }
   if (reportIgnores) {
     console.log(`${TAG} ignore patterns:`);
