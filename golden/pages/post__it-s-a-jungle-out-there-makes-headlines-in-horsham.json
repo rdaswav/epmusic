@@ -1,0 +1,402 @@
+{
+  "url": "https://www.epmusic.com.au/post/it-s-a-jungle-out-there-makes-headlines-in-horsham",
+  "finalUrl": "https://www.epmusic.com.au/post/it-s-a-jungle-out-there-makes-headlines-in-horsham",
+  "status": 200,
+  "title": "'It's a Jungle Out There' makes headlines in Horsham",
+  "metaDescription": null,
+  "blocks": [
+    {
+      "tag": "button",
+      "text": "Skip to Main Content"
+    },
+    {
+      "tag": "h1",
+      "text": "EPmusic"
+    },
+    {
+      "tag": "a",
+      "text": "0",
+      "href": "https://www.epmusic.com.au/cart"
+    },
+    {
+      "tag": "button",
+      "text": "Log In"
+    },
+    {
+      "tag": "h1",
+      "text": "Primary School Musicals"
+    },
+    {
+      "tag": "li",
+      "text": "about"
+    },
+    {
+      "tag": "li",
+      "text": "musicals"
+    },
+    {
+      "tag": "li",
+      "text": "our team"
+    },
+    {
+      "tag": "li",
+      "text": "reviews"
+    },
+    {
+      "tag": "li",
+      "text": "buy"
+    },
+    {
+      "tag": "li",
+      "text": "workshops"
+    },
+    {
+      "tag": "li",
+      "text": "More..."
+    },
+    {
+      "tag": "li",
+      "text": "All Posts"
+    },
+    {
+      "tag": "h1",
+      "text": "'It's a Jungle Out There' makes headlines in Horsham"
+    },
+    {
+      "tag": "span",
+      "text": "Nov 2, 2025"
+    },
+    {
+      "tag": "span",
+      "text": "1 min read"
+    },
+    {
+      "tag": "p",
+      "text": "Horsham Primary School's production of 'It's a Jungle Out There' (directed by Alana Finn) was a huge success. Check out this article in The Weekly Advertiser."
+    },
+    {
+      "tag": "a",
+      "text": "'It's a Jungle Out There'",
+      "href": "https://www.epmusic.com.au/itsajungleoutthere"
+    },
+    {
+      "tag": "a",
+      "text": "article",
+      "href": "https://theweeklyadvertiser.com.au/articles/photos-its-a-jungle-out-there-at-horsham-primary-school/"
+    },
+    {
+      "tag": "h2",
+      "text": "Recent Posts"
+    },
+    {
+      "tag": "a",
+      "text": "See All",
+      "href": "https://www.epmusic.com.au/blog"
+    },
+    {
+      "tag": "a",
+      "text": "Horsham Primary in 'When I Grow Up'",
+      "href": "https://www.epmusic.com.au/post/horsham-primary-in-when-i-grow-up"
+    },
+    {
+      "tag": "a",
+      "text": "St Joey's in 'The Christmas Story'",
+      "href": "https://www.epmusic.com.au/post/st-joey-s-in-the-christmas-story"
+    },
+    {
+      "tag": "a",
+      "text": "Putting on a Primary School Production",
+      "href": "https://www.epmusic.com.au/post/how-to-prepare-for-your-primary-school-production"
+    },
+    {
+      "tag": "h2",
+      "text": "Comments"
+    },
+    {
+      "tag": "span",
+      "text": "Loading…"
+    },
+    {
+      "tag": "p",
+      "text": "Copyright © EPmusic"
+    }
+  ],
+  "inputs": [
+    {
+      "tag": "button",
+      "type": "",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "",
+      "label": "",
+      "text": "Skip to Main Content",
+      "visible": true
+    },
+    {
+      "tag": "button",
+      "type": "",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "",
+      "label": "",
+      "text": "Log In",
+      "visible": true
+    },
+    {
+      "tag": "input",
+      "type": "search",
+      "name": "q",
+      "placeholder": "Search...",
+      "ariaLabel": "Search...",
+      "label": "",
+      "text": "",
+      "visible": true
+    },
+    {
+      "tag": "button",
+      "type": "submit",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "Search...",
+      "label": "",
+      "text": "",
+      "visible": false
+    },
+    {
+      "tag": "input",
+      "type": "submit",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "",
+      "label": "",
+      "text": "Search...",
+      "visible": false
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "name": "",
+      "placeholder": "Search",
+      "ariaLabel": "",
+      "label": "",
+      "text": "",
+      "visible": false
+    },
+    {
+      "tag": "button",
+      "type": "button",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "More actions",
+      "label": "",
+      "text": "",
+      "visible": true
+    },
+    {
+      "tag": "button",
+      "type": "button",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "Expand image",
+      "label": "",
+      "text": "",
+      "visible": true
+    },
+    {
+      "tag": "button",
+      "type": "",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "Share via Facebook",
+      "label": "",
+      "text": "",
+      "visible": true
+    },
+    {
+      "tag": "button",
+      "type": "",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "Share via X (Twitter)",
+      "label": "",
+      "text": "",
+      "visible": true
+    },
+    {
+      "tag": "button",
+      "type": "",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "Share via LinkedIn",
+      "label": "",
+      "text": "",
+      "visible": true
+    },
+    {
+      "tag": "button",
+      "type": "",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "Share via link",
+      "label": "",
+      "text": "",
+      "visible": true
+    },
+    {
+      "tag": "button",
+      "type": "",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "Print Post",
+      "label": "",
+      "text": "",
+      "visible": false
+    }
+  ],
+  "images": [
+    {
+      "src": "https://static.wixstatic.com/media/04d64a_27ab0e618c094fad8c2a1e39bd1d4571~mv2_d_5184_2556_s_4_2.jpg",
+      "alt": ""
+    },
+    {
+      "src": "https://static.wixstatic.com/media/8d6893330740455c96d218258a458aa4.png",
+      "alt": "Instagram"
+    },
+    {
+      "src": "https://static.wixstatic.com/media/11062b_2381e8a6e7444f4f902e7b649aa3f0ac~mv2.png",
+      "alt": "Facebook"
+    },
+    {
+      "src": "https://static.wixstatic.com/media/11062b_8dcadfa428954b1d919f8499f75aa27a~mv2.png",
+      "alt": "Youtube "
+    },
+    {
+      "src": "https://static.wixstatic.com/media/04d64a_bd644a17d2f64c5388d2771997924819~mv2.png",
+      "alt": ""
+    },
+    {
+      "src": "https://static.wixstatic.com/media/04d64a_59b38fce705b440b8dfc57312770c32b~mv2.jpg",
+      "alt": "Horsham Primary in 'When I Grow Up'"
+    },
+    {
+      "src": "https://static.wixstatic.com/media/04d64a_fbec7949773741e9b6108dbaacaa3165~mv2.png",
+      "alt": "St Joey's in 'The Christmas Story'"
+    },
+    {
+      "src": "https://static.wixstatic.com/media/04d64a_3220998a62814bafbf0b139f7d46d377~mv2.jpg",
+      "alt": "Putting on a Primary School Production"
+    }
+  ],
+  "iframes": [],
+  "links": [
+    {
+      "text": "",
+      "href": "https://www.epmusic.com.au/"
+    },
+    {
+      "text": "0",
+      "href": "https://www.epmusic.com.au/cart"
+    },
+    {
+      "text": "",
+      "href": "https://www.instagram.com/epmusicmusicals/"
+    },
+    {
+      "text": "",
+      "href": "https://www.facebook.com/profile.php?id=61555543258840"
+    },
+    {
+      "text": "",
+      "href": "https://www.youtube.com/channel/UCwZsu4S_US6ceOp1tmmuMlQ?app=desktop"
+    },
+    {
+      "text": "about",
+      "href": "https://www.epmusic.com.au/"
+    },
+    {
+      "text": "musicals",
+      "href": "https://www.epmusic.com.au/musicals"
+    },
+    {
+      "text": "our team",
+      "href": "https://www.epmusic.com.au/ourteam"
+    },
+    {
+      "text": "reviews",
+      "href": "https://www.epmusic.com.au/reviews"
+    },
+    {
+      "text": "buy",
+      "href": "https://www.epmusic.com.au/shopprimaryschoolmusicals"
+    },
+    {
+      "text": "workshops",
+      "href": "https://www.epmusic.com.au/workshops"
+    },
+    {
+      "text": "",
+      "href": "https://www.epmusic.com.au/contact-8"
+    },
+    {
+      "text": "",
+      "href": "https://www.epmusic.com.au/blog"
+    },
+    {
+      "text": "",
+      "href": "https://www.epmusic.com.au/ourclients"
+    },
+    {
+      "text": "",
+      "href": "https://www.epmusic.com.au/submissions"
+    },
+    {
+      "text": "",
+      "href": "https://www.epmusic.com.au/videos"
+    },
+    {
+      "text": "",
+      "href": "https://www.epmusic.com.au/credits"
+    },
+    {
+      "text": "All Posts",
+      "href": "https://www.epmusic.com.au/blog"
+    },
+    {
+      "text": "'It's a Jungle Out There'",
+      "href": "https://www.epmusic.com.au/itsajungleoutthere"
+    },
+    {
+      "text": "article",
+      "href": "https://theweeklyadvertiser.com.au/articles/photos-its-a-jungle-out-there-at-horsham-primary-school/"
+    },
+    {
+      "text": "See All",
+      "href": "https://www.epmusic.com.au/blog"
+    },
+    {
+      "text": "",
+      "href": "https://www.epmusic.com.au/post/horsham-primary-in-when-i-grow-up"
+    },
+    {
+      "text": "Horsham Primary in 'When I Grow Up'",
+      "href": "https://www.epmusic.com.au/post/horsham-primary-in-when-i-grow-up"
+    },
+    {
+      "text": "",
+      "href": "https://www.epmusic.com.au/post/st-joey-s-in-the-christmas-story"
+    },
+    {
+      "text": "St Joey's in 'The Christmas Story'",
+      "href": "https://www.epmusic.com.au/post/st-joey-s-in-the-christmas-story"
+    },
+    {
+      "text": "",
+      "href": "https://www.epmusic.com.au/post/how-to-prepare-for-your-primary-school-production"
+    },
+    {
+      "text": "Putting on a Primary School Production",
+      "href": "https://www.epmusic.com.au/post/how-to-prepare-for-your-primary-school-production"
+    }
+  ],
+  "crawledAt": "2026-11-23T20:18:19.511Z"
+}

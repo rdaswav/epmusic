@@ -1,0 +1,405 @@
+{
+  "url": "https://www.epmusic.com.au/workshops",
+  "finalUrl": "https://www.epmusic.com.au/workshops",
+  "status": 200,
+  "title": "workshops | EPmusic",
+  "metaDescription": "Customers located in the Melbourne Metropolitan area have the option of hiring a member of our team for direction and choreography workshops.",
+  "blocks": [
+    {
+      "tag": "button",
+      "text": "Skip to Main Content"
+    },
+    {
+      "tag": "h1",
+      "text": "EPmusic"
+    },
+    {
+      "tag": "a",
+      "text": "0",
+      "href": "https://www.epmusic.com.au/cart"
+    },
+    {
+      "tag": "button",
+      "text": "Log In"
+    },
+    {
+      "tag": "h1",
+      "text": "Primary School Musicals"
+    },
+    {
+      "tag": "li",
+      "text": "about"
+    },
+    {
+      "tag": "li",
+      "text": "musicals"
+    },
+    {
+      "tag": "li",
+      "text": "our team"
+    },
+    {
+      "tag": "li",
+      "text": "reviews"
+    },
+    {
+      "tag": "li",
+      "text": "buy"
+    },
+    {
+      "tag": "li",
+      "text": "workshops"
+    },
+    {
+      "tag": "li",
+      "text": "More..."
+    },
+    {
+      "tag": "h3",
+      "text": "workshops."
+    },
+    {
+      "tag": "p",
+      "text": "Elisa from EPmusic with the St Luke's Primary School (VIC) cast of 'It's A Jungle Out There'"
+    },
+    {
+      "tag": "a",
+      "text": "It's A Jungle Out There",
+      "href": "https://www.epmusic.com.au/itsajungleoutthere"
+    },
+    {
+      "tag": "p",
+      "text": "Our customers located in Victoria (Australia) have the option of hiring a member of our team for direction and choreography workshops. A member of our team will come to your school and work directly with you and your students."
+    },
+    {
+      "tag": "a",
+      "text": "our team",
+      "href": "https://www.epmusic.com.au/ourteam"
+    },
+    {
+      "tag": "p",
+      "text": "​"
+    },
+    {
+      "tag": "p",
+      "text": "Each workshop program can be tailored to your school or theatre group with as much or as little involvement as you require. If you don't have a music or performing arts program, EPmusic can run your production from start to finish - all you'll need to do is book the venue!"
+    },
+    {
+      "tag": "p",
+      "text": "​"
+    },
+    {
+      "tag": "p",
+      "text": "Choreography not your strong suit? Relax and let EPmusic teach the dance moves to your students. Every workshop comes with FREE choreography videos so you can continue to work on what they have learnt in the workshop."
+    },
+    {
+      "tag": "p",
+      "text": "​"
+    },
+    {
+      "tag": "p",
+      "text": "If you are just wanting a little extra support, workshops are a great way to motivate the cast and ensemble, start them off on the right foot, polish their performance or to simply give them a huge confidence and energy boost before the big day!"
+    },
+    {
+      "tag": "p",
+      "text": "​"
+    },
+    {
+      "tag": "p",
+      "text": "We are flexible and can work around your timetable. We offer full day and half day workshops. Contact EPmusic to discuss your specific requirements and pricing packages."
+    },
+    {
+      "tag": "a",
+      "text": "We offer full",
+      "href": "https://www.epmusic.com.au/contact-8"
+    },
+    {
+      "tag": "a",
+      "text": "day",
+      "href": "https://www.epmusic.com.au/contact-8"
+    },
+    {
+      "tag": "a",
+      "text": "and half",
+      "href": "https://www.epmusic.com.au/contact-8"
+    },
+    {
+      "tag": "a",
+      "text": "day workshops.",
+      "href": "https://www.epmusic.com.au/contact-8"
+    },
+    {
+      "tag": "a",
+      "text": "Contact",
+      "href": "https://www.epmusic.com.au/contact-8"
+    },
+    {
+      "tag": "p",
+      "text": "Elisa with the Year 4 students of Port Melbourne Primary School."
+    },
+    {
+      "tag": "p",
+      "text": "Elisa and the students of St Simon's Rowville in a choreography workshop."
+    },
+    {
+      "tag": "h2",
+      "text": "presenters."
+    },
+    {
+      "tag": "p",
+      "text": "Elisa"
+    },
+    {
+      "tag": "p",
+      "text": "Directing and Choreography Workshops"
+    },
+    {
+      "tag": "p",
+      "text": "Annabelle"
+    },
+    {
+      "tag": "p",
+      "text": "Choreography workshops"
+    },
+    {
+      "tag": "p",
+      "text": "Laura"
+    },
+    {
+      "tag": "p",
+      "text": "Choreography Workshops"
+    },
+    {
+      "tag": "h6",
+      "text": "To find out more about our workshop presenters, head to the 'our team' page. To book a workshop for your school or theatre group, get in touch with us. We are more than happy to answer any questions you might have!"
+    },
+    {
+      "tag": "a",
+      "text": "our team",
+      "href": "https://www.epmusic.com.au/ourteam"
+    },
+    {
+      "tag": "a",
+      "text": "get in touch",
+      "href": "https://www.epmusic.com.au/contact-8"
+    },
+    {
+      "tag": "p",
+      "text": "Copyright © EPmusic"
+    }
+  ],
+  "inputs": [
+    {
+      "tag": "button",
+      "type": "",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "",
+      "label": "",
+      "text": "Skip to Main Content",
+      "visible": true
+    },
+    {
+      "tag": "button",
+      "type": "",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "",
+      "label": "",
+      "text": "Log In",
+      "visible": true
+    },
+    {
+      "tag": "input",
+      "type": "search",
+      "name": "q",
+      "placeholder": "Search...",
+      "ariaLabel": "Search...",
+      "label": "",
+      "text": "",
+      "visible": true
+    },
+    {
+      "tag": "button",
+      "type": "submit",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "Search...",
+      "label": "",
+      "text": "",
+      "visible": false
+    },
+    {
+      "tag": "input",
+      "type": "submit",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "",
+      "label": "",
+      "text": "Search...",
+      "visible": false
+    }
+  ],
+  "images": [
+    {
+      "src": "https://static.wixstatic.com/media/04d64a_af0c8948104740c7bbd5f367320f0890~mv2_d_4685_2418_s_4_2.jpg",
+      "alt": ""
+    },
+    {
+      "src": "https://static.wixstatic.com/media/8d6893330740455c96d218258a458aa4.png",
+      "alt": "Instagram"
+    },
+    {
+      "src": "https://static.wixstatic.com/media/11062b_2381e8a6e7444f4f902e7b649aa3f0ac~mv2.png",
+      "alt": "Facebook"
+    },
+    {
+      "src": "https://static.wixstatic.com/media/11062b_8dcadfa428954b1d919f8499f75aa27a~mv2.png",
+      "alt": "Youtube "
+    },
+    {
+      "src": "https://static.wixstatic.com/media/04d64a_e8d01a65a5dd4e7d9219a13ba0c7042a~mv2_d_3542_2574_s_4_2.jpg",
+      "alt": "DSC_0761.jpg"
+    },
+    {
+      "src": "https://static.wixstatic.com/media/04d64a_4a6d3297eeac47e29c03c3f35a653ad2~mv2.png",
+      "alt": "Screenshot 2024-09-25 at 11.11.13 AM.png"
+    },
+    {
+      "src": "https://static.wixstatic.com/media/04d64a_a4cd1da256144d0a87c298439c3121cd~mv2.jpg",
+      "alt": "IMG_3063.jpg"
+    },
+    {
+      "src": "https://static.wixstatic.com/media/04d64a_4cffa2d44a5642f59774e50d73cd4bb3~mv2.jpg",
+      "alt": "IMG_3056 2_edited.jpg"
+    },
+    {
+      "src": "https://static.wixstatic.com/media/04d64a_863b1444d3864598adc3f9a52ed1bc67~mv2.jpg",
+      "alt": "IMG_3236.JPG"
+    },
+    {
+      "src": "https://static.wixstatic.com/media/04d64a_c7d42f20bfa041b9b5feb7fda18f2bac~mv2.jpg",
+      "alt": "primaryschoolmusicals.jpg"
+    },
+    {
+      "src": "https://static.wixstatic.com/media/04d64a_ab1299c6b1164b518fa6c69c44b67235~mv2.jpg",
+      "alt": "Annabelle Wanstall Headshot"
+    },
+    {
+      "src": "https://static.wixstatic.com/media/04d64a_2b576cb0a5ba46298df331b138fef88b~mv2.png",
+      "alt": "Laura Evans Headshot"
+    }
+  ],
+  "iframes": [],
+  "links": [
+    {
+      "text": "",
+      "href": "https://www.epmusic.com.au/"
+    },
+    {
+      "text": "0",
+      "href": "https://www.epmusic.com.au/cart"
+    },
+    {
+      "text": "",
+      "href": "https://www.instagram.com/epmusicmusicals/"
+    },
+    {
+      "text": "",
+      "href": "https://www.facebook.com/profile.php?id=61555543258840"
+    },
+    {
+      "text": "",
+      "href": "https://www.youtube.com/channel/UCwZsu4S_US6ceOp1tmmuMlQ?app=desktop"
+    },
+    {
+      "text": "about",
+      "href": "https://www.epmusic.com.au/"
+    },
+    {
+      "text": "musicals",
+      "href": "https://www.epmusic.com.au/musicals"
+    },
+    {
+      "text": "our team",
+      "href": "https://www.epmusic.com.au/ourteam"
+    },
+    {
+      "text": "reviews",
+      "href": "https://www.epmusic.com.au/reviews"
+    },
+    {
+      "text": "buy",
+      "href": "https://www.epmusic.com.au/shopprimaryschoolmusicals"
+    },
+    {
+      "text": "workshops",
+      "href": "https://www.epmusic.com.au/workshops"
+    },
+    {
+      "text": "",
+      "href": "https://www.epmusic.com.au/contact-8"
+    },
+    {
+      "text": "",
+      "href": "https://www.epmusic.com.au/blog"
+    },
+    {
+      "text": "",
+      "href": "https://www.epmusic.com.au/ourclients"
+    },
+    {
+      "text": "",
+      "href": "https://www.epmusic.com.au/submissions"
+    },
+    {
+      "text": "",
+      "href": "https://www.epmusic.com.au/videos"
+    },
+    {
+      "text": "",
+      "href": "https://www.epmusic.com.au/credits"
+    },
+    {
+      "text": "It's A Jungle Out There",
+      "href": "https://www.epmusic.com.au/itsajungleoutthere"
+    },
+    {
+      "text": "our team",
+      "href": "https://www.epmusic.com.au/ourteam"
+    },
+    {
+      "text": "We offer full",
+      "href": "https://www.epmusic.com.au/contact-8"
+    },
+    {
+      "text": "day",
+      "href": "https://www.epmusic.com.au/contact-8"
+    },
+    {
+      "text": "and half",
+      "href": "https://www.epmusic.com.au/contact-8"
+    },
+    {
+      "text": "day workshops.",
+      "href": "https://www.epmusic.com.au/contact-8"
+    },
+    {
+      "text": "Contact",
+      "href": "https://www.epmusic.com.au/contact-8"
+    },
+    {
+      "text": "",
+      "href": "https://www.epmusic.com.au/contact-8"
+    },
+    {
+      "text": "our team",
+      "href": "https://www.epmusic.com.au/ourteam"
+    },
+    {
+      "text": "get in touch",
+      "href": "https://www.epmusic.com.au/contact-8"
+    }
+  ],
+  "crawledAt": "2026-11-23T20:21:59.293Z"
+}

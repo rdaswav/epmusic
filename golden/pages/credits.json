@@ -1,0 +1,305 @@
+{
+  "url": "https://www.epmusic.com.au/credits",
+  "finalUrl": "https://www.epmusic.com.au/credits",
+  "status": 200,
+  "title": "credits | EPmusic",
+  "metaDescription": "All the amazing writers, composers, choreographers, photographers and videographers involved in EPmusic productions.",
+  "blocks": [
+    {
+      "tag": "button",
+      "text": "Skip to Main Content"
+    },
+    {
+      "tag": "h1",
+      "text": "EPmusic"
+    },
+    {
+      "tag": "a",
+      "text": "0",
+      "href": "https://www.epmusic.com.au/cart"
+    },
+    {
+      "tag": "button",
+      "text": "Log In"
+    },
+    {
+      "tag": "h1",
+      "text": "Primary School Musicals"
+    },
+    {
+      "tag": "li",
+      "text": "about"
+    },
+    {
+      "tag": "li",
+      "text": "musicals"
+    },
+    {
+      "tag": "li",
+      "text": "our team"
+    },
+    {
+      "tag": "li",
+      "text": "reviews"
+    },
+    {
+      "tag": "li",
+      "text": "buy"
+    },
+    {
+      "tag": "li",
+      "text": "workshops"
+    },
+    {
+      "tag": "li",
+      "text": "More..."
+    },
+    {
+      "tag": "h2",
+      "text": "credits."
+    },
+    {
+      "tag": "h6",
+      "text": "Writers"
+    },
+    {
+      "tag": "p",
+      "text": "Elisa Polimeni-Das"
+    },
+    {
+      "tag": "p",
+      "text": "Renata Pantelios (It's A Jungle Out There)"
+    },
+    {
+      "tag": "p",
+      "text": "​"
+    },
+    {
+      "tag": "h6",
+      "text": "Composer"
+    },
+    {
+      "tag": "p",
+      "text": "Elisa Polimeni-Das"
+    },
+    {
+      "tag": "p",
+      "text": "​"
+    },
+    {
+      "tag": "h6",
+      "text": "Choreographers"
+    },
+    {
+      "tag": "p",
+      "text": "Annabelle Wanstall"
+    },
+    {
+      "tag": "p",
+      "text": "Laura Evans"
+    },
+    {
+      "tag": "p",
+      "text": "Elisa Polimeni-Das"
+    },
+    {
+      "tag": "p",
+      "text": "​"
+    },
+    {
+      "tag": "h6",
+      "text": "Photographer"
+    },
+    {
+      "tag": "p",
+      "text": "Leanne Konstantinou"
+    },
+    {
+      "tag": "p",
+      "text": "​"
+    },
+    {
+      "tag": "h6",
+      "text": "Videographers"
+    },
+    {
+      "tag": "p",
+      "text": "Nick Kozakis & Vince Bufalino - Visible Studios"
+    },
+    {
+      "tag": "p",
+      "text": "Qantem Multimedia"
+    },
+    {
+      "tag": "a",
+      "text": "Home",
+      "href": "https://www.epmusic.com.au/"
+    },
+    {
+      "tag": "p",
+      "text": "Copyright © EPmusic"
+    }
+  ],
+  "inputs": [
+    {
+      "tag": "button",
+      "type": "",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "",
+      "label": "",
+      "text": "Skip to Main Content",
+      "visible": true
+    },
+    {
+      "tag": "button",
+      "type": "",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "",
+      "label": "",
+      "text": "Log In",
+      "visible": true
+    },
+    {
+      "tag": "input",
+      "type": "search",
+      "name": "q",
+      "placeholder": "Search...",
+      "ariaLabel": "Search...",
+      "label": "",
+      "text": "",
+      "visible": true
+    },
+    {
+      "tag": "button",
+      "type": "submit",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "Search...",
+      "label": "",
+      "text": "",
+      "visible": false
+    },
+    {
+      "tag": "input",
+      "type": "submit",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "",
+      "label": "",
+      "text": "Search...",
+      "visible": false
+    }
+  ],
+  "images": [
+    {
+      "src": "https://static.wixstatic.com/media/04d64a_af0c8948104740c7bbd5f367320f0890~mv2_d_4685_2418_s_4_2.jpg",
+      "alt": ""
+    },
+    {
+      "src": "https://static.wixstatic.com/media/8d6893330740455c96d218258a458aa4.png",
+      "alt": "Instagram"
+    },
+    {
+      "src": "https://static.wixstatic.com/media/11062b_2381e8a6e7444f4f902e7b649aa3f0ac~mv2.png",
+      "alt": "Facebook"
+    },
+    {
+      "src": "https://static.wixstatic.com/media/11062b_8dcadfa428954b1d919f8499f75aa27a~mv2.png",
+      "alt": "Youtube "
+    },
+    {
+      "src": "https://static.wixstatic.com/media/01c3aff52f2a4dffa526d7a9843d46ea.png",
+      "alt": "Instagram"
+    },
+    {
+      "src": "https://static.wixstatic.com/media/0fdef751204647a3bbd7eaa2827ed4f9.png",
+      "alt": "Facebook"
+    }
+  ],
+  "iframes": [],
+  "links": [
+    {
+      "text": "",
+      "href": "https://www.epmusic.com.au/"
+    },
+    {
+      "text": "0",
+      "href": "https://www.epmusic.com.au/cart"
+    },
+    {
+      "text": "",
+      "href": "https://www.instagram.com/epmusicmusicals/"
+    },
+    {
+      "text": "",
+      "href": "https://www.facebook.com/profile.php?id=61555543258840"
+    },
+    {
+      "text": "",
+      "href": "https://www.youtube.com/channel/UCwZsu4S_US6ceOp1tmmuMlQ?app=desktop"
+    },
+    {
+      "text": "about",
+      "href": "https://www.epmusic.com.au/"
+    },
+    {
+      "text": "musicals",
+      "href": "https://www.epmusic.com.au/musicals"
+    },
+    {
+      "text": "our team",
+      "href": "https://www.epmusic.com.au/ourteam"
+    },
+    {
+      "text": "reviews",
+      "href": "https://www.epmusic.com.au/reviews"
+    },
+    {
+      "text": "buy",
+      "href": "https://www.epmusic.com.au/shopprimaryschoolmusicals"
+    },
+    {
+      "text": "workshops",
+      "href": "https://www.epmusic.com.au/workshops"
+    },
+    {
+      "text": "",
+      "href": "https://www.epmusic.com.au/contact-8"
+    },
+    {
+      "text": "",
+      "href": "https://www.epmusic.com.au/blog"
+    },
+    {
+      "text": "",
+      "href": "https://www.epmusic.com.au/ourclients"
+    },
+    {
+      "text": "",
+      "href": "https://www.epmusic.com.au/submissions"
+    },
+    {
+      "text": "",
+      "href": "https://www.epmusic.com.au/videos"
+    },
+    {
+      "text": "",
+      "href": "https://www.epmusic.com.au/credits"
+    },
+    {
+      "text": "",
+      "href": "https://www.instagram.com/epmusicmusicals/"
+    },
+    {
+      "text": "",
+      "href": "https://www.facebook.com/profile.php?id=61555543258840"
+    },
+    {
+      "text": "Home",
+      "href": "https://www.epmusic.com.au/"
+    }
+  ],
+  "crawledAt": "2026-11-23T20:22:39.500Z"
+}
