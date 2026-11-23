@@ -11,9 +11,11 @@
 | Topic | Decision | Basis |
 |---|---|---|
 | Platform | Leave Wix | Commercial terms |
-| Site | Astro, static output | Zero-JS pages, content collections give one structured entry per musical |
-| Hosting | Cloudflare Workers with static assets; one Worker for `/api/*` and `/dl/*` | Free static hosting; serverless API in the same deploy |
-| Editor | Pages CMS (GitHub sign-in) | Free; commits straight to the repo; client accepts a GitHub login |
+| Site | Astro with the `@astrojs/cloudflare` adapter: every page prerendered; only `/tina-island/*`, `/api/*` and `/dl/*` run on demand | Static speed for visitors; one deploy holds pages, editor route and commerce API |
+| Hosting | One Cloudflare Worker (static assets + on-demand routes), `nodejs_compat` flag, `SESSION` KV namespace ID pinned in `wrangler.jsonc` | Free tier; Tina's island route needs `nodejs_compat`; an unpinned SESSION KV breaks the second editor-triggered deploy ([Tina: Cloudflare Workers](https://tina.io/docs/tinacloud/deployment-options/cloudflare-workers)) |
+| Editor | **TinaCMS** via **TinaCloud Free** (2 users: client + you), React-free Astro visual editing with `@tinacms/astro`; editable regions wrapped in `<TinaIsland>` | Client asked for TinaCMS: click-to-edit on a live preview plus sidebar forms; commits to the repo ([Tina: Astro visual editing](https://tina.io/docs/contextual-editing/astro), [pricing](https://tina.io/pricing)) |
+| Editor media | TinaCloud repo-based media (images committed to the repo) | Images stay in Git with the content; Astro optimises them at build |
+| Editorial workflow | Not used (Free plan has none; client publishes directly; Git history is the undo) | Team plan ($24/month) adds draft branches and review; revisit only if the client wants approval steps |
 | Payments | **Stripe Checkout** (not Square) | No in-person need; lowest friction for card-on-site; Square has no digital delivery |
 | Delivery | Worker on `checkout.session.completed` → R2 private files via signed, expiring links + licence PDF + email | Replaces Wix Stores' download emails |
 | Licence | Auto-generated PDF (pdf-lib) per order; tailoring options in proposal decision 2 | Client wants it automatic |
@@ -29,21 +31,27 @@
 ## 2. Repository layout (target)
 
 ```
-/                     wrangler.jsonc, package.json, CLAUDE.md, BUILD_STATUS.md, .pages.yml
-site/                 Astro project
-  src/content/        musicals/  reviews/  team/  posts/  pages/  settings/   (editor-owned)
-  src/components/     one file per component in Deliverable A §3
-  src/layouts/ src/pages/ src/styles/tokens.css
-  public/             images, _redirects, _headers
-worker/src/           index.ts (router), checkout.ts, webhook.ts, fulfil.ts, licence.ts,
-                      email.ts, links.ts, contact.ts, invoice-request.ts
-worker/migrations/    D1 schema
-catalogue/            generated at build: catalogue.json (sku → price, files) from content
-tests/                e2e (Playwright), copy-verbatim check, link check, worker unit tests
+/                     astro.config.mjs (tina() integration + cloudflare adapter), wrangler.jsonc,
+                      package.json, CLAUDE.md, BUILD_STATUS.md, DECISIONS.md
+tina/config.ts        TinaCMS schema: one collection per content type below (editor-owned fields)
+content/              musicals/  reviews/  team/  posts/  pages/  settings/   (Markdown + frontmatter / JSON)
+public/uploads/       TinaCloud repo-based media
+src/components/       one file per component in Deliverable A §3 (editable regions in <TinaIsland>)
+src/islands/          registered Tina islands (one per editable region type)
+src/layouts/ src/styles/tokens.css
+src/pages/            prerendered routes + tina-island/[name].ts (prerender = false)
+src/pages/api/        checkout.ts, webhook.ts, contact.ts, invoice-request.ts (prerender = false)
+src/pages/dl/         [token].ts signed download route (prerender = false)
+src/lib/              fulfil.ts, licence.ts (pdf-lib), email.ts, links.ts, catalogue.ts, d1.ts
+migrations/           D1 schema
+public/               _redirects, _headers
+tests/                e2e (Playwright), copy-verbatim check, link check, unit tests (vitest)
 golden/               frozen Phase 1 copy extracts (JSON per URL) used by the verbatim check
 .claude/agents/       sub-agent definitions (§4)
 .claude/commands/     /build-phase loop (§5)
 ```
+
+**Build:** `tinacms build && astro build` (Tina generates its client and the `/admin` app first). Build-time variables: `PUBLIC_TINA_CLIENT_ID`, `TINA_TOKEN`, `SITE_URL`. The Tina editing branch comes from `WORKERS_CI_BRANCH` (falls back to `main`).
 
 **Price integrity:** the editor holds the prices. The build generates `catalogue.json`, and the Worker creates Checkout Sessions from that server-side file only, never from browser input.
 
@@ -57,7 +65,7 @@ Each phase lists its exit checks (automated, run by `qa-verifier`) and its **gat
 | **1. Foundations & content** | Scaffold, tokens, golden copy, all content in collections, assets local | `npm run build` passes; `check:copy` 100% verbatim vs `golden/`; every image has non-empty alt; asset manifest complete | HUMAN: upload package files to R2 (secrets/credentials) |
 | **2. Components & pages** | Chosen design across every page | Build passes; Playwright renders every route at 390/768/1280px with no horizontal scroll and no console errors; `check:copy` passes; axe has no serious violations; persona rules test (price, Elisa, phone/email visible in first viewport) | DECISION: client approves preview URL |
 | **3. Commerce** (Stripe **test mode**) | Checkout, delivery, licence, invoice, perusal credit, extra licence, (invoice request if chosen) | Worker unit tests; e2e test-mode purchase for every SKU produces email, valid signed links, a licence PDF with the right fields and an invoice; webhook idempotent on replay; links expire | DECISION: client approves licence and invoice layout · HUMAN: live Stripe keys and webhook secret set |
-| **4. Editor, forms, SEO** | `.pages.yml`, contact form, Kit embed, Deliverable B checklist, redirects | Editor config validates; a scripted content edit rebuilds and shows on preview; Lighthouse ≥ 90 on 4 routes (mobile); JSON-LD validates; every old URL from the Phase 1 sitemap returns 200 or 301 | HUMAN: editor walkthrough with client; client imports offline list into Kit |
+| **4. Editor, forms, SEO** | Tina schema complete, visual editing on home and show pages, contact form, Kit embed, Deliverable B checklist, redirects | `tinacms build` passes; every content file validates against `tina/config.ts`; in `tinacms dev`, an edit to a show's price and a review appears in the island preview and in the committed file; `/admin` loads on the preview deploy; Lighthouse ≥ 90 on 4 routes (mobile); JSON-LD validates; every old URL from the Phase 1 sitemap returns 200 or 301 | HUMAN: editor walkthrough with client; client imports offline list into Kit |
 | **5. Launch** | Go live, then retire Wix | Pre-flight script: DNS records staged, SPF/DKIM valid, sitemap submitted, redirects live | HUMAN: nameserver change at Crazy Domains; one real purchase and refund; client says go; cancel Wix after 2 weeks |
 
 ## 4. Agent roster (cheap by default)
@@ -95,6 +103,7 @@ Everything else (naming, file structure, library choice within the stack, test s
 
 ## 6. Environment notes
 
-- Build agents need network access to `api.stripe.com`, `api.cloudflare.com`, `api.resend.com` and the npm registry. Add hosts to the cloud environment only when a call is blocked.
-- Secrets (Stripe keys, webhook secret, Resend key, link-signing key) are set by a human with `wrangler secret put` or the session's credential prompt. They never go in the repo.
-- The GitHub repo should move to the client's organisation in Phase 0. Cloudflare's Git integration deploys from it, and Pages CMS commits to it.
+- Build agents need network access to `api.stripe.com`, `api.cloudflare.com`, `api.resend.com`, TinaCloud's API (for `tinacms build`) and the npm registry. Add hosts to the cloud environment only when a call is blocked. Until TinaCloud credentials exist, agents build with `tinacms dev`'s local mode.
+- Secrets (Stripe keys, webhook secret, Resend key, link-signing key, `TINA_TOKEN`) are set by a human with `wrangler secret put`, Workers Builds variables, or the session's credential prompt. They never go in the repo.
+- The GitHub repo should move to the client's organisation in Phase 0. Cloudflare's Git integration deploys from it, and TinaCloud commits to it.
+- **Risk:** Tina's React-free Astro visual editing is recent (mid-2026). If island editing misbehaves for a region, that region falls back to sidebar-form editing in `/admin`; content and schema are unchanged. Log any fallback in `DECISIONS.md`.

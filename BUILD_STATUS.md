@@ -16,17 +16,19 @@ Legend: `AUTO` = loop runs it · `HUMAN` = needs a person · `DECISION` = materi
 - [ ] P0-07 HUMAN: Cloudflare account (client) with you as member; R2 and D1 enabled
 - [ ] P0-08 HUMAN: Stripe account (client): identity, bank, ABN, statement descriptor; you added as developer
 - [ ] P0-09 HUMAN: Resend and Kit accounts (client email); API keys handed over securely
+- [ ] P0-13 HUMAN: TinaCloud account (client) on Free plan; project connected to the client's GitHub repo; you invited as the second user; `PUBLIC_TINA_CLIENT_ID` and `TINA_TOKEN` set as Workers Builds variables
 - [ ] P0-10 HUMAN: Wix exports: product files for all 11 products, orders CSV, contacts CSV
 - [ ] P0-11 HUMAN: Crazy Domains login available for launch day
 - [ ] P0-12 DECISION: privacy policy and terms-of-sale page text (new copy, client to approve)
 
 ## Phase 1: Foundations & content
-- [ ] P1-01 AUTO (orchestrator): scaffold Astro + wrangler + scripts (`build`, `check:copy`, `check:links`, `test:e2e`)
+- [ ] P1-01 AUTO (orchestrator): scaffold Astro + `@astrojs/cloudflare` adapter + `@tinacms/astro` integration + wrangler (`nodejs_compat`, pinned `SESSION` KV) + scripts (`build` = `tinacms build && astro build`, `check:copy`, `check:links`, `test:e2e`)
+- [ ] P1-01b AUTO (orchestrator): `tina/config.ts` schema for musicals, reviews, team, posts, pages, settings (field names fixed before content migration)
 - [ ] P1-02 AUTO (content-migrator): re-crawl the 33 URLs; freeze verbatim extracts into `golden/`
 - [ ] P1-03 AUTO (component-builder): `tokens.css` from Deliverable A JSON tokens
-- [ ] P1-04 AUTO (content-migrator): musicals collection (5 entries, all fact/synopsis/songs/inclusions/reviews fields)
+- [ ] P1-04 AUTO (content-migrator): musicals collection in `content/musicals/` matching the Tina schema (5 entries, all fact/synopsis/songs/inclusions/reviews fields)
 - [ ] P1-05 AUTO (content-migrator): reviews, team, clients, posts, page singletons, settings
-- [ ] P1-06 AUTO (content-migrator): download images/PDFs/audio from Wix CDN into `site/public` with manifest
+- [ ] P1-06 AUTO (content-migrator): download images/PDFs/audio from Wix CDN into `public/uploads` (Tina repo-based media) with manifest
 - [ ] P1-07 AUTO (qa-verifier): `check:copy` 100% against `golden/`
 - [ ] P1-08 HUMAN: upload package files (from P0-10) to R2 `epmusic-deliverables`
 
@@ -54,11 +56,12 @@ Legend: `AUTO` = loop runs it · `HUMAN` = needs a person · `DECISION` = materi
 - [ ] P3-11 HUMAN: live keys and webhook secret set; live webhook endpoint registered
 
 ## Phase 4: Editor, forms, SEO
-- [ ] P4-01 AUTO (orchestrator): `.pages.yml` for all collections and singletons
+- [ ] P4-01 AUTO (component-builder): register Tina islands and wrap editable regions (hero, musical cards, fact panel, inclusions, reviews, team, page text) in `<TinaIsland>`; `primary` island per page
+- [ ] P4-01b AUTO (qa-verifier): `tinacms build` passes; scripted edit in `tinacms dev` updates island preview and committed file; `/admin` loads on preview deploy
 - [ ] P4-02 AUTO (worker-engineer): contact form + Turnstile; Kit embed
 - [ ] P4-03 AUTO (seo-auditor): titles/meta, JSON-LD, sitemap, `_redirects` for every old URL, alt-text audit
 - [ ] P4-04 AUTO (qa-verifier): Lighthouse ≥ 90 ×4 routes; old-URL sweep; scripted editor edit appears on preview
-- [ ] P4-05 HUMAN: editor walkthrough with client; one-page guide delivered
+- [ ] P4-05 HUMAN: TinaCMS walkthrough with client (click-to-edit, forms, images, blog post); one-page guide delivered
 - [ ] P4-06 HUMAN: client imports offline list into Kit
 
 ## Phase 5: Launch

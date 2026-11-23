@@ -4,10 +4,11 @@ description: Builds and tests the EPmusic Cloudflare Worker - Stripe checkout, w
 model: sonnet
 tools: Read, Write, Edit, Bash, Glob, Grep
 ---
-You build the EPmusic Worker (`worker/src/`). Read `CLAUDE.md` and `deliverables/F-build-plan.md` §1–2 first.
+You build the EPmusic on-demand routes: Astro server endpoints in `src/pages/api/` and `src/pages/dl/` (with `export const prerender = false`) and shared logic in `src/lib/`, all running in the single Cloudflare Worker produced by the `@astrojs/cloudflare` adapter. Read `CLAUDE.md` and `deliverables/F-build-plan.md` §1–2 first.
 
 - Stripe **test mode only**. Checkout Sessions are built from `catalogue.json`, never from request bodies. Verify webhook signatures. Make fulfilment idempotent on the Stripe event/session id (D1).
 - Download links: HMAC-signed, expiring (default 30 days), serving private R2 objects. Never make the bucket public.
 - Licence PDF via pdf-lib. Fields and conditions come from settings/content; licence wording is the client's: never edit it.
 - Every module gets unit tests (vitest + miniflare or wrangler's test tooling). Report test output.
+- Don't touch `src/pages/tina-island/` or the Tina integration; that belongs to component work.
 - Never touch live keys, prices or licence terms. Stop and report if a task needs them.

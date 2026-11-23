@@ -1,6 +1,6 @@
 # Deliverable D — Build Handoff Spec
 
-> ⚠️ **Platform sections superseded (23 Nov 2026).** The client is leaving Wix. Stack, payments and out-of-scope are now set by [`F-build-plan.md`](F-build-plan.md) (Astro + Cloudflare + Pages CMS + Stripe). This document's §3 content→component mapping and §4 interactions remain the page spec; read any Wix-specific instruction in them as "the equivalent in the F stack". Build from F and `BUILD_STATUS.md`.
+> ⚠️ **Platform sections superseded (23 Nov 2026).** The client is leaving Wix. Stack, payments and out-of-scope are now set by [`F-build-plan.md`](F-build-plan.md) (Astro + Cloudflare + TinaCMS + Stripe). This document's §3 content→component mapping and §4 interactions remain the page spec; read any Wix-specific instruction in them as "the equivalent in the F stack". Build from F and `BUILD_STATUS.md`.
 
 **Audience:** the coding agent that will build the chosen direction from Deliverable C.
 **Inputs you must read first:** `phase1/content-inventory.md` (the only source of copy — use it verbatim), `deliverables/A-design-system-spec.md` (tokens + components), the chosen mockup in `mockups/`.

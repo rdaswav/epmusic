@@ -1,6 +1,8 @@
 # Deliverable E — Platform Options: Hosting, Editing & Payments
 
-**Status:** options for decision (researched 23 Nov 2026). This document **changes three ground rules in the earlier deliverables**: (1) leave Wix, (2) payment processor is open (Square preferred), (3) the client needs a WYSIWYG-style editor for content. Once an option is chosen, Deliverables A, B and D get updated to match. Until then, D's "rebuild inside Wix" recommendation is superseded.
+**Status:** decided 23 Nov 2026: Option A with **Stripe** (not Square) and **TinaCMS** as the editor. See [`F-build-plan.md`](F-build-plan.md) §1. The options below are kept as the research record.
+
+**Original status:** options for decision (researched 23 Nov 2026). This document **changes three ground rules in the earlier deliverables**: (1) leave Wix, (2) payment processor is open (Square preferred), (3) the client needs a WYSIWYG-style editor for content. Once an option is chosen, Deliverables A, B and D get updated to match. Until then, D's "rebuild inside Wix" recommendation is superseded.
 
 ---
 
