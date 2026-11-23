@@ -1,5 +1,5 @@
 import { defineConfig } from 'tinacms';
-import { collections } from './collections';
+import { collections } from './collections/index';
 
 // Branch the editor commits to: Cloudflare Workers Builds sets WORKERS_CI_BRANCH.
 const branch =

@@ -1,3 +1,71 @@
 {
-  "siteName": "EPmusic"
+  "siteName": "EPmusic",
+  "tagline": "Primary School Musicals",
+  "contact": {
+    "phone": "+61 414 697 761",
+    "phoneHref": "tel:+61414697761",
+    "email": "epmusicmail@gmail.com",
+    "instagram": "",
+    "facebook": "",
+    "youtube": ""
+  },
+  "nav": [
+    { "label": "about", "href": "/" },
+    { "label": "musicals", "href": "/musicals" },
+    { "label": "our team", "href": "/ourteam" },
+    { "label": "reviews", "href": "/reviews" },
+    { "label": "buy", "href": "/shopprimaryschoolmusicals" },
+    { "label": "workshops", "href": "/workshops" },
+    { "label": "contact", "href": "/contact-8" },
+    { "label": "blog", "href": "/blog" },
+    { "label": "our clients", "href": "/ourclients", "inFooter": true },
+    { "label": "submissions", "href": "/submissions", "inFooter": true },
+    { "label": "videos", "href": "/videos", "inFooter": true },
+    { "label": "credits", "href": "/credits", "inFooter": true }
+  ],
+  "trust": [],
+  "factLabels": {
+    "ages": "Ages",
+    "duration": "Duration",
+    "featuredRoles": "Featured Roles",
+    "ensembleSize": "Ensemble Size",
+    "songs": "Songs",
+    "cost": "Cost"
+  },
+  "royaltyNote": "* EPmusic is royalty free! We do NOT take a percentage of your ticket sales.",
+  "mailingList": {
+    "text": "Join our mailing list and never miss out on an update or special offer!",
+    "placeholder": "Email Address",
+    "button": "Subscribe Now",
+    "kitFormId": ""
+  },
+  "enquiryForm": {
+    "intro": "Or use the contact form below:",
+    "nameLabel": "Name and name of school (if applicable)",
+    "emailLabel": "Email (please check for accuracy)",
+    "subjectLabel": "Subject",
+    "performancesLabel": "Number of performances (if applicable)",
+    "messageLabel": "Message",
+    "submit": "Send",
+    "success": "Success! Message received."
+  },
+  "copyright": "Copyright © EPmusic",
+  "licence": {
+    "performanceCount": true,
+    "maxPerformances": 6,
+    "datesAndVenue": false,
+    "extraLicenceByNumber": true,
+    "perusalCredit": true,
+    "validityMonths": 18
+  },
+  "business": {
+    "legalName": "EPmusic",
+    "abn": "",
+    "gstRegistered": false
+  },
+  "features": {
+    "musicalsFilter": false,
+    "comparisonTable": false
+  },
+  "copyFlags": []
 }

@@ -1,0 +1,80 @@
+import type { Collection } from 'tinacms';
+import { text, longText, textList, developerNote } from './shared';
+
+export const settings: Collection = {
+  name: 'settings',
+  label: 'Site settings',
+  path: 'content/settings',
+  format: 'json',
+  ui: { global: true, allowedActions: { create: false, delete: false } },
+  fields: [
+    text('siteName', 'Site name', { required: true }),
+    text('tagline', 'Tagline under the name'),
+    {
+      type: 'object', name: 'contact', label: 'Phone, email and social links',
+      fields: [
+        text('phone', 'Phone (as shown)'),
+        text('phoneHref', 'Phone (for tap-to-call, e.g. tel:+61414697761)'),
+        text('email', 'Email'),
+        text('instagram', 'Instagram link'),
+        text('facebook', 'Facebook link'),
+        text('youtube', 'YouTube link'),
+      ],
+    },
+    {
+      type: 'object', name: 'nav', label: 'Menu', list: true,
+      ui: { itemProps: (item) => ({ label: item?.label }) },
+      fields: [text('label', 'Label', { required: true }), text('href', 'Link', { required: true }), { type: 'boolean', name: 'inFooter', label: 'Footer only' }],
+    },
+    {
+      type: 'object', name: 'trust', label: 'Trust strip', list: true,
+      description: 'Short facts shown near the top of the home page.',
+      ui: { itemProps: (item) => ({ label: item?.text }) },
+      fields: [text('text', 'Text', { required: true })],
+    },
+    {
+      type: 'object', name: 'factLabels', label: 'Labels on the musical facts',
+      fields: [text('ages', 'Ages'), text('duration', 'Duration'), text('featuredRoles', 'Featured roles'), text('ensembleSize', 'Ensemble size'), text('songs', 'Songs'), text('cost', 'Cost')],
+    },
+    longText('royaltyNote', 'Royalty-free note'),
+    {
+      type: 'object', name: 'mailingList', label: 'Mailing list sign-up',
+      fields: [longText('text', 'Invitation text'), text('placeholder', 'Email box hint'), text('button', 'Button'), text('kitFormId', 'Kit form ID', { description: developerNote })],
+    },
+    {
+      type: 'object', name: 'enquiryForm', label: 'Enquiry form',
+      fields: [
+        text('intro', 'Line above the form'),
+        text('nameLabel', 'Name field label'), text('emailLabel', 'Email field label'), text('subjectLabel', 'Subject field label'),
+        text('performancesLabel', 'Performances field label'), text('messageLabel', 'Message field label'),
+        text('submit', 'Send button'), text('success', 'Message after sending'),
+      ],
+    },
+    text('copyright', 'Footer copyright line'),
+    {
+      type: 'object', name: 'licence', label: 'Performing Rights Licence options',
+      description: 'Controls what the automatic licence includes. Wording of the conditions is on each licence product.',
+      fields: [
+        { type: 'boolean', name: 'performanceCount', label: 'Let schools choose how many performances at checkout' },
+        { type: 'number', name: 'maxPerformances', label: 'Most performances selectable' },
+        { type: 'boolean', name: 'datesAndVenue', label: 'Ask for performance dates and venue' },
+        { type: 'boolean', name: 'extraLicenceByNumber', label: 'Extra licences quote the original licence number' },
+        { type: 'boolean', name: 'perusalCredit', label: 'Perusal script purchase emails a credit code' },
+        { type: 'number', name: 'validityMonths', label: 'Licence valid for (months)' },
+        { type: 'image', name: 'signature', label: 'Signature image on the licence' },
+      ],
+    },
+    {
+      type: 'object', name: 'business', label: 'Business details on invoices',
+      fields: [
+        text('legalName', 'Business name'), text('abn', 'ABN'),
+        { type: 'boolean', name: 'gstRegistered', label: 'Registered for GST (invoices become tax invoices)' },
+      ],
+    },
+    {
+      type: 'object', name: 'features', label: 'Optional features', description: developerNote,
+      fields: [{ type: 'boolean', name: 'musicalsFilter', label: 'Musicals filter' }, { type: 'boolean', name: 'comparisonTable', label: 'Comparison table' }],
+    },
+    textList('copyFlags', 'Wording to review', { description: 'Notes from the site audit about out-of-date wording. Not shown on the site.' }),
+  ],
+};

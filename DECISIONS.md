@@ -9,6 +9,12 @@ Judgement calls made during the build (one line each), plus copy flags for the c
 - [A-01] `pnpm build` picks Tina's mode itself: local mode (content read from the repo, no cloud) until PUBLIC_TINA_CLIENT_ID and TINA_TOKEN exist, then cloud mode.
 - [A-01] The Cloudflare adapter enables Astro sessions on a KV binding named SESSION. Its namespace ID must be pinned in wrangler.jsonc when the Cloudflare account exists (H1-01), or editor-triggered redeploys fail.
 - [A-01] Placeholder home page renders the site name from Tina settings; replaced in A-12.
+- [A-02] Prices live only on `products` entries. A musical references its package and choreography products, so cards, show pages, the buy page and checkout can never disagree.
+- [A-02] File names match today's URLs: `content/musicals/itsajungleoutthere.md` -> `/itsajungleoutthere`, `content/products/<slug>.md` -> `/product-page/<slug>`, `content/pages/<name>.json` -> `/<name>` (home -> `/`). No redirects needed for these.
+- [A-02] The musical's sorting values are a field group named `compare` (`roles`, `minutes`, `season`); `filter` is reserved by Tina's query layer.
+- [A-02] Menu labels default to the current site's ("about", "musicals", "our team", ...) so no wording changes; they are editable in Site settings.
+- [A-02] Licence and invoice defaults set in Site settings per H2-02: performance count (up to 6), extra licence by number, perusal credit, 18-month validity; not GST-registered, so documents are titled "Invoice".
+- [A-02] Trust-strip lines are an editable list in Site settings, empty until content migration fills it.
 
 ## Copy flags
 
