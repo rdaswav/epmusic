@@ -39,6 +39,6 @@ Seven homepage mockups, each a single self-contained HTML file (one inline CSS b
 | No jargon, no unexplained icons | Plain-language nav (Our Musicals / Pricing & Buy / Workshops / Reviews / Our Team / Blog / Contact); every icon glyph is decorative and paired with text. |
 | Trust signals | "Since 2017", "60+ schools across Australia, NZ & India", "Royalty free — we do NOT take a percentage of your ticket sales", verbatim school-attributed testimonials, full what's-included licence list. |
 
-## Hosted review page
+## Review page
 
-The seven mockups are published together as a private page with an index and an "All mockups" button on each mockup: https://claude.ai/artifact/WwDrAaJMjNuQPJJN9bm9jG (share it from its Share menu for the client to view). Its source is in [`gallery/`](gallery/): run `python3 gallery/build.py` to rebuild `gallery/dist/` (open `dist/index.html` locally). The mockup files in this folder are unchanged; only the built copies carry the back button.
+Open [`../index.html`](../index.html) in a browser to see all seven as preview cards. Every mockup has an "All mockups" button (bottom left) that returns to it. The same files are published as a private page: https://claude.ai/artifact/WwDrAaJMjNuQPJJN9bm9jG (share it from its Share menu for the client to view). Preview images are in `thumbs/`; full-size screenshots are in `screenshots/`.

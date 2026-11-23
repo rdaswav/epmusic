@@ -23,3 +23,15 @@ Download any file in `mockups/` and open it in a browser — images are embedded
 - No copy was changed, paraphrased or corrected (typos and inconsistencies are catalogued in Phase 1 §8 for the client to decide on).
 - Wix + existing checkout retained; Deliverable D's stack recommendation is "rebuild inside Wix", with a clearly-gated static-site fallback.
 - Every buyer-persona rule from the brief (price without click-through, visible founder, enquiry path on every page, scannable musical facts, no jargon, school-buyer trust signals) is implemented in all four mockups.
+
+## Links
+
+- Client proposal (Claude Doc, private): https://claude.ai/artifact/SgS3meudtdTxW2N4TjviBG
+- Mockups review page (private; open `index.html` locally for the same thing): https://claude.ai/artifact/WwDrAaJMjNuQPJJN9bm9jG
+
+## Picking this up in a new session
+
+1. Work lives on branch `claude/ep-music-redesign-brief-nwm81m` of `rdaswav/epmusic`. No other branch exists yet, so select this branch when starting a session (a session on a default branch would find nothing).
+2. A new session starts with no memory of past conversations. It reads `CLAUDE.md` automatically; point it at `BUILD_STATUS.md` (what's done, what needs a human or a decision) and `deliverables/F-build-plan.md` (the plan and the agent roster).
+3. `/build-phase <N>` runs a phase; `.claude/agents/` holds the sub-agents.
+4. The proposal doc and the mockups page above live in the claude.ai account, not the repo.
