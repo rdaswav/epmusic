@@ -37,6 +37,12 @@ const text = {
 };
 const okText = success ?? f.success ?? '';
 const errText = error ?? f.error ?? '';
+const SCRIPT_KEY = Symbol.for('epmusic.turnstile-script');
+const store = Astro.request as unknown as Record<symbol, boolean>;
+const loadScript = !store[SCRIPT_KEY];
+store[SCRIPT_KEY] = true;
+// Unset (local builds, before H1-04): Cloudflare's documented always-pass test key. The Worker still verifies with its own secret, so a test-key token never passes a real one.
+const sitekey = siteKey || import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '1x00000000000000000000AA';
 ---
 <form class="enquiry" data-component="enquiry-form" method="post" action={action} id={id}>
   {!override && f.intro && <p class="enquiry__intro">{f.intro}</p>}
@@ -70,8 +76,15 @@ const errText = error ?? f.error ?? '';
     <textarea id={`${id}-message`} name="message" rows="6" autocomplete="off" required></textarea>
   </div>
 
-  {/* C-09 renders the Turnstile widget into this element and loads its script; nothing loads here. */}
-  <slot name="turnstile"><div class="cf-turnstile" data-sitekey={siteKey ?? ''}></div></slot>
+  {/* Honeypot: hidden from people and assistive tech; bots fill it and the endpoint drops the message. */}
+  <div class="enquiry__trap" aria-hidden="true">
+    <label for={`${id}-website`}>Leave this field empty</label>
+    <input id={`${id}-website`} name="website" type="text" tabindex="-1" autocomplete="off" />
+  </div>
+
+  <slot name="turnstile"><div class="cf-turnstile" data-sitekey={sitekey}></div></slot>
+  {/* Loaded only on pages that include the form, once per page. */}
+  {loadScript && <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>}
 
   <button class="enquiry__submit" type="submit">{text.submit}</button>
 
@@ -86,12 +99,20 @@ const errText = error ?? f.error ?? '';
   .enquiry textarea { resize: vertical; }
   .enquiry__submit { justify-self: start; min-height: var(--tap-target); padding: var(--space-2) var(--space-5); background: var(--color-accent); color: var(--color-accent-contrast); border: 1px solid var(--color-accent); border-radius: var(--radius-sm); cursor: pointer; font-weight: 700; }
   .enquiry__submit[disabled] { opacity: 0.6; cursor: progress; }
+  .enquiry__trap { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
   .enquiry__status:empty { display: none; }
   .enquiry__status--ok { color: var(--color-success); font-weight: 700; }
   .enquiry__status--error { color: var(--color-error); font-weight: 700; }
 </style>
 <script>
   // Progressive enhancement: send in place and announce the result. Without JS the form posts normally.
+  // No-JS posts come back with ?sent=1 or ?error=1: show the matching message (the first form on the page).
+  const params = new URLSearchParams(location.search);
+  const first = document.querySelector<HTMLFormElement>('form[data-component="enquiry-form"]');
+  if (first && (params.has('sent') || params.has('error'))) {
+    const target = first.querySelector<HTMLElement>(params.has('sent') ? '[data-success]' : '[data-error]');
+    if (target) target.textContent = (params.has('sent') ? target.dataset.success : target.dataset.error) ?? '';
+  }
   document.querySelectorAll<HTMLFormElement>('form[data-component="enquiry-form"]').forEach((form) => {
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -102,6 +123,7 @@ const errText = error ?? f.error ?? '';
       bad.textContent = '';
       button.disabled = true;
       try {
+        // The Turnstile widget adds cf-turnstile-response to the form; FormData sends it with the other fields.
         const res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
         if (!res.ok) throw new Error(String(res.status));
         form.reset();
@@ -110,6 +132,8 @@ const errText = error ?? f.error ?? '';
         bad.textContent = bad.dataset.error ?? '';
       } finally {
         button.disabled = false;
+        // A Turnstile token works once: get a fresh one for the next attempt.
+        (window as unknown as { turnstile?: { reset: (el?: Element | null) => void } }).turnstile?.reset(form.querySelector('.cf-turnstile'));
       }
     });
   });

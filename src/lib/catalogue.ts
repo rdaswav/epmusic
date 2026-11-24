@@ -42,6 +42,8 @@ export interface Catalogue {
   contactEmail?: string;
   /** settings.emails: optional editor overrides for the order-email wording (C-06). */
   emails?: Partial<Record<string, string | null>>;
+  /** settings.contactEmail: optional `subject` template for the contact-form notification, with {subject} {name} {school} (C-09). */
+  contactForm?: { subject?: string | null };
   /** settings.invoiceRequest: optional wording, `daysUntilDue` and `autoSend` for the invoice-request flow (C-08). */
   invoiceRequest?: Partial<Record<string, string | number | boolean | null>>;
 }

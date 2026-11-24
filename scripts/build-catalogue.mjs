@@ -47,6 +47,8 @@ export function buildCatalogue(root) {
     licence: { ...settings.licence }, business: { ...settings.business },
     // Reply-to / owner address and the optional order-email wording (C-06).
     contactEmail: settings.contact?.email ?? '', emails: { ...settings.emails },
+    // Contact-form notification subject (C-09).
+    contactForm: { ...settings.contactEmail },
     // Invoice-request wording and options (C-08).
     invoiceRequest: { ...settings.invoiceRequest },
   };

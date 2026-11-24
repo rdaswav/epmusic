@@ -1,10 +1,12 @@
 ---
 import type { Settings } from '../lib/data';
+import { kitFormAttrs } from '../lib/kit';
 interface Props { settings: Settings; }
 const { settings } = Astro.props;
 const ui = settings.ui ?? {};
 const contact = settings.contact ?? {};
 const ml = settings.mailingList;
+const kit = kitFormAttrs(ml?.kitFormId);
 const navItems = (settings.nav ?? []).filter((n) => n?.inFooter);
 const socials = [
   { href: contact.instagram, label: ui.instagramLabel },
@@ -39,12 +41,13 @@ const socials = [
       </nav>
     )}
     {ml && (
-      <form class="site-footer__zone site-footer__form" data-zone="mailing-list" data-kit-form-id={ml.kitFormId || undefined} method="post">
+      <form class="site-footer__zone site-footer__form" data-zone="mailing-list" data-kit-form-id={ml.kitFormId || undefined}
+        data-kit-pending={kit.pending ? '' : undefined} method={kit.method} action={kit.action} aria-disabled={kit.pending ? 'true' : undefined}>
         {ml.text && <p id="mailing-list-text">{ml.text}</p>}
         <div class="site-footer__field">
-          <input type="email" name="email" required autocomplete="email" placeholder={ml.placeholder ?? undefined}
+          <input type="email" name={kit.emailField} required autocomplete="email" disabled={kit.pending} placeholder={ml.placeholder ?? undefined}
             aria-label={ui.mailingListLabel ?? ml.placeholder ?? undefined} aria-describedby={ml.text ? 'mailing-list-text' : undefined} />
-          {ml.button && <button type="submit">{ml.button}</button>}
+          {ml.button && <button type="submit" disabled={kit.pending}>{ml.button}</button>}
         </div>
       </form>
     )}

@@ -109,6 +109,11 @@ export const settings: Collection = {
       ],
     },
     {
+      type: 'object', name: 'contactEmail', label: 'Contact form email',
+      description: 'The email you receive when someone uses the contact form. Leave the box empty to use "Website enquiry: {subject}". You can use {subject}, {name} and {school}.',
+      fields: [text('subject', 'Email subject')],
+    },
+    {
       type: 'object', name: 'invoiceRequest', label: 'Invoice request form',
       description: 'Wording of the "Request an invoice" page and its emails. Leave a box empty to use the standard wording. The acknowledgement email can use {school} and {product}.',
       fields: [

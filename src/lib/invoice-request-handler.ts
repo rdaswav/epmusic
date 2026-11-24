@@ -25,7 +25,9 @@ import {
   ORDER_ID_PREFIX, sha256Hex, type BuiltInvoiceRequest,
 } from './invoice-request';
 
-export const TURNSTILE_VERIFY_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
+import { verifyTurnstile } from './turnstile';
+
+export { TURNSTILE_VERIFY_URL, verifyTurnstile } from './turnstile';
 
 export interface InvoiceRequestEnv extends EmailEnv {
   DB: D1Database;
@@ -44,23 +46,6 @@ export interface InvoiceRequestDeps {
 
 const text = (body: string, status: number, headers: Record<string, string> = {}) =>
   new Response(body, { status, headers: { 'content-type': 'text/plain; charset=utf-8', ...headers } });
-
-/** Server-side Turnstile check. Fails closed. */
-export async function verifyTurnstile(
-  secret: string, token: unknown, ip: string | null, f: typeof fetch,
-): Promise<'ok' | 'failed' | 'unavailable'> {
-  if (typeof token !== 'string' || !token || token.length > 2048) return 'failed';
-  const body = new URLSearchParams({ secret, response: token });
-  if (ip) body.set('remoteip', ip);
-  try {
-    const res = await f(TURNSTILE_VERIFY_URL, { method: 'POST', body });
-    if (!res.ok) return 'unavailable';
-    const j = (await res.json()) as { success?: boolean };
-    return j.success === true ? 'ok' : 'failed';
-  } catch {
-    return 'unavailable';
-  }
-}
 
 export const dashboardInvoiceUrl = (invoiceId: string, key: string) =>
   `https://dashboard.stripe.com/${key.startsWith('sk_test_') ? 'test/' : ''}invoices/${invoiceId}`;
