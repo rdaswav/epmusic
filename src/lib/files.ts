@@ -8,3 +8,12 @@ const sizes = new Map<string, number>(
 );
 
 export const fileBytes = (path: string | null | undefined): number | null => (path ? (sizes.get(path) ?? null) : null);
+
+const dimensions = new Map<string, { width: number; height: number }>(
+  ((manifest as { files?: { path: string; width?: number; height?: number }[] }).files ?? []).flatMap((f) =>
+    typeof f.width === 'number' && typeof f.height === 'number' ? [[f.path, { width: f.width, height: f.height }] as [string, { width: number; height: number }]] : [],
+  ),
+);
+
+/** Intrinsic pixel size of an uploaded image, for width/height attributes (no layout shift). Null when unknown. */
+export const imageSize = (path: string | null | undefined): { width: number; height: number } | null => (path ? (dimensions.get(path) ?? null) : null);

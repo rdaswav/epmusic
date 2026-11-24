@@ -1,9 +1,103 @@
 ---
-// A-01 scaffold placeholder. Replaced by the real home page in A-12.
+// A-12 home page. Order follows Deliverable D §3.1 and the live home (golden/pages/home.json).
 import Site from '../layouts/Site.astro';
-import { getSettings } from '../lib/data';
-const { data } = await getSettings();
+import TinaMarkdown from '@tinacms/astro/TinaMarkdown.astro';
+import Hero from '../components/Hero.astro';
+import FounderCard from '../components/FounderCard.astro';
+import TrustBar from '../components/TrustBar.astro';
+import MusicalCard from '../components/MusicalCard.astro';
+import EnquiryForm from '../components/EnquiryForm.astro';
+import { getSettings, getPage, listMusicals, listTeam } from '../lib/data';
+import { imageSize } from '../lib/files';
+
+// Data: every visible string and image comes from content through the loaders.
+const settings = (await getSettings()).data.settings;
+const home = (await getPage('home')).data.pages as Record<string, any>;
+const musicals = await listMusicals();
+const founder = (await listTeam()).find((t) => t.founder);
+const musicalsNav = settings.nav?.find((n) => n?.href === '/musicals');
+const contact = settings.contact ?? {};
+const signOffLines = (home.signOff ?? '').split('\n').filter(Boolean);
+const galleryItems = (home.gallery ?? []).filter((g: any) => g && (g.caption || g.image));
 ---
-<Site title={data.settings.siteName}>
-  <div class="container"><h1>{data.settings.siteName}</h1></div>
+<Site title={home.seo?.title || settings.siteName} description={home.seo?.description || undefined}>
+  <Hero heading={home.heroHeading} intro={home.heroLead} image={home.heroImage} imageAlt={home.heroImageAlt}
+    ctas={[musicalsNav ? { label: musicalsNav.label, href: musicalsNav.href } : null]}>
+    {founder && <FounderCard member={founder} variant="inline" />}
+  </Hero>
+  <TrustBar settings={settings} royaltyNote />
+
+  <div class="container home">
+    <section class="home__section" aria-labelledby="home-musicals">
+      <h2 id="home-musicals">{home.musicalsHeading}</h2>
+      {home.musicalsIntro && <p>{home.musicalsIntro}</p>}
+      <ul class="home__grid">
+        {musicals.map((m) => (
+          <li><MusicalCard musical={m} labels={settings.factLabels} /></li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="home__section" aria-labelledby="home-about">
+      <h2 id="home-about">{home.aboutHeading}</h2>
+      {(home.sections ?? []).map((s: any) => (
+        <div class="home__text">
+          {s.heading && <h3>{s.heading}</h3>}
+          <TinaMarkdown content={s.body} />
+        </div>
+      ))}
+    </section>
+
+    {galleryItems.length > 0 && (
+      <ul class="home__gallery">
+        {galleryItems.map((g: any) => {
+          const size = imageSize(g.image);
+          return (
+            <li>
+              <figure class="home__figure">
+                {g.image && (
+                  <img src={g.image} alt={g.imageAlt ?? ''} width={size?.width} height={size?.height} loading="lazy" decoding="async" />
+                )}
+                {g.caption && <figcaption>{g.caption}</figcaption>}
+              </figure>
+            </li>
+          );
+        })}
+      </ul>
+    )}
+
+    {signOffLines.length > 0 && (
+      <p class="home__signoff">{signOffLines.map((l, i) => <>{i > 0 && <br />}{l}</>)}</p>
+    )}
+
+    <section class="home__section" aria-labelledby="home-contact">
+      <h2 id="home-contact">{home.contactHeading}</h2>
+      <ul class="home__contact">
+        {contact.email && (
+          <li><a href={`mailto:${contact.email}`}>{contact.emailLabel && <>{contact.emailLabel}{' '}</>}{contact.email}</a></li>
+        )}
+        {contact.phone && (
+          <li><a href={contact.phoneHref ?? undefined}>{contact.phoneLabel && <>{contact.phoneLabel}{' '}</>}{contact.phone}</a></li>
+        )}
+      </ul>
+      <EnquiryForm form={settings.enquiryForm} />
+    </section>
+  </div>
 </Site>
+<style>
+  .home { display: grid; gap: var(--space-6); padding-block: var(--space-6); }
+  .home__section, .home__text, .home__contact { display: grid; gap: var(--space-3); }
+  .home__text { gap: var(--space-2); }
+  .home__contact { list-style: none; padding: 0; }
+  .home__grid { list-style: none; padding: 0; display: grid; gap: var(--space-4); }
+  .home__gallery { list-style: none; padding: 0; display: grid; gap: var(--space-4); }
+  .home__figure { margin: 0; display: grid; gap: var(--space-2); }
+  .home__figure img { width: 100%; height: auto; }
+  .home__figure figcaption { font-size: var(--step--1); color: var(--color-text-muted); }
+  .home__signoff { margin: 0; }
+  .home__contact a { display: inline-flex; align-items: center; min-height: var(--tap-target); }
+  @media (min-width: 48rem) {
+    .home__grid { grid-template-columns: repeat(3, 1fr); }
+    .home__gallery { grid-template-columns: repeat(3, 1fr); }
+  }
+</style>

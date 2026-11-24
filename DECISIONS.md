@@ -159,6 +159,19 @@ Judgement calls made during the build (one line each), plus copy flags for the c
 - [A-11] Post downloads and script samples with an empty `file` render as plain text. Audio items with an empty `file` render the title only with `data-missing-audio`.
 - [A-11] Bug found, not fixed (outside scope): `getClients()` in `src/lib/data.ts` reads `clients.json` but the file is `content/clients/ourclients.json`; the demo route queries the client directly. A-12 should fix the loader.
 - [A-11] Article takes the post's rich-text `body` and renders it with `TinaMarkdown`; pages wrap it in `TinaIsland`.
+- [A-12] Components edited (no new ones): Hero, MusicalCard and FounderCard read intrinsic size from the manifest via new `imageSize()` in `src/lib/files.ts` (width/height attributes), and Hero's image gets `fetchpriority="high"` and `decoding="async"`.
+- [A-12] Home order: hero, trust bar, musicals grid ("Check us out" plus cards, per Deliverable D §3.1), about sections, gallery, sign-off, contact block (email and phone labels from settings) with the enquiry form. The live page places the cards differently; the brief's order is used.
+- [A-12] Home hero: `heroLead` and `heroPriceLine` are empty in content, so no intro line or price anchor is shown. The hero CTA is the nav label for `/musicals`.
+- [A-12] Home has no testimonial spotlight and no workshops teaser: `home.json` holds no such content, no review is marked `featured`, and the live home has neither.
+- [A-12] Home gallery: items without an image render the caption only; no image is skipped silently.
+- [A-12] Show pages: the hero uses the poster (per brief), not `heroImage`; Christmas's production photo is therefore unused. The Breadcrumb sits last, after the closing caption, per brief.
+- [A-12] Show pages: the choreography product is found by `kind: choreography` plus musical title, because the generated fragment does not return `choreography.product`; it is a link to `/product-page/<file>` (no second buy form), labelled `choreography.buyLabel`.
+- [A-12] Show pages: the `included` list and the choreography block have no component and are plain markup on the page; an included item's link wraps the item text because content has no separate link label.
+- [A-12] Show pages: the royalty note (`settings.royaltyNote`) sits under the BuyPanel, as on the live page.
+- [A-12] Show pages: StickyCta shows the package price with the show title as its name. At 1280 x 900 the BuyPanel is below the hero, so the persona price test applies at 390 only (StickyCta or BuyPanel).
+- [A-12] Musicals listing: cards use heading level 2 (the page heading is h1); home cards use level 3.
+- [A-12] Every music sample on the five show pages has an empty `file`, so no audio players render (title only, `data-missing-audio`). Content issue for A-07 or the owner, not a page change.
+- [A-12] `tests/e2e/pages.spec.ts` checks the first viewport at 390 x 844 (phone) and 1280 x 900 (desktop). Local run used a temporary config on port 4417 because port 4321 is held by other sessions' previews; the temporary config is not committed.
 
 ## Copy flags
 
