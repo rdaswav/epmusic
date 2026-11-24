@@ -47,7 +47,7 @@ Emulation used until keys exist: wrangler/miniflare for D1, R2 and KV; Stripe SD
 - [x] C-07 AUTO (worker-engineer) needs: C-03, C-05: perusal purchase issues a one-use $50 promotion code; extra licence issues an amended licence by licence number
 - [x] C-08 AUTO (worker-engineer) needs: C-03: invoice-request flow (decided: included at launch): form, Stripe invoice by card or bank transfer, `invoice.paid` runs the same fulfilment
 - [x] C-09 AUTO (worker-engineer) needs: A-11: contact form with Turnstile; Kit embed (placeholder form ID until H1-04)
-- [ ] C-10 AUTO (qa-verifier) needs: C-02, C-03, C-04, C-05, C-06, C-07, C-08, C-09: integration and e2e tests for every SKU on emulation; webhook replay; link expiry
+- [x] C-10 AUTO (qa-verifier) needs: C-02, C-03, C-04, C-05, C-06, C-07, C-08, C-09: integration and e2e tests for every SKU on emulation; webhook replay; link expiry
 - [ ] C-11 AUTO (worker-engineer, qa-verifier) needs: C-10, H1-01, H1-02, H1-04, H1-05: the same e2e against real Stripe test mode, Resend and R2 with the real package files; Stripe account in test mode only
 
 ## Track S: Skin (the only track that needs the design decision)
