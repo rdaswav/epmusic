@@ -1,0 +1,37 @@
+---
+import type { TeamMember } from '../lib/data';
+interface Props {
+  member: Pick<TeamMember, 'name' | 'role' | 'photo' | 'photoAlt' | 'shortBio'>;
+  /** "inline" is the compact photo-beside-name form used inside heroes. */
+  variant?: 'card' | 'inline';
+  href?: string | null;
+  linkLabel?: string | null;
+  /** Show the short bio (the inline variant never shows it). */
+  showBio?: boolean;
+}
+const { member, variant = 'card', href, linkLabel, showBio = true } = Astro.props;
+const bio = variant === 'card' && showBio ? member.shortBio : null;
+---
+<div class:list={['founder', `founder--${variant}`]} data-component="founder-card" data-variant={variant}>
+  {member.photo && <img class="founder__photo" src={member.photo} alt={member.photoAlt ?? ''} width="96" height="96" loading="eager" />}
+  <div class="founder__text">
+    <p class="founder__name">{member.name}</p>
+    {member.role && <p class="founder__role">{member.role}</p>}
+    {bio && <p class="founder__bio">{bio}</p>}
+    {href && linkLabel && <a class="founder__link" href={href}>{linkLabel}</a>}
+  </div>
+</div>
+<style>
+  .founder { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3); background: var(--color-bg); border: 1px solid var(--color-border); border-radius: var(--radius-md); }
+  .founder--inline { padding: var(--space-2); }
+  .founder__photo { flex: none; width: 4rem; height: 4rem; border-radius: var(--radius-pill); object-fit: cover; background: var(--color-surface-alt); }
+  .founder--card .founder__photo { width: 6rem; height: 6rem; }
+  .founder__text { display: grid; gap: var(--space-1); min-width: 0; }
+  .founder__name { font-weight: 700; line-height: var(--leading-heading); }
+  .founder__role { font-size: var(--step--1); color: var(--color-text-muted); }
+  .founder__bio { font-size: var(--step--1); }
+  .founder__link { display: inline-flex; align-items: center; min-height: var(--tap-target); font-size: var(--step--1); }
+  @media (min-width: 48rem) {
+    .founder--card { padding: var(--space-4); gap: var(--space-4); }
+  }
+</style>

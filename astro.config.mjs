@@ -12,7 +12,7 @@ export default defineConfig({
   site: process.env.SITE_URL || 'https://www.epmusic.com.au',
   output: 'static',
   adapter: cloudflare(),
-  integrations: [sitemap(), tina()],
+  integrations: [sitemap({ filter: (page) => !page.includes('/dev/') }), tina()],
   build: { inlineStylesheets: 'always' },
   vite: {
     plugins: [tinaAdminDevRedirect()],

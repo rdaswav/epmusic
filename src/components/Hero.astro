@@ -1,0 +1,43 @@
+---
+interface Cta { label: string; href: string }
+interface Props {
+  heading: string;
+  intro?: string | null;
+  image?: string | null;
+  imageAlt?: string | null;
+  ctas?: Array<Cta | null | undefined>;
+}
+const { heading, intro, image, imageAlt, ctas = [] } = Astro.props;
+const buttons = ctas.filter((c): c is Cta => !!c?.label && !!c?.href).slice(0, 2);
+---
+<section class="hero" data-component="hero">
+  <div class="container hero__inner">
+    <div class="hero__text">
+      <h1 class="hero__heading">{heading}</h1>
+      {intro && <p class="hero__intro">{intro}</p>}
+      <slot />
+      {buttons.length > 0 && (
+        <p class="hero__ctas">
+          {buttons.map((c, i) => <a class:list={['hero__cta', i === 0 ? 'hero__cta--primary' : 'hero__cta--secondary']} href={c.href}>{c.label}</a>)}
+        </p>
+      )}
+    </div>
+    {image && <img class="hero__image" src={image} alt={imageAlt ?? ''} loading="eager" />}
+  </div>
+</section>
+<style>
+  .hero { padding-block: var(--space-5); background: var(--color-surface); }
+  .hero__inner { display: grid; gap: var(--space-5); align-items: center; }
+  .hero__text { display: grid; gap: var(--space-3); justify-items: start; }
+  .hero__heading { font-size: var(--step-4); }
+  .hero__ctas { display: flex; flex-wrap: wrap; gap: var(--space-3); max-width: none; }
+  .hero__cta { display: inline-flex; align-items: center; justify-content: center; min-height: var(--tap-target); padding: var(--space-2) var(--space-5); border: 2px solid var(--color-accent); border-radius: var(--radius-sm); font-weight: 700; text-decoration: none; }
+  .hero__cta--primary { background: var(--color-accent); color: var(--color-accent-contrast); }
+  .hero__cta--secondary { background: var(--color-bg); color: var(--color-text); }
+  .hero__image { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: var(--color-surface-alt); }
+  @media (min-width: 48rem) {
+    .hero { padding-block: var(--space-7); }
+    .hero__inner { grid-template-columns: 1fr 1fr; gap: var(--space-6); }
+    .hero__heading { font-size: var(--step-5); }
+  }
+</style>
