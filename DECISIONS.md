@@ -236,6 +236,25 @@ Judgement calls made during the build (one line each), plus copy flags for the c
 - [A-14] Tina rewrites a saved content file in its own YAML style (quotes dropped) the first time the editor saves it; values are unchanged.
 - [A-14] `src/islands/astro-modules.d.ts` declares `*.astro` modules so `tsc --noEmit` accepts the registry's component imports.
 
+- [A-15] Titles and descriptions come from the content's seo fields when set (the B pattern only fills gaps); the home title stays "EPmusic - Primary School Musicals" rather than B's "Primary School Musicals Australia | EPmusic".
+- [A-15] /contact-8 title changed from the shop's to "Contact | EPmusic" (B flag #9); the shop title shortened to "Shop Primary School Musicals | EPmusic" (62 chars); blog, musicals, credits, workshops, submissions titles capitalised, words unchanged (B: descriptive names).
+- [A-15] Titles over 60 characters are clipped at a word boundary with the brand kept whole (pageTitle), which affects the long post titles.
+- [A-15] Meta descriptions over 160 characters are cut to whole sentences, or clipped with an ellipsis when one sentence is too long; no new text is written.
+- [A-15] Blog posts have no seo.description, so their meta description is the post body text, trimmed to 160 characters.
+- [A-15] Product meta descriptions = first sentence of the product text + "Price: $X AUD."; for packages whose first line is a list intro, the owning musical's tagline (existing copy) is used, so package descriptions stay under B's 140-character target (no new copy allowed).
+- [A-15] Organization JSON-LD (not LocalBusiness) on every page: no locality exposed (B allows this). No foundingDate (2017 is not in content, B-only, client to confirm) and no logo (settings has no logo field).
+- [A-15] Product JSON-LD on each product page and on each musical page for its package; the musical page is the only one with a BreadcrumbList besides /musicals, because product pages render no breadcrumb (B's product breadcrumb not added: no UI).
+- [A-15] No Review or AggregateRating markup: scope is Organization, Product, BreadcrumbList and BlogPosting only, and no ratings (B's per-review markup skipped).
+- [A-15] BlogPosting author and publisher are EPmusic: the content names no person as the author.
+- [A-15] og:image falls back to the home hero when a page has no image of its own; og:type is product on product pages and article on posts.
+- [A-15] /request-invoice is noindex and out of the sitemap (transactional form); /404 canonicalises to "/".
+- [A-15] public/_redirects: each Wix bare URL (no trailing slash) gets a single 301 to its canonical slash form; this build's preview answered those URLs with 307, so the rule is needed. The adapter reads public/_redirects and the preview Worker honours it, so no middleware. No redirects for other variants: the Phase 1 crawl found no blog category or tag URLs, and the other golden URLs are served at their own path.
+- [A-15] Headshot alts follow B's "{Name}, {role} at EPmusic" pattern (team photoAlt in content/team/*.md).
+- [A-15] Post hero alts replaced: they repeated the post titles; drafted from the photos (Horsham jungle costumes, Weekly Advertiser clipping, Bombala nativity, jungle cast, hard-hat student). Client to check the drafts.
+- [A-15] Video facade thumbnails keep alt="" on purpose: each link has a visually hidden title, so the image is decorative.
+- [A-15] Heading audit: no violations on indexable pages. /dev/components has two h1s; it is noindex and A-16 deletes it, so it is left alone.
+- [A-15] robots.txt is a static file naming https://www.epmusic.com.au/sitemap-index.xml.
+
 ## Copy flags
 
 See `phase1/content-inventory.md` §8 for the 23 flags found in the audit.
@@ -263,3 +282,6 @@ See `phase1/content-inventory.md` §8 for the 23 flags found in the audit.
 - [A-13] Orchestrator: the auditions post rendered as raw text because Tina's parser reads "> - Konstantin Stanislavski" as a list inside a quote; the dash is now escaped (`\-`), which shows the same text. The copy checker treats Markdown backslash escapes as the character itself.
 - [C-10] Orchestrator: written by worker-engineer (new test code) rather than qa-verifier; verified by the orchestrator re-running unit (349) and integration (47) suites on the merged branch.
 - [A-17] Orchestrator: added task A-17 (responsive images) because A-07 found 7–9 MB poster PNGs that would fail A-16's Lighthouse 90+ check; A-16 now needs it.
+- [A-15] Copy flag: meta descriptions keep live typos (not fixed, copy is verbatim): "alway" and "Kindess" (/the-prize), "receving" and "Ashely" (/whenigrowup), "memborable" (/videos), "Willam" (/christmasmusical).
+- [A-15] Copy flag: home page SEO title "EPmusic - Primary School Musicals" and videos title "Primary School Musicals EPmusic Videos" (no separator); both kept as content.
+- [A-15] Copy flag: founding year 2017 (B lists it for Organization) is not in the content; add it to the copy if the client confirms it.

@@ -8,6 +8,7 @@
  * Order inside a primary region's `load` matters: the first document it reads is the form the editor opens.
  */
 import { invoiceWording } from '../lib/invoice-request';
+import { bodyText, pageMeta, productDescription } from '../lib/seo';
 import {
   cardDocs, clientsDoc, listMusicals, listPosts, listProducts, listReviews, listTeam,
   musicalDoc, pageDoc, postDoc, productDoc, reviewDoc, settingsDoc, teamDoc,
@@ -26,7 +27,9 @@ const block = { tag: 'div', className: 'tina-island' };
 /** The island's wrapper is the list item the page used to render. */
 const item = { tag: 'li' };
 
-const seo = (doc: any, fallback: string) => ({ title: doc?.seo?.title || fallback, description: doc?.seo?.description || undefined });
+/** Title and description (lib/seo.ts): the content's seo fields first, else the fallback name. Image optional. */
+const seo = (doc: any, fallback: string, extra: { image?: string | null; imageAlt?: string | null } = {}) =>
+  pageMeta({ seo: doc?.seo, name: fallback, ...extra });
 
 /** The writer's team document (the one marked `founder`), loaded on its own so edits show in the preview. */
 async function founderDoc() {
@@ -56,7 +59,7 @@ export const defs = {
       const home = await pageDoc('home');
       const settings = await settingsDoc();
       const founder = await founderDoc();
-      return { home, settings, founder, meta: seo(home, settings.siteName) };
+      return { home, settings, founder, meta: seo(home, settings.siteName, { image: home.heroImage, imageAlt: home.heroImageAlt }) };
     },
   },
   'home-musicals': {
@@ -113,7 +116,9 @@ export const defs = {
       const ownerRef = product.musical as { _sys?: { filename: string } } | null | undefined;
       const owner = ownerRef?._sys ? await musicalDoc(ownerRef._sys.filename) : undefined;
       const buyLabel = product.kind === 'choreography' ? owner?.choreography?.buyLabel : owner?.buyLabel;
-      return { product, settings, licence, buyLabel, meta: { title: product.seo?.title || product.name, description: product.seo?.description || undefined } };
+      const description = productDescription({ name: product.name, body: product.body, price: product.price, fallback: owner?.tagline });
+      const meta = pageMeta({ seo: product.seo, name: product.name, description, image: product.image, imageAlt: product.imageAlt });
+      return { product, settings, licence, buyLabel, meta };
     },
   },
 
@@ -130,7 +135,10 @@ export const defs = {
       const licenceRef = products.find((x) => x.kind === 'licence');
       const licence = licenceRef ? await productDoc(licenceRef._sys.filename) : null;
       const choreoProductSlug = products.find((x) => x.kind === 'choreography' && x.musical?.title === musical.title)?._sys.filename ?? null;
-      return { musical, settings, pkg, licence, founder, choreoProductSlug, meta: { title: musical.seo?.title || musical.title, description: musical.seo?.description || undefined } };
+      const meta = pageMeta({
+        seo: musical.seo, name: musical.title, description: musical.tagline, image: musical.poster, imageAlt: musical.posterAlt,
+      });
+      return { musical, settings, pkg, licence, founder, choreoProductSlug, meta };
     },
   },
 
@@ -223,7 +231,12 @@ export const defs = {
     wrapper: block,
     load: async (p: Params) => {
       const post = await postDoc(p.slug!);
-      return { post, meta: { title: post.seo?.title || post.title, description: post.seo?.description || undefined } };
+      // Blog posts are titled "<post> | EPmusic Blog"; without a seo description the first sentence of the post.
+      const meta = pageMeta({
+        seo: post.seo, name: post.title, brand: 'EPmusic Blog', description: bodyText(post.body),
+        image: post.heroImage, imageAlt: post.heroImageAlt,
+      });
+      return { post, meta };
     },
   },
 
@@ -240,7 +253,7 @@ export const defs = {
       const settings = await settingsDoc();
       const ty = (settings.thankYou ?? {}) as Record<string, string | null | undefined>;
       const text = { heading: ty.heading || DEFAULT_TEXT.heading, body: ty.body || DEFAULT_TEXT.body, helpLine: ty.helpLine || DEFAULT_TEXT.helpLine };
-      return { settings, text, meta: { title: `${text.heading} | ${settings.siteName}` } };
+      return { settings, text, meta: pageMeta({ name: text.heading, description: text.body, brand: settings.siteName }) };
     },
   },
   'not-found': {
@@ -253,7 +266,7 @@ export const defs = {
       const settings = await settingsDoc();
       const nf = (settings.notFound ?? {}) as Record<string, string | null | undefined>;
       const text = { heading: nf.heading || DEFAULT_TEXT.heading, body: nf.body || DEFAULT_TEXT.body };
-      return { settings, text, meta: { title: `${text.heading} | ${settings.siteName}` } };
+      return { settings, text, meta: pageMeta({ name: text.heading, description: text.body, brand: settings.siteName }) };
     },
   },
   'invoice-request': {
@@ -265,7 +278,7 @@ export const defs = {
       const products = (await listProducts())
         .filter((p) => p.available !== false)
         .map((p) => ({ sku: p._sys.filename, name: p.name, kind: p.kind }));
-      return { settings, heading, products, meta: { title: heading } };
+      return { settings, heading, products, meta: pageMeta({ name: heading, description: iw?.intro as string | undefined, brand: settings.siteName }) };
     },
   },
 } satisfies Record<string, IslandDef>;

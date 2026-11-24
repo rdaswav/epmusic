@@ -9,7 +9,8 @@ import { tinaAdminDevRedirect } from '@tinacms/astro/vite';
 // (/tina-island/* for visual editing, /api/* and /dl/* for commerce) run in
 // the Cloudflare Worker. See deliverables/F-build-plan.md §1–2.
 // noindex pages (src/pages): kept out of the sitemap too. The drafts stay out until approved.
-const NOINDEX = new Set(['/thank-you', '/404', '/privacy', '/terms']);
+// /request-invoice is a transactional form (A-15): noindex, so it is out of the sitemap as well.
+const NOINDEX = new Set(['/thank-you', '/404', '/privacy', '/terms', '/request-invoice']);
 
 export default defineConfig({
   site: process.env.SITE_URL || 'https://www.epmusic.com.au',

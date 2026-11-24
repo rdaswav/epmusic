@@ -5,6 +5,7 @@ import Island from '../../islands/Island.astro';
 import PostPage from '../../islands/PostPage.astro';
 import { loadIsland } from '../../islands/loaders';
 import { listPosts } from '../../lib/data';
+import { absoluteUrl, blogPostingJsonLd, canonicalPath } from '../../lib/seo';
 
 export async function getStaticPaths() {
   const posts = await listPosts();
@@ -14,7 +15,19 @@ export async function getStaticPaths() {
 const { slug } = Astro.params;
 const data = await loadIsland('post', { slug: `${slug}` });
 const meta = (data as any).meta;
+// JSON-LD: BlogPosting. The content names no person as author, so the author is EPmusic.
+const site = String(Astro.site);
+const post = (data as any).post;
+const jsonLd = [blogPostingJsonLd({
+  headline: post.title,
+  url: absoluteUrl(canonicalPath(Astro.url.pathname), site),
+  image: post.heroImage ? absoluteUrl(post.heroImage, site) : undefined,
+  datePublished: post.date ?? undefined,
+  dateModified: post.updated ?? undefined,
+  author: 'EPmusic',
+  publisher: 'EPmusic',
+})];
 ---
-<Site title={meta.title} description={meta.description}>
+<Site {...meta} ogType="article" jsonLd={jsonLd}>
   <Island name="post" component={PostPage} params={{ slug: `${slug}` }} data={data} primary />
 </Site>

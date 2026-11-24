@@ -9,12 +9,19 @@ import ListingNote from '../islands/ListingNote.astro';
 import MusicalCardIsland from '../islands/MusicalCardIsland.astro';
 import { loadIsland } from '../islands/loaders';
 import { listMusicals } from '../lib/data';
+import { absoluteUrl, breadcrumbJsonLd } from '../lib/seo';
 
 const head = await loadIsland('listing-head');
 const meta = (head as any).meta;
 const musicals = await listMusicals();
+// JSON-LD: the trail the listing shows (Home, then the musicals label), with the same labels.
+const navOf = (href: string) => (head as any).settings.nav?.find((n: any) => n?.href === href)?.label ?? '';
+const jsonLd = [breadcrumbJsonLd([
+  { name: navOf('/'), url: absoluteUrl('/', String(Astro.site)) },
+  { name: navOf('/musicals') || (head as any).page.heading, url: absoluteUrl('/musicals/', String(Astro.site)) },
+])];
 ---
-<Site title={meta.title} description={meta.description}>
+<Site {...meta} jsonLd={jsonLd}>
   <div class="container listing">
     <Island name="listing-head" component={ListingHead} data={head} primary />
     <ul class="listing__grid">

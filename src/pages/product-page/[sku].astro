@@ -7,6 +7,7 @@ import Island from '../../islands/Island.astro';
 import ProductPage from '../../islands/ProductPage.astro';
 import { loadIsland } from '../../islands/loaders';
 import { listProducts } from '../../lib/data';
+import { canonicalPath, productSchema } from '../../lib/seo';
 
 export async function getStaticPaths() {
   const products = await listProducts();
@@ -16,7 +17,11 @@ export async function getStaticPaths() {
 const { sku } = Astro.params;
 const data = await loadIsland('product', { sku: `${sku}` });
 const meta = (data as any).meta;
+// JSON-LD: this product as a Product with its offer (price from the product document). No breadcrumb: the page shows none.
+const product = (data as any).product;
+const jsonLd = [productSchema(String(Astro.site), { ...product, filename: `${sku}` }, canonicalPath(Astro.url.pathname), meta.description ?? '')]
+  .filter((x): x is NonNullable<typeof x> => x !== null);
 ---
-<Site title={meta.title} description={meta.description}>
+<Site {...meta} ogType="product" jsonLd={jsonLd}>
   <Island name="product" component={ProductPage} params={{ sku: `${sku}` }} data={data} primary />
 </Site>

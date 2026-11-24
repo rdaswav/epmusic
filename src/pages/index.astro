@@ -14,7 +14,7 @@ import { loadIsland } from '../islands/loaders';
 const hero = await loadIsland('home-hero');
 const meta = (hero as any).meta;
 ---
-<Site title={meta.title} description={meta.description}>
+<Site {...meta}>
   <Island name="home-hero" component={HomeHero} data={hero} primary />
   <Island name="trust-bar" component={TrustBarIsland} params={{ royaltyNote: '1' }} />
 

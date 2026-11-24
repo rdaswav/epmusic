@@ -9,6 +9,6 @@ import { loadIsland } from '../islands/loaders';
 const data = await loadIsland('not-found');
 const meta = (data as any).meta;
 ---
-<Site title={meta.title} description={meta.description} noindex>
+<Site {...meta} noindex canonicalPath="/">
   <Island name="not-found" component={NotFoundPage} data={data} primary />
 </Site>

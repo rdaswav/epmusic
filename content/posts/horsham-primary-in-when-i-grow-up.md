@@ -2,7 +2,7 @@
 title: "Horsham Primary in 'When I Grow Up'"
 date: "2024-07-16T00:00:00.000Z"
 heroImage: "/uploads/04d64a_59b38fce705b440b8dfc57312770c32b~mv2.jpg"
-heroImageAlt: "Horsham Primary in 'When I Grow Up'"
+heroImageAlt: "Weekly Advertiser newspaper clipping of Horsham Primary School students rehearsing 'When I Grow Up'"
 seo:
   title: "Horsham Primary in 'When I Grow Up'"
 ---

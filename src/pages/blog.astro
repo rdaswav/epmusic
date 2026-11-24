@@ -9,6 +9,6 @@ import { loadIsland } from '../islands/loaders';
 const data = await loadIsland('blog');
 const meta = (data as any).meta;
 ---
-<Site title={meta.title} description={meta.description}>
+<Site {...meta}>
   <Island name="blog" component={BlogPage} data={data} primary />
 </Site>

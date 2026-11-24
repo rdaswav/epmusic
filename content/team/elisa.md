@@ -6,7 +6,7 @@ workshopRole: "Directing and Choreography Workshops"
 founder: true
 order: 1
 photo: "/uploads/04d64a_c7d42f20bfa041b9b5feb7fda18f2bac~mv2.jpg"
-photoAlt: "Elisa from EPmusic Primary School Musicals"
+photoAlt: "Elisa, Principal writer/composer at EPmusic"
 ---
 Elisa is an accomplished composer, pianist and educator. She holds a Bachelor of Music (Piano Performance), a Diploma of Education and a Diploma of Languages (Italian) from Melbourne's Monash University.
 

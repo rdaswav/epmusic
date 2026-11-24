@@ -7,6 +7,7 @@ import Island from '../islands/Island.astro';
 import ShowPage from '../islands/ShowPage.astro';
 import { loadIsland } from '../islands/loaders';
 import { listMusicals } from '../lib/data';
+import { breadcrumbJsonLd, absoluteUrl, canonicalPath, productDescription, productSchema } from '../lib/seo';
 
 export async function getStaticPaths() {
   const musicals = await listMusicals();
@@ -16,7 +17,23 @@ export async function getStaticPaths() {
 const { musical: slug } = Astro.params;
 const data = await loadIsland('show', { slug: `${slug}` });
 const meta = (data as any).meta;
+// JSON-LD: the package as a Product (price from its product document) and the breadcrumb the page shows.
+const site = String(Astro.site);
+const path = canonicalPath(Astro.url.pathname);
+const musicalsLabel = (data as any).settings.nav?.find((n: any) => n?.href === '/musicals')?.label ?? '';
+const pkg = (data as any).pkg;
+const pkgLd = pkg
+  ? productSchema(site, { ...pkg, filename: pkg._sys.filename }, path,
+    productDescription({ name: pkg.name, body: pkg.body, price: pkg.price, fallback: (data as any).musical.tagline }))
+  : null;
+const jsonLd = [
+  breadcrumbJsonLd([
+    { name: musicalsLabel, url: absoluteUrl('/musicals/', site) },
+    { name: (data as any).musical.title, url: absoluteUrl(path, site) },
+  ]),
+  ...(pkgLd ? [pkgLd] : []),
+];
 ---
-<Site title={meta.title} description={meta.description}>
+<Site {...meta} jsonLd={jsonLd}>
   <Island name="show" component={ShowPage} params={{ slug: `${slug}` }} data={data} primary />
 </Site>

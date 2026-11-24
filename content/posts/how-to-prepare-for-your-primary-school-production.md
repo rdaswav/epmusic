@@ -3,7 +3,7 @@ title: "Putting on a Primary School Production"
 date: "2024-02-28T00:00:00.000Z"
 updated: "2025-04-11T00:00:00.000Z"
 heroImage: "/uploads/04d64a_3220998a62814bafbf0b139f7d46d377~mv2.jpg"
-heroImageAlt: "Putting on a Primary School Production"
+heroImageAlt: "Students in jungle animal costumes and face paint performing on stage"
 downloads:
   - label: "Rehearsal Schedule Example .pdf Download PDF • 202KB"
 seo:

@@ -3,7 +3,7 @@ title: "A Guide to Running Auditions and Casting your Primary School Musical"
 date: "2024-01-14T00:00:00.000Z"
 updated: "2024-10-24T00:00:00.000Z"
 heroImage: "/uploads/04d64a_b079a06459d743a5a825a624453a825d~mv2.jpg"
-heroImageAlt: "A Guide to Running Auditions and Casting your Primary School Musical"
+heroImageAlt: "Student in a yellow hard hat reading from a script while classmates watch from behind on stage"
 heroCaption: "Photo from the 2013 world premiere production of When I Grow Up"
 downloads:
   - label: "Musical Audition Form Template .pdf Download PDF • 53KB"
