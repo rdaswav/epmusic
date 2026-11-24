@@ -25,7 +25,7 @@ How the loop reads this file (`/build`, see `deliverables/F-build-plan.md` §5):
 - [x] A-06 AUTO (content-migrator) needs: A-02, A-03: reviews, team, clients, posts, page singletons, settings
 - [x] A-07 AUTO (content-migrator) needs: A-03: download images, PDFs and audio from the Wix CDN into `public/uploads` with a manifest; draft alt text
 - [x] A-08 AUTO (qa-verifier) needs: A-05, A-06: `check:copy` 100% against `golden/`
-- [ ] A-09 AUTO (component-builder) needs: A-04: header, utility strip, mobile nav behaviour, footer
+- [x] A-09 AUTO (component-builder) needs: A-04: header, utility strip, mobile nav behaviour, footer
 - [ ] A-10 AUTO (component-builder) needs: A-04: hero, founder card, trust bar, musical card (with `data-roles`, `data-minutes`, `data-season`), fact panel, buy panel, sticky mobile CTA
 - [ ] A-11 AUTO (component-builder) needs: A-04: testimonial, client list, video facade, audio list, enquiry form, blog card and article, breadcrumb
 - [ ] A-12 AUTO (page-assembler) needs: A-05, A-07, A-09, A-10: home, musicals, five show pages

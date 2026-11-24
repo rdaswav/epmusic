@@ -146,3 +146,4 @@ See `phase1/content-inventory.md` §8 for the 23 flags found in the audit.
 - [A-08] Copy flag, player-label typos kept verbatim: When I Grow Up song sample labels "The Whole World at My Fingetips" and "The Whole Word at Your Fingertips" (the track list spells it "Fingertips"). Owner to correct the live player labels or confirm.
 - [A-08] `check:coverage` fails only on missing visible text; live image alts that content does not carry are listed as information (`--report-alts`, 17 today), because alt text may be drafted (A-03 rule). An all-capitals golden string matches its title-case content, since capitals are now CSS.
 - [A-09] Social label uses the live spelling "Youtube" (verbatim) rather than the handoff spec's "YouTube"; no allowlist entry needed.
+- [A-09] `check:links` reports the nav targets as broken until A-12/A-13 build those pages; expected, not hidden.
