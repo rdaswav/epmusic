@@ -1,0 +1,26 @@
+---
+interface Props {
+  schools: ReadonlyArray<string | null | undefined>;
+  /** Heading shown above the list (content), if any. */
+  heading?: string | null;
+  /** Heading level (default 2). */
+  level?: 2 | 3 | 4;
+  id?: string;
+}
+const { schools, heading, level = 2, id = 'client-list' } = Astro.props;
+const items = schools.filter((s): s is string => !!s);
+const Heading = `h${level}` as 'h2';
+---
+<section class="clients" data-component="client-list" aria-labelledby={heading ? id : undefined}>
+  {heading && <Heading class="clients__heading" id={id}>{heading}</Heading>}
+  <ul class="clients__list">
+    {items.map((s) => <li class="clients__item">{s}</li>)}
+  </ul>
+</section>
+<style>
+  .clients { display: grid; gap: var(--space-3); }
+  .clients__list { list-style: none; margin: 0; padding: 0; columns: 1; column-gap: var(--space-6); }
+  .clients__item { break-inside: avoid; padding-block: var(--space-2); border-bottom: 1px solid var(--color-border); overflow-wrap: anywhere; }
+  @media (min-width: 40rem) { .clients__list { columns: 2; } }
+  @media (min-width: 64rem) { .clients__list { columns: 3; } }
+</style>

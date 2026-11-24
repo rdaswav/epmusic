@@ -21,6 +21,14 @@
       "reason": "A-09: screen-reader-only name of the social links landmark. Not visible."
     },
     {
+      "text": "Breadcrumb",
+      "reason": "A-11: screen-reader-only name of the breadcrumb navigation landmark. Not visible. Editable in Site settings > Menu and link labels."
+    },
+    {
+      "text": "Sorry, your message could not be sent. Please call or email us instead.",
+      "reason": "A-11: enquiry form error message, shown only when sending fails. The live site has no error text. Needs client sign-off. Editable in Site settings > Enquiry form."
+    },
+    {
       "text": "Request an invoice",
       "reason": "A-10: link text in the buy panel for the invoice request (wired by C-08). The live site only says 'request an invoice' in a sentence under the buy button. Editable in Site settings > Menu and link labels."
     }
