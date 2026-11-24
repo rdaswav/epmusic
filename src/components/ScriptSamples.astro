@@ -1,0 +1,41 @@
+---
+import { fileBytes } from '../lib/files';
+import { formatBytes } from '../lib/format';
+interface Props {
+  samples: ReadonlyArray<{ label?: string | null; file?: string | null } | null | undefined>;
+  heading?: string | null;
+  level?: 2 | 3 | 4;
+  id?: string;
+}
+const { samples, heading, level = 2, id = 'script-samples' } = Astro.props;
+const items = samples.filter((s): s is { label?: string | null; file?: string | null } => !!s && !!s.label);
+const Heading = `h${level}` as 'h2';
+---
+{items.length > 0 && (
+  <section class="scripts" data-component="script-samples" aria-labelledby={heading ? id : undefined}>
+    {heading && <Heading class="scripts__heading" id={id}>{heading}</Heading>}
+    <ul class="scripts__list">
+      {items.map((s) => {
+        const size = formatBytes(fileBytes(s.file));
+        return (
+          <li class="scripts__item">
+            {s.file ? (
+              <a class="scripts__link" href={s.file}>
+                <span class="scripts__label">{s.label}</span>
+                {size && <span class="scripts__size">({size})</span>}
+              </a>
+            ) : (
+              <span class="scripts__link" data-missing-file>{s.label}</span>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  </section>
+)}
+<style>
+  .scripts { display: grid; gap: var(--space-3); }
+  .scripts__list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
+  .scripts__link { display: inline-flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); min-height: var(--tap-target); }
+  .scripts__size { font-size: var(--step--1); color: var(--color-text-muted); }
+</style>

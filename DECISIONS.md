@@ -151,6 +151,14 @@ Judgement calls made during the build (one line each), plus copy flags for the c
 - [A-10] BuyPanel: `sku` is the product file name (the catalogue sku); the performances selector only appears for `kind: package` when `licence.performanceCount`, runs `includedPerformances` to `maxPerformances`, and shows the licence product's price per extra performance, never a total. Licence products get no selector until C-08 adds the licence-number field. Conditions are listed as plain text; purchase note paragraphs are shown under the invoice link. Invoice link defaults to `#invoice`.
 - [A-10] FounderCard renders a `div`, not `aside`, to avoid duplicate landmark names (axe `landmark-unique`) when the inline and card forms share a page. Its link text comes from a prop (pages pass the nav label, e.g. "our team").
 - [A-10] Hero takes ctas (max two) and a default slot, where the inline FounderCard goes. MusicalCard takes `labels` (settings.factLabels) and shows ages (`cardAges`, else `facts.ages`), duration, roles, songs and price; the title link stretches over the whole card.
+- [A-11] Added `ui.breadcrumbLabel` ("Breadcrumb", screen-reader only) and `enquiryForm.error` (new error text, needs client sign-off); both allowlisted.
+- [A-11] Video facade is a real `<a>` to YouTube (works without JS) that a small inline script swaps for the nocookie iframe on a plain left click; it stays a link, not a button, so no-JS needs no extra markup.
+- [A-11] Enquiry form: settings labels give name, email, subject, performances, message (the live home form has one combined name/school field); the contact page's `formLabels` override them, add the separate school field and drop performances. Placeholders are not used (no content for them).
+- [A-11] Enquiry form posts natively to /api/contact; an inline script submits with fetch and fills the aria-live success/error areas. C-09 must answer 2xx JSON on success. Turnstile is an empty `.cf-turnstile` div in a `turnstile` slot; C-09 loads the script.
+- [A-11] Script sample file size comes from `public/uploads/manifest.json` via new `src/lib/files.ts` (bundled JSON import, works on workerd); shown as "(53 KB)" when known.
+- [A-11] Post downloads and script samples with an empty `file` render as plain text. Audio items with an empty `file` render the title only with `data-missing-audio`.
+- [A-11] Bug found, not fixed (outside scope): `getClients()` in `src/lib/data.ts` reads `clients.json` but the file is `content/clients/ourclients.json`; the demo route queries the client directly. A-12 should fix the loader.
+- [A-11] Article takes the post's rich-text `body` and renders it with `TinaMarkdown`; pages wrap it in `TinaIsland`.
 
 ## Copy flags
 
@@ -171,3 +179,4 @@ See `phase1/content-inventory.md` §8 for the 23 flags found in the audit.
 - [A-08] `check:coverage` fails only on missing visible text; live image alts that content does not carry are listed as information (`--report-alts`, 17 today), because alt text may be drafted (A-03 rule). An all-capitals golden string matches its title-case content, since capitals are now CSS.
 - [A-09] Social label uses the live spelling "Youtube" (verbatim) rather than the handoff spec's "YouTube"; no allowlist entry needed.
 - [A-09] `check:links` reports the nav targets as broken until A-12/A-13 build those pages; expected, not hidden.
+- [A-11] Orchestrator: `getClients()` now loads `ourclients.json` (the real file name); `scripts/build.mjs` picks free ports for Tina's local GraphQL and datalayer servers (override with `TINA_PORT`/`TINA_DATALAYER_PORT`) so parallel worktree builds no longer collide on 9000.

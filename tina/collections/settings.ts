@@ -36,6 +36,7 @@ export const settings: Collection = {
         text('performancesLabel', 'Buy panel: label above the number of performances'),
         text('extraPerformanceLabel', 'Buy panel: text after the extra performance price (e.g. "per extra performance")'),
         text('requestInvoiceLabel', 'Buy panel: link text for requesting an invoice'),
+        text('breadcrumbLabel', 'Screen-reader name of the breadcrumb trail'),
       ],
     },
     {
@@ -64,7 +65,7 @@ export const settings: Collection = {
         text('intro', 'Line above the form'),
         text('nameLabel', 'Name field label'), text('emailLabel', 'Email field label'), text('subjectLabel', 'Subject field label'),
         text('performancesLabel', 'Performances field label'), text('messageLabel', 'Message field label'),
-        text('submit', 'Send button'), text('success', 'Message after sending'),
+        text('submit', 'Send button'), text('success', 'Message after sending'), text('error', 'Message when sending fails'),
       ],
     },
     text('copyright', 'Footer copyright line'),

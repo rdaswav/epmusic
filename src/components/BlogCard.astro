@@ -1,0 +1,27 @@
+---
+import type { Post } from '../lib/data';
+import { formatDate } from '../lib/format';
+interface Props {
+  post: Pick<Post, 'title' | 'date' | 'heroImage' | 'heroImageAlt'> & { _sys: { filename: string } };
+  level?: 2 | 3 | 4;
+}
+const { post, level = 3 } = Astro.props;
+const date = formatDate(post.date);
+const Heading = `h${level}` as 'h3';
+---
+<article class="blog" data-component="blog-card" data-slug={post._sys.filename}>
+  {post.heroImage && <img class="blog__image" src={post.heroImage} alt={post.heroImageAlt ?? ''} loading="lazy" />}
+  <div class="blog__body">
+    <Heading class="blog__title"><a class="blog__link" href={`/post/${post._sys.filename}`}>{post.title}</a></Heading>
+    {date && <p class="blog__date"><time datetime={String(post.date).slice(0, 10)}>{date}</time></p>}
+  </div>
+</article>
+<style>
+  .blog { position: relative; display: flex; flex-direction: column; background: var(--color-bg); border: 1px solid var(--color-border); border-radius: var(--radius-md); overflow: hidden; }
+  .blog__image { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: var(--color-surface-alt); }
+  .blog__body { display: grid; gap: var(--space-2); padding: var(--space-4); }
+  .blog__title { font-size: var(--step-1); }
+  .blog__link { display: inline-flex; align-items: center; min-height: var(--tap-target); color: var(--color-text); }
+  .blog__link::after { content: ''; position: absolute; inset: 0; }
+  .blog__date { font-size: var(--step--1); color: var(--color-text-muted); }
+</style>

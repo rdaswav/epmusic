@@ -20,7 +20,7 @@ export const getProduct = (slug: string) =>
   requestWithMetadata(client.queries.products({ relativePath: `${slug}.md` }), { priority: 'primary' });
 export const getPost = (slug: string) =>
   requestWithMetadata(client.queries.posts({ relativePath: `${slug}.md` }), { priority: 'primary' });
-export const getClients = () => requestWithMetadata(client.queries.clients({ relativePath: 'clients.json' }));
+export const getClients = () => requestWithMetadata(client.queries.clients({ relativePath: 'ourclients.json' }));
 
 // Lists (sorted the way the editor orders them)
 export async function listMusicals() {

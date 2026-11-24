@@ -3,6 +3,11 @@ import AxeBuilder from '@axe-core/playwright';
 import { readFileSync } from 'node:fs';
 
 const URL = '/dev/components';
+const PIXEL = Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', 'base64');
+// Keep the suite offline: YouTube poster requests get a 1px gif.
+test.beforeEach(async ({ page }) => {
+  await page.route('https://i.ytimg.com/**', (r) => r.fulfill({ status: 200, contentType: 'image/gif', body: PIXEL }));
+});
 const settings = JSON.parse(readFileSync('content/settings/settings.json', 'utf8'));
 
 test('every musical card shows a price and the data attributes', async ({ page }) => {
@@ -75,4 +80,100 @@ test('noindex and no axe violations', async ({ page }) => {
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
   const results = await new AxeBuilder({ page }).analyze();
   expect(results.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
+});
+
+test('video facade loads no iframe until clicked, then uses the nocookie host', async ({ page }) => {
+  const thirdParty: string[] = [];
+  page.on('request', (r) => { if (/^https:\/\/[^/]*youtube/.test(r.url()))thirdParty.push(r.url()); });
+  await page.route('https://www.youtube-nocookie.com/**', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: '<p>player</p>' }));
+  await page.goto(URL);
+  const facade = page.locator('[data-component="video-facade"]');
+  await facade.scrollIntoViewIfNeeded();
+  await expect(facade.locator('iframe')).toHaveCount(0);
+  expect(thirdParty).toEqual([]);
+  const play = facade.locator('a');
+  await expect(play).toHaveAccessibleName(/.+/);
+  await expect(play).toHaveAttribute('href', /^https:\/\/www\.youtube\.com\/watch\?v=/);
+  expect((await play.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  await play.click();
+  const frame = facade.locator('iframe');
+  await expect(frame).toHaveCount(1);
+  await expect(frame).toHaveAttribute('src', /^https:\/\/www\.youtube-nocookie\.com\/embed\/[\w-]+\?autoplay=1/);
+  await expect(frame).toHaveAttribute('title', /.+/);
+  await expect(frame).toHaveAttribute('loading', 'lazy');
+});
+
+test('audio list shows no audio element for empty files', async ({ page }) => {
+  await page.goto(URL);
+  const list = page.locator('[data-component="audio-list"]');
+  const items = list.locator('li[data-missing-audio]');
+  expect(await items.count()).toBeGreaterThan(0);
+  await expect(list.locator('audio')).toHaveCount(0);
+  await expect(items.first()).not.toBeEmpty();
+});
+
+test('script samples link to the PDFs', async ({ page }) => {
+  await page.goto(URL);
+  await expect(page.locator('[data-component="script-samples"] a[href^="/uploads/files/"]').first()).toBeVisible();
+});
+
+test('enquiry form labels are associated and required fields block submit', async ({ page }) => {
+  await page.goto(URL);
+  for (const id of ['enquiry-home', 'enquiry-contact']) {
+    const form = page.locator(`form#${id}`);
+    await expect(form).toHaveAttribute('action', '/api/contact');
+    await expect(form).toHaveAttribute('method', /post/i);
+    for (const name of ['name', 'email', 'subject', 'message']) {
+      const field = form.locator(`[name="${name}"]`);
+      await expect(field).toHaveAttribute('required', '');
+      await expect(field).toHaveAccessibleName(/.+/);
+      const fid = await field.getAttribute('id');
+      await expect(form.locator(`label[for="${fid}"]`)).toHaveText(/.+/);
+    }
+    await expect(form.locator('[name="email"]')).toHaveAttribute('autocomplete', 'email');
+    await expect(form.locator('[role="status"][aria-live]')).toHaveCount(1);
+    await expect(form.locator('.cf-turnstile')).toHaveCount(1);
+  }
+  await expect(page.locator('form#enquiry-contact [name="school"]')).toHaveCount(1);
+  let posted = false;
+  await page.route('**/api/contact', (r) => { posted = true; return r.fulfill({ status: 200, body: '{}' }); });
+  const form = page.locator('form#enquiry-home');
+  await form.locator('button[type="submit"]').click();
+  expect(posted).toBe(false);
+  expect(await form.locator('[name="name"]').evaluate((el) => (el as HTMLInputElement).validity.valueMissing)).toBe(true);
+  await form.locator('[name="name"]').fill('A Teacher');
+  await form.locator('[name="email"]').fill('teacher@example.com');
+  await form.locator('[name="subject"]').fill('Hello');
+  await form.locator('[name="message"]').fill('A question');
+  await form.locator('button[type="submit"]').click();
+  await expect(form.locator('[role="status"]')).toHaveText(settings.enquiryForm.success);
+});
+
+test('breadcrumb marks the current page', async ({ page }) => {
+  await page.goto(URL);
+  const nav = page.locator('nav[data-component="breadcrumb"]');
+  await expect(nav).toHaveAttribute('aria-label', settings.ui.breadcrumbLabel);
+  await expect(nav.locator('ol > li')).toHaveCount(3);
+  await expect(nav.locator('[aria-current="page"]')).toHaveCount(1);
+  await expect(nav.locator('li').last().locator('[aria-current="page"]')).toBeVisible();
+});
+
+test('testimonials, client list, blog cards and article render from content', async ({ page }) => {
+  await page.goto(URL);
+  await expect(page.locator('figure[data-component="testimonial"] blockquote').first()).not.toBeEmpty();
+  await expect(page.locator('[data-variant="compact"][data-component="testimonial"]')).toHaveCount(1);
+  expect(await page.locator('[data-component="client-list"] li').count()).toBeGreaterThan(10);
+  const card = page.locator('[data-component="blog-card"]').first();
+  await expect(card.locator('a[href^="/post/"]')).toBeVisible();
+  await expect(card.locator('time')).toHaveText(/^\d{1,2} \w+ \d{4}$/);
+  await expect(page.locator('article[data-component="article"] h1')).toBeVisible();
+});
+
+test('no console errors', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto(URL);
+  await page.waitForLoadState('networkidle');
+  expect(errors).toEqual([]);
 });
