@@ -1,8 +1,31 @@
 # Build status
 
 <!-- HAND-OFF REPORT: /build writes the latest report here, replacing the previous one. -->
-**State:** not started. Tracks A and C have no human prerequisites and can start now.
-**Last report:** none yet
+**State:** Tracks A and C are built and tested on emulation. Nothing more can run without a human: Track S waits for the design choice, C-11 and S-04 wait for accounts.
+**Last report:** 2026-11-24, `/build` run 1
+
+**Done this run:** A-04 to A-17 (A-17 added: responsive images), C-01 to C-10. Every page of the current site is rebuilt on the neutral wireframe theme with click-to-edit Tina islands, the full Stripe commerce flow runs end to end on emulation, and the QA gate passed:
+- Unit 372, purchase-path integration 47, browser 548 (stable across 4 runs), copy check 930 strings / 0 off-golden, coverage 0 missing, links 0 broken, 33 old URLs resolve.
+- 38 pages × 390/768/1280: no overflow, no console errors, no axe violations, persona rules met. Lighthouse mobile 99–100 in all four categories on four routes.
+
+**Blocked:** none. (No task failed or was marked BLOCKED.)
+
+**Human packs still needed (and what each unlocks):**
+- **H2-01 design direction** → S-01 to S-03 (skin), then S-04 preview. *The only thing between the build and a client preview, besides accounts.*
+- **H1-01 Cloudflare** → S-04 preview deploy, C-11; also replace the D1 placeholder id, create the R2 bucket, set up Cloudflare Access for `/api/admin/*` (checklist in F-build-plan §6).
+- **H1-02 Stripe (test mode)** → C-11. Webhook events to subscribe: `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `charge.refunded`, `invoice.paid`, `invoice.voided`, `invoice.marked_uncollectible`.
+- **H1-03 TinaCloud** → S-04 (`/admin` on the preview) and live-site editing (only verified in local mode so far).
+- **H1-04 Resend + Kit (+ Turnstile keys)** → C-11, real emails, mailing-list signup (footer form stays switched off until the Kit form ID is set).
+- **H1-05 Wix export** → C-11 with the real package files (every product's `files` list is empty today, so buyers would get only the licence PDF).
+- **H1-06 repo move** → nothing blocked (default: stay until launch).
+
+**Open decisions and the default in use:**
+- H2-02 licence options → standard + performance count + signature line + extra-licence number + $50 perusal credit; extra licences amend only when the school matches, otherwise standalone plus a warning to the owner. Package licences print the Additional Licence product's 16 conditions (packages have none of their own): the client should confirm.
+- H2-03 wording fixes → none; copy verbatim, "(INSERT NUMBER)" printed as is (`licence.fillInsertNumber` switches it on).
+- H2-04 privacy and terms → DRAFT pages at `/privacy` and `/terms`, noindex, unlinked, with bracketed gaps for the client.
+- H2-06 sample licence PDF, invoice and emails → `samples/` (licence PDFs, buyer and owner emails).
+- New wording awaiting client approval (all editable in Tina, listed in DECISIONS.md): checkout labels, emails, invoice-request form, thank-you, 404, enquiry-form error, a few UI labels.
+- For a human to finish: pair 6 home-gallery captions and 2 workshop captions with photos; supply the two blog-post PDFs (audition form, rehearsal schedule); song-sample audio files (titles only today).
 
 Legend: `AUTO` the loop runs it · `HUMAN` needs a person · `DECISION` a choice (most have a default the loop uses meanwhile) · `[x]` done · `BLOCKED: reason`
 
