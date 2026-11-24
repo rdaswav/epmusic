@@ -510,7 +510,8 @@ describe('invoice.paid and charge.refunded', () => {
 
   it('invoice.paid for a non-checkout (C-08) order runs the same fulfilment', async () => {
     await pendingOrder({ sessionId: 'invreq_test_1' });
-    const res = await deliver(event('invoice.paid', invoice(), 'evt_inv'));
+    const payments = { data: [{ payment: { type: 'payment_intent', payment_intent: 'pi_test_1' } }] };
+    const res = await deliver(event('invoice.paid', invoice({ payments }), 'evt_inv'));
     expect(res.status).toBe(200);
     const o = await order();
     expect(o.status).toBe('fulfilled');

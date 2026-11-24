@@ -37,11 +37,13 @@ export interface Catalogue {
     /** Replace "(INSERT NUMBER)" in the conditions with the included count. Default false (H2-03). */
     fillInsertNumber?: boolean;
   };
-  business: { legalName: string; abn: string; gstRegistered: boolean };
+  business: { legalName: string; abn: string; gstRegistered: boolean; /** Bank transfer details printed on invoice-request invoices (C-08). Empty: omitted. */ bankDetails?: string };
   /** settings.contact.email: reply-to and owner-notification fallback (C-06). */
   contactEmail?: string;
   /** settings.emails: optional editor overrides for the order-email wording (C-06). */
   emails?: Partial<Record<string, string | null>>;
+  /** settings.invoiceRequest: optional wording, `daysUntilDue` and `autoSend` for the invoice-request flow (C-08). */
+  invoiceRequest?: Partial<Record<string, string | number | boolean | null>>;
 }
 
 const data = catalogue as unknown as Catalogue;

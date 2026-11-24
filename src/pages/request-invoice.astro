@@ -1,0 +1,25 @@
+---
+// C-08: invoice request page. Static: the product preselection and the
+// "sent" message are applied by a small script from the query string.
+import Site from '../layouts/Site.astro';
+import InvoiceRequestForm from '../components/InvoiceRequestForm.astro';
+import { getSettings, listProducts } from '../lib/data';
+import { invoiceWording } from '../lib/invoice-request';
+
+const settings = (await getSettings()).data.settings;
+const iw = (settings.invoiceRequest ?? undefined) as Record<string, string | number | boolean | null> | undefined;
+const heading = iw?.heading ? invoiceWording(iw, 'heading') : (settings.ui?.requestInvoiceLabel || invoiceWording(iw, 'heading'));
+const products = (await listProducts())
+  .filter((p) => p.available !== false)
+  .map((p) => ({ sku: p._sys.filename, name: p.name, kind: p.kind }));
+---
+<Site title={heading} noindex={false}>
+  <div class="container invoice-page">
+    <h1>{heading}</h1>
+    <p class="invoice-page__intro">{invoiceWording(iw, 'intro')}</p>
+    <InvoiceRequestForm products={products} settings={settings} siteKey={import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? ''} />
+  </div>
+</Site>
+<style>
+  .invoice-page { display: grid; gap: var(--space-4); padding-block: var(--space-6); }
+</style>

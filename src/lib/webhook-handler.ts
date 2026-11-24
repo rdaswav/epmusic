@@ -13,6 +13,7 @@ import {
   type D1Database, type OrderDetails, type OrderItem, type OrderRow,
 } from './db';
 import { findProduct, fulfilOrder, FulfilmentBusyError, type FulfilmentContext, type FulfilmentStep } from './fulfilment';
+import { INVOICE_FIELD_NAMES } from './invoice-request';
 import { fulfilmentSteps } from './fulfilment-steps';
 import { trackRedemption } from './perusal';
 
@@ -83,6 +84,33 @@ export function detailsFromSession(s: Stripe.Checkout.Session): OrderDetails {
   };
 }
 
+/** PaymentIntent behind a paid invoice, so charge.refunded can find the order. Null for out-of-band payments. */
+async function invoicePaymentIntent(inv: Stripe.Invoice, stripe: Stripe | undefined): Promise<string | null> {
+  let payments = inv.payments?.data;
+  if (!payments && inv.id && stripe) {
+    payments = (await stripe.invoicePayments.list({ invoice: inv.id, status: 'paid' })).data;
+  }
+  for (const p of payments ?? []) {
+    const pi = idOf(p.payment?.payment_intent);
+    if (pi) return pi;
+  }
+  return null;
+}
+
+/** Order details from a paid invoice created by /api/invoice-request. */
+export async function detailsFromInvoice(inv: Stripe.Invoice, stripe: Stripe | undefined): Promise<OrderDetails> {
+  const school = (inv.custom_fields ?? []).find((f) => f.name === INVOICE_FIELD_NAMES.school)?.value?.trim();
+  return {
+    customerEmail: inv.customer_email,
+    schoolName: school || null,
+    performances: posInt(inv.metadata?.performances),
+    paymentIntentId: await invoicePaymentIntent(inv, stripe),
+    invoiceId: inv.id ?? null,
+    amountTotal: inv.amount_paid,
+    currency: inv.currency,
+  };
+}
+
 /** Same item rules as buildCheckout, from session metadata and the catalogue. */
 export function itemsFromMetadata(
   catalogue: Catalogue, product: CatalogueProduct, performances: number, included: number,
@@ -149,7 +177,7 @@ async function ensureOrder(
 /**
  * Orders created by /api/checkout carry a Checkout Session id (cs_...). Their
  * invoice comes from `invoice_creation` and is informational only.
- * C-08 must store a non-"cs_" value in stripe_session_id for its orders.
+ * C-08 orders store `invreq_<uuid>` in stripe_session_id.
  */
 export const isCheckoutOrder = (o: OrderRow) => o.stripe_session_id.startsWith('cs_');
 
@@ -205,25 +233,31 @@ async function dispatch(event: Stripe.Event, base: Omit<FulfilmentContext, 'deta
           const stored = inv.id ? await setOrderInvoiceId(db, order.id, inv.id) : false;
           return { orderId, outcome: stored ? 'invoice_recorded' : 'invoice_unchanged' };
         }
-        // C-08 invoice-request flow: same fulfilment as a paid checkout.
-        // TODO(C-08): (1) create the order before sending the invoice, with
-        //   stripe_session_id set to a non-"cs_" unique value (e.g. the invoice id)
-        //   and invoice metadata { orderId }; (2) put school, performances and any
-        //   existing licence number on the order at creation, or in invoice
-        //   metadata and map them into `details` here; (3) set paymentIntentId
-        //   from the invoice payment (inv.payments) so charge.refunded can match;
-        //   (4) add webhook tests for invoice.paid with a C-08 order.
+        // C-08 invoice-request flow: same fulfilment as a paid checkout. The order
+        // (school, performances, dates, licence number) was stored when the request
+        // was made; the invoice supplies what Stripe knows. Paying by card and
+        // "paid out of band" (bank transfer marked paid in the Dashboard) both emit invoice.paid.
+        const settled = order.status === 'fulfilled' || order.status === 'refunded';
         const r = await fulfilOrder(order, {
           ...base,
           invoice: inv,
-          details: {
-            customerEmail: inv.customer_email,
-            invoiceId: inv.id ?? null,
-            amountTotal: inv.amount_paid,
-            currency: inv.currency,
-          },
+          // A replay for a finished order needs no Stripe lookup.
+          details: settled ? undefined : await detailsFromInvoice(inv, base.stripe),
         });
         return { orderId, outcome: r.outcome };
+      }
+      case 'invoice.voided':
+      case 'invoice.marked_uncollectible': {
+        const inv = event.data.object;
+        const orderId = inv.metadata?.orderId;
+        if (!orderId) return { outcome: 'ignored_no_order' };
+        const order = await getOrderById(db, orderId);
+        if (!order) return { orderId, outcome: 'order_not_found' };
+        track(order);
+        // Checkout invoices are informational: their order follows the session.
+        if (isCheckoutOrder(order)) return { orderId, outcome: 'ignored_checkout_invoice' };
+        const changed = await markOrderFailed(db, order.id);
+        return { orderId, outcome: changed ? 'failed' : 'unchanged' };
       }
       case 'charge.refunded': {
         const ch = event.data.object;

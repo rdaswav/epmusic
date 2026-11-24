@@ -31,6 +31,62 @@
     {
       "text": "Request an invoice",
       "reason": "A-10: link text in the buy panel for the invoice request (wired by C-08). The live site only says 'request an invoice' in a sentence under the buy button. Editable in Site settings > Menu and link labels."
+    },
+    {
+      "text": "Tell us what you need and we will email you an invoice that you can pay by card or bank transfer.",
+      "reason": "C-08: default wording of the invoice request page (intro). Not on the live site; needs client approval. Editable in Site settings > Invoice request form."
+    },
+    {
+      "text": "Product",
+      "reason": "C-08: default wording of the invoice request page (productLabel). Not on the live site; needs client approval. Editable in Site settings > Invoice request form."
+    },
+    {
+      "text": "Number of performances",
+      "reason": "C-08: default wording of the invoice request page (performancesLabel). Not on the live site; needs client approval. Editable in Site settings > Invoice request form."
+    },
+    {
+      "text": "School or organisation name",
+      "reason": "C-08: default wording of the invoice request page (schoolLabel). Not on the live site; needs client approval. Editable in Site settings > Invoice request form."
+    },
+    {
+      "text": "Contact name",
+      "reason": "C-08: default wording of the invoice request page (contactNameLabel). Not on the live site; needs client approval. Editable in Site settings > Invoice request form."
+    },
+    {
+      "text": "Email",
+      "reason": "C-08: default wording of the invoice request page (emailLabel). Not on the live site; needs client approval. Editable in Site settings > Invoice request form."
+    },
+    {
+      "text": "How would you prefer to pay?",
+      "reason": "C-08: default wording of the invoice request page (paymentLabel). Not on the live site; needs client approval. Editable in Site settings > Invoice request form."
+    },
+    {
+      "text": "Credit card",
+      "reason": "C-08: default wording of the invoice request page (paymentCardLabel). Not on the live site; needs client approval. Editable in Site settings > Invoice request form."
+    },
+    {
+      "text": "Bank transfer",
+      "reason": "C-08: default wording of the invoice request page (paymentBankLabel). Not on the live site; needs client approval. Editable in Site settings > Invoice request form."
+    },
+    {
+      "text": "Existing licence number (if you have one)",
+      "reason": "C-08: default wording of the invoice request page (licenceNumberLabel). Not on the live site; needs client approval. Editable in Site settings > Invoice request form."
+    },
+    {
+      "text": "Performance dates and venue",
+      "reason": "C-08: default wording of the invoice request page (datesAndVenueLabel). Not on the live site; needs client approval. Editable in Site settings > Invoice request form."
+    },
+    {
+      "text": "Message",
+      "reason": "C-08: default wording of the invoice request page (messageLabel). Not on the live site; needs client approval. Editable in Site settings > Invoice request form."
+    },
+    {
+      "text": "Send request",
+      "reason": "C-08: default wording of the invoice request page (submitLabel). Not on the live site; needs client approval. Editable in Site settings > Invoice request form."
+    },
+    {
+      "text": "Thank you. We have your request and will email your invoice soon.",
+      "reason": "C-08: default wording of the invoice request page (successMessage). Not on the live site; needs client approval. Editable in Site settings > Invoice request form."
     }
   ]
 }
