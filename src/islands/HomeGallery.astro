@@ -1,6 +1,6 @@
 ---
+import Picture from '../components/Picture.astro';
 // Home photo gallery and the sign-off lines: the home page document.
-import { imageSize } from '../lib/files';
 import { tf } from './field';
 const { home } = Astro.props as { home: any };
 const signOffLines = (home.signOff ?? '').split('\n').filter(Boolean);
@@ -9,12 +9,11 @@ const galleryItems = (home.gallery ?? []).filter((g: any) => g && (g.caption || 
 {galleryItems.length > 0 && (
   <ul class="home__gallery">
     {galleryItems.map((g: any) => {
-      const size = imageSize(g.image);
       return (
         <li>
           <figure class="home__figure">
             {g.image && (
-              <img data-tina-field={tf(g, 'image')} src={g.image} alt={g.imageAlt ?? ''} width={size?.width} height={size?.height} loading="lazy" decoding="async" />
+              <Picture tinaField={tf(g, 'image')} src={g.image} alt={g.imageAlt} sizes="(min-width: 48rem) 33vw, calc(100vw - 2rem)" />
             )}
             {g.caption && <figcaption data-tina-field={tf(g, 'caption')}>{g.caption}</figcaption>}
           </figure>
@@ -29,7 +28,7 @@ const galleryItems = (home.gallery ?? []).filter((g: any) => g && (g.caption || 
 <style>
   .home__gallery { list-style: none; padding: 0; display: grid; gap: var(--space-4); }
   .home__figure { margin: 0; display: grid; gap: var(--space-2); }
-  .home__figure img { width: 100%; height: auto; }
+  .home__figure :global(img) { width: 100%; height: auto; }
   .home__figure figcaption { font-size: var(--step--1); color: var(--color-text-muted); }
   .home__signoff { margin: 0; }
   @media (min-width: 48rem) {

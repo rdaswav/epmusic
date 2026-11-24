@@ -1,5 +1,5 @@
 ---
-import { imageSize } from '../lib/files';
+import Picture from './Picture.astro';
 interface Cta { label: string; href: string }
 interface Props {
   heading: string;
@@ -12,7 +12,6 @@ interface Props {
 }
 const { heading, intro, image, imageAlt, ctas = [], fields = {} } = Astro.props;
 const buttons = ctas.filter((c): c is Cta => !!c?.label && !!c?.href).slice(0, 2);
-const size = imageSize(image);
 ---
 <section class="hero" data-component="hero">
   <div class="container hero__inner">
@@ -26,7 +25,7 @@ const size = imageSize(image);
         </p>
       )}
     </div>
-    {image && <img class="hero__image" data-tina-field={fields.image} src={image} alt={imageAlt ?? ''} width={size?.width} height={size?.height} loading="eager" fetchpriority="high" decoding="async" />}
+    {image && <Picture class="hero__image" tinaField={fields.image} src={image} alt={imageAlt} sizes="(min-width: 48rem) 50vw, calc(100vw - 2rem)" priority />}
   </div>
 </section>
 <style>
@@ -38,7 +37,7 @@ const size = imageSize(image);
   .hero__cta { display: inline-flex; align-items: center; justify-content: center; min-height: var(--tap-target); padding: var(--space-2) var(--space-5); border: 2px solid var(--color-accent); border-radius: var(--radius-sm); font-weight: 700; text-decoration: none; }
   .hero__cta--primary { background: var(--color-accent); color: var(--color-accent-contrast); }
   .hero__cta--secondary { background: var(--color-bg); color: var(--color-text); }
-  .hero__image { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: var(--color-surface-alt); }
+  .hero :global(.hero__image) { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: var(--color-surface-alt); }
   @media (min-width: 48rem) {
     .hero { padding-block: var(--space-7); }
     .hero__inner { grid-template-columns: 1fr 1fr; gap: var(--space-6); }

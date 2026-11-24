@@ -1,7 +1,7 @@
 ---
+import Picture from '../components/Picture.astro';
 // Buy page: every available product, in order, with its price (each read from its own product document).
 import { formatPrice } from '../lib/format';
-import { imageSize } from '../lib/files';
 import { tf } from './field';
 const { page, products } = Astro.props as { page: any; products: any[] };
 ---
@@ -10,11 +10,10 @@ const { page, products } = Astro.props as { page: any; products: any[] };
   {page.intro && <p class="listing__intro" data-tina-field={tf(page, 'intro')}>{page.intro}</p>}
   <ul class="shop">
     {products.map((p) => {
-      const size = imageSize(p.image);
       return (
         <li class="shop__item" data-component="product-card" data-sku={p._sys.filename}>
           {p.image && (
-            <img class="shop__image" data-tina-field={tf(p, 'image')} src={p.image} alt={p.imageAlt ?? ''} width={size?.width} height={size?.height} loading="lazy" decoding="async" />
+            <Picture class="shop__image" tinaField={tf(p, 'image')} src={p.image} alt={p.imageAlt} sizes="(min-width: 48rem) 33vw, calc(100vw - 2rem)" />
           )}
           <div class="shop__body">
             {p.shopLabel && <p class="shop__label" data-tina-field={tf(p, 'shopLabel')}>{p.shopLabel}</p>}
@@ -34,7 +33,7 @@ const { page, products } = Astro.props as { page: any; products: any[] };
   .listing__note { font-size: var(--step--1); color: var(--color-text-muted); }
   .shop { list-style: none; padding: 0; display: grid; gap: var(--space-4); }
   .shop__item { display: grid; gap: var(--space-3); }
-  .shop__image { width: 100%; height: auto; }
+  .shop :global(.shop__image) { width: 100%; height: auto; }
   .shop__body { display: grid; gap: var(--space-1); }
   .shop__name { font-size: var(--step-1); }
   .shop__label, .shop__price { margin: 0; max-width: none; }

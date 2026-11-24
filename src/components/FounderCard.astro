@@ -1,6 +1,6 @@
 ---
+import Picture from './Picture.astro';
 import type { TeamMember } from '../lib/data';
-import { imageSize } from '../lib/files';
 import { tf } from '../islands/field';
 interface Props {
   member: Pick<TeamMember, 'name' | 'role' | 'photo' | 'photoAlt' | 'shortBio'>;
@@ -15,10 +15,9 @@ interface Props {
 }
 const { member, variant = 'card', href, linkLabel, showBio = true, roleField = 'role' } = Astro.props;
 const bio = variant === 'card' && showBio ? member.shortBio : null;
-const photoSize = imageSize(member.photo);
 ---
 <div class:list={['founder', `founder--${variant}`]} data-component="founder-card" data-variant={variant}>
-  {member.photo && <img class="founder__photo" data-tina-field={tf(member, 'photo')} src={member.photo} alt={member.photoAlt ?? ''} width={photoSize?.width} height={photoSize?.height} loading="eager" decoding="async" />}
+  {member.photo && <Picture class="founder__photo" tinaField={tf(member, 'photo')} src={member.photo} alt={member.photoAlt} sizes="96px" loading="eager" />}
   <div class="founder__text">
     <p class="founder__name" data-tina-field={tf(member, 'name')}>{member.name}</p>
     {member.role && <p class="founder__role" data-tina-field={tf(member, roleField)}>{member.role}</p>}
@@ -29,8 +28,8 @@ const photoSize = imageSize(member.photo);
 <style>
   .founder { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3); background: var(--color-bg); border: 1px solid var(--color-border); border-radius: var(--radius-md); }
   .founder--inline { padding: var(--space-2); }
-  .founder__photo { flex: none; width: 4rem; height: 4rem; border-radius: var(--radius-pill); object-fit: cover; background: var(--color-surface-alt); }
-  .founder--card .founder__photo { width: 6rem; height: 6rem; }
+  .founder :global(.founder__photo) { flex: none; width: 4rem; height: 4rem; border-radius: var(--radius-pill); object-fit: cover; background: var(--color-surface-alt); }
+  .founder--card :global(.founder__photo) { width: 6rem; height: 6rem; }
   .founder__text { display: grid; gap: var(--space-1); min-width: 0; }
   .founder__name { font-weight: 700; line-height: var(--leading-heading); }
   .founder__role { font-size: var(--step--1); color: var(--color-text-muted); }

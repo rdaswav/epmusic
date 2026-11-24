@@ -1,8 +1,8 @@
 ---
+import Picture from './Picture.astro';
 import type { Musical, Settings } from '../lib/data';
 import { formatPrice, musicalPrice } from '../lib/format';
 import { tf } from '../islands/field';
-import { imageSize } from '../lib/files';
 interface Props {
   musical: Musical;
   /** settings.factLabels */
@@ -25,11 +25,10 @@ const rows = [
 ].filter((r) => r.value);
 const Heading = `h${level}` as 'h3';
 const c = musical.compare;
-const posterSize = imageSize(musical.poster);
 ---
 <article class="card" data-component="musical-card" data-slug={slug}
   data-roles={c?.roles ?? undefined} data-minutes={c?.minutes ?? undefined} data-season={c?.season ?? undefined}>
-  {musical.poster && <img class="card__poster" data-tina-field={tf(musical, 'poster')} src={musical.poster} alt={musical.posterAlt ?? ''} width={posterSize?.width} height={posterSize?.height} loading="lazy" decoding="async" />}
+  {musical.poster && <Picture class="card__poster" tinaField={tf(musical, 'poster')} src={musical.poster} alt={musical.posterAlt} sizes="(min-width: 48rem) 33vw, calc(100vw - 2rem)" />}
   <div class="card__body">
     <Heading class="card__title"><a class="card__link" href={`/${slug}`} data-tina-field={tf(musical, 'title')}>{musical.title}</a></Heading>
     {price && <p class="card__price" data-zone="price" data-tina-field={priceField}>{price}</p>}
@@ -47,7 +46,7 @@ const posterSize = imageSize(musical.poster);
 </article>
 <style>
   .card { position: relative; display: flex; flex-direction: column; background: var(--color-bg); border: 1px solid var(--color-border); border-radius: var(--radius-md); overflow: hidden; }
-  .card__poster { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: var(--color-surface-alt); }
+  .card :global(.card__poster) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: var(--color-surface-alt); }
   .card__body { display: grid; gap: var(--space-2); padding: var(--space-4); }
   .card__title { font-size: var(--step-1); }
   .card__link { display: inline-flex; align-items: center; min-height: var(--tap-target); color: var(--color-text); }

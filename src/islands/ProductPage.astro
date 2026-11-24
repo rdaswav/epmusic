@@ -1,15 +1,14 @@
 ---
+import Picture from '../components/Picture.astro';
 // Product page: name, image, price and body from the product document (the primary form); the buy panel and the
 // sticky bar show that same price. The licence product supplies the extra-performance hint.
 import TinaMarkdown from '@tinacms/astro/TinaMarkdown.astro';
 import BuyPanel from '../components/BuyPanel.astro';
 import StickyCta from '../components/StickyCta.astro';
 import { formatPrice } from '../lib/format';
-import { imageSize } from '../lib/files';
 import { tf } from './field';
 const { product, settings, licence, buyLabel } = Astro.props as { product: any; settings: any; licence: any; buyLabel?: string | null };
 const price = formatPrice(product.price);
-const size = imageSize(product.image);
 const available = product.available !== false;
 ---
 <div class="container product">
@@ -20,7 +19,7 @@ const available = product.available !== false;
 
   {product.image && (
     <figure class="product__figure">
-      <img data-tina-field={tf(product, 'image')} src={product.image} alt={product.imageAlt ?? ''} width={size?.width} height={size?.height} loading="eager" decoding="async" />
+      <Picture tinaField={tf(product, 'image')} src={product.image} alt={product.imageAlt} sizes="(min-width: 48rem) 50vw, calc(100vw - 2rem)" loading="eager" />
     </figure>
   )}
 
@@ -41,7 +40,7 @@ const available = product.available !== false;
   .product__head, .product__text { display: grid; gap: var(--space-2); }
   .product__price { font-weight: 700; font-size: var(--step-2); max-width: none; }
   .product__figure { margin: 0; }
-  .product__figure img { width: 100%; height: auto; }
+  .product__figure :global(img) { width: 100%; height: auto; }
   @media (min-width: 48rem) {
     .product { grid-template-columns: 1fr 1fr; align-items: start; }
     .product__head, .product__text { grid-column: 2; }
