@@ -22,7 +22,7 @@ You will need to prepare them for the fact that there might not be a speaking pa
 
 > "There are no small parts, only small actors
 
-> - Konstantin Stanislavski
+> \- Konstantin Stanislavski
 
 2. Prepare for the audition
 

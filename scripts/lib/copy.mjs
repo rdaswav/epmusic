@@ -100,7 +100,8 @@ export function stripInlineMarkdown(line) {
     .replace(/`([^`]*)`/g, '$1')
     .replace(/(\*\*|__)(.+?)\1/g, '$2')
     .replace(/(^|[^\w])\*(?!\s)(.+?)\*(?=[^\w]|$)/g, '$1$2')
-    .replace(/(^|[^\w])_(?!\s)(.+?)_(?=[^\w]|$)/g, '$1$2');
+    .replace(/(^|[^\w])_(?!\s)(.+?)_(?=[^\w]|$)/g, '$1$2')
+    .replace(/\\([\\`*_{}\[\]()#+\-.!>])/g, '$1'); // backslash escapes show the character
 }
 
 /**

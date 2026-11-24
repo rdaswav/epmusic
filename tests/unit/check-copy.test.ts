@@ -155,3 +155,10 @@ describe('draft content files', () => {
     expect(isDraftContent({ seo: { draft: true }, heading: 'x' })).toBe(false);
   });
 });
+
+import { stripInlineMarkdown as stripEsc } from '../../scripts/lib/copy.mjs';
+describe('markdown escapes', () => {
+  it('shows an escaped character as itself', () => {
+    expect(stripEsc('\\- Konstantin Stanislavski')).toBe('- Konstantin Stanislavski');
+  });
+});
