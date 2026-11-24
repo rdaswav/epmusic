@@ -1,0 +1,38 @@
+---
+// Home photo gallery and the sign-off lines: the home page document.
+import { imageSize } from '../lib/files';
+import { tf } from './field';
+const { home } = Astro.props as { home: any };
+const signOffLines = (home.signOff ?? '').split('\n').filter(Boolean);
+const galleryItems = (home.gallery ?? []).filter((g: any) => g && (g.caption || g.image));
+---
+{galleryItems.length > 0 && (
+  <ul class="home__gallery">
+    {galleryItems.map((g: any) => {
+      const size = imageSize(g.image);
+      return (
+        <li>
+          <figure class="home__figure">
+            {g.image && (
+              <img data-tina-field={tf(g, 'image')} src={g.image} alt={g.imageAlt ?? ''} width={size?.width} height={size?.height} loading="lazy" decoding="async" />
+            )}
+            {g.caption && <figcaption data-tina-field={tf(g, 'caption')}>{g.caption}</figcaption>}
+          </figure>
+        </li>
+      );
+    })}
+  </ul>
+)}
+{signOffLines.length > 0 && (
+  <p class="home__signoff" data-tina-field={tf(home, 'signOff')}>{signOffLines.map((l: string, i: number) => <>{i > 0 && <br />}{l}</>)}</p>
+)}
+<style>
+  .home__gallery { list-style: none; padding: 0; display: grid; gap: var(--space-4); }
+  .home__figure { margin: 0; display: grid; gap: var(--space-2); }
+  .home__figure img { width: 100%; height: auto; }
+  .home__figure figcaption { font-size: var(--step--1); color: var(--color-text-muted); }
+  .home__signoff { margin: 0; }
+  @media (min-width: 48rem) {
+    .home__gallery { grid-template-columns: repeat(3, 1fr); }
+  }
+</style>

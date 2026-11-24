@@ -1,0 +1,19 @@
+---
+// Blog post page: one post document.
+import Article from '../components/Article.astro';
+const { post } = Astro.props as { post: any };
+---
+<div class="container post">
+  <Article post={post} />
+</div>
+<style>
+  .post { padding-block: var(--space-5); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+  /* Article's grids use auto tracks, so an image's natural width widened the page at 360px.
+     minmax(0, 1fr) keeps every track inside the column (no horizontal scroll). */
+  .post :global(.article),
+  .post :global(.article__head),
+  .post :global(.article__hero),
+  .post :global(.article__body) { grid-template-columns: minmax(0, 1fr); }
+  /* Tina returns an unparsed body as a raw <pre> block (see DECISIONS.md, [A-13]): let it wrap, not scroll sideways. */
+  .post :global(pre) { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; }
+</style>

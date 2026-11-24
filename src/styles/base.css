@@ -86,3 +86,5 @@ a:hover { text-decoration-thickness: 2px; }
   gap: var(--grid-gap, var(--space-5));
 }
 .tabular { font-variant-numeric: tabular-nums; }
+/* Wrapper around an editable region (<TinaIsland>): takes no part in layout, so pages look as they did without it. */
+.tina-island { display: contents; }

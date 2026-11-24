@@ -1,19 +1,14 @@
 ---
 import Base from './Base.astro';
-import UtilityStrip from '../components/UtilityStrip.astro';
-import SiteHeader from '../components/SiteHeader.astro';
-import SiteFooter from '../components/SiteFooter.astro';
-import { getSettings } from '../lib/data';
+import Island from '../islands/Island.astro';
+import SiteFooterIsland from '../islands/SiteFooterIsland.astro';
+import SiteHeaderIsland from '../islands/SiteHeaderIsland.astro';
 
 interface Props { title: string; description?: string; stickyHeader?: boolean; noindex?: boolean; }
 const { title, description, stickyHeader = false, noindex = false } = Astro.props;
-const { data } = await getSettings();
-const settings = data.settings;
 ---
 <Base title={title} description={description} noindex={noindex}>
-  <SiteHeader settings={settings} sticky={stickyHeader}>
-    <UtilityStrip slot="strip" contact={settings.contact ?? {}} />
-  </SiteHeader>
+  <Island name="site-header" component={SiteHeaderIsland} params={{ path: Astro.url.pathname, ...(stickyHeader ? { sticky: '1' } : {}) }} />
   <main id="main"><slot /></main>
-  <SiteFooter settings={settings} />
+  <Island name="site-footer" component={SiteFooterIsland} />
 </Base>

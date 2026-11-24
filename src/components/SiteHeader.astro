@@ -1,17 +1,19 @@
 ---
 import type { Settings } from '../lib/data';
-interface Props { settings: Settings; sticky?: boolean; }
-const { settings, sticky = false } = Astro.props;
+import { tf } from '../islands/field';
+/** `path`: the current page's path (the island route cannot see it from the request). */
+interface Props { settings: Settings; sticky?: boolean; path?: string; }
+const { settings, sticky = false, path: pathProp } = Astro.props;
 const ui = settings.ui ?? {};
-const path = Astro.url.pathname.replace(/(.)\/$/, '$1');
+const path = (pathProp ?? Astro.url.pathname).replace(/(.)\/$/, '$1');
 const items = (settings.nav ?? []).filter((n) => n && !n.inFooter);
 ---
 <header class="site-header" data-component="site-header" data-sticky={sticky ? '' : undefined}>
   <slot name="strip" />
   <div class="container site-header__inner">
     <a class="site-header__brand" href="/">
-      <span class="site-header__name">{settings.siteName}</span>
-      {settings.tagline && <span class="site-header__tagline">{settings.tagline}</span>}
+      <span class="site-header__name" data-tina-field={tf(settings, 'siteName')}>{settings.siteName}</span>
+      {settings.tagline && <span class="site-header__tagline" data-tina-field={tf(settings, 'tagline')}>{settings.tagline}</span>}
     </a>
     {ui.menuLabel && (
       <button type="button" class="site-header__toggle" aria-expanded="false" aria-controls="site-nav"
@@ -20,7 +22,7 @@ const items = (settings.nav ?? []).filter((n) => n && !n.inFooter);
     <nav id="site-nav" class="site-header__nav" aria-label={ui.primaryNavLabel ?? undefined}>
       <ul class="site-header__list">
         {items.map((n) => (
-          <li><a class="site-header__link" href={n!.href} aria-current={n!.href === path ? 'page' : undefined}>{n!.label}</a></li>
+          <li><a class="site-header__link" href={n!.href} aria-current={n!.href === path ? 'page' : undefined} data-tina-field={tf(n, 'label')}>{n!.label}</a></li>
         ))}
       </ul>
     </nav>

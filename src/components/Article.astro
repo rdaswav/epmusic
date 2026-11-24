@@ -2,6 +2,7 @@
 import TinaMarkdown from '@tinacms/astro/TinaMarkdown.astro';
 import type { Post } from '../lib/data';
 import { formatDate } from '../lib/format';
+import { tf } from '../islands/field';
 interface Props {
   post: Pick<Post, 'title' | 'date' | 'heroImage' | 'heroImageAlt' | 'heroCaption' | 'downloads' | 'body'>;
 }
@@ -11,16 +12,16 @@ const downloads = (post.downloads ?? []).filter((d): d is NonNullable<typeof d> 
 ---
 <article class="article" data-component="article">
   <header class="article__head">
-    <h1 class="article__title">{post.title}</h1>
-    {date && <p class="article__date"><time datetime={String(post.date).slice(0, 10)}>{date}</time></p>}
+    <h1 class="article__title" data-tina-field={tf(post, 'title')}>{post.title}</h1>
+    {date && <p class="article__date" data-tina-field={tf(post, 'date')}><time datetime={String(post.date).slice(0, 10)}>{date}</time></p>}
   </header>
   {post.heroImage && (
     <figure class="article__hero">
-      <img src={post.heroImage} alt={post.heroImageAlt ?? ''} loading="eager" />
-      {post.heroCaption && <figcaption class="article__caption">{post.heroCaption}</figcaption>}
+      <img data-tina-field={tf(post, 'heroImage')} src={post.heroImage} alt={post.heroImageAlt ?? ''} loading="eager" />
+      {post.heroCaption && <figcaption class="article__caption" data-tina-field={tf(post, 'heroCaption')}>{post.heroCaption}</figcaption>}
     </figure>
   )}
-  <div class="article__body"><TinaMarkdown content={post.body} /></div>
+  <div class="article__body" data-tina-field={tf(post, 'body')}><TinaMarkdown content={post.body} /></div>
   {downloads.length > 0 && (
     <ul class="article__downloads">
       {downloads.map((d) => (

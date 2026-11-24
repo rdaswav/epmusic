@@ -1,5 +1,6 @@
 ---
 import type { Musical, Settings } from '../lib/data';
+import { tf } from '../islands/field';
 interface Props {
   facts: Musical['facts'];
   labels: Settings['factLabels'];
@@ -13,7 +14,7 @@ const rows = order.flatMap((k) => (facts?.[k] ? [{ k, label: labels?.[k], value:
     {rows.map((r) => (
       <div class="facts__row" data-fact={r.k}>
         {r.label && <dt class="facts__label">{r.label}</dt>}
-        <dd class="facts__value">{r.value}</dd>
+        <dd class="facts__value" data-tina-field={tf(facts, r.k)}>{r.value}</dd>
       </div>
     ))}
   </dl>

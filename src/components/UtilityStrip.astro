@@ -1,17 +1,18 @@
 ---
 import type { Settings } from '../lib/data';
+import { tf } from '../islands/field';
 interface Props { contact: NonNullable<Settings['contact']>; }
 const { contact } = Astro.props;
 ---
 <div class="utility-strip" data-component="utility-strip">
   <div class="container utility-strip__inner">
     {contact.phone && (
-      <a class="utility-strip__link" href={contact.phoneHref ?? undefined} data-contact="phone">
+      <a class="utility-strip__link" href={contact.phoneHref ?? undefined} data-contact="phone" data-tina-field={tf(contact, 'phone')}>
         {contact.phoneLabel && <span class="visually-hidden">{contact.phoneLabel}{" "}</span>}{contact.phone}
       </a>
     )}
     {contact.email && (
-      <a class="utility-strip__link" href={`mailto:${contact.email}`} data-contact="email">
+      <a class="utility-strip__link" href={`mailto:${contact.email}`} data-contact="email" data-tina-field={tf(contact, 'email')}>
         {contact.emailLabel && <span class="visually-hidden">{contact.emailLabel}{" "}</span>}{contact.email}
       </a>
     )}

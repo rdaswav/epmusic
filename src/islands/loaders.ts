@@ -1,0 +1,277 @@
+/**
+ * Island loaders: one entry per editable region type. `load` reads the region's documents through
+ * `requestWithMetadata` (see ./data.ts). Pages import this (not the components) so a page only bundles
+ * the CSS of the regions it uses; ./registry.ts pairs each loader with its component for the
+ * on-demand /tina-island/<name> route, so the live preview is the page's own markup.
+ * `wrapper` must be what the page renders around the region.
+ *
+ * Order inside a primary region's `load` matters: the first document it reads is the form the editor opens.
+ */
+import { invoiceWording } from '../lib/invoice-request';
+import {
+  cardDocs, clientsDoc, listMusicals, listPosts, listProducts, listReviews, listTeam,
+  musicalDoc, pageDoc, postDoc, productDoc, reviewDoc, settingsDoc, teamDoc,
+} from './data';
+
+
+type Params = Record<string, string>;
+type Props = Record<string, any>;
+interface IslandDef {
+  load: (params: Params) => Promise<Props>;
+  wrapper: { tag: string; className?: string };
+}
+
+/** Wrapper that does not take part in layout, so the page looks exactly as it did without islands. */
+const block = { tag: 'div', className: 'tina-island' };
+/** The island's wrapper is the list item the page used to render. */
+const item = { tag: 'li' };
+
+const seo = (doc: any, fallback: string) => ({ title: doc?.seo?.title || fallback, description: doc?.seo?.description || undefined });
+
+/** The writer's team document (the one marked `founder`), loaded on its own so edits show in the preview. */
+async function founderDoc() {
+  const f = (await listTeam()).find((t) => t.founder);
+  return f ? teamDoc(f._sys.filename) : undefined;
+}
+
+export const defs = {
+  // ---- Site-wide regions (Site settings)
+  'site-header': {
+    wrapper: block,
+    load: async (p: Params) => ({ settings: await settingsDoc(), path: p.path, sticky: p.sticky === '1' }),
+  },
+  'site-footer': {
+    wrapper: block,
+    load: async () => ({ settings: await settingsDoc() }),
+  },
+  'trust-bar': {
+    wrapper: block,
+    load: async (p: Params) => ({ settings: await settingsDoc(), royaltyNote: p.royaltyNote === '1' }),
+  },
+
+  // ---- Home (content/pages/home.json)
+  'home-hero': {
+    wrapper: block,
+    load: async () => {
+      const home = await pageDoc('home');
+      const settings = await settingsDoc();
+      const founder = await founderDoc();
+      return { home, settings, founder, meta: seo(home, settings.siteName) };
+    },
+  },
+  'home-musicals': {
+    wrapper: block,
+    load: async () => {
+      const home = await pageDoc('home');
+      const settings = await settingsDoc();
+      const cards = [];
+      for (const m of await listMusicals()) cards.push(await cardDocs(m._sys.filename));
+      return { home, settings, cards };
+    },
+  },
+  'home-about': { wrapper: block, load: async () => ({ home: await pageDoc('home') }) },
+  'home-gallery': { wrapper: block, load: async () => ({ home: await pageDoc('home') }) },
+  'home-contact': {
+    wrapper: block,
+    load: async () => ({ home: await pageDoc('home'), settings: await settingsDoc() }),
+  },
+
+  // ---- Musicals listing (content/pages/musicals.json)
+  'listing-head': {
+    wrapper: block,
+    load: async () => {
+      const page = await pageDoc('musicals');
+      const settings = await settingsDoc();
+      return { page, settings, meta: seo(page, settings.siteName) };
+    },
+  },
+  'musical-card': {
+    wrapper: item,
+    load: async (p: Params) => ({ ...(await cardDocs(p.slug!)), settings: await settingsDoc(), level: 2 }),
+  },
+  'listing-note': { wrapper: block, load: async () => ({ page: await pageDoc('musicals') }) },
+
+  // ---- Buy page (content/pages/shopprimaryschoolmusicals.json) and products
+  shop: {
+    wrapper: block,
+    load: async () => {
+      const page = await pageDoc('shopprimaryschoolmusicals');
+      const settings = await settingsDoc();
+      const products = [];
+      for (const p of (await listProducts()).filter((p) => p.available !== false)) products.push(await productDoc(p._sys.filename));
+      return { page, products, meta: seo(page, settings.siteName) };
+    },
+  },
+  product: {
+    wrapper: block,
+    load: async (p: Params) => {
+      const product = await productDoc(p.sku!);
+      const settings = await settingsDoc();
+      const licenceRef = (await listProducts()).find((x) => x.kind === 'licence');
+      const licence = licenceRef ? await productDoc(licenceRef._sys.filename) : null;
+      // The musical that owns this product sets the button wording ("Buy musical" or "Buy video").
+      const ownerRef = product.musical as { _sys?: { filename: string } } | null | undefined;
+      const owner = ownerRef?._sys ? await musicalDoc(ownerRef._sys.filename) : undefined;
+      const buyLabel = product.kind === 'choreography' ? owner?.choreography?.buyLabel : owner?.buyLabel;
+      return { product, settings, licence, buyLabel, meta: { title: product.seo?.title || product.name, description: product.seo?.description || undefined } };
+    },
+  },
+
+  // ---- Show pages (content/musicals/<slug>.md)
+  show: {
+    wrapper: block,
+    load: async (p: Params) => {
+      const musical = await musicalDoc(p.slug!);
+      const settings = await settingsDoc();
+      const founder = await founderDoc();
+      const pkgName = musical.package?._sys?.filename as string | undefined;
+      const pkg = pkgName ? await productDoc(pkgName) : null;
+      const products = await listProducts();
+      const licenceRef = products.find((x) => x.kind === 'licence');
+      const licence = licenceRef ? await productDoc(licenceRef._sys.filename) : null;
+      const choreoProductSlug = products.find((x) => x.kind === 'choreography' && x.musical?.title === musical.title)?._sys.filename ?? null;
+      return { musical, settings, pkg, licence, founder, choreoProductSlug, meta: { title: musical.seo?.title || musical.title, description: musical.seo?.description || undefined } };
+    },
+  },
+
+  // ---- Pages whose whole body is one page document
+  reviews: {
+    wrapper: block,
+    load: async () => {
+      const page = await pageDoc('reviews');
+      const settings = await settingsDoc();
+      const reviews = [];
+      for (const r of await listReviews()) reviews.push(await reviewDoc(r._sys.filename));
+      return { page, reviews, meta: seo(page, settings.siteName) };
+    },
+  },
+  team: {
+    wrapper: block,
+    load: async () => {
+      const page = await pageDoc('ourteam');
+      const settings = await settingsDoc();
+      // The founder goes first and the rest keep their order.
+      const list = [...(await listTeam())].sort((a, b) => Number(!!b.founder) - Number(!!a.founder));
+      const team = [];
+      for (const m of list) team.push(await teamDoc(m._sys.filename));
+      return { page, team, meta: seo(page, settings.siteName) };
+    },
+  },
+  clients: {
+    wrapper: block,
+    load: async () => {
+      const clients = await clientsDoc();
+      const settings = await settingsDoc();
+      return { clients, meta: seo(clients, settings.siteName) };
+    },
+  },
+  workshops: {
+    wrapper: block,
+    load: async () => {
+      const page = await pageDoc('workshops');
+      const settings = await settingsDoc();
+      const presenters = [];
+      for (const m of (await listTeam()).filter((m) => m.workshopRole)) presenters.push(await teamDoc(m._sys.filename));
+      return { page, presenters, meta: seo(page, settings.siteName) };
+    },
+  },
+  videos: {
+    wrapper: block,
+    load: async () => {
+      const page = await pageDoc('videos');
+      const settings = await settingsDoc();
+      return { page, meta: seo(page, settings.siteName) };
+    },
+  },
+  contact: {
+    wrapper: block,
+    load: async () => {
+      const page = await pageDoc('contact-8');
+      const settings = await settingsDoc();
+      return { page, settings, meta: seo(page, settings.siteName) };
+    },
+  },
+  /** credits, submissions */
+  simple: {
+    wrapper: block,
+    load: async (p: Params) => {
+      const page = await pageDoc(p.name!);
+      const settings = await settingsDoc();
+      return { page, meta: seo(page, settings.siteName) };
+    },
+  },
+  /** privacy, terms (drafts) */
+  legal: {
+    wrapper: block,
+    load: async (p: Params) => {
+      const page = await pageDoc(p.name!);
+      const settings = await settingsDoc();
+      return { page, meta: seo(page, settings.siteName) };
+    },
+  },
+  blog: {
+    wrapper: block,
+    load: async () => {
+      const page = await pageDoc('blog');
+      const settings = await settingsDoc();
+      const posts = [];
+      for (const p of await listPosts()) posts.push(await postDoc(p._sys.filename));
+      return { page, posts, meta: seo(page, settings.siteName) };
+    },
+  },
+  post: {
+    wrapper: block,
+    load: async (p: Params) => {
+      const post = await postDoc(p.slug!);
+      return { post, meta: { title: post.seo?.title || post.title, description: post.seo?.description || undefined } };
+    },
+  },
+
+  // ---- Pages driven by Site settings
+  'thank-you': {
+    wrapper: block,
+    load: async () => {
+      // New wording, needing client approval (DECISIONS.md, [A-13]). Used for any box left empty in Site settings.
+      const DEFAULT_TEXT = {
+        heading: 'Thank you for your order',
+        body: 'Your payment is complete. We are sending your order details and download links to the email address you gave us.',
+        helpLine: 'Questions about your order? Use the contact details at the top of this page.',
+      };
+      const settings = await settingsDoc();
+      const ty = (settings.thankYou ?? {}) as Record<string, string | null | undefined>;
+      const text = { heading: ty.heading || DEFAULT_TEXT.heading, body: ty.body || DEFAULT_TEXT.body, helpLine: ty.helpLine || DEFAULT_TEXT.helpLine };
+      return { settings, text, meta: { title: `${text.heading} | ${settings.siteName}` } };
+    },
+  },
+  'not-found': {
+    wrapper: block,
+    load: async () => {
+      const DEFAULT_TEXT = {
+        heading: 'Page not found',
+        body: 'Sorry, we could not find the page you were looking for. You can try one of these pages instead.',
+      };
+      const settings = await settingsDoc();
+      const nf = (settings.notFound ?? {}) as Record<string, string | null | undefined>;
+      const text = { heading: nf.heading || DEFAULT_TEXT.heading, body: nf.body || DEFAULT_TEXT.body };
+      return { settings, text, meta: { title: `${text.heading} | ${settings.siteName}` } };
+    },
+  },
+  'invoice-request': {
+    wrapper: block,
+    load: async () => {
+      const settings = await settingsDoc();
+      const iw = (settings.invoiceRequest ?? undefined) as Record<string, string | number | boolean | null> | undefined;
+      const heading = iw?.heading ? invoiceWording(iw, 'heading') : (settings.ui?.requestInvoiceLabel || invoiceWording(iw, 'heading'));
+      const products = (await listProducts())
+        .filter((p) => p.available !== false)
+        .map((p) => ({ sku: p._sys.filename, name: p.name, kind: p.kind }));
+      return { settings, heading, products, meta: { title: heading } };
+    },
+  },
+} satisfies Record<string, IslandDef>;
+
+export type IslandName = keyof typeof defs;
+
+/** Load a region's props (pages use this when they need the data themselves, e.g. for the title). */
+export const loadIsland = (name: IslandName, params: Record<string, string | number> = {}): Promise<Props> =>
+  (defs[name] as IslandDef).load(Object.fromEntries(Object.entries(params).map(([k, v]) => [k, String(v)])));

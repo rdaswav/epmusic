@@ -1,158 +1,22 @@
 ---
 // A-12 musical show pages (/itsajungleoutthere, /whenigrowup, /the-prize, /the-talent-show, /christmasmusical).
-// One template for all five. Section order follows the live show page (golden/pages/<slug>.json) and
-// Deliverable D §3.4. Each section renders only when its content exists.
+// One template for all five. A-14: the whole page body is the "show" island (the musical document is primary);
+// the buy panel and sticky bar read the package product document, so a price edit shows in the preview.
 import Site from '../layouts/Site.astro';
-import TinaMarkdown from '@tinacms/astro/TinaMarkdown.astro';
-import Hero from '../components/Hero.astro';
-import FounderCard from '../components/FounderCard.astro';
-import FactPanel from '../components/FactPanel.astro';
-import BuyPanel from '../components/BuyPanel.astro';
-import StickyCta from '../components/StickyCta.astro';
-import ScriptSamples from '../components/ScriptSamples.astro';
-import AudioList from '../components/AudioList.astro';
-import VideoFacade from '../components/VideoFacade.astro';
-import Testimonial from '../components/Testimonial.astro';
-import Breadcrumb from '../components/Breadcrumb.astro';
-import { getSettings, getMusical, listMusicals, listProducts, listTeam } from '../lib/data';
-import { formatPrice, musicalPrice } from '../lib/format';
+import Island from '../islands/Island.astro';
+import ShowPage from '../islands/ShowPage.astro';
+import { loadIsland } from '../islands/loaders';
+import { listMusicals } from '../lib/data';
 
 export async function getStaticPaths() {
   const musicals = await listMusicals();
   return musicals.map((m) => ({ params: { musical: m._sys.filename } }));
 }
 
-// Data: every visible string, price and image comes from content through the loaders (one place).
 const { musical: slug } = Astro.params;
-const settings = (await getSettings()).data.settings;
-const musical = (await getMusical(`${slug}`)).data.musicals as any;
-const products = await listProducts();
-const founder = (await listTeam()).find((t) => t.founder);
-const musicalsNav = settings.nav?.find((n) => n?.href === '/musicals');
-// Full product records (purchase note, conditions, availability) for the package, the extra licence and the choreography video.
-const pkgRef = musical.package as { _sys?: { filename: string }; price?: number | null } | null;
-const pkg = pkgRef ? (products.find((p) => p._sys.filename === pkgRef._sys?.filename) ?? null) : null;
-const licence = products.find((p) => p.kind === 'licence');
-const choreoProduct = products.find((p) => p.kind === 'choreography' && p.musical?.title === musical.title) ?? null;
-const choreo = musical.choreography as Record<string, any> | null | undefined;
-const reviewsList = (musical.reviews ?? []) as Array<{ quote?: string | null; attribution?: unknown }>;
-const studentReviews = (musical.studentReviews ?? []) as Array<{ quote?: string | null }>;
-const price = pkg ? formatPrice(pkg.price) : musicalPrice(musical);
-const paragraphs = (s: string | null | undefined) => (s ?? '').split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
-const attributionLines = (a: unknown): string[] => (Array.isArray(a) ? a : a ? [String(a)] : []).filter((l): l is string => !!l);
-const crumbs = [{ label: musicalsNav?.label ?? '', href: '/musicals' }, { label: musical.title }];
-const seo = musical.seo ?? {};
-const includedItems = (musical.included?.items ?? []).filter((i: any) => i?.text);
+const data = await loadIsland('show', { slug: `${slug}` });
+const meta = (data as any).meta;
 ---
-<Site title={seo.title || musical.title} description={seo.description || undefined}>
-  <Hero heading={musical.title} intro={musical.tagline} image={musical.poster} imageAlt={musical.posterAlt}>
-    {founder && <FounderCard member={founder} variant="inline" />}
-  </Hero>
-
-  <div class="container show">
-    {musical.facts && <FactPanel facts={musical.facts} labels={settings.factLabels} />}
-
-    {pkg && (
-      <BuyPanel product={pkg} settings={settings} extraLicencePrice={licence?.price} buyLabel={musical.buyLabel} />
-    )}
-    {settings.royaltyNote && <p class="show__note">{settings.royaltyNote}</p>}
-
-    {musical.body && (
-      <section class="show__section" aria-labelledby="show-synopsis">
-        <h2 id="show-synopsis">{musical.synopsisHeading}</h2>
-        <div class="show__text"><TinaMarkdown content={musical.body} /></div>
-      </section>
-    )}
-
-    {(musical.songList ?? []).length > 0 && (
-      <section class="show__section" aria-labelledby="show-songs">
-        <h2 id="show-songs">{musical.songsHeading}</h2>
-        <ul class="show__list">
-          {(musical.songList as string[]).map((s) => <li>{s}</li>)}
-        </ul>
-      </section>
-    )}
-
-    <ScriptSamples samples={musical.scriptSamples ?? []} heading={musical.scriptSamplesHeading} level={2} id="show-scripts" />
-
-    <AudioList samples={musical.musicSamples ?? []} heading={musical.musicSamplesHeading} level={2} id="show-audio" />
-
-    {musical.included?.heading && (
-      <section class="show__section" aria-labelledby="show-included">
-        <h2 id="show-included">{musical.included.heading}</h2>
-        {musical.included.intro && <p>{musical.included.intro}</p>}
-        {includedItems.length > 0 && (
-          <ul class="show__list">
-            {includedItems.map((i: any) => (
-              <li>
-                {i.link ? <a href={i.link}>{i.text}</a> : i.text}
-                {paragraphs(i.detail).map((p) => <p class="show__detail">{p}</p>)}
-              </li>
-            ))}
-          </ul>
-        )}
-        {musical.included.physicalScript && <p class="show__note">{musical.included.physicalScript}</p>}
-      </section>
-    )}
-
-    {choreo?.heading && (
-      <section class="show__section" aria-labelledby="show-choreo">
-        <h2 id="show-choreo">{choreo.heading}</h2>
-        {choreo.body && <p>{choreo.body}</p>}
-        {(choreo.numbers ?? []).length > 0 && (
-          <ul class="show__list">
-            {(choreo.numbers as string[]).map((n) => <li>{n}</li>)}
-          </ul>
-        )}
-        {paragraphs(choreo.priceNote).map((p) => <p class="show__note">{p}</p>)}
-        <VideoFacade youtubeId={choreo.youtubeId} title={choreo.heading} />
-        {choreoProduct && choreo.buyLabel && (
-          <p><a class="show__buy-link" href={`/product-page/${choreoProduct._sys.filename}`}>{choreo.buyLabel}</a></p>
-        )}
-      </section>
-    )}
-
-    {musical.trailer?.heading && (
-      <section class="show__section" aria-labelledby="show-trailer">
-        <h2 id="show-trailer">{musical.trailer.heading}</h2>
-        {musical.trailer.intro && <p>{musical.trailer.intro}</p>}
-        <VideoFacade youtubeId={musical.trailer.youtubeId} title={musical.trailer.heading} />
-      </section>
-    )}
-
-    {reviewsList.length > 0 && (
-      <section class="show__section" aria-labelledby="show-reviews">
-        <h2 id="show-reviews">{musical.reviewsHeading}</h2>
-        {reviewsList.map((r) => (
-          <Testimonial review={{ quote: r.quote ?? '', attribution: attributionLines(r.attribution), musical: null }} />
-        ))}
-      </section>
-    )}
-
-    {studentReviews.length > 0 && (
-      <section class="show__section" aria-labelledby="show-student-reviews">
-        <h2 id="show-student-reviews">{musical.studentReviewsHeading}</h2>
-        {studentReviews.map((r) => (
-          <Testimonial review={{ quote: r.quote ?? '', attribution: [], musical: null }} />
-        ))}
-      </section>
-    )}
-
-    {musical.closingCaption && <p class="show__caption">{musical.closingCaption}</p>}
-
-    <Breadcrumb items={crumbs} ui={settings.ui} />
-  </div>
-
-  {pkg && (
-    <StickyCta price={price} label={musical.buyLabel || settings.ui?.buyLabel || ''} href="#buy" name={musical.title} />
-  )}
+<Site title={meta.title} description={meta.description}>
+  <Island name="show" component={ShowPage} params={{ slug: `${slug}` }} data={data} primary />
 </Site>
-<style>
-  .show { display: grid; gap: var(--space-6); padding-block: var(--space-6); }
-  .show__section, .show__text { display: grid; gap: var(--space-3); }
-  .show__text { gap: var(--space-2); }
-  .show__list { padding-inline-start: var(--space-5); display: grid; gap: var(--space-2); }
-  .show__detail { margin: 0; font-size: var(--step--1); color: var(--color-text-muted); white-space: pre-line; }
-  .show__note, .show__caption { font-size: var(--step--1); color: var(--color-text-muted); }
-  .show__buy-link { display: inline-flex; align-items: center; min-height: var(--tap-target); font-weight: 700; }
-</style>

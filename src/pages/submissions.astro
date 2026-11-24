@@ -1,39 +1,14 @@
 ---
-// A-13 submissions (/submissions). Simple template: content/pages/submissions.json (text, image, list, closing).
+// A-13 submissions (/submissions). Simple template: content/pages/submissions.json.
+// A-14: the page body is the "simple" island (the page document is primary).
 import Site from '../layouts/Site.astro';
-import TinaMarkdown from '@tinacms/astro/TinaMarkdown.astro';
-import { getSettings, getPage } from '../lib/data';
-import { imageSize } from '../lib/files';
+import Island from '../islands/Island.astro';
+import SimplePage from '../islands/SimplePage.astro';
+import { loadIsland } from '../islands/loaders';
 
-// Data: every visible string and image comes from content through the loaders.
-const settings = (await getSettings()).data.settings;
-const page = (await getPage('submissions')).data.pages as Record<string, any>;
-const listItems = ((page.listItems ?? []) as Array<string | null>).filter((i): i is string => !!i);
-const size = imageSize(page.image);
+const data = await loadIsland('simple', { name: 'submissions' });
+const meta = (data as any).meta;
 ---
-<Site title={page.seo?.title || settings.siteName} description={page.seo?.description || undefined}>
-  <div class="container simple">
-    <h1 class="simple__heading">{page.heading}</h1>
-    {page.image && (
-      <figure class="simple__figure">
-        <img src={page.image} alt={page.imageAlt ?? ''} width={size?.width} height={size?.height} loading="lazy" decoding="async" />
-      </figure>
-    )}
-    {page.body && <div class="simple__text"><TinaMarkdown content={page.body} /></div>}
-    {listItems.length > 0 && (
-      <ul class="simple__list">
-        {listItems.map((i) => <li>{i}</li>)}
-      </ul>
-    )}
-    {page.closing && <p class="simple__closing">{page.closing}</p>}
-  </div>
+<Site title={meta.title} description={meta.description}>
+  <Island name="simple" component={SimplePage} params={{ name: 'submissions' }} data={data} primary />
 </Site>
-<style>
-  .simple { display: grid; gap: var(--space-4); padding-block: var(--space-5); }
-  .simple__heading { font-size: var(--step-4); }
-  .simple__figure { margin: 0; }
-  .simple__figure img { width: 100%; height: auto; }
-  .simple__text { display: grid; gap: var(--space-3); }
-  .simple__list { padding-inline-start: var(--space-5); display: grid; gap: var(--space-2); }
-  .simple__closing { max-width: none; }
-</style>

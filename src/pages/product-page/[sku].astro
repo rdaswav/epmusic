@@ -1,71 +1,22 @@
 ---
 // A-13 product pages (/product-page/<sku>). One page per product file: Stripe's cancel_url returns
-// here (src/lib/checkout.ts), so every sku must have a page. Name, image, price and body come from
-// the product; the BuyPanel posts the sku to /api/checkout and links the invoice request.
+// here (src/lib/checkout.ts), so every sku must have a page. A-14: the body is the "product" island
+// (the product document is primary, so the price is editable there and the buy panel follows it).
 import Site from '../../layouts/Site.astro';
-import TinaMarkdown from '@tinacms/astro/TinaMarkdown.astro';
-import BuyPanel from '../../components/BuyPanel.astro';
-import StickyCta from '../../components/StickyCta.astro';
-import { getSettings, getProduct, listProducts, listMusicals } from '../../lib/data';
-import { formatPrice } from '../../lib/format';
-import { imageSize } from '../../lib/files';
+import Island from '../../islands/Island.astro';
+import ProductPage from '../../islands/ProductPage.astro';
+import { loadIsland } from '../../islands/loaders';
+import { listProducts } from '../../lib/data';
 
 export async function getStaticPaths() {
   const products = await listProducts();
   return products.map((p) => ({ params: { sku: p._sys.filename } }));
 }
 
-// Data: every visible string, price and image comes from content through the loaders.
 const { sku } = Astro.params;
-const settings = (await getSettings()).data.settings;
-const product = (await getProduct(`${sku}`)).data.products as any;
-const products = await listProducts();
-const licence = products.find((p) => p.kind === 'licence');
-// The musical that owns this product sets the button wording ("Buy musical" or "Buy video").
-const ownerRef = product.musical as { _sys?: { filename: string } } | null | undefined;
-const owner = ownerRef ? (await listMusicals()).find((m) => m._sys.filename === ownerRef._sys?.filename) : undefined;
-const buyLabel = product.kind === 'choreography' ? owner?.choreography?.buyLabel : owner?.buyLabel;
-const price = formatPrice(product.price);
-const size = imageSize(product.image);
-const seo = product.seo ?? {};
-const available = product.available !== false;
+const data = await loadIsland('product', { sku: `${sku}` });
+const meta = (data as any).meta;
 ---
-<Site title={seo.title || product.name} description={seo.description || undefined}>
-  <div class="container product">
-    <header class="product__head">
-      <h1 class="product__name">{product.name}</h1>
-      <p class="product__price" data-zone="price">{price}</p>
-    </header>
-
-    {product.image && (
-      <figure class="product__figure">
-        <img src={product.image} alt={product.imageAlt ?? ''} width={size?.width} height={size?.height} loading="eager" decoding="async" />
-      </figure>
-    )}
-
-    {product.body && (
-      <div class="product__text"><TinaMarkdown content={product.body} /></div>
-    )}
-
-    {/* The panel lists the licence conditions and the purchase note (as a list and as notes). */}
-    <BuyPanel product={product} settings={settings} extraLicencePrice={licence?.price} buyLabel={buyLabel}
-      showName={false} showPrice={false} />
-  </div>
-
-  {available && (
-    <StickyCta price={price} label={buyLabel || settings.ui?.buyLabel || ''} href="#buy" name={null} />
-  )}
+<Site title={meta.title} description={meta.description}>
+  <Island name="product" component={ProductPage} params={{ sku: `${sku}` }} data={data} primary />
 </Site>
-<style>
-  .product { display: grid; gap: var(--space-5); padding-block: var(--space-6); }
-  .product__head, .product__text { display: grid; gap: var(--space-2); }
-  .product__price { font-weight: 700; font-size: var(--step-2); max-width: none; }
-  .product__figure { margin: 0; }
-  .product__figure img { width: 100%; height: auto; }
-  @media (min-width: 48rem) {
-    .product { grid-template-columns: 1fr 1fr; align-items: start; }
-    .product__head, .product__text { grid-column: 2; }
-    .product__figure { grid-column: 1; grid-row: 1 / span 3; }
-    .product > .buy { grid-column: 2; }
-  }
-</style>

@@ -1,60 +1,14 @@
 ---
-// A-13 contact (/contact-8). Contact template: content/pages/contact-8.json. Contact details with the page's
-// labels (phone, email, social), then the enquiry form with the page's formLabels (which add the school field).
+// A-13 contact (/contact-8). Contact template: content/pages/contact-8.json.
+// A-14: the page body is the "contact" island (the page document is primary).
 import Site from '../layouts/Site.astro';
-import EnquiryForm from '../components/EnquiryForm.astro';
-import { getSettings, getPage } from '../lib/data';
+import Island from '../islands/Island.astro';
+import ContactPage from '../islands/ContactPage.astro';
+import { loadIsland } from '../islands/loaders';
 
-// Data: every visible string and link comes from content and settings through the loaders.
-const settings = (await getSettings()).data.settings;
-const page = (await getPage('contact-8')).data.pages as Record<string, any>;
-const contact = settings.contact ?? {};
-const ui = settings.ui ?? {};
-const socials = [
-  { href: contact.instagram, label: ui.instagramLabel },
-  { href: contact.facebook, label: ui.facebookLabel },
-  { href: contact.youtube, label: ui.youtubeLabel },
-].filter((s): s is { href: string; label: string } => !!s.href && !!s.label);
+const data = await loadIsland('contact');
+const meta = (data as any).meta;
 ---
-<Site title={page.seo?.title || settings.siteName} description={page.seo?.description || undefined}>
-  <div class="container contact">
-    <h1 class="contact__heading">{page.heading}</h1>
-
-    <dl class="contact__details">
-      {contact.phone && (
-        <div class="contact__row">
-          <dt>{page.phoneLabel}</dt>
-          <dd><a href={contact.phoneHref ?? undefined} data-contact="phone">{contact.phone}</a></dd>
-        </div>
-      )}
-      {contact.email && (
-        <div class="contact__row">
-          <dt>{page.emailLabel}</dt>
-          <dd><a href={`mailto:${contact.email}`} data-contact="email">{contact.email}</a></dd>
-        </div>
-      )}
-      {socials.length > 0 && (
-        <div class="contact__row">
-          <dt>{page.socialLabel}</dt>
-          <dd>
-            <ul class="contact__socials">
-              {socials.map((s) => <li><a href={s.href}>{s.label}</a></li>)}
-            </ul>
-          </dd>
-        </div>
-      )}
-    </dl>
-
-    <EnquiryForm form={settings.enquiryForm} labels={page.formLabels} />
-  </div>
+<Site title={meta.title} description={meta.description}>
+  <Island name="contact" component={ContactPage} data={data} primary />
 </Site>
-<style>
-  .contact { display: grid; gap: var(--space-5); padding-block: var(--space-5); }
-  .contact__heading { font-size: var(--step-4); }
-  .contact__details { margin: 0; display: grid; gap: var(--space-3); }
-  .contact__row { display: grid; gap: var(--space-1); }
-  .contact__row dt { font-weight: 700; }
-  .contact__row dd { margin: 0; }
-  .contact__row a { display: inline-flex; align-items: center; min-height: var(--tap-target); }
-  .contact__socials { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-3); }
-</style>

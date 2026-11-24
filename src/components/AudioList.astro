@@ -1,4 +1,5 @@
 ---
+import { tf } from '../islands/field';
 interface Props {
   samples: ReadonlyArray<{ title?: string | null; file?: string | null } | null | undefined>;
   heading?: string | null;
@@ -14,7 +15,7 @@ const Heading = `h${level}` as 'h2';
     {heading && <Heading class="audio__heading" id={id}>{heading}</Heading>}
     <ul class="audio__list">
       {items.map((s) => (
-        <li class="audio__item" data-missing-audio={s.file ? undefined : ''}>
+        <li class="audio__item" data-missing-audio={s.file ? undefined : ''} data-tina-field={tf(s, 'title')}>
           {s.file ? (
             <figure class="audio__figure">
               <figcaption class="audio__title">{s.title}</figcaption>

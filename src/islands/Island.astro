@@ -1,0 +1,23 @@
+---
+// One editable region: the region's component inside <TinaIsland>, fed by the same loader the
+// /tina-island/<name> route uses (./loaders.ts), so the static page and the editor's refresh render identically.
+// The page passes the component itself, so a page bundles only the CSS of the regions it shows.
+import TinaIsland from '@tinacms/astro/TinaIsland.astro';
+import { defs, loadIsland, type IslandName } from './loaders';
+
+interface Props {
+  name: IslandName;
+  component: any;
+  params?: Record<string, string | number>;
+  /** The page's main region (its main document). Exactly one per page. */
+  primary?: boolean;
+  /** Already-loaded props (when the page needed the data for its title); skips a second load. */
+  data?: Record<string, unknown>;
+}
+const { name, component: Component, params = {}, primary = false, data } = Astro.props;
+const def = defs[name];
+const props = data ?? (await loadIsland(name, params));
+---
+<TinaIsland name={name} params={params} wrapper={def.wrapper} primary={primary}>
+  <Component {...props} />
+</TinaIsland>
