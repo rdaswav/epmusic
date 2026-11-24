@@ -316,10 +316,21 @@ describe('resend links', () => {
     expect(((await res.json()) as any).sent).toBe(true);
     expect(sent).toHaveLength(1);
     expect(sent[0].body.to).toEqual(['new@example.com']);
-    expect(sent[0].headers['idempotency-key']).toBe(`${order.id}:resend:2026-11-23T01:02`);
+    expect(sent[0].headers['idempotency-key']).toBe(`${order.id}:resend:new@example.com:2026-11-23T01:02`);
     expect(sent[0].body.text).toContain('https://shop.example.test/dl/');
     expect(sent[0].body.attachments[0].filename).toBe(`${order.licence_number}.pdf`);
     expect(Buffer.from(sent[0].body.attachments[0].content, 'base64').subarray(0, 5).toString()).toBe('%PDF-');
+  });
+
+  it('resending in the same minute to a different address uses a different idempotency key (C-10)', async () => {
+    const order = await paidOrder('ord_k', choreo);
+    const send = createSendLinks({ catalogue, now: () => NOW });
+    const args = { order, product: choreo, links: [], expiresAt: '2026-12-23T01:02:03.000Z', requestedBy: 'admin', env: siteEnv() };
+    await send({ ...args, to: 'one@example.com' });
+    await send({ ...args, to: 'two@example.com' });
+    expect(sent.map((s) => s.headers['idempotency-key'])).toEqual([
+      `${order.id}:resend:one@example.com:2026-11-23T01:02`, `${order.id}:resend:two@example.com:2026-11-23T01:02`,
+    ]);
   });
 
   it('defaults to the order email and sends without attachment when no licence is stored', async () => {

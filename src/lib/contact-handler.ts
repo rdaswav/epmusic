@@ -13,13 +13,16 @@ import { readBody } from './checkout-handler';
 import type { D1Database } from './db';
 import { emailSettingsOf, fill, renderBlocks, sendEmail, type Block, type EmailEnv } from './email';
 import { isLimited, recordHits, sha256Hex } from './rate-limit';
-import { verifyTurnstile } from './turnstile';
+import { TURNSTILE_VERIFY_URL, verifyTurnstile } from './turnstile';
+import { turnstileUrl } from './test-overrides';
 
 export interface ContactEnv extends EmailEnv {
   DB: D1Database;
   TURNSTILE_SECRET_KEY?: string;
   OWNER_EMAIL?: string;
   SITE_URL?: string;
+  /** Test-only override, guarded in test-overrides.ts. */
+  TURNSTILE_VERIFY_URL?: string;
 }
 
 export interface ContactDeps {
@@ -129,7 +132,7 @@ export async function handleContact(request: Request, env: ContactEnv, deps: Con
     if (typeof raw[HONEYPOT_FIELD] === 'string' && raw[HONEYPOT_FIELD].trim() !== '') return ok();
 
     const ip = request.headers.get('cf-connecting-ip');
-    const ts = await verifyTurnstile(env.TURNSTILE_SECRET_KEY, raw['cf-turnstile-response'], ip, f);
+    const ts = await verifyTurnstile(env.TURNSTILE_SECRET_KEY, raw['cf-turnstile-response'], ip, f, turnstileUrl(env, TURNSTILE_VERIFY_URL));
     if (ts === 'failed') return fail('Verification failed. Please try again.', 400);
     if (ts === 'unavailable') return fail('Verification is not available right now. Please try again.', 503);
 

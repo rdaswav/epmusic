@@ -9,6 +9,24 @@
 import type { Catalogue } from './catalogue';
 
 export const RESEND_URL = 'https://api.resend.com/emails';
+/**
+ * Send URL. TEST ONLY override (C-10): RESEND_API_BASE + "/emails" is used
+ * only when RESEND_API_KEY starts with "re_test_" (real keys are
+ * "re_<8 chars>_<24 chars>", so they never match) and the base is http(s)
+ * without credentials. Anything else gets the real Resend URL.
+ */
+export function resendUrl(env: { RESEND_API_KEY?: unknown; RESEND_API_BASE?: unknown }, fallback: string = RESEND_URL): string {
+  const key = typeof env.RESEND_API_KEY === 'string' ? env.RESEND_API_KEY.trim() : '';
+  if (!key.startsWith('re_test_') || typeof env.RESEND_API_BASE !== 'string') return fallback;
+  try {
+    const u = new URL(env.RESEND_API_BASE.trim());
+    if ((u.protocol !== 'http:' && u.protocol !== 'https:') || u.username || u.password) return fallback;
+    return `${u.origin}${u.pathname.replace(/\/+$/, '')}/emails`;
+  } catch {
+    return fallback;
+  }
+}
+
 export const DEFAULT_FROM = 'EPmusic <orders@epmusic.com.au>';
 
 /** Wording defaults. Placeholders: {musical} {school} {licenceNumber} {expiryDate} {orderId} {linksExpiry} {promoCode} {creditAmount}. */
@@ -89,7 +107,7 @@ export class EmailSendError extends Error {
   }
 }
 
-export interface EmailEnv { RESEND_API_KEY?: string; EMAIL_FROM?: string; [k: string]: unknown }
+export interface EmailEnv { RESEND_API_KEY?: string; EMAIL_FROM?: string; /** Test-only, guarded in test-overrides.ts. */ RESEND_API_BASE?: string; [k: string]: unknown }
 export interface EmailAttachment { filename: string; content: Uint8Array; contentType: string }
 export interface EmailMessage {
   to: string;
@@ -115,7 +133,7 @@ export async function sendEmail(
   if (msg.attachments?.length) {
     body.attachments = msg.attachments.map((a) => ({ filename: a.filename, content: toBase64(a.content), content_type: a.contentType }));
   }
-  const res = await (opts.fetch ?? globalThis.fetch)(RESEND_URL, {
+  const res = await (opts.fetch ?? globalThis.fetch)(resendUrl(env), {
     method: 'POST',
     headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json', 'idempotency-key': opts.idempotencyKey },
     body: JSON.stringify(body),
