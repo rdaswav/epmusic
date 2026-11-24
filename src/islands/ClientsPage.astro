@@ -1,17 +1,16 @@
 ---
+import Picture from '../components/Picture.astro';
 // Clients page: text, photo and school list from the clients document.
 import ClientList from '../components/ClientList.astro';
-import { imageSize } from '../lib/files';
 import { tf } from './field';
 const { clients } = Astro.props as { clients: Record<string, any> };
-const size = imageSize(clients.photo);
 ---
 <div class="container clients-page">
   <h1 class="clients-page__heading" data-tina-field={tf(clients, 'heading')}>{clients.heading}</h1>
   {clients.intro && <p class="clients-page__intro" data-tina-field={tf(clients, 'intro')}>{clients.intro}</p>}
   {clients.photo && (
     <figure class="clients-page__figure">
-      <img data-tina-field={tf(clients, 'photo')} src={clients.photo} alt={clients.photoAlt ?? ''} width={size?.width} height={size?.height} loading="lazy" decoding="async" />
+      <Picture tinaField={tf(clients, 'photo')} src={clients.photo} alt={clients.photoAlt} sizes="(min-width: 80rem) 1200px, 100vw" />
       {clients.photoCaption && <figcaption data-tina-field={tf(clients, 'photoCaption')}>{clients.photoCaption}</figcaption>}
     </figure>
   )}
@@ -23,6 +22,6 @@ const size = imageSize(clients.photo);
   .clients-page__heading { font-size: var(--step-4); }
   .clients-page__intro { max-width: none; }
   .clients-page__figure { margin: 0; display: grid; gap: var(--space-2); }
-  .clients-page__figure img { width: 100%; height: auto; }
+  .clients-page__figure :global(img) { width: 100%; height: auto; }
   .clients-page__figure figcaption { font-size: var(--step--1); color: var(--color-text-muted); }
 </style>

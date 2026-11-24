@@ -1,19 +1,18 @@
 ---
+import Picture from '../components/Picture.astro';
 // Workshops page: the page document, plus each presenter's team document.
 import TinaMarkdown from '@tinacms/astro/TinaMarkdown.astro';
 import FounderCard from '../components/FounderCard.astro';
-import { imageSize } from '../lib/files';
 import { tf } from './field';
 const { page, presenters } = Astro.props as { page: Record<string, any>; presenters: any[] };
 const photos = ((page.photos ?? []) as Array<Record<string, any> | null>).filter((p): p is Record<string, any> => !!p?.image);
-const heroSize = imageSize(page.heroImage);
 ---
 <div class="container workshops">
   <h1 class="workshops__heading" data-tina-field={tf(page, 'heading')}>{page.heading}</h1>
 
   {page.heroImage && (
     <figure class="workshops__hero">
-      <img data-tina-field={tf(page, 'heroImage')} src={page.heroImage} alt={page.heroImageAlt ?? ''} width={heroSize?.width} height={heroSize?.height} loading="eager" decoding="async" />
+      <Picture tinaField={tf(page, 'heroImage')} src={page.heroImage} alt={page.heroImageAlt} sizes="(min-width: 80rem) 1200px, calc(100vw - 2rem)" loading="eager" />
       {page.heroCaption && <figcaption data-tina-field={tf(page, 'heroCaption')}>{page.heroCaption}</figcaption>}
     </figure>
   )}
@@ -23,11 +22,10 @@ const heroSize = imageSize(page.heroImage);
   {photos.length > 0 && (
     <ul class="workshops__photos">
       {photos.map((p) => {
-        const size = imageSize(p.image);
         return (
           <li>
             <figure class="workshops__photo">
-              <img data-tina-field={tf(p, 'image')} src={p.image} alt={p.imageAlt ?? ''} width={size?.width} height={size?.height} loading="lazy" decoding="async" />
+              <Picture tinaField={tf(p, 'image')} src={p.image} alt={p.imageAlt} sizes="(min-width: 48rem) 33vw, calc(100vw - 2rem)" />
               {p.caption && <figcaption data-tina-field={tf(p, 'caption')}>{p.caption}</figcaption>}
             </figure>
           </li>
@@ -54,7 +52,7 @@ const heroSize = imageSize(page.heroImage);
   .workshops__heading { font-size: var(--step-4); }
   .workshops__text, .workshops__section { display: grid; gap: var(--space-3); }
   .workshops__hero, .workshops__photo { margin: 0; display: grid; gap: var(--space-2); }
-  .workshops__hero img, .workshops__photo img { width: 100%; height: auto; }
+  .workshops__hero :global(img), .workshops__photo :global(img) { width: 100%; height: auto; }
   .workshops__hero figcaption, .workshops__photo figcaption { font-size: var(--step--1); color: var(--color-text-muted); }
   .workshops__photos, .workshops__presenters { list-style: none; padding: 0; display: grid; gap: var(--space-4); }
   .workshops__closing { max-width: none; }

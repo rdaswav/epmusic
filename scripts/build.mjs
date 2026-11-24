@@ -21,6 +21,9 @@ const dataPort = process.env.TINA_DATALAYER_PORT || (await freePort());
 // Price catalogue first: bad product content fails the build.
 execSync('node scripts/build-catalogue.mjs', { stdio: 'inherit' });
 
+// Responsive WebP derivatives of public/uploads (cached by sha256); Picture.astro links to them.
+execSync('node scripts/build-images.mjs', { stdio: 'inherit' });
+
 const cloud = Boolean(process.env.TINA_TOKEN && process.env.PUBLIC_TINA_CLIENT_ID);
 const tina = cloud ? 'tinacms build --content=local' : 'tinacms build --local --skip-cloud-checks';
 console.log(`[build] Tina ${cloud ? 'cloud' : 'local'} mode`);

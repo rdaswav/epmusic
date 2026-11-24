@@ -1,4 +1,5 @@
 ---
+import Picture from './Picture.astro';
 import type { Post } from '../lib/data';
 import { formatDate } from '../lib/format';
 import { tf } from '../islands/field';
@@ -11,7 +12,7 @@ const date = formatDate(post.date);
 const Heading = `h${level}` as 'h3';
 ---
 <article class="blog" data-component="blog-card" data-slug={post._sys.filename}>
-  {post.heroImage && <img class="blog__image" data-tina-field={tf(post, 'heroImage')} src={post.heroImage} alt={post.heroImageAlt ?? ''} loading="lazy" />}
+  {post.heroImage && <Picture class="blog__image" tinaField={tf(post, 'heroImage')} src={post.heroImage} alt={post.heroImageAlt} sizes="(min-width: 48rem) 33vw, calc(100vw - 2rem)" />}
   <div class="blog__body">
     <Heading class="blog__title"><a class="blog__link" href={`/post/${post._sys.filename}`} data-tina-field={tf(post, 'title')}>{post.title}</a></Heading>
     {date && <p class="blog__date"><time datetime={String(post.date).slice(0, 10)}>{date}</time></p>}
@@ -19,7 +20,7 @@ const Heading = `h${level}` as 'h3';
 </article>
 <style>
   .blog { position: relative; display: flex; flex-direction: column; background: var(--color-bg); border: 1px solid var(--color-border); border-radius: var(--radius-md); overflow: hidden; }
-  .blog__image { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: var(--color-surface-alt); }
+  .blog :global(.blog__image) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: var(--color-surface-alt); }
   .blog__body { display: grid; gap: var(--space-2); padding: var(--space-4); }
   .blog__title { font-size: var(--step-1); }
   .blog__link { display: inline-flex; align-items: center; min-height: var(--tap-target); color: var(--color-text); }
