@@ -262,3 +262,4 @@ See `phase1/content-inventory.md` §8 for the 23 flags found in the audit.
 - [A-13] Copy flag: the post "A Guide to Running Auditions and Casting your Primary School Musical" does not render as formatted text (Tina returns its body as invalid markdown). Owner or developer to check the post in the editor before launch.
 - [A-13] Orchestrator: the auditions post rendered as raw text because Tina's parser reads "> - Konstantin Stanislavski" as a list inside a quote; the dash is now escaped (`\-`), which shows the same text. The copy checker treats Markdown backslash escapes as the character itself.
 - [C-10] Orchestrator: written by worker-engineer (new test code) rather than qa-verifier; verified by the orchestrator re-running unit (349) and integration (47) suites on the merged branch.
+- [A-17] Orchestrator: added task A-17 (responsive images) because A-07 found 7–9 MB poster PNGs that would fail A-16's Lighthouse 90+ check; A-16 now needs it.
