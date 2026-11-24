@@ -216,3 +216,4 @@ See `phase1/content-inventory.md` §8 for the 23 flags found in the audit.
 - [A-09] `check:links` reports the nav targets as broken until A-12/A-13 build those pages; expected, not hidden.
 - [A-11] Orchestrator: `getClients()` now loads `ourclients.json` (the real file name); `scripts/build.mjs` picks free ports for Tina's local GraphQL and datalayer servers (override with `TINA_PORT`/`TINA_DATALAYER_PORT`) so parallel worktree builds no longer collide on 9000.
 - [C-08] Orchestrator: Playwright now serves each checkout on its own port (4400–4899, from a hash of the checkout path; override `PW_PORT`) and reuses a server only outside CI, so parallel worktrees stop colliding on 4321.
+- [C-09] Orchestrator: L-01 pre-flight must confirm `PUBLIC_TURNSTILE_SITE_KEY` is the real key in production; with it unset the form falls back to the always-pass test key and every real submission fails closed against the real secret.
