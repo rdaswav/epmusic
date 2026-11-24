@@ -1,0 +1,23 @@
+---
+// 404 body: Site settings > Page not found (404), with the fallbacks the page used before; links use the menu labels.
+import { tf } from './field';
+const { settings, text } = Astro.props as { settings: any; text: { heading: string; body: string } };
+const nf = settings.notFound ?? {};
+const links = ['/', '/musicals', '/contact-8']
+  .map((href) => settings.nav?.find((n: any) => n?.href === href))
+  .filter((n: any): n is NonNullable<typeof n> => !!n?.label && !!n?.href);
+---
+<div class="container notfound">
+  <h1 class="notfound__heading" data-tina-field={tf(nf, 'heading')}>{text.heading}</h1>
+  <p class="notfound__body" data-tina-field={tf(nf, 'body')}>{text.body}</p>
+  <ul class="notfound__links">
+    {links.map((l: any) => <li><a href={l.href} data-tina-field={tf(l, 'label')}>{l.label}</a></li>)}
+  </ul>
+</div>
+<style>
+  .notfound { display: grid; gap: var(--space-4); padding-block: var(--space-6); }
+  .notfound__heading { font-size: var(--step-4); }
+  .notfound__body { max-width: none; }
+  .notfound__links { list-style: none; padding: 0; display: grid; gap: var(--space-2); }
+  .notfound__links a { display: inline-flex; align-items: center; min-height: var(--tap-target); }
+</style>

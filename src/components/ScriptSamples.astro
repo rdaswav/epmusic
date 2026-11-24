@@ -1,6 +1,7 @@
 ---
 import { fileBytes } from '../lib/files';
 import { formatBytes } from '../lib/format';
+import { tf } from '../islands/field';
 interface Props {
   samples: ReadonlyArray<{ label?: string | null; file?: string | null } | null | undefined>;
   heading?: string | null;
@@ -18,7 +19,7 @@ const Heading = `h${level}` as 'h2';
       {items.map((s) => {
         const size = formatBytes(fileBytes(s.file));
         return (
-          <li class="scripts__item">
+          <li class="scripts__item" data-tina-field={tf(s, 'label')}>
             {s.file ? (
               <a class="scripts__link" href={s.file}>
                 <span class="scripts__label">{s.label}</span>

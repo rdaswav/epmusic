@@ -1,0 +1,6 @@
+---
+// Footer (contact, social, footer menu, mailing list, copyright): Site settings.
+import SiteFooter from '../components/SiteFooter.astro';
+const { settings } = Astro.props as { settings: any };
+---
+<SiteFooter settings={settings} />

@@ -1,19 +1,20 @@
 ---
 import type { Settings } from '../lib/data';
+import { tf } from '../islands/field';
 interface Props {
   settings: Pick<Settings, 'trust' | 'royaltyNote'>;
   /** Also show the royalty note. */
   royaltyNote?: boolean;
 }
 const { settings, royaltyNote = false } = Astro.props;
-const lines = (settings.trust ?? []).flatMap((t) => (t?.text ? [t.text] : []));
+const lines = (settings.trust ?? []).flatMap((t) => (t?.text ? [{ text: t.text, field: tf(t, 'text') }] : []));
 const note = royaltyNote ? settings.royaltyNote : null;
 ---
 {(lines.length > 0 || note) && (
   <section class="trust" data-component="trust-bar">
     <div class="container">
-      {lines.length > 0 && <ul class="trust__list">{lines.map((t) => <li class="trust__item">{t}</li>)}</ul>}
-      {note && <p class="trust__note">{note}</p>}
+      {lines.length > 0 && <ul class="trust__list">{lines.map((t) => <li class="trust__item" data-tina-field={t.field}>{t.text}</li>)}</ul>}
+      {note && <p class="trust__note" data-tina-field={tf(settings, 'royaltyNote')}>{note}</p>}
     </div>
   </section>
 )}

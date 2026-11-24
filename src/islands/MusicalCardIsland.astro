@@ -1,0 +1,7 @@
+---
+// One musical card (the island's wrapper is the list item itself): the musical document, plus its package
+// product document, which is the only source of the price.
+import MusicalCard from '../components/MusicalCard.astro';
+const { musical, product, settings, level = 2 } = Astro.props as { musical: any; product: any; settings: any; level?: 2 | 3 | 4 };
+---
+<MusicalCard musical={musical} product={product} labels={settings.factLabels} level={level} />

@@ -1,6 +1,7 @@
 ---
 import type { Settings } from '../lib/data';
 import { kitFormAttrs } from '../lib/kit';
+import { tf } from '../islands/field';
 interface Props { settings: Settings; }
 const { settings } = Astro.props;
 const ui = settings.ui ?? {};
@@ -19,10 +20,10 @@ const socials = [
     <div class="site-footer__zone" data-zone="contact">
       <ul class="site-footer__list">
         {contact.email && (
-          <li><a class="site-footer__link" href={`mailto:${contact.email}`}>{contact.emailLabel && <>{contact.emailLabel}{" "}</>}{contact.email}</a></li>
+          <li><a class="site-footer__link" href={`mailto:${contact.email}`} data-tina-field={tf(contact, 'email')}>{contact.emailLabel && <>{contact.emailLabel}{" "}</>}{contact.email}</a></li>
         )}
         {contact.phone && (
-          <li><a class="site-footer__link" href={contact.phoneHref ?? undefined}>{contact.phoneLabel && <>{contact.phoneLabel}{" "}</>}{contact.phone}</a></li>
+          <li><a class="site-footer__link" href={contact.phoneHref ?? undefined} data-tina-field={tf(contact, 'phone')}>{contact.phoneLabel && <>{contact.phoneLabel}{" "}</>}{contact.phone}</a></li>
         )}
       </ul>
       {socials.length > 0 && (
@@ -36,22 +37,22 @@ const socials = [
     {navItems.length > 0 && (
       <nav class="site-footer__zone" data-zone="nav" aria-label={ui.footerNavLabel ?? undefined}>
         <ul class="site-footer__list">
-          {navItems.map((n) => <li><a class="site-footer__link" href={n!.href}>{n!.label}</a></li>)}
+          {navItems.map((n) => <li><a class="site-footer__link" href={n!.href} data-tina-field={tf(n, 'label')}>{n!.label}</a></li>)}
         </ul>
       </nav>
     )}
     {ml && (
       <form class="site-footer__zone site-footer__form" data-zone="mailing-list" data-kit-form-id={ml.kitFormId || undefined}
         data-kit-pending={kit.pending ? '' : undefined} method={kit.method} action={kit.action} aria-disabled={kit.pending ? 'true' : undefined}>
-        {ml.text && <p id="mailing-list-text">{ml.text}</p>}
+        {ml.text && <p id="mailing-list-text" data-tina-field={tf(ml, 'text')}>{ml.text}</p>}
         <div class="site-footer__field">
           <input type="email" name={kit.emailField} required autocomplete="email" disabled={kit.pending} placeholder={ml.placeholder ?? undefined}
             aria-label={ui.mailingListLabel ?? ml.placeholder ?? undefined} aria-describedby={ml.text ? 'mailing-list-text' : undefined} />
-          {ml.button && <button type="submit" disabled={kit.pending}>{ml.button}</button>}
+          {ml.button && <button type="submit" disabled={kit.pending} data-tina-field={tf(ml, 'button')}>{ml.button}</button>}
         </div>
       </form>
     )}
-    {settings.copyright && <p class="site-footer__copyright">{settings.copyright}</p>}
+    {settings.copyright && <p class="site-footer__copyright" data-tina-field={tf(settings, 'copyright')}>{settings.copyright}</p>}
   </div>
 </footer>
 <style>

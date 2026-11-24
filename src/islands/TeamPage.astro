@@ -1,0 +1,24 @@
+---
+// Team page: heading from the page document; each member from their own team document (the founder first).
+import TinaMarkdown from '@tinacms/astro/TinaMarkdown.astro';
+import FounderCard from '../components/FounderCard.astro';
+import { tf } from './field';
+const { page, team } = Astro.props as { page: any; team: any[] };
+---
+<div class="container team">
+  <h1 class="team__heading" data-tina-field={tf(page, 'heading')}>{page.heading}</h1>
+  <ul class="team__list">
+    {team.map((m) => (
+      <li class="team__member">
+        <FounderCard member={m} showBio={false} />
+        {m.body && <div class="team__bio" data-tina-field={tf(m, 'body')}><TinaMarkdown content={m.body} /></div>}
+      </li>
+    ))}
+  </ul>
+</div>
+<style>
+  .team { display: grid; gap: var(--space-5); padding-block: var(--space-5); }
+  .team__heading { font-size: var(--step-4); }
+  .team__list { list-style: none; padding: 0; display: grid; gap: var(--space-6); }
+  .team__member, .team__bio { display: grid; gap: var(--space-3); }
+</style>

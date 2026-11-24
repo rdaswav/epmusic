@@ -7,24 +7,26 @@ interface Props {
   image?: string | null;
   imageAlt?: string | null;
   ctas?: Array<Cta | null | undefined>;
+  /** data-tina-field values for click-to-edit (from tf()). */
+  fields?: { heading?: string; intro?: string; image?: string; ctas?: Array<string | undefined> };
 }
-const { heading, intro, image, imageAlt, ctas = [] } = Astro.props;
+const { heading, intro, image, imageAlt, ctas = [], fields = {} } = Astro.props;
 const buttons = ctas.filter((c): c is Cta => !!c?.label && !!c?.href).slice(0, 2);
 const size = imageSize(image);
 ---
 <section class="hero" data-component="hero">
   <div class="container hero__inner">
     <div class="hero__text">
-      <h1 class="hero__heading">{heading}</h1>
-      {intro && <p class="hero__intro">{intro}</p>}
+      <h1 class="hero__heading" data-tina-field={fields.heading}>{heading}</h1>
+      {intro && <p class="hero__intro" data-tina-field={fields.intro}>{intro}</p>}
       <slot />
       {buttons.length > 0 && (
         <p class="hero__ctas">
-          {buttons.map((c, i) => <a class:list={['hero__cta', i === 0 ? 'hero__cta--primary' : 'hero__cta--secondary']} href={c.href}>{c.label}</a>)}
+          {buttons.map((c, i) => <a class:list={['hero__cta', i === 0 ? 'hero__cta--primary' : 'hero__cta--secondary']} href={c.href} data-tina-field={fields.ctas?.[i]}>{c.label}</a>)}
         </p>
       )}
     </div>
-    {image && <img class="hero__image" src={image} alt={imageAlt ?? ''} width={size?.width} height={size?.height} loading="eager" fetchpriority="high" decoding="async" />}
+    {image && <img class="hero__image" data-tina-field={fields.image} src={image} alt={imageAlt ?? ''} width={size?.width} height={size?.height} loading="eager" fetchpriority="high" decoding="async" />}
   </div>
 </section>
 <style>

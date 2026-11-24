@@ -1,0 +1,19 @@
+---
+// Home about section: heading and text blocks from the home page document.
+import TinaMarkdown from '@tinacms/astro/TinaMarkdown.astro';
+import { tf } from './field';
+const { home } = Astro.props as { home: any };
+---
+<section class="home__section" aria-labelledby="home-about">
+  <h2 id="home-about" data-tina-field={tf(home, 'aboutHeading')}>{home.aboutHeading}</h2>
+  {(home.sections ?? []).map((s: any) => (
+    <div class="home__text" data-tina-field={tf(s, 'body')}>
+      {s.heading && <h3 data-tina-field={tf(s, 'heading')}>{s.heading}</h3>}
+      <TinaMarkdown content={s.body} />
+    </div>
+  ))}
+</section>
+<style>
+  .home__section, .home__text { display: grid; gap: var(--space-3); }
+  .home__text { gap: var(--space-2); }
+</style>

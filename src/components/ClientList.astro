@@ -6,14 +6,16 @@ interface Props {
   /** Heading level (default 2). */
   level?: 2 | 3 | 4;
   id?: string;
+  /** data-tina-field values (from tf()) for the heading and the list. */
+  fields?: { heading?: string; list?: string };
 }
-const { schools, heading, level = 2, id = 'client-list' } = Astro.props;
+const { schools, heading, level = 2, id = 'client-list', fields = {} } = Astro.props;
 const items = schools.filter((s): s is string => !!s);
 const Heading = `h${level}` as 'h2';
 ---
 <section class="clients" data-component="client-list" aria-labelledby={heading ? id : undefined}>
-  {heading && <Heading class="clients__heading" id={id}>{heading}</Heading>}
-  <ul class="clients__list">
+  {heading && <Heading class="clients__heading" id={id} data-tina-field={fields.heading}>{heading}</Heading>}
+  <ul class="clients__list" data-tina-field={fields.list}>
     {items.map((s) => <li class="clients__item">{s}</li>)}
   </ul>
 </section>

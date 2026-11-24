@@ -1,0 +1,142 @@
+---
+// Musical show page body. Sections come from the musical document; the buy panel, the sticky bar and the price
+// come from the package product document (and the licence product for the extra-performance hint).
+// Section order follows the live show page (golden/pages/<slug>.json) and Deliverable D §3.4.
+import TinaMarkdown from '@tinacms/astro/TinaMarkdown.astro';
+import Hero from '../components/Hero.astro';
+import FounderCard from '../components/FounderCard.astro';
+import FactPanel from '../components/FactPanel.astro';
+import BuyPanel from '../components/BuyPanel.astro';
+import StickyCta from '../components/StickyCta.astro';
+import ScriptSamples from '../components/ScriptSamples.astro';
+import AudioList from '../components/AudioList.astro';
+import VideoFacade from '../components/VideoFacade.astro';
+import Testimonial from '../components/Testimonial.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import { formatPrice, musicalPrice } from '../lib/format';
+import { tf } from './field';
+
+const { musical, settings, pkg, licence, founder, choreoProductSlug } = Astro.props as {
+  musical: any; settings: any; pkg: any; licence: any; founder?: any; choreoProductSlug?: string | null;
+};
+const musicalsNav = settings.nav?.find((n: any) => n?.href === '/musicals');
+const choreo = musical.choreography as Record<string, any> | null | undefined;
+const reviewsList = (musical.reviews ?? []) as Array<{ quote?: string | null; attribution?: unknown }>;
+const studentReviews = (musical.studentReviews ?? []) as Array<{ quote?: string | null }>;
+const price = pkg ? formatPrice(pkg.price) : musicalPrice(musical);
+const paragraphs = (s: string | null | undefined) => (s ?? '').split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+const attributionLines = (a: unknown): string[] => (Array.isArray(a) ? a : a ? [String(a)] : []).filter((l): l is string => !!l);
+const crumbs = [{ label: musicalsNav?.label ?? '', href: '/musicals' }, { label: musical.title }];
+const includedItems = (musical.included?.items ?? []).filter((i: any) => i?.text);
+---
+<Hero heading={musical.title} intro={musical.tagline} image={musical.poster} imageAlt={musical.posterAlt}
+  fields={{ heading: tf(musical, 'title'), intro: tf(musical, 'tagline'), image: tf(musical, 'poster') }}>
+  {founder && <FounderCard member={founder} variant="inline" />}
+</Hero>
+
+<div class="container show">
+  {musical.facts && <FactPanel facts={musical.facts} labels={settings.factLabels} />}
+
+  {pkg && (
+    <BuyPanel product={pkg} settings={settings} extraLicencePrice={licence?.price} buyLabel={musical.buyLabel} />
+  )}
+  {settings.royaltyNote && <p class="show__note" data-tina-field={tf(settings, 'royaltyNote')}>{settings.royaltyNote}</p>}
+
+  {musical.body && (
+    <section class="show__section" aria-labelledby="show-synopsis">
+      <h2 id="show-synopsis" data-tina-field={tf(musical, 'synopsisHeading')}>{musical.synopsisHeading}</h2>
+      <div class="show__text" data-tina-field={tf(musical, 'body')}><TinaMarkdown content={musical.body} /></div>
+    </section>
+  )}
+
+  {(musical.songList ?? []).length > 0 && (
+    <section class="show__section" aria-labelledby="show-songs">
+      <h2 id="show-songs" data-tina-field={tf(musical, 'songsHeading')}>{musical.songsHeading}</h2>
+      <ul class="show__list" data-tina-field={tf(musical, 'songList')}>
+        {(musical.songList as string[]).map((s) => <li>{s}</li>)}
+      </ul>
+    </section>
+  )}
+
+  <ScriptSamples samples={musical.scriptSamples ?? []} heading={musical.scriptSamplesHeading} level={2} id="show-scripts" />
+
+  <AudioList samples={musical.musicSamples ?? []} heading={musical.musicSamplesHeading} level={2} id="show-audio" />
+
+  {musical.included?.heading && (
+    <section class="show__section" aria-labelledby="show-included">
+      <h2 id="show-included" data-tina-field={tf(musical.included, 'heading')}>{musical.included.heading}</h2>
+      {musical.included.intro && <p data-tina-field={tf(musical.included, 'intro')}>{musical.included.intro}</p>}
+      {includedItems.length > 0 && (
+        <ul class="show__list">
+          {includedItems.map((i: any) => (
+            <li data-tina-field={tf(i, 'text')}>
+              {i.link ? <a href={i.link}>{i.text}</a> : i.text}
+              {paragraphs(i.detail).map((p) => <p class="show__detail" data-tina-field={tf(i, 'detail')}>{p}</p>)}
+            </li>
+          ))}
+        </ul>
+      )}
+      {musical.included.physicalScript && <p class="show__note" data-tina-field={tf(musical.included, 'physicalScript')}>{musical.included.physicalScript}</p>}
+    </section>
+  )}
+
+  {choreo?.heading && (
+    <section class="show__section" aria-labelledby="show-choreo">
+      <h2 id="show-choreo" data-tina-field={tf(choreo, 'heading')}>{choreo.heading}</h2>
+      {choreo.body && <p data-tina-field={tf(choreo, 'body')}>{choreo.body}</p>}
+      {(choreo.numbers ?? []).length > 0 && (
+        <ul class="show__list" data-tina-field={tf(choreo, 'numbers')}>
+          {(choreo.numbers as string[]).map((n) => <li>{n}</li>)}
+        </ul>
+      )}
+      {paragraphs(choreo.priceNote).map((p) => <p class="show__note" data-tina-field={tf(choreo, 'priceNote')}>{p}</p>)}
+      <VideoFacade youtubeId={choreo.youtubeId} title={choreo.heading} />
+      {choreoProductSlug && choreo.buyLabel && (
+        <p><a class="show__buy-link" href={`/product-page/${choreoProductSlug}`} data-tina-field={tf(choreo, 'buyLabel')}>{choreo.buyLabel}</a></p>
+      )}
+    </section>
+  )}
+
+  {musical.trailer?.heading && (
+    <section class="show__section" aria-labelledby="show-trailer">
+      <h2 id="show-trailer" data-tina-field={tf(musical.trailer, 'heading')}>{musical.trailer.heading}</h2>
+      {musical.trailer.intro && <p data-tina-field={tf(musical.trailer, 'intro')}>{musical.trailer.intro}</p>}
+      <VideoFacade youtubeId={musical.trailer.youtubeId} title={musical.trailer.heading} />
+    </section>
+  )}
+
+  {reviewsList.length > 0 && (
+    <section class="show__section" aria-labelledby="show-reviews">
+      <h2 id="show-reviews" data-tina-field={tf(musical, 'reviewsHeading')}>{musical.reviewsHeading}</h2>
+      {reviewsList.map((r) => (
+        <Testimonial review={{ ...r, quote: r.quote ?? '', attribution: attributionLines(r.attribution), musical: null } as any} />
+      ))}
+    </section>
+  )}
+
+  {studentReviews.length > 0 && (
+    <section class="show__section" aria-labelledby="show-student-reviews">
+      <h2 id="show-student-reviews" data-tina-field={tf(musical, 'studentReviewsHeading')}>{musical.studentReviewsHeading}</h2>
+      {studentReviews.map((r) => (
+        <Testimonial review={{ ...r, quote: r.quote ?? '', attribution: [], musical: null } as any} />
+      ))}
+    </section>
+  )}
+
+  {musical.closingCaption && <p class="show__caption" data-tina-field={tf(musical, 'closingCaption')}>{musical.closingCaption}</p>}
+
+  <Breadcrumb items={crumbs} ui={settings.ui} />
+</div>
+
+{pkg && (
+  <StickyCta price={price} label={musical.buyLabel || settings.ui?.buyLabel || ''} href="#buy" name={musical.title} />
+)}
+<style>
+  .show { display: grid; gap: var(--space-6); padding-block: var(--space-6); }
+  .show__section, .show__text { display: grid; gap: var(--space-3); }
+  .show__text { gap: var(--space-2); }
+  .show__list { padding-inline-start: var(--space-5); display: grid; gap: var(--space-2); }
+  .show__detail { margin: 0; font-size: var(--step--1); color: var(--color-text-muted); white-space: pre-line; }
+  .show__note, .show__caption { font-size: var(--step--1); color: var(--color-text-muted); }
+  .show__buy-link { display: inline-flex; align-items: center; min-height: var(--tap-target); font-weight: 700; }
+</style>

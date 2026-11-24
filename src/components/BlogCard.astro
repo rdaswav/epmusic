@@ -1,6 +1,7 @@
 ---
 import type { Post } from '../lib/data';
 import { formatDate } from '../lib/format';
+import { tf } from '../islands/field';
 interface Props {
   post: Pick<Post, 'title' | 'date' | 'heroImage' | 'heroImageAlt'> & { _sys: { filename: string } };
   level?: 2 | 3 | 4;
@@ -10,9 +11,9 @@ const date = formatDate(post.date);
 const Heading = `h${level}` as 'h3';
 ---
 <article class="blog" data-component="blog-card" data-slug={post._sys.filename}>
-  {post.heroImage && <img class="blog__image" src={post.heroImage} alt={post.heroImageAlt ?? ''} loading="lazy" />}
+  {post.heroImage && <img class="blog__image" data-tina-field={tf(post, 'heroImage')} src={post.heroImage} alt={post.heroImageAlt ?? ''} loading="lazy" />}
   <div class="blog__body">
-    <Heading class="blog__title"><a class="blog__link" href={`/post/${post._sys.filename}`}>{post.title}</a></Heading>
+    <Heading class="blog__title"><a class="blog__link" href={`/post/${post._sys.filename}`} data-tina-field={tf(post, 'title')}>{post.title}</a></Heading>
     {date && <p class="blog__date"><time datetime={String(post.date).slice(0, 10)}>{date}</time></p>}
   </div>
 </article>

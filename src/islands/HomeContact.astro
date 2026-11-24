@@ -1,0 +1,24 @@
+---
+// Home contact block: heading from the home page document; phone, email and the enquiry form from Site settings.
+import EnquiryForm from '../components/EnquiryForm.astro';
+import { tf } from './field';
+const { home, settings } = Astro.props as { home: any; settings: any };
+const contact = settings.contact ?? {};
+---
+<section class="home__section" aria-labelledby="home-contact">
+  <h2 id="home-contact" data-tina-field={tf(home, 'contactHeading')}>{home.contactHeading}</h2>
+  <ul class="home__contact">
+    {contact.email && (
+      <li><a href={`mailto:${contact.email}`} data-tina-field={tf(contact, 'email')}>{contact.emailLabel && <>{contact.emailLabel}{' '}</>}{contact.email}</a></li>
+    )}
+    {contact.phone && (
+      <li><a href={contact.phoneHref ?? undefined} data-tina-field={tf(contact, 'phone')}>{contact.phoneLabel && <>{contact.phoneLabel}{' '}</>}{contact.phone}</a></li>
+    )}
+  </ul>
+  <EnquiryForm form={settings.enquiryForm} />
+</section>
+<style>
+  .home__section, .home__contact { display: grid; gap: var(--space-3); }
+  .home__contact { list-style: none; padding: 0; }
+  .home__contact a { display: inline-flex; align-items: center; min-height: var(--tap-target); }
+</style>

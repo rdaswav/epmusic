@@ -1,6 +1,7 @@
 ---
 import type { Product, Settings } from '../lib/data';
 import { formatPrice } from '../lib/format';
+import { tf } from '../islands/field';
 interface Props {
   product: Pick<Product, 'name' | 'price' | 'kind' | 'available' | 'conditions' | 'purchaseNote'> & { _sys: { filename: string } };
   settings: Pick<Settings, 'ui' | 'licence'>;
@@ -30,8 +31,8 @@ const conditions = (product.conditions ?? []).filter(Boolean) as string[];
 const extra = extraLicencePrice != null ? formatPrice(extraLicencePrice) : '';
 ---
 <section class="buy" id={id} data-component="buy-panel" data-sku={product._sys.filename} aria-labelledby={showName ? `${id}-name` : undefined}>
-  {showName && <h2 class="buy__name" id={`${id}-name`}>{product.name}</h2>}
-  {showPrice && <p class="buy__price" data-zone="price">{formatPrice(product.price)}</p>}
+  {showName && <h2 class="buy__name" id={`${id}-name`} data-tina-field={tf(product, 'name')}>{product.name}</h2>}
+  {showPrice && <p class="buy__price" data-zone="price" data-tina-field={tf(product, 'price')}>{formatPrice(product.price)}</p>}
   {product.available !== false && (
     <form class="buy__form" method="post" action="/api/checkout">
       <input type="hidden" name="sku" value={product._sys.filename} />
@@ -48,8 +49,8 @@ const extra = extraLicencePrice != null ? formatPrice(extraLicencePrice) : '';
     </form>
   )}
   {ui.requestInvoiceLabel && <p class="buy__invoice"><a class="buy__invoice-link" href={invoiceLink}>{ui.requestInvoiceLabel}</a></p>}
-  {conditions.length > 0 && <ul class="buy__conditions">{conditions.map((c) => <li>{c}</li>)}</ul>}
-  {notes.map((n) => <p class="buy__note">{n}</p>)}
+  {conditions.length > 0 && <ul class="buy__conditions" data-tina-field={tf(product, 'conditions')}>{conditions.map((c) => <li>{c}</li>)}</ul>}
+  {notes.map((n) => <p class="buy__note" data-tina-field={tf(product, 'purchaseNote')}>{n}</p>)}
 </section>
 <style>
   .buy { display: grid; gap: var(--space-3); padding: var(--space-4); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-md); }

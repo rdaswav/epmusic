@@ -1,0 +1,16 @@
+---
+// Invoice request page body: heading and intro from Site settings > invoice request wording; the form lists the available products.
+import InvoiceRequestForm from '../components/InvoiceRequestForm.astro';
+import { invoiceWording } from '../lib/invoice-request';
+import { tf } from './field';
+const { settings, heading, products } = Astro.props as { settings: any; heading: string; products: Array<{ sku: string; name: string; kind: string }> };
+const iw = (settings.invoiceRequest ?? undefined) as Record<string, string | number | boolean | null> | undefined;
+---
+<div class="container invoice-page">
+  <h1 data-tina-field={tf(iw, 'heading')}>{heading}</h1>
+  <p class="invoice-page__intro" data-tina-field={tf(iw, 'intro')}>{invoiceWording(iw, 'intro')}</p>
+  <InvoiceRequestForm products={products} settings={settings} siteKey={import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? ''} />
+</div>
+<style>
+  .invoice-page { display: grid; gap: var(--space-4); padding-block: var(--space-6); }
+</style>

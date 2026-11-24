@@ -1,0 +1,9 @@
+---
+// Header + utility strip (phone, email, navigation): Site settings.
+import SiteHeader from '../components/SiteHeader.astro';
+import UtilityStrip from '../components/UtilityStrip.astro';
+const { settings, path, sticky = false } = Astro.props as { settings: any; path?: string; sticky?: boolean };
+---
+<SiteHeader settings={settings} sticky={sticky} path={path}>
+  <UtilityStrip slot="strip" contact={settings.contact ?? {}} />
+</SiteHeader>

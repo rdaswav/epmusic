@@ -1,37 +1,14 @@
 ---
-// A-13 not found page (any unknown URL, status 404). Links to home, musicals and contact, using the
-// menu labels from Site settings. Heading and text: Site settings > Page not found (404), with defaults below.
+// A-13 not found page (any unknown URL, status 404). Heading and text: Site settings > Page not found (404). noindex.
+// A-14: the page body is the "not-found" island (the page document is primary).
 import Site from '../layouts/Site.astro';
-import { getSettings } from '../lib/data';
+import Island from '../islands/Island.astro';
+import NotFoundPage from '../islands/NotFoundPage.astro';
+import { loadIsland } from '../islands/loaders';
 
-// New wording, needing client approval (DECISIONS.md, [A-13]). Used for any box left empty in
-// Site settings > Page not found (404).
-const DEFAULT_TEXT = {
-  heading: 'Page not found',
-  body: 'Sorry, we could not find the page you were looking for. You can try one of these pages instead.',
-};
-
-const settings = (await getSettings()).data.settings;
-const nf = settings.notFound ?? {};
-const heading = nf.heading || DEFAULT_TEXT.heading;
-const body = nf.body || DEFAULT_TEXT.body;
-const links = ['/', '/musicals', '/contact-8']
-  .map((href) => settings.nav?.find((n) => n?.href === href))
-  .filter((n): n is NonNullable<typeof n> => !!n?.label && !!n?.href);
+const data = await loadIsland('not-found');
+const meta = (data as any).meta;
 ---
-<Site title={`${heading} | ${settings.siteName}`} noindex>
-  <div class="container notfound">
-    <h1 class="notfound__heading">{heading}</h1>
-    <p class="notfound__body">{body}</p>
-    <ul class="notfound__links">
-      {links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
-    </ul>
-  </div>
+<Site title={meta.title} description={meta.description} noindex>
+  <Island name="not-found" component={NotFoundPage} data={data} primary />
 </Site>
-<style>
-  .notfound { display: grid; gap: var(--space-4); padding-block: var(--space-6); }
-  .notfound__heading { font-size: var(--step-4); }
-  .notfound__body { max-width: none; }
-  .notfound__links { list-style: none; padding: 0; display: grid; gap: var(--space-2); }
-  .notfound__links a { display: inline-flex; align-items: center; min-height: var(--tap-target); }
-</style>

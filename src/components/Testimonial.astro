@@ -1,5 +1,6 @@
 ---
 import type { Review } from '../lib/data';
+import { tf } from '../islands/field';
 interface Props {
   review: Pick<Review, 'quote' | 'attribution' | 'musical'>;
   /** Smaller type and padding, for lists and sidebars. */
@@ -9,11 +10,11 @@ const { review, compact = false } = Astro.props;
 const lines = (review.attribution ?? []).filter((l): l is string => !!l);
 ---
 <figure class:list={['testimonial', { 'testimonial--compact': compact }]} data-component="testimonial" data-variant={compact ? 'compact' : 'default'}>
-  <blockquote class="testimonial__quote"><p>{review.quote}</p></blockquote>
+  <blockquote class="testimonial__quote"><p data-tina-field={tf(review, 'quote')}>{review.quote}</p></blockquote>
   {(lines.length > 0 || review.musical) && (
     <figcaption class="testimonial__by">
-      {lines.map((l) => <span class="testimonial__line">{l}</span>)}
-      {review.musical && <span class="testimonial__musical">{review.musical}</span>}
+      {lines.map((l) => <span class="testimonial__line" data-tina-field={tf(review, 'attribution')}>{l}</span>)}
+      {review.musical && <span class="testimonial__musical" data-tina-field={tf(review, 'musical')}>{review.musical}</span>}
     </figcaption>
   )}
 </figure>

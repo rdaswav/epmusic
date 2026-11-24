@@ -1,6 +1,7 @@
 ---
 import type { TeamMember } from '../lib/data';
 import { imageSize } from '../lib/files';
+import { tf } from '../islands/field';
 interface Props {
   member: Pick<TeamMember, 'name' | 'role' | 'photo' | 'photoAlt' | 'shortBio'>;
   /** "inline" is the compact photo-beside-name form used inside heroes. */
@@ -9,17 +10,19 @@ interface Props {
   linkLabel?: string | null;
   /** Show the short bio (the inline variant never shows it). */
   showBio?: boolean;
+  /** Field name that holds the role on the source document (workshops show `workshopRole`). */
+  roleField?: string;
 }
-const { member, variant = 'card', href, linkLabel, showBio = true } = Astro.props;
+const { member, variant = 'card', href, linkLabel, showBio = true, roleField = 'role' } = Astro.props;
 const bio = variant === 'card' && showBio ? member.shortBio : null;
 const photoSize = imageSize(member.photo);
 ---
 <div class:list={['founder', `founder--${variant}`]} data-component="founder-card" data-variant={variant}>
-  {member.photo && <img class="founder__photo" src={member.photo} alt={member.photoAlt ?? ''} width={photoSize?.width} height={photoSize?.height} loading="eager" decoding="async" />}
+  {member.photo && <img class="founder__photo" data-tina-field={tf(member, 'photo')} src={member.photo} alt={member.photoAlt ?? ''} width={photoSize?.width} height={photoSize?.height} loading="eager" decoding="async" />}
   <div class="founder__text">
-    <p class="founder__name">{member.name}</p>
-    {member.role && <p class="founder__role">{member.role}</p>}
-    {bio && <p class="founder__bio">{bio}</p>}
+    <p class="founder__name" data-tina-field={tf(member, 'name')}>{member.name}</p>
+    {member.role && <p class="founder__role" data-tina-field={tf(member, roleField)}>{member.role}</p>}
+    {bio && <p class="founder__bio" data-tina-field={tf(member, 'shortBio')}>{bio}</p>}
     {href && linkLabel && <a class="founder__link" href={href}>{linkLabel}</a>}
   </div>
 </div>

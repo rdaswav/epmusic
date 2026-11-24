@@ -1,0 +1,23 @@
+---
+// Home "Check us out" section: heading and intro from the home page document, one card per musical
+// (each card reads its musical document and its package product document, so a price edit shows here).
+import MusicalCard from '../components/MusicalCard.astro';
+import { tf } from './field';
+const { home, settings, cards } = Astro.props as { home: any; settings: any; cards: Array<{ musical: any; product: any }> };
+---
+<section class="home__section" aria-labelledby="home-musicals">
+  <h2 id="home-musicals" data-tina-field={tf(home, 'musicalsHeading')}>{home.musicalsHeading}</h2>
+  {home.musicalsIntro && <p data-tina-field={tf(home, 'musicalsIntro')}>{home.musicalsIntro}</p>}
+  <ul class="home__grid">
+    {cards.map((c) => (
+      <li><MusicalCard musical={c.musical} product={c.product} labels={settings.factLabels} /></li>
+    ))}
+  </ul>
+</section>
+<style>
+  .home__section { display: grid; gap: var(--space-3); }
+  .home__grid { list-style: none; padding: 0; display: grid; gap: var(--space-4); }
+  @media (min-width: 48rem) {
+    .home__grid { grid-template-columns: repeat(3, 1fr); }
+  }
+</style>

@@ -1,0 +1,17 @@
+---
+// Thank-you page body: Site settings > Thank-you page (after payment); the defaults are the fallbacks the page used before.
+import { tf } from './field';
+const { settings, text } = Astro.props as { settings: any; text: { heading: string; body: string; helpLine: string } };
+const ty = settings.thankYou ?? {};
+---
+<div class="container thanks">
+  <h1 class="thanks__heading" data-tina-field={tf(ty, 'heading')}>{text.heading}</h1>
+  <p class="thanks__body" data-tina-field={tf(ty, 'body')}>{text.body}</p>
+  <p class="thanks__help" data-tina-field={tf(ty, 'helpLine')}>{text.helpLine}</p>
+</div>
+<style>
+  .thanks { display: grid; gap: var(--space-4); padding-block: var(--space-6); }
+  .thanks__heading { font-size: var(--step-4); }
+  .thanks__body, .thanks__help { max-width: none; }
+  .thanks__help { font-size: var(--step--1); color: var(--color-text-muted); }
+</style>
