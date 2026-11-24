@@ -8,7 +8,8 @@
 // The draft is NOT finalised or sent unless settings.invoiceRequest.autoSend is
 // true: Elisa reviews it and clicks "Send invoice" in Stripe, so a spammer can
 // never make Stripe email a stranger.
-import Stripe from 'stripe';
+import type Stripe from 'stripe';
+import { createStripe, turnstileUrl } from './test-overrides';
 import { getCatalogue, type Catalogue } from './catalogue';
 import { assertKeyAllowed, CheckoutInputError } from './checkout';
 import { readBody } from './checkout-handler';
@@ -25,7 +26,7 @@ import {
   ORDER_ID_PREFIX, sha256Hex, type BuiltInvoiceRequest,
 } from './invoice-request';
 
-import { verifyTurnstile } from './turnstile';
+import { TURNSTILE_VERIFY_URL, verifyTurnstile } from './turnstile';
 
 export { TURNSTILE_VERIFY_URL, verifyTurnstile } from './turnstile';
 
@@ -36,6 +37,9 @@ export interface InvoiceRequestEnv extends EmailEnv {
   TURNSTILE_SECRET_KEY?: string;
   OWNER_EMAIL?: string;
   SITE_URL?: string;
+  /** Test-only overrides, guarded in test-overrides.ts. */
+  STRIPE_API_BASE?: string;
+  TURNSTILE_VERIFY_URL?: string;
 }
 
 export interface InvoiceRequestDeps {
@@ -107,7 +111,7 @@ export async function handleInvoiceRequest(
     const raw = await readBody(request);
     const ip = request.headers.get('cf-connecting-ip');
 
-    const ts = await verifyTurnstile(env.TURNSTILE_SECRET_KEY, raw['cf-turnstile-response'], ip, f);
+    const ts = await verifyTurnstile(env.TURNSTILE_SECRET_KEY, raw['cf-turnstile-response'], ip, f, turnstileUrl(env, TURNSTILE_VERIFY_URL));
     if (ts === 'failed') return text('Verification failed. Please try again.', 400);
     if (ts === 'unavailable') return text('Verification is not available right now. Please try again.', 503);
 
@@ -132,7 +136,7 @@ export async function handleInvoiceRequest(
     });
     orderId = id;
 
-    stripe = new Stripe(key, { httpClient: Stripe.createFetchHttpClient(f), maxNetworkRetries: 1 });
+    stripe = createStripe(key, env, f);
     const idem = (k: string) => ({ idempotencyKey: `${ORDER_ID_PREFIX}${id}_${k}` });
 
     const found = await stripe.customers.list({ email: built.input.email, limit: 1 });

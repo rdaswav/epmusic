@@ -31,8 +31,10 @@ export function createSendLinks(deps: { catalogue?: Catalogue; now?: () => Date 
     const attachments: EmailAttachment[] = pdf && licence
       ? [{ filename: `${licence.number}.pdf`, content: pdf, contentType: 'application/pdf' }] : [];
     const minute = (deps.now?.() ?? new Date()).toISOString().slice(0, 16);
+    // The recipient is part of the key: re-sending within the minute to a corrected address must not be deduplicated away.
+    const idempotencyKey = `${order.id}:resend:${to.toLowerCase()}:${minute}`;
     await sendEmail(env, {
       to, subject: mail.subject, html: mail.html, text: mail.text, replyTo: contactEmail || undefined, attachments,
-    }, { idempotencyKey: `${order.id}:resend:${minute}` });
+    }, { idempotencyKey });
   };
 }

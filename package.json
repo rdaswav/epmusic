@@ -16,6 +16,7 @@
     "check:coverage": "node scripts/check-coverage.mjs",
     "check:links": "node scripts/check-links.mjs",
     "test": "vitest run",
+    "test:integration": "vitest run -c vitest.integration.config.ts",
     "test:e2e": "playwright test",
     "detect": "node scripts/detect.mjs",
     "samples:licence": "node scripts/sample-licence.mjs",

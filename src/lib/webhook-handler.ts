@@ -5,6 +5,7 @@
 //   3. atomic claim of the event id             -> duplicate: 200, in progress: 409
 //   4. handle; on any error release the claim   -> 500 so Stripe retries
 import Stripe from 'stripe';
+import { createStripe } from './test-overrides';
 import { getCatalogue, type Catalogue, type CatalogueProduct } from './catalogue';
 import { assertKeyAllowed, DEFAULT_INCLUDED_PERFORMANCES, LICENCE_NUMBER_RE } from './checkout';
 import {
@@ -22,6 +23,8 @@ export interface WebhookEnv {
   STRIPE_SECRET_KEY?: string;
   STRIPE_WEBHOOK_SECRET?: string;
   STRIPE_LIVE_ALLOWED?: string;
+  /** Test-only, honoured for sk_test_ keys (see test-overrides.ts). */
+  STRIPE_API_BASE?: string;
   /** Other bindings (R2, Resend...) are passed through to fulfilment steps. */
   [binding: string]: unknown;
 }
@@ -299,7 +302,7 @@ export async function handleWebhook(request: Request, env: WebhookEnv, deps: Web
     return text('invalid signature', 400);
   }
 
-  const stripe = new Stripe(key, { httpClient: Stripe.createFetchHttpClient(deps.fetch), maxNetworkRetries: 1 });
+  const stripe = createStripe(key, env, deps.fetch);
   let event: Stripe.Event;
   try {
     // Default tolerance (300 s) rejects stale or replayed-later signatures.

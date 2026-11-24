@@ -1,15 +1,18 @@
 // HTTP layer for /api/checkout, separated from the route so tests can pass an
 // env and a fake fetch. The route supplies the real Worker env.
-import Stripe from 'stripe';
+import type Stripe from 'stripe';
 import { getCatalogue, type Catalogue } from './catalogue';
 import { assertKeyAllowed, buildCheckout, CheckoutInputError } from './checkout';
 import { createPendingOrder, type D1Database } from './db';
+import { createStripe } from './test-overrides';
 
 export interface CheckoutEnv {
   DB: D1Database;
   STRIPE_SECRET_KEY?: string;
   STRIPE_LIVE_ALLOWED?: string;
   SITE_URL?: string;
+  /** Test-only, honoured for sk_test_ keys (see test-overrides.ts). */
+  STRIPE_API_BASE?: string;
 }
 
 export interface CheckoutDeps {
@@ -55,10 +58,7 @@ export async function handleCheckout(request: Request, env: CheckoutEnv, deps: C
     const siteUrl = env.SITE_URL || new URL(request.url).origin;
     const built = buildCheckout(await readBody(request), catalogue, { siteUrl, orderId });
 
-    const stripe = new Stripe(key, {
-      httpClient: Stripe.createFetchHttpClient(deps.fetch),
-      maxNetworkRetries: 1,
-    });
+    const stripe = createStripe(key, env, deps.fetch);
     const session = await stripe.checkout.sessions.create(
       built.params as unknown as Stripe.Checkout.SessionCreateParams,
     );
