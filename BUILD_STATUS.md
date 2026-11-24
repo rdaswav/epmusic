@@ -76,7 +76,7 @@ Emulation used until keys exist: wrangler/miniflare for D1, R2 and KV; Stripe SD
 
 ### H2: Decisions (the build runs on the defaults meanwhile)
 - [ ] H2-01 DECISION: design direction, or a mix. **No default: Track S waits for this, nothing else does**
-- [ ] H2-02 DECISION: licence options. default: standard + performance count + signature + extra-licence number + perusal credit (all stored as settings, so changing them is an edit)
+- [ ] H2-02 DECISION: licence options. default: standard + performance count + signature + extra-licence number + perusal credit (all stored as settings, so changing them is an edit). Extra-licence default (C-07): an amended licence is issued only when the quoted licence's school name matches the buyer's school (case, spacing and punctuation ignored); otherwise a standalone licence is issued and Elisa is warned in the owner email
 - [ ] H2-03 DECISION: wording fixes (out-of-date "four musicals", "coming soon", "(INSERT NUMBER)"). default: none; all copy stays verbatim and the client edits afterwards in the editor
 - [ ] H2-04 DECISION: privacy policy and terms-of-sale text (new copy). default: DRAFT pages exist but are not linked. Must be approved before L-01
 - [ ] H2-05 DECISION: launch window. Needed only at launch

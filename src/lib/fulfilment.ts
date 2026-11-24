@@ -8,6 +8,7 @@ import {
   getLicence, getOrderById, markOrderPaid, nextLicenceNumber, updateOrderDetails,
   type D1Database, type LicenceRow, type OrderDetails, type OrderItem, type OrderRow,
 } from './db';
+import { checkAmendedLicence, type LicenceCheck, type RedeemedPromo } from './perusal';
 
 /** Seconds a fulfilment run holds the order before another run may take over. */
 export const FULFIL_LOCK_SECONDS = 120;
@@ -27,6 +28,8 @@ export interface FulfilmentContext {
   session?: Stripe.Checkout.Session;
   /** Present for invoice.paid (C-08 invoice-request flow). */
   invoice?: Stripe.Invoice;
+  /** C-07: our perusal credit code this order paid with (set by the webhook before fulfilment). */
+  redeemedPromo?: RedeemedPromo | null;
   /** Fields from the verified Stripe object, written onto the order first. */
   details?: OrderDetails;
   now?: () => Date;
@@ -43,10 +46,12 @@ export interface FulfilmentJob {
   items: OrderItem[];
   /** The licence issued for this order (package and licence skus), else null. Same row on every re-run. */
   licence: LicenceRow | null;
-  /** Licence sku only: the existing licence being amended, when its number is in `licences`. */
+  /** Licence sku only: the existing licence being amended: its number is in `licences` AND the school name matches (C-07). */
   amendedLicence: LicenceRow | null;
   /** Licence sku only: the number the buyer supplied, even if unknown here (e.g. a Wix-era licence). */
   existingLicenceNumber: string | null;
+  /** Licence sku only: outcome of the school check on the supplied number (C-07), null when none was supplied. */
+  licenceCheck?: LicenceCheck | null;
   /** In-memory hand-off between steps in this run (e.g. C-05 puts the PDF bytes here for C-06). */
   outputs: Record<string, unknown>;
   ctx: FulfilmentContext;
@@ -156,16 +161,18 @@ export async function fulfilOrder(order: OrderRow, ctx: FulfilmentContext): Prom
 
   try {
     const existingLicenceNumber = product.kind === 'licence' ? cur.existing_licence_number ?? null : null;
-    const amendedLicence = existingLicenceNumber ? await getLicence(db, existingLicenceNumber) : null;
+    const foundLicence = existingLicenceNumber ? await getLicence(db, existingLicenceNumber) : null;
+    // C-07: amend only when the school matches; otherwise issue a standalone licence and warn the owner.
+    const licenceCheck = checkAmendedLicence(existingLicenceNumber, foundLicence, cur.school_name);
+    const amendedLicence = licenceCheck?.result === 'matched' ? foundLicence : null;
     let licence: LicenceRow | null = null;
 
     if (needsLicence(product)) {
       if (!cur.licence_number) {
         const n = await nextLicenceNumber(db, now.getUTCFullYear());
         const musical = product.kind === 'package' ? product.musical ?? '' : amendedLicence?.musical_slug ?? '';
-        if (product.kind === 'licence' && existingLicenceNumber && !amendedLicence) {
-          log({ outcome: 'amend_target_unknown' });
-        }
+        if (licenceCheck?.result === 'unknown-number') log({ outcome: 'amend_target_unknown' });
+        if (licenceCheck?.result === 'school-mismatch') log({ outcome: 'amend_school_mismatch' });
         if (!musical) log({ outcome: 'licence_musical_unknown' });
         const issued = now.toISOString();
         const expires = addMonthsUtc(now, ctx.catalogue.licence.validityMonths).toISOString();
@@ -194,8 +201,9 @@ export async function fulfilOrder(order: OrderRow, ctx: FulfilmentContext): Prom
         .all<{ step: string }>()).results.map((r) => r.step),
     );
     const job: FulfilmentJob = {
-      order: cur, product, items, licence, amendedLicence, existingLicenceNumber, outputs: {}, ctx,
+      order: cur, product, items, licence, amendedLicence, existingLicenceNumber, licenceCheck, outputs: {}, ctx,
     };
+    if (licenceCheck) job.outputs.licenceCheck = licenceCheck.result;
     for (const step of ctx.steps) {
       if (!step.repeatable && completed.has(step.name)) continue;
       await step.run(job);

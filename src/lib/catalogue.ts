@@ -29,6 +29,8 @@ export interface Catalogue {
     datesAndVenue: boolean;
     extraLicenceByNumber: boolean;
     perusalCredit: boolean;
+    /** Optional: months a perusal credit code stays valid. Absent: no expiry. */
+    perusalCreditMonths?: number;
     validityMonths: number;
     /** Image path (e.g. /uploads/signature.png); empty or absent: a signature line. */
     signature?: string;

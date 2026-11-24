@@ -184,8 +184,8 @@ function ctx(over: Partial<FulfilmentContext> & { invoice?: any; retrieve?: (id:
 }
 
 describe('full fulfilment run', () => {
-  it('step order is licence-pdf, download-links, buyer-email, owner-email; emails are side effects', () => {
-    expect(fulfilmentSteps.map((s) => s.name)).toEqual(['licence-pdf', 'download-links', 'buyer-email', 'owner-email']);
+  it('step order is licence-pdf, download-links, perusal-credit, buyer-email, owner-email; emails are side effects', () => {
+    expect(fulfilmentSteps.map((s) => s.name)).toEqual(['licence-pdf', 'download-links', 'perusal-credit', 'buyer-email', 'owner-email']);
     expect(buyerEmailStep.repeatable).toBeFalsy();
     expect(ownerEmailStep.repeatable).toBeFalsy();
   });
@@ -261,7 +261,7 @@ describe('full fulfilment run', () => {
     await expect(fulfilOrder(order, ctx())).rejects.toThrow('Resend responded 500');
     expect(sent.map((s) => s.headers['idempotency-key'])).toEqual(['ord_g:buyer-email', 'ord_g:owner-email']);
     const steps = await db.prepare('SELECT step FROM fulfilment_steps WHERE order_id = ?').bind('ord_g').all<{ step: string }>();
-    expect(steps.results.map((r) => r.step)).toEqual(['buyer-email']);
+    expect(steps.results.map((r) => r.step).sort()).toEqual(['buyer-email', 'perusal-credit']);
 
     sent = [];
     resendStatus = () => 200;
@@ -278,7 +278,9 @@ describe('full fulfilment run', () => {
 
   it.each([['choreography', choreo], ['perusal', perusal]])('%s product: links, no licence, no attachment', async (_k, p) => {
     const order = await paidOrder(`ord_${p.kind}`, p);
-    const res = await fulfilOrder(order, ctx());
+    // The perusal credit (C-07) has its own tests; here it is off so no Stripe call is needed.
+    const off = { ...catalogue, licence: { ...catalogue.licence, perusalCredit: false } };
+    const res = await fulfilOrder(order, ctx({ catalogue: off }));
     expect(res.licenceNumber).toBeNull();
     expect(sent).toHaveLength(2);
     expect(sent[0].body.attachments).toBeUndefined();

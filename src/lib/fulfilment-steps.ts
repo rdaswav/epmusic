@@ -4,12 +4,13 @@
 //                           stores it in R2 at links.licencePdfKey(order))
 //   C-04 download-links    (repeatable: signs fresh links into job.outputs.downloadLinks)
 //   C-06 buyer-email, owner-email (side effects: recorded once sent)
-//   C-07 perusal credit and amended licence (side effect)
+//   C-07 perusal-credit    (side effect: Stripe promotion code, before buyer-email)
 // The interface is FulfilmentStep in ./fulfilment.ts.
 import type { FulfilmentJob, FulfilmentStep } from './fulfilment';
 import type { Catalogue } from './catalogue';
 import { renderLicencePdf, type LicencePdfInput } from './licence-pdf';
 import type { R2Bucket } from './r2';
+import { issuedCredit, perusalCreditStep } from './perusal';
 import { emailSettingsOf, renderBuyerEmail, renderOwnerEmail, sendEmail, type EmailEnv } from './email';
 import { licencePdfKey, linkExpiry, signDownloadLinks, type DownloadLink, type LinkEnv } from './links';
 
@@ -128,7 +129,9 @@ export const licencePdfStep: FulfilmentStep = {
       performanceDetails: order.performance_details,
       issuedAt: licence.issued_at,
       expiresAt: licence.expires_at,
-      amendsLicenceNumber: licence.amends_licence_number ?? job.existingLicenceNumber,
+      // Unknown (Wix-era) number: shown as supplied. A school mismatch is standalone: no "Amends" line.
+      amendsLicenceNumber: licence.amends_licence_number
+        ?? (job.licenceCheck?.result === 'unknown-number' ? job.existingLicenceNumber : null),
       conditions: conditionsFor(job.product, ctx.catalogue),
       business: { legalName: ctx.catalogue.business.legalName, abn: ctx.catalogue.business.abn },
       options: {
@@ -184,9 +187,11 @@ export const buyerEmailStep: FulfilmentStep = {
     if (licence && !(pdf instanceof Uint8Array)) throw new Error(`order ${order.id}: licence PDF bytes missing for buyer email`);
     const links = (job.outputs.downloadLinks as DownloadLink[] | undefined) ?? [];
     const expireAt = (job.outputs.downloadLinksExpireAt as string | undefined) ?? '';
+    const credit = await issuedCredit(job);
     const mail = renderBuyerEmail({
       orderId: order.id, musical: subjectOf(job), school: order.school_name, licence, links,
       linksExpireAt: expireAt, invoiceUrl: await hostedInvoiceUrl(job),
+      promoCode: credit?.code ?? null, promoAmountCents: credit?.amount ?? null,
     }, emails);
     await sendEmail(env, {
       to: order.customer_email, subject: mail.subject, html: mail.html, text: mail.text,
@@ -209,6 +214,7 @@ export const ownerEmailStep: FulfilmentStep = {
     const pi = order.stripe_payment_intent_id;
     const paymentUrl = pi && /^pi_[A-Za-z0-9_]+$/.test(pi)
       ? `https://dashboard.stripe.com/${live ? '' : 'test/'}payments/${pi}` : null;
+    const credit = await issuedCredit(job);
     const mail = renderOwnerEmail({
       orderId: order.id, musical: subjectOf(job), productName: job.product.name, school: order.school_name,
       buyerEmail: order.customer_email, performances: order.performances,
@@ -216,6 +222,12 @@ export const ownerEmailStep: FulfilmentStep = {
       amountCents: order.amount_total,
       catalogueTotalCents: job.items.reduce((n, i) => n + i.unitAmount * i.quantity, 0),
       licence: licenceOf(job), paymentUrl,
+      promoIssued: credit?.code ?? null,
+      promoRedeemed: ctx.redeemedPromo ?? null,
+      licenceWarning: job.licenceCheck?.result === 'school-mismatch'
+        ? `This extra licence quoted ${job.licenceCheck.licenceNumber}, which is on file for "${job.licenceCheck.onFileSchool}", not "${order.school_name}". `
+          + 'A standalone licence was issued (it does not amend that licence). Please follow up with the buyer.'
+        : null,
     }, emails);
     await sendEmail(env, { to, subject: mail.subject, html: mail.html, text: mail.text },
       { idempotencyKey: `${order.id}:owner-email` });
@@ -223,5 +235,5 @@ export const ownerEmailStep: FulfilmentStep = {
 };
 
 export const fulfilmentSteps: readonly FulfilmentStep[] = [
-  licencePdfStep, downloadLinksStep, buyerEmailStep, ownerEmailStep,
+  licencePdfStep, downloadLinksStep, perusalCreditStep, buyerEmailStep, ownerEmailStep,
 ];

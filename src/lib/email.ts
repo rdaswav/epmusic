@@ -11,7 +11,7 @@ import type { Catalogue } from './catalogue';
 export const RESEND_URL = 'https://api.resend.com/emails';
 export const DEFAULT_FROM = 'EPmusic <orders@epmusic.com.au>';
 
-/** Wording defaults. Placeholders: {musical} {school} {licenceNumber} {expiryDate} {orderId} {linksExpiry}. */
+/** Wording defaults. Placeholders: {musical} {school} {licenceNumber} {expiryDate} {orderId} {linksExpiry} {promoCode} {creditAmount}. */
 export const EMAIL_TEXT = {
   buyerSubject: 'Your EPmusic order: {musical}',
   buyerIntro: 'Thank you for your order of {musical}.',
@@ -19,6 +19,7 @@ export const EMAIL_TEXT = {
   buyerLicenceNote: 'Your Performing Rights Licence {licenceNumber} is attached as a PDF. It is valid until {expiryDate}.',
   buyerInvoiceNote: 'Your invoice is available here:',
   buyerInvoiceFallback: 'Stripe will email your invoice separately.',
+  buyerPromoNote: 'Your {creditAmount} credit code is {promoCode}. Enter it at checkout when you buy a complete musical package.',
   buyerSignoff: 'Kind regards, EPmusic',
   resendSubject: 'Your EPmusic download links: {musical}',
   resendIntro: 'Here are new download links for your order of {musical}.',
@@ -27,6 +28,7 @@ export const EMAIL_TEXT = {
     musical: 'Musical', product: 'Product', school: 'School', licenceNumber: 'Licence number', validUntil: 'Valid until',
     order: 'Order', buyer: 'Buyer email', performances: 'Performances', datesAndVenue: 'Dates and venue',
     amount: 'Amount paid', discount: 'Promotion code discount', payment: 'Stripe payment', noPayment: 'not recorded yet',
+    promoIssued: 'Perusal credit code issued', promoRedeemed: 'Perusal credit code redeemed', licenceCheck: 'LICENCE CHECK',
   },
 } as const;
 
@@ -59,6 +61,11 @@ export function formatDate(iso: string): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;
   return new Intl.DateTimeFormat('en-AU', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Australia/Sydney' }).format(d);
+}
+
+/** "$50" for whole dollars, else "$49.50". */
+export function formatAudShort(cents: number): string {
+  return cents % 100 === 0 ? `$${cents / 100}` : formatAud(cents);
 }
 
 export function formatAud(cents: number): string {
@@ -177,17 +184,22 @@ export interface BuyerEmailData {
   linksExpireAt: string;
   /** Stripe hosted invoice URL, or null when not available yet. */
   invoiceUrl: string | null;
+  /** Perusal credit code issued by this order (C-07), with its value in cents. */
+  promoCode?: string | null;
+  promoAmountCents?: number | null;
 }
 
 interface VarSource {
   orderId: string; musical: string; school: string;
   licence: { number: string; expiresAt: string } | null; linksExpireAt?: string;
+  promoCode?: string | null; promoAmountCents?: number | null;
 }
 function vars(d: VarSource): Record<string, string> {
   return {
     musical: d.musical, school: d.school, orderId: d.orderId,
     licenceNumber: d.licence?.number ?? '', expiryDate: d.licence ? formatDate(d.licence.expiresAt) : '',
     linksExpiry: d.linksExpireAt ? formatDate(d.linksExpireAt) : '',
+    promoCode: d.promoCode ?? '', creditAmount: d.promoAmountCents ? formatAudShort(d.promoAmountCents) : '',
   };
 }
 
@@ -201,6 +213,7 @@ export function renderBuyerEmail(d: BuyerEmailData, s?: EmailSettings): Rendered
   blocks.push({ t: 'kv', rows });
   if (d.links.length) blocks.push({ t: 'p', text: w('buyerLinksNote') }, { t: 'links', items: d.links });
   if (d.licence) blocks.push({ t: 'p', text: w('buyerLicenceNote') });
+  if (d.promoCode) blocks.push({ t: 'p', text: w('buyerPromoNote') });
   if (d.invoiceUrl) blocks.push({ t: 'p', text: w('buyerInvoiceNote') }, { t: 'link', url: d.invoiceUrl });
   else blocks.push({ t: 'p', text: w('buyerInvoiceFallback') });
   blocks.push({ t: 'p', text: w('buyerSignoff') });
@@ -231,6 +244,12 @@ export interface OwnerEmailData {
   catalogueTotalCents: number;
   licence: { number: string; expiresAt: string } | null;
   paymentUrl: string | null;
+  /** Perusal credit code this order earned (C-07). */
+  promoIssued?: string | null;
+  /** Perusal credit code this order used, with the discount it gave. */
+  promoRedeemed?: { code: string; discountCents: number } | null;
+  /** Warning for Elisa, shown first (e.g. an extra licence quoted another school's number). */
+  licenceWarning?: string | null;
 }
 
 export function renderOwnerEmail(d: OwnerEmailData, s?: EmailSettings): Rendered {
@@ -245,7 +264,11 @@ export function renderOwnerEmail(d: OwnerEmailData, s?: EmailSettings): Rendered
     rows.push([L.discount, `${formatAud(d.catalogueTotalCents - d.amountCents)} (catalogue total ${formatAud(d.catalogueTotalCents)})`]);
   }
   if (d.licence) rows.push([L.licenceNumber, d.licence.number]);
-  const blocks: Block[] = [{ t: 'kv', rows }];
+  if (d.promoIssued) rows.push([L.promoIssued, d.promoIssued]);
+  if (d.promoRedeemed) rows.push([L.promoRedeemed, `${d.promoRedeemed.code} (${formatAud(d.promoRedeemed.discountCents)} off)`]);
+  const blocks: Block[] = [];
+  if (d.licenceWarning) blocks.push({ t: 'p', text: `${L.licenceCheck}: ${d.licenceWarning}` });
+  blocks.push({ t: 'kv', rows });
   if (d.paymentUrl) blocks.push({ t: 'p', text: `${L.payment}:` }, { t: 'link', url: d.paymentUrl });
   else blocks.push({ t: 'p', text: `${L.payment}: ${L.noPayment}` });
   return { subject: fill(wording(s, 'ownerSubject'), vars(d)), ...renderBlocks(blocks) };

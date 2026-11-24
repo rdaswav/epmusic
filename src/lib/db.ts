@@ -315,6 +315,23 @@ export async function createPromoCredit(
     .run();
 }
 
+export interface PromoCreditRow {
+  code: string;
+  earned_order_id: string;
+  amount: number;
+  redeemed_order_id: string | null;
+  created_at: string;
+  redeemed_at: string | null;
+}
+
+export async function getPromoCredit(db: D1Database, code: string): Promise<PromoCreditRow | null> {
+  return db.prepare('SELECT * FROM promo_credits WHERE code = ?').bind(code).first<PromoCreditRow>();
+}
+
+export async function getPromoCreditByOrder(db: D1Database, earnedOrderId: string): Promise<PromoCreditRow | null> {
+  return db.prepare('SELECT * FROM promo_credits WHERE earned_order_id = ?').bind(earnedOrderId).first<PromoCreditRow>();
+}
+
 /** One-use: true only for the call that actually redeems the code. */
 export async function redeemPromoCredit(db: D1Database, code: string, redeemedOrderId: string): Promise<boolean> {
   const r = await db

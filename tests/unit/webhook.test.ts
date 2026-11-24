@@ -431,7 +431,7 @@ describe('checkout events', () => {
     await deliver(event('checkout.session.completed', session(
       { amount_total: 3 * lic.unitAmount,
         custom_fields: [
-          { key: 'schoolname', type: 'text', text: { value: 'Test PS' } },
+          { key: 'schoolname', type: 'text', text: { value: ' test  PRIMARY school. ' } },
           { key: 'licencenumber', type: 'text', text: { value: ` ${first.toLowerCase()} ` } },
         ] },
       { sku: lic.sku, performances: '3' },

@@ -14,6 +14,7 @@ import {
 } from './db';
 import { findProduct, fulfilOrder, FulfilmentBusyError, type FulfilmentContext, type FulfilmentStep } from './fulfilment';
 import { fulfilmentSteps } from './fulfilment-steps';
+import { trackRedemption } from './perusal';
 
 export interface WebhookEnv {
   DB: D1Database;
@@ -161,7 +162,9 @@ async function dispatch(event: Stripe.Event, base: Omit<FulfilmentContext, 'deta
 
   const fulfilSession = async (s: Stripe.Checkout.Session): Promise<Handled> => {
     const order = track(await ensureOrder(db, s, catalogue, log));
-    const r = await fulfilOrder(order, { ...base, session: s, details: detailsFromSession(s) });
+    // C-07: mark our perusal credit code redeemed (idempotent) before fulfilment so the owner email can report it.
+    const redeemedPromo = await trackRedemption(db, base.stripe, s, order.id, log);
+    const r = await fulfilOrder(order, { ...base, session: s, details: detailsFromSession(s), redeemedPromo });
     return { orderId: order.id, outcome: r.outcome };
   };
 
