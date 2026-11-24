@@ -1,5 +1,6 @@
 ---
 import type { TeamMember } from '../lib/data';
+import { imageSize } from '../lib/files';
 interface Props {
   member: Pick<TeamMember, 'name' | 'role' | 'photo' | 'photoAlt' | 'shortBio'>;
   /** "inline" is the compact photo-beside-name form used inside heroes. */
@@ -11,9 +12,10 @@ interface Props {
 }
 const { member, variant = 'card', href, linkLabel, showBio = true } = Astro.props;
 const bio = variant === 'card' && showBio ? member.shortBio : null;
+const photoSize = imageSize(member.photo);
 ---
 <div class:list={['founder', `founder--${variant}`]} data-component="founder-card" data-variant={variant}>
-  {member.photo && <img class="founder__photo" src={member.photo} alt={member.photoAlt ?? ''} width="96" height="96" loading="eager" />}
+  {member.photo && <img class="founder__photo" src={member.photo} alt={member.photoAlt ?? ''} width={photoSize?.width} height={photoSize?.height} loading="eager" decoding="async" />}
   <div class="founder__text">
     <p class="founder__name">{member.name}</p>
     {member.role && <p class="founder__role">{member.role}</p>}

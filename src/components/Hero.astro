@@ -1,4 +1,5 @@
 ---
+import { imageSize } from '../lib/files';
 interface Cta { label: string; href: string }
 interface Props {
   heading: string;
@@ -9,6 +10,7 @@ interface Props {
 }
 const { heading, intro, image, imageAlt, ctas = [] } = Astro.props;
 const buttons = ctas.filter((c): c is Cta => !!c?.label && !!c?.href).slice(0, 2);
+const size = imageSize(image);
 ---
 <section class="hero" data-component="hero">
   <div class="container hero__inner">
@@ -22,7 +24,7 @@ const buttons = ctas.filter((c): c is Cta => !!c?.label && !!c?.href).slice(0, 2
         </p>
       )}
     </div>
-    {image && <img class="hero__image" src={image} alt={imageAlt ?? ''} loading="eager" />}
+    {image && <img class="hero__image" src={image} alt={imageAlt ?? ''} width={size?.width} height={size?.height} loading="eager" fetchpriority="high" decoding="async" />}
   </div>
 </section>
 <style>
