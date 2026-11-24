@@ -1,9 +1,9 @@
 ---
 // A-01 scaffold placeholder. Replaced by the real home page in A-12.
-import client from '../../tina/__generated__/client';
-import Base from '../layouts/Base.astro';
-const { data } = await client.queries.settings({ relativePath: 'settings.json' });
+import Site from '../layouts/Site.astro';
+import { getSettings } from '../lib/data';
+const { data } = await getSettings();
 ---
-<Base title={data.settings.siteName}>
-  <main id="main"><p>{data.settings.siteName}</p></main>
-</Base>
+<Site title={data.settings.siteName}>
+  <div class="container"><h1>{data.settings.siteName}</h1></div>
+</Site>

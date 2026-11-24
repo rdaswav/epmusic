@@ -11,6 +11,17 @@
     "facebook": "https://www.facebook.com/profile.php?id=61555543258840",
     "youtube": "https://www.youtube.com/channel/UCwZsu4S_US6ceOp1tmmuMlQ?app=desktop"
   },
+  "ui": {
+    "menuLabel": "Menu",
+    "closeLabel": "Close",
+    "primaryNavLabel": "Main",
+    "footerNavLabel": "Footer",
+    "socialNavLabel": "Social media",
+    "instagramLabel": "Instagram",
+    "facebookLabel": "Facebook",
+    "youtubeLabel": "Youtube",
+    "mailingListLabel": "Email Address"
+  },
   "nav": [
     {
       "label": "about",

@@ -1,0 +1,19 @@
+---
+import Base from './Base.astro';
+import UtilityStrip from '../components/UtilityStrip.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import { getSettings } from '../lib/data';
+
+interface Props { title: string; description?: string; stickyHeader?: boolean; }
+const { title, description, stickyHeader = false } = Astro.props;
+const { data } = await getSettings();
+const settings = data.settings;
+---
+<Base title={title} description={description}>
+  <SiteHeader settings={settings} sticky={stickyHeader}>
+    <UtilityStrip slot="strip" contact={settings.contact ?? {}} />
+  </SiteHeader>
+  <main id="main"><slot /></main>
+  <SiteFooter settings={settings} />
+</Base>

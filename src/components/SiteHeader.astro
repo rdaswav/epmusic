@@ -1,0 +1,71 @@
+---
+import type { Settings } from '../lib/data';
+interface Props { settings: Settings; sticky?: boolean; }
+const { settings, sticky = false } = Astro.props;
+const ui = settings.ui ?? {};
+const path = Astro.url.pathname.replace(/(.)\/$/, '$1');
+const items = (settings.nav ?? []).filter((n) => n && !n.inFooter);
+---
+<header class="site-header" data-component="site-header" data-sticky={sticky ? '' : undefined}>
+  <slot name="strip" />
+  <div class="container site-header__inner">
+    <a class="site-header__brand" href="/">
+      <span class="site-header__name">{settings.siteName}</span>
+      {settings.tagline && <span class="site-header__tagline">{settings.tagline}</span>}
+    </a>
+    {ui.menuLabel && (
+      <button type="button" class="site-header__toggle" aria-expanded="false" aria-controls="site-nav"
+        data-menu-label={ui.menuLabel} data-close-label={ui.closeLabel ?? ui.menuLabel} hidden>{ui.menuLabel}</button>
+    )}
+    <nav id="site-nav" class="site-header__nav" aria-label={ui.primaryNavLabel ?? undefined}>
+      <ul class="site-header__list">
+        {items.map((n) => (
+          <li><a class="site-header__link" href={n!.href} aria-current={n!.href === path ? 'page' : undefined}>{n!.label}</a></li>
+        ))}
+      </ul>
+    </nav>
+  </div>
+</header>
+<script>
+  const header = document.querySelector<HTMLElement>('[data-component="site-header"]');
+  const btn = header?.querySelector<HTMLButtonElement>('.site-header__toggle');
+  const nav = header?.querySelector<HTMLElement>('#site-nav');
+  if (header && btn && nav) {
+    document.documentElement.classList.add('js');
+    btn.hidden = false;
+    const set = (open: boolean, restoreFocus = false) => {
+      btn.setAttribute('aria-expanded', String(open));
+      btn.textContent = (open ? btn.dataset.closeLabel : btn.dataset.menuLabel) ?? '';
+      nav.toggleAttribute('data-open', open);
+      if (open) nav.querySelector<HTMLElement>('a')?.focus();
+      else if (restoreFocus) btn.focus();
+    };
+    btn.addEventListener('click', () => set(btn.getAttribute('aria-expanded') !== 'true'));
+    nav.addEventListener('click', (e) => { if ((e.target as Element).closest('a')) set(false); });
+    header.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && btn.getAttribute('aria-expanded') === 'true') set(false, true);
+    });
+  }
+</script>
+<style>
+  .site-header { background: var(--color-bg); border-block-end: 1px solid var(--color-border); }
+  .site-header[data-sticky] { position: sticky; top: 0; z-index: 50; }
+  .site-header__inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); }
+  .site-header__brand { display: inline-flex; flex-direction: column; justify-content: center; min-height: var(--tap-target); color: var(--color-text); text-decoration: none; padding-block: var(--space-2); }
+  .site-header__name { font-family: var(--font-heading); font-size: var(--step-2); font-weight: 700; line-height: var(--leading-heading); }
+  .site-header__tagline { font-size: var(--step--1); color: var(--color-text-muted); }
+  .site-header__toggle { min-height: var(--tap-target); min-width: var(--tap-target); padding: var(--space-2) var(--space-4); background: var(--color-bg); border: 1px solid var(--color-border); border-radius: var(--radius-sm); cursor: pointer; }
+  .site-header__nav { flex-basis: 100%; }
+  .site-header__list { list-style: none; padding: 0; display: flex; flex-direction: column; }
+  .site-header__link { display: flex; align-items: center; min-height: var(--tap-target); padding-inline: var(--space-2); color: var(--color-text); text-decoration: none; }
+  .site-header__link:hover { text-decoration: underline; }
+  .site-header__link[aria-current='page'] { font-weight: 700; text-decoration: underline; text-underline-offset: 0.3em; }
+  @media (max-width: 47.99rem) {
+    :global(.js) .site-header__nav:not([data-open]) { display: none; }
+  }
+  @media (min-width: 48rem) {
+    .site-header__toggle { display: none; }
+    .site-header__nav { flex-basis: auto; }
+    .site-header__list { flex-direction: row; flex-wrap: wrap; justify-content: flex-end; }
+  }
+</style>
