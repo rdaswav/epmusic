@@ -28,7 +28,7 @@ How the loop reads this file (`/build`, see `deliverables/F-build-plan.md` §5):
 - [x] A-09 AUTO (component-builder) needs: A-04: header, utility strip, mobile nav behaviour, footer
 - [x] A-10 AUTO (component-builder) needs: A-04: hero, founder card, trust bar, musical card (with `data-roles`, `data-minutes`, `data-season`), fact panel, buy panel, sticky mobile CTA
 - [x] A-11 AUTO (component-builder) needs: A-04: testimonial, client list, video facade, audio list, enquiry form, blog card and article, breadcrumb
-- [ ] A-12 AUTO (page-assembler) needs: A-05, A-07, A-09, A-10: home, musicals, five show pages
+- [x] A-12 AUTO (page-assembler) needs: A-05, A-07, A-09, A-10: home, musicals, five show pages
 - [ ] A-13 AUTO (page-assembler) needs: A-06, A-07, A-09, A-11: buy, workshops, reviews (+ clients), team, videos, contact, submissions, credits, blog, posts, 404, DRAFT privacy and terms pages (unlinked)
 - [ ] A-14 AUTO (component-builder) needs: A-12, A-13: Tina islands wrapping every editable region, `primary` island per page; verify in `tinacms dev` local mode (edit a price and a review: island preview updates and the content file changes)
 - [ ] A-15 AUTO (seo-auditor) needs: A-12, A-13: titles and meta, JSON-LD, sitemap, `_redirects` for every old URL, alt-text audit
