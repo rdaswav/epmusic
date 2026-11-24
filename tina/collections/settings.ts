@@ -32,6 +32,10 @@ export const settings: Collection = {
         text('socialNavLabel', 'Screen-reader name of the social links'),
         text('instagramLabel', 'Instagram link text'), text('facebookLabel', 'Facebook link text'), text('youtubeLabel', 'YouTube link text'),
         text('mailingListLabel', 'Screen-reader name of the email box'),
+        text('buyLabel', 'Default buy button text (when a product has none of its own)'),
+        text('performancesLabel', 'Buy panel: label above the number of performances'),
+        text('extraPerformanceLabel', 'Buy panel: text after the extra performance price (e.g. "per extra performance")'),
+        text('requestInvoiceLabel', 'Buy panel: link text for requesting an invoice'),
       ],
     },
     {

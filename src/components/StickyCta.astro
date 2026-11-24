@@ -1,0 +1,27 @@
+---
+interface Props {
+  price: string;
+  label: string;
+  href: string;
+  /** Optional name shown beside the price. */
+  name?: string | null;
+}
+const { price, label, href, name } = Astro.props;
+---
+<div class="sticky-cta" data-component="sticky-cta">
+  <p class="sticky-cta__price">{name && <span class="sticky-cta__name">{name} </span>}<strong>{price}</strong></p>
+  <a class="sticky-cta__action" href={href}>{label}</a>
+</div>
+<style is:global>
+  /* Keep the page (footer included) clear of the fixed bar. */
+  @media (max-width: 47.99rem) {
+    body:has([data-component='sticky-cta']) { padding-block-end: calc(var(--tap-target) + var(--space-4) + var(--space-3) + env(safe-area-inset-bottom, 0px)); }
+  }
+</style>
+<style>
+  .sticky-cta { position: fixed; inset-inline: 0; bottom: 0; z-index: 40; display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-2) max(var(--space-4), env(safe-area-inset-right, 0px)) calc(var(--space-2) + env(safe-area-inset-bottom, 0px)) max(var(--space-4), env(safe-area-inset-left, 0px)); background: var(--color-bg); border-block-start: 1px solid var(--color-border); }
+  .sticky-cta__price { font-size: var(--step-0); max-width: none; }
+  .sticky-cta__name { font-size: var(--step--1); color: var(--color-text-muted); }
+  .sticky-cta__action { display: inline-flex; align-items: center; justify-content: center; min-height: var(--tap-target); padding: var(--space-2) var(--space-5); background: var(--color-accent); color: var(--color-accent-contrast); border-radius: var(--radius-sm); font-weight: 700; text-decoration: none; }
+  @media (min-width: 48rem) { .sticky-cta { display: none; } }
+</style>

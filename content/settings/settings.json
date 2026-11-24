@@ -20,7 +20,11 @@
     "instagramLabel": "Instagram",
     "facebookLabel": "Facebook",
     "youtubeLabel": "Youtube",
-    "mailingListLabel": "Email Address"
+    "mailingListLabel": "Email Address",
+    "buyLabel": "Buy musical",
+    "performancesLabel": "Number of performances",
+    "extraPerformanceLabel": "per extra performance",
+    "requestInvoiceLabel": "Request an invoice"
   },
   "nav": [
     {

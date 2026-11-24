@@ -1,0 +1,63 @@
+---
+import type { Product, Settings } from '../lib/data';
+import { formatPrice } from '../lib/format';
+interface Props {
+  product: Pick<Product, 'name' | 'price' | 'kind' | 'available' | 'conditions' | 'purchaseNote'> & { _sys: { filename: string } };
+  settings: Pick<Settings, 'ui' | 'licence'>;
+  /** Price of the additional performing rights licence product (content), for the per-extra-performance hint. */
+  extraLicencePrice?: number | null;
+  /** The musical's own button label (musical.buyLabel); falls back to settings.ui.buyLabel. */
+  buyLabel?: string | null;
+  /** Where the "request an invoice" link goes (C-08 wires it). */
+  invoiceHref?: string;
+  id?: string;
+}
+const { product, settings, extraLicencePrice, buyLabel, invoiceHref = '#invoice', id = 'buy' } = Astro.props;
+const ui = settings.ui ?? {};
+const lic = settings.licence ?? {};
+const label = buyLabel || ui.buyLabel;
+const showPerformances = product.kind === 'package' && !!lic.performanceCount;
+const included = Math.max(1, lic.includedPerformances ?? 1);
+const max = Math.max(included, lic.maxPerformances ?? included);
+const counts = Array.from({ length: max - included + 1 }, (_, i) => included + i);
+const notes = (product.purchaseNote ?? '').split(/\n\s*\n/).map((s) => s.trim()).filter(Boolean);
+const conditions = (product.conditions ?? []).filter(Boolean) as string[];
+const extra = extraLicencePrice != null ? formatPrice(extraLicencePrice) : '';
+---
+<section class="buy" id={id} data-component="buy-panel" data-sku={product._sys.filename} aria-labelledby={`${id}-name`}>
+  <h2 class="buy__name" id={`${id}-name`}>{product.name}</h2>
+  <p class="buy__price" data-zone="price">{formatPrice(product.price)}</p>
+  {product.available !== false && (
+    <form class="buy__form" method="post" action="/api/checkout">
+      <input type="hidden" name="sku" value={product._sys.filename} />
+      {showPerformances && (
+        <p class="buy__field">
+          <label for={`${id}-performances`}>{ui.performancesLabel}</label>
+          <select id={`${id}-performances`} name="performances">
+            {counts.map((n) => <option value={n} selected={n === included}>{n}</option>)}
+          </select>
+          {extra && <span class="buy__hint" data-zone="extra-price">{extra} {ui.extraPerformanceLabel}</span>}
+        </p>
+      )}
+      {label && <button class="buy__submit" type="submit">{label}</button>}
+    </form>
+  )}
+  {ui.requestInvoiceLabel && <p class="buy__invoice"><a class="buy__invoice-link" href={invoiceHref}>{ui.requestInvoiceLabel}</a></p>}
+  {conditions.length > 0 && <ul class="buy__conditions">{conditions.map((c) => <li>{c}</li>)}</ul>}
+  {notes.map((n) => <p class="buy__note">{n}</p>)}
+</section>
+<style>
+  .buy { display: grid; gap: var(--space-3); padding: var(--space-4); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-md); }
+  .buy__name { font-size: var(--step-2); }
+  .buy__price { font-size: var(--step-3); font-weight: 700; }
+  .buy__form { display: grid; gap: var(--space-3); }
+  .buy__field { display: grid; gap: var(--space-2); }
+  .buy__field label { font-weight: 700; }
+  .buy__field select { max-width: 20rem; min-height: var(--tap-target); padding-inline: var(--space-3); background: var(--color-bg); border: 1px solid var(--color-border); border-radius: var(--radius-sm); }
+  .buy__hint { font-size: var(--step--1); color: var(--color-text-muted); }
+  .buy__submit { min-height: var(--tap-target); padding: var(--space-2) var(--space-5); background: var(--color-accent); color: var(--color-accent-contrast); border: 2px solid var(--color-accent); border-radius: var(--radius-sm); font-weight: 700; cursor: pointer; }
+  .buy__invoice-link { display: inline-flex; align-items: center; min-height: var(--tap-target); }
+  .buy__conditions { padding-inline-start: var(--space-5); display: grid; gap: var(--space-2); font-size: var(--step--1); }
+  .buy__note { font-size: var(--step--1); color: var(--color-text-muted); }
+  @media (min-width: 48rem) { .buy__submit { justify-self: start; } }
+</style>

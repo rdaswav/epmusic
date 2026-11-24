@@ -1,0 +1,28 @@
+---
+import type { Settings } from '../lib/data';
+interface Props {
+  settings: Pick<Settings, 'trust' | 'royaltyNote'>;
+  /** Also show the royalty note. */
+  royaltyNote?: boolean;
+}
+const { settings, royaltyNote = false } = Astro.props;
+const lines = (settings.trust ?? []).flatMap((t) => (t?.text ? [t.text] : []));
+const note = royaltyNote ? settings.royaltyNote : null;
+---
+{(lines.length > 0 || note) && (
+  <section class="trust" data-component="trust-bar">
+    <div class="container">
+      {lines.length > 0 && <ul class="trust__list">{lines.map((t) => <li class="trust__item">{t}</li>)}</ul>}
+      {note && <p class="trust__note">{note}</p>}
+    </div>
+  </section>
+)}
+<style>
+  .trust { padding-block: var(--space-4); background: var(--color-surface-alt); border-block: 1px solid var(--color-border); }
+  .trust__list { list-style: none; padding: 0; display: grid; gap: var(--space-3); }
+  .trust__item { font-size: var(--step--1); }
+  .trust__note { margin-block-start: var(--space-3); font-size: var(--step--1); color: var(--color-text-muted); }
+  @media (min-width: 48rem) {
+    .trust__list { grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: var(--space-5); }
+  }
+</style>

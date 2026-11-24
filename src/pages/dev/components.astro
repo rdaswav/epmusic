@@ -1,0 +1,56 @@
+---
+// A-10 visual check page. Not linked, not in the sitemap, noindex. A-16 deletes it.
+import Site from '../../layouts/Site.astro';
+import Hero from '../../components/Hero.astro';
+import FounderCard from '../../components/FounderCard.astro';
+import TrustBar from '../../components/TrustBar.astro';
+import MusicalCard from '../../components/MusicalCard.astro';
+import FactPanel from '../../components/FactPanel.astro';
+import BuyPanel from '../../components/BuyPanel.astro';
+import StickyCta from '../../components/StickyCta.astro';
+import { getSettings, getPage, listMusicals, listProducts, listTeam } from '../../lib/data';
+import { formatPrice, musicalPrice } from '../../lib/format';
+
+const settings = (await getSettings()).data.settings;
+const home = (await getPage('home')).data.pages as Record<string, any>;
+const musicals = await listMusicals();
+const products = await listProducts();
+const founder = (await listTeam()).find((t) => t.founder)!;
+const nav = (href: string) => settings.nav?.find((n) => n?.href === href);
+const ctas = [nav('/musicals'), nav('/shopprimaryschoolmusicals')].map((n) => (n ? { label: n.label, href: n.href } : null));
+
+const show = musicals.find((m) => m._sys.filename === 'the-prize') ?? musicals[0]!;
+const pkg = products.find((p) => p._sys.filename === (show.package as any)?._sys?.filename) ?? products.find((p) => p.kind === 'package')!;
+const licence = products.find((p) => p.kind === 'licence');
+const team = nav('/ourteam');
+---
+<Site title={settings.siteName} noindex>
+  <Hero heading={home.heroHeading} intro={settings.trust?.[1]?.text} image={home.heroImage} imageAlt={home.heroImageAlt} ctas={ctas}>
+    <FounderCard member={founder} variant="inline" />
+  </Hero>
+  <TrustBar settings={settings} royaltyNote />
+  <div class="container dev">
+    <section aria-labelledby="dev-founder">
+      <h2 id="dev-founder">{founder.name}</h2>
+      <FounderCard member={founder} href={team?.href} linkLabel={team?.label} />
+    </section>
+    <section aria-labelledby="dev-cards">
+      <h2 id="dev-cards">{nav('/musicals')?.label}</h2>
+      <ul class="dev__grid">
+        {musicals.map((m) => <li><MusicalCard musical={m} labels={settings.factLabels} /></li>)}
+      </ul>
+    </section>
+    <section aria-labelledby="dev-show">
+      <h2 id="dev-show">{show.title}</h2>
+      <FactPanel facts={show.facts} labels={settings.factLabels} />
+      <BuyPanel product={pkg} settings={settings} extraLicencePrice={licence?.price} buyLabel={show.buyLabel} />
+    </section>
+  </div>
+  <StickyCta price={formatPrice(pkg.price)} label={show.buyLabel ?? settings.ui?.buyLabel ?? ''} href="#buy" name={musicalPrice(show) ? show.title : null} />
+</Site>
+<style>
+  .dev { display: grid; gap: var(--space-6); padding-block: var(--space-6); }
+  .dev section { display: grid; gap: var(--space-4); }
+  .dev__grid { list-style: none; padding: 0; display: grid; gap: var(--space-4); }
+  @media (min-width: 48rem) { .dev__grid { grid-template-columns: repeat(3, 1fr); } }
+</style>

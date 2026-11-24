@@ -19,6 +19,10 @@
     {
       "text": "Social media",
       "reason": "A-09: screen-reader-only name of the social links landmark. Not visible."
+    },
+    {
+      "text": "Request an invoice",
+      "reason": "A-10: link text in the buy panel for the invoice request (wired by C-08). The live site only says 'request an invoice' in a sentence under the buy button. Editable in Site settings > Menu and link labels."
     }
   ]
 }

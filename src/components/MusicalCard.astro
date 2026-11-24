@@ -1,0 +1,56 @@
+---
+import type { Musical, Settings } from '../lib/data';
+import { musicalPrice } from '../lib/format';
+interface Props {
+  musical: Musical;
+  /** settings.factLabels */
+  labels?: Settings['factLabels'];
+  /** Heading level for the title (default 3). */
+  level?: 2 | 3 | 4;
+}
+const { musical, labels, level = 3 } = Astro.props;
+const slug = musical._sys.filename;
+const price = musicalPrice(musical);
+const f = musical.facts ?? {};
+const rows = [
+  { key: 'ages', label: labels?.ages, value: musical.cardAges || f.ages },
+  { key: 'duration', label: labels?.duration, value: f.duration },
+  { key: 'featuredRoles', label: labels?.featuredRoles, value: f.featuredRoles },
+  { key: 'songs', label: labels?.songs, value: f.songs },
+].filter((r) => r.value);
+const Heading = `h${level}` as 'h3';
+const c = musical.compare;
+---
+<article class="card" data-component="musical-card" data-slug={slug}
+  data-roles={c?.roles ?? undefined} data-minutes={c?.minutes ?? undefined} data-season={c?.season ?? undefined}>
+  {musical.poster && <img class="card__poster" src={musical.poster} alt={musical.posterAlt ?? ''} loading="lazy" />}
+  <div class="card__body">
+    <Heading class="card__title"><a class="card__link" href={`/${slug}`}>{musical.title}</a></Heading>
+    {price && <p class="card__price" data-zone="price">{price}</p>}
+    {rows.length > 0 && (
+      <dl class="card__facts">
+        {rows.map((r) => (
+          <div class="card__fact">
+            {r.label && <dt>{r.label}</dt>}
+            <dd>{r.value}</dd>
+          </div>
+        ))}
+      </dl>
+    )}
+  </div>
+</article>
+<style>
+  .card { position: relative; display: flex; flex-direction: column; background: var(--color-bg); border: 1px solid var(--color-border); border-radius: var(--radius-md); overflow: hidden; }
+  .card__poster { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: var(--color-surface-alt); }
+  .card__body { display: grid; gap: var(--space-2); padding: var(--space-4); }
+  .card__title { font-size: var(--step-1); }
+  .card__link { display: inline-flex; align-items: center; min-height: var(--tap-target); color: var(--color-text); }
+  /* the whole card is clickable through the title link */
+  .card__link::after { content: ''; position: absolute; inset: 0; }
+  .card__price { font-size: var(--step-1); font-weight: 700; }
+  .card__facts { display: grid; gap: var(--space-1); font-size: var(--step--1); }
+  .card__fact { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-2); }
+  .card__fact dt { font-weight: 700; }
+  .card__fact dt::after { content: ':'; }
+  .card__fact dd { margin: 0; }
+</style>
