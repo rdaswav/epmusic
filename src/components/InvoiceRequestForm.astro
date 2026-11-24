@@ -97,10 +97,11 @@ const max = Math.max(included, lic.maxPerformances ?? included);
 </script>
 <style>
   .invoice [hidden] { display: none; }
-  .invoice { display: grid; gap: var(--space-4); }
+  .invoice { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
   .invoice__success { padding: var(--space-4); border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); font-weight: 700; }
-  .invoice__form { display: grid; gap: var(--space-4); max-width: 40rem; }
-  .invoice__field { display: grid; gap: var(--space-2); margin: 0; padding: 0; border: 0; }
+  .invoice__form { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); max-width: 40rem; min-width: 0; }
+  .invoice__field { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); margin: 0; padding: 0; border: 0; min-width: 0; }
+  .invoice__field select { width: 100%; max-width: 100%; }
   .invoice__field label, .invoice__field legend { font-weight: 700; }
   .invoice__payment label { display: flex; align-items: center; gap: var(--space-2); min-height: var(--tap-target); font-weight: 400; }
   .invoice__field input[type='text'], .invoice__field input[type='email'], .invoice__field input[type='number'], .invoice__field select, .invoice__field textarea {
