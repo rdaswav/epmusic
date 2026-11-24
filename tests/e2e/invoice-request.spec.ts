@@ -33,7 +33,7 @@ test('?sent=1 shows the success message instead of the form', async ({ page }) =
 });
 
 test('BuyPanel links to the form with its sku', async ({ page }) => {
-  await page.goto('/dev/components');
+  await page.goto('/product-page/the-prize-complete-musical-package/');
   const panel = page.locator('[data-component="buy-panel"]');
   const sku = await panel.getAttribute('data-sku');
   await expect(panel.locator('.buy__invoice-link')).toHaveAttribute('href', `/request-invoice?sku=${sku}`);

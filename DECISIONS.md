@@ -293,3 +293,4 @@ See `phase1/content-inventory.md` §8 for the 23 flags found in the audit.
 - [A-17] `<picture>` is `display: contents` so layout is unchanged; component CSS that targeted the `<img>` now uses `:global()` because the img sits in Picture's style scope. Blog images and the article hero now also get width/height from the manifest.
 - [A-17] `public/uploads/_img/` is git-ignored generated output. Cold build adds about 13 s; cached builds add 0.1 s. The assets unit test ignores `_img`.
 - [A-17] The video facade poster is an external YouTube thumbnail and stays a plain `<img>`.
+- [A-16] Retired the `/dev/components` demo route and its `/dev/` sitemap filter. `components.spec.ts` now runs on real pages (musicals, the-prize, its product page, home, contact-8, reviews, ourclients, blog, a post). The `compact` Testimonial variant appears on no real page, so its one assertion was dropped (the component is unused).

@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 
 const golden: { urls: Record<string, string> } = JSON.parse(readFileSync(new URL('../../golden/index.json', import.meta.url), 'utf8'));
-const NOINDEX = ['/thank-you/', '/404', '/privacy/', '/terms/', '/request-invoice/', '/dev/components/'];
+const NOINDEX = ['/thank-you/', '/404', '/privacy/', '/terms/', '/request-invoice/'];
 
 /** Every <loc> of the sitemap index, then of each sitemap: absolute URLs. */
 async function sitemapUrls(request: APIRequestContext): Promise<string[]> {

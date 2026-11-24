@@ -16,7 +16,7 @@ export default defineConfig({
   site: process.env.SITE_URL || 'https://www.epmusic.com.au',
   output: 'static',
   adapter: cloudflare(),
-  integrations: [sitemap({ filter: (page) => !page.includes('/dev/') && !NOINDEX.has(new URL(page).pathname.replace(/\/$/, '')) }), tina()],
+  integrations: [sitemap({ filter: (page) => !NOINDEX.has(new URL(page).pathname.replace(/\/$/, '')) }), tina()],
   build: { inlineStylesheets: 'always' },
   vite: {
     plugins: [tinaAdminDevRedirect()],
