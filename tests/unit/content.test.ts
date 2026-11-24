@@ -178,16 +178,15 @@ describe('A-06 content entries', () => {
     }
   });
 
-  it('pages: eleven files, each naming a known template with an SEO title', () => {
+  it('pages: eleven live files plus the two DRAFT pages (A-13), each naming a known template with an SEO title', () => {
     const templates = ['home', 'listing', 'simple', 'workshops', 'videos', 'contact'];
     const files = jsonFiles('content/pages');
-    expect(files).toHaveLength(11);
+    expect(files).toHaveLength(13);
     for (const f of files) {
       const p = readJson(`content/pages/${f}`);
       expect(templates, `${f}._template`).toContain(p._template);
       expect(p.seo?.title, `${f}.seo.title`).toBeTruthy();
-      // The blog listing has no heading of its own in the live copy (golden/pages/blog.json).
-      if (p._template !== 'home' && f !== 'blog.json') expect(p.heading, `${f}.heading`).toBeTruthy();
+      if (p._template !== 'home') expect(p.heading, `${f}.heading`).toBeTruthy();
     }
   });
 });

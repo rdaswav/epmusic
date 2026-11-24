@@ -1,0 +1,33 @@
+---
+// A-13 team (/ourteam). Listing template: content/pages/ourteam.json. Elisa (the founder) first, then the
+// rest in their order. Each member: photo, name, role (FounderCard) and full bio (team markdown body).
+import Site from '../layouts/Site.astro';
+import TinaMarkdown from '@tinacms/astro/TinaMarkdown.astro';
+import FounderCard from '../components/FounderCard.astro';
+import { getSettings, getPage, listTeam } from '../lib/data';
+
+// Data: every visible string and image comes from content through the loaders.
+const settings = (await getSettings()).data.settings;
+const page = (await getPage('ourteam')).data.pages as Record<string, any>;
+// listTeam is sorted by order; the founder goes first and the rest keep their order.
+const team = [...(await listTeam())].sort((a, b) => Number(!!b.founder) - Number(!!a.founder));
+---
+<Site title={page.seo?.title || settings.siteName} description={page.seo?.description || undefined}>
+  <div class="container team">
+    <h1 class="team__heading">{page.heading}</h1>
+    <ul class="team__list">
+      {team.map((m) => (
+        <li class="team__member">
+          <FounderCard member={m} showBio={false} />
+          {m.body && <div class="team__bio"><TinaMarkdown content={m.body} /></div>}
+        </li>
+      ))}
+    </ul>
+  </div>
+</Site>
+<style>
+  .team { display: grid; gap: var(--space-5); padding-block: var(--space-5); }
+  .team__heading { font-size: var(--step-4); }
+  .team__list { list-style: none; padding: 0; display: grid; gap: var(--space-6); }
+  .team__member, .team__bio { display: grid; gap: var(--space-3); }
+</style>

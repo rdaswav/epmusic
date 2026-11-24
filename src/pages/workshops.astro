@@ -1,0 +1,72 @@
+---
+// A-13 workshops (/workshops). Workshops template: content/pages/workshops.json.
+// Photos without an image are skipped. Presenters are the team members with a workshop role.
+import Site from '../layouts/Site.astro';
+import TinaMarkdown from '@tinacms/astro/TinaMarkdown.astro';
+import FounderCard from '../components/FounderCard.astro';
+import { getSettings, getPage, listTeam } from '../lib/data';
+import { imageSize } from '../lib/files';
+
+// Data: every visible string and image comes from content through the loaders.
+const settings = (await getSettings()).data.settings;
+const page = (await getPage('workshops')).data.pages as Record<string, any>;
+const photos = ((page.photos ?? []) as Array<Record<string, any> | null>).filter((p): p is Record<string, any> => !!p?.image);
+const presenters = (await listTeam()).filter((m) => m.workshopRole);
+const heroSize = imageSize(page.heroImage);
+---
+<Site title={page.seo?.title || settings.siteName} description={page.seo?.description || undefined}>
+  <div class="container workshops">
+    <h1 class="workshops__heading">{page.heading}</h1>
+
+    {page.heroImage && (
+      <figure class="workshops__hero">
+        <img src={page.heroImage} alt={page.heroImageAlt ?? ''} width={heroSize?.width} height={heroSize?.height} loading="eager" decoding="async" />
+        {page.heroCaption && <figcaption>{page.heroCaption}</figcaption>}
+      </figure>
+    )}
+
+    {page.body && <div class="workshops__text"><TinaMarkdown content={page.body} /></div>}
+
+    {photos.length > 0 && (
+      <ul class="workshops__photos">
+        {photos.map((p) => {
+          const size = imageSize(p.image);
+          return (
+            <li>
+              <figure class="workshops__photo">
+                <img src={p.image} alt={p.imageAlt ?? ''} width={size?.width} height={size?.height} loading="lazy" decoding="async" />
+                {p.caption && <figcaption>{p.caption}</figcaption>}
+              </figure>
+            </li>
+          );
+        })}
+      </ul>
+    )}
+
+    {presenters.length > 0 && (
+      <section class="workshops__section" aria-labelledby="workshops-presenters">
+        <h2 id="workshops-presenters">{page.presentersHeading}</h2>
+        <ul class="workshops__presenters">
+          {presenters.map((m) => (
+            <li><FounderCard member={{ ...m, role: m.workshopRole }} showBio={false} /></li>
+          ))}
+        </ul>
+      </section>
+    )}
+
+    {page.closing && <p class="workshops__closing">{page.closing}</p>}
+  </div>
+</Site>
+<style>
+  .workshops { display: grid; gap: var(--space-5); padding-block: var(--space-5); }
+  .workshops__heading { font-size: var(--step-4); }
+  .workshops__text, .workshops__section { display: grid; gap: var(--space-3); }
+  .workshops__hero, .workshops__photo { margin: 0; display: grid; gap: var(--space-2); }
+  .workshops__hero img, .workshops__photo img { width: 100%; height: auto; }
+  .workshops__hero figcaption, .workshops__photo figcaption { font-size: var(--step--1); color: var(--color-text-muted); }
+  .workshops__photos, .workshops__presenters { list-style: none; padding: 0; display: grid; gap: var(--space-4); }
+  .workshops__closing { max-width: none; }
+  @media (min-width: 48rem) {
+    .workshops__photos { grid-template-columns: repeat(3, 1fr); }
+  }
+</style>

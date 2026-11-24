@@ -1,0 +1,26 @@
+---
+// A-13 reviews (/reviews). Listing template: content/pages/reviews.json. Every review, in its order.
+import Site from '../layouts/Site.astro';
+import Testimonial from '../components/Testimonial.astro';
+import { getSettings, getPage, listReviews } from '../lib/data';
+
+// Data: every visible string comes from content through the loaders.
+const settings = (await getSettings()).data.settings;
+const page = (await getPage('reviews')).data.pages as Record<string, any>;
+const reviews = await listReviews();
+---
+<Site title={page.seo?.title || settings.siteName} description={page.seo?.description || undefined}>
+  <div class="container reviews">
+    <h1 class="reviews__heading">{page.heading}</h1>
+    <ul class="reviews__list">
+      {reviews.map((r) => (
+        <li><Testimonial review={r} /></li>
+      ))}
+    </ul>
+  </div>
+</Site>
+<style>
+  .reviews { display: grid; gap: var(--space-4); padding-block: var(--space-5); }
+  .reviews__heading { font-size: var(--step-4); }
+  .reviews__list { list-style: none; padding: 0; display: grid; gap: var(--space-5); }
+</style>

@@ -87,6 +87,26 @@
     {
       "text": "Thank you. We have your request and will email your invoice soon.",
       "reason": "C-08: default wording of the invoice request page (successMessage). Not on the live site; needs client approval. Editable in Site settings > Invoice request form."
+    },
+    {
+      "text": "Thank you for your order",
+      "reason": "A-13: NEW WORDING NEEDING CLIENT APPROVAL. Default heading of the thank-you page (after payment). Not on the live site. Editable in Site settings > Thank-you page (after payment)."
+    },
+    {
+      "text": "Your payment is complete. We are sending your order details and download links to the email address you gave us.",
+      "reason": "A-13: NEW WORDING NEEDING CLIENT APPROVAL. Default text of the thank-you page. Not on the live site. Editable in Site settings > Thank-you page (after payment)."
+    },
+    {
+      "text": "Questions about your order? Use the contact details at the top of this page.",
+      "reason": "A-13: NEW WORDING NEEDING CLIENT APPROVAL. Default help line of the thank-you page. Not on the live site. Editable in Site settings > Thank-you page (after payment)."
+    },
+    {
+      "text": "Page not found",
+      "reason": "A-13: NEW WORDING NEEDING CLIENT APPROVAL. Default heading of the 404 page. Not on the live site. Editable in Site settings > Page not found (404)."
+    },
+    {
+      "text": "Sorry, we could not find the page you were looking for. You can try one of these pages instead.",
+      "reason": "A-13: NEW WORDING NEEDING CLIENT APPROVAL. Default text of the 404 page. Not on the live site. Editable in Site settings > Page not found (404)."
     }
   ]
 }

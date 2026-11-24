@@ -1,0 +1,35 @@
+---
+// A-13 clients (/ourclients). The page text and photo come from the clients singleton (content/clients/ourclients.json);
+// the schools list is the ClientList component.
+import Site from '../layouts/Site.astro';
+import ClientList from '../components/ClientList.astro';
+import { getSettings, getClients } from '../lib/data';
+import { imageSize } from '../lib/files';
+
+// Data: every visible string and image comes from content through the loaders.
+const settings = (await getSettings()).data.settings;
+const clients = (await getClients()).data.clients as Record<string, any>;
+const size = imageSize(clients.photo);
+const seo = clients.seo ?? {};
+---
+<Site title={seo.title || settings.siteName} description={seo.description || undefined}>
+  <div class="container clients-page">
+    <h1 class="clients-page__heading">{clients.heading}</h1>
+    {clients.intro && <p class="clients-page__intro">{clients.intro}</p>}
+    {clients.photo && (
+      <figure class="clients-page__figure">
+        <img src={clients.photo} alt={clients.photoAlt ?? ''} width={size?.width} height={size?.height} loading="lazy" decoding="async" />
+        {clients.photoCaption && <figcaption>{clients.photoCaption}</figcaption>}
+      </figure>
+    )}
+    <ClientList schools={clients.schools ?? []} heading={clients.listHeading} level={2} id="clients-list" />
+  </div>
+</Site>
+<style>
+  .clients-page { display: grid; gap: var(--space-5); padding-block: var(--space-5); }
+  .clients-page__heading { font-size: var(--step-4); }
+  .clients-page__intro { max-width: none; }
+  .clients-page__figure { margin: 0; display: grid; gap: var(--space-2); }
+  .clients-page__figure img { width: 100%; height: auto; }
+  .clients-page__figure figcaption { font-size: var(--step--1); color: var(--color-text-muted); }
+</style>

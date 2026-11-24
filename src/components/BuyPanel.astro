@@ -11,8 +11,12 @@ interface Props {
   /** Where the "request an invoice" link goes. Default: the C-08 form with this product preselected. */
   invoiceHref?: string;
   id?: string;
+  /** Show the product name as the panel's h2 (default). The product page passes false: its own h1 is the name. */
+  showName?: boolean;
+  /** Show the price in the panel (default). The product page passes false when its own header shows it. */
+  showPrice?: boolean;
 }
-const { product, settings, extraLicencePrice, buyLabel, invoiceHref, id = 'buy' } = Astro.props;
+const { product, settings, extraLicencePrice, buyLabel, invoiceHref, id = 'buy', showName = true, showPrice = true } = Astro.props;
 const invoiceLink = invoiceHref ?? `/request-invoice?sku=${encodeURIComponent(product._sys.filename)}`;
 const ui = settings.ui ?? {};
 const lic = settings.licence ?? {};
@@ -25,9 +29,9 @@ const notes = (product.purchaseNote ?? '').split(/\n\s*\n/).map((s) => s.trim())
 const conditions = (product.conditions ?? []).filter(Boolean) as string[];
 const extra = extraLicencePrice != null ? formatPrice(extraLicencePrice) : '';
 ---
-<section class="buy" id={id} data-component="buy-panel" data-sku={product._sys.filename} aria-labelledby={`${id}-name`}>
-  <h2 class="buy__name" id={`${id}-name`}>{product.name}</h2>
-  <p class="buy__price" data-zone="price">{formatPrice(product.price)}</p>
+<section class="buy" id={id} data-component="buy-panel" data-sku={product._sys.filename} aria-labelledby={showName ? `${id}-name` : undefined}>
+  {showName && <h2 class="buy__name" id={`${id}-name`}>{product.name}</h2>}
+  {showPrice && <p class="buy__price" data-zone="price">{formatPrice(product.price)}</p>}
   {product.available !== false && (
     <form class="buy__form" method="post" action="/api/checkout">
       <input type="hidden" name="sku" value={product._sys.filename} />

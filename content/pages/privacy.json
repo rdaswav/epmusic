@@ -1,0 +1,10 @@
+{
+  "_template": "simple",
+  "seo": {
+    "title": "DRAFT – Privacy policy | EPmusic",
+    "description": "How EPmusic handles personal information when you buy, write to us or join our mailing list. DRAFT for review."
+  },
+  "heading": "Privacy policy",
+  "body": "**DRAFT – not legal advice – for the client to review**\n\nThis policy explains what personal information EPmusic collects when you buy from us, request an invoice, send us a message or join our mailing list, and what we do with it.\n\n## Payments\n\nPayments are taken by Stripe. When you buy a product, you pay on Stripe's payment page. EPmusic does not receive or store your card details.\n\n## Your order record\n\nWhen you buy a product or request an invoice, we keep an order record with your name, your email address, your school or theatre group, and what you bought. Order records are kept in Cloudflare.\n\n## Emails\n\nWe send order emails, download links and licence documents through Resend.\n\n## Mailing list\n\nIf you join our mailing list, your email address is kept on Kit, which sends our updates. You can ask us to remove you from the list at any time.\n\n## Contact form\n\nMessages sent through our contact forms are emailed to the owner of EPmusic. We use them to reply to you.\n\n## How long we keep information\n\n[To be confirmed by the client.]\n\n## Your rights\n\nYou can ask us what personal information we hold about you and ask us to correct it.\n\n## Contact us\n\nUse the contact details at the top of this page.\n",
+  "draft": true
+}

@@ -31,8 +31,11 @@ async function loadAllowlist() {
 }
 
 async function main() {
-  const { items } = await collectContent(CONTENT, ROOT);
+  const { items, drafts } = await collectContent(CONTENT, ROOT);
   const corpus = await loadCorpus();
+  if (drafts.length > 0) {
+    console.log(`${TAG} ${drafts.length} draft files not checked: ${drafts.join(', ')}`);
+  }
 
   if (items.length === 0) {
     console.log(`${TAG} 0 strings checked, 0 not found in golden (content/ has no strings)`);

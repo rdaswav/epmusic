@@ -84,6 +84,14 @@ export function collectStrings(value, path = [], out = []) {
   return out; // number, boolean, null
 }
 
+/**
+ * True when a parsed JSON content file is a draft: its top-level `draft` is exactly true.
+ * Draft files (e.g. the DRAFT privacy and terms pages) are not checked against golden.
+ */
+export function isDraftContent(data) {
+  return !!data && typeof data === 'object' && !Array.isArray(data) && data.draft === true;
+}
+
 /** Strip inline Markdown syntax, keeping visible text. */
 export function stripInlineMarkdown(line) {
   return line

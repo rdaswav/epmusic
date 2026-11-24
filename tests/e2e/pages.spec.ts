@@ -155,3 +155,160 @@ for (const url of pages) {
     expect(errors).toEqual([]);
   });
 }
+
+// ---- A-13: buy, product pages, workshops, reviews, clients, team, videos, contact, submissions,
+// credits, blog, posts, thank-you, 404, and the DRAFT privacy and terms pages (noindex, unlinked).
+const listNames = (dir: string) => readdirSync(dir).filter((f) => f.endsWith('.md')).map((f) => f.replace(/\.md$/, ''));
+const productSkus = listNames('content/products');
+const postSlugs = listNames('content/posts');
+const newPages = [
+  '/shopprimaryschoolmusicals',
+  '/workshops',
+  '/reviews',
+  '/ourclients',
+  '/ourteam',
+  '/videos',
+  '/contact-8',
+  '/submissions',
+  '/credits',
+  '/blog',
+  ...productSkus.map((s) => `/product-page/${s}`),
+  ...postSlugs.map((s) => `/post/${s}`),
+  '/thank-you',
+  '/privacy',
+  '/terms',
+];
+
+test.describe('A-13 pages', () => {
+  test('buy page: every available product shows a price and links to its page', async ({ page }, info) => {
+    await setFirstViewport(page, info);
+    await page.goto('/shopprimaryschoolmusicals');
+    const cards = page.locator('[data-component="product-card"]');
+    await expect(cards).toHaveCount(productSkus.length);
+    for (const card of await cards.all()) {
+      await expect(card.locator('[data-zone="price"]')).toHaveText(/\$\d/);
+      const sku = await card.getAttribute('data-sku');
+      await expect(card.locator('a')).toHaveAttribute('href', `/product-page/${sku}`);
+    }
+  });
+
+  for (const sku of productSkus) {
+    test(`/product-page/${sku}: name, price, and a buy form posting its sku`, async ({ page }, info) => {
+      await setFirstViewport(page, info);
+      await page.goto(`/product-page/${sku}`);
+      await expect(page.locator('h1')).toHaveCount(1);
+      await expect(page.locator('.product__price')).toHaveText(/\$\d/);
+      const form = page.locator('[data-component="buy-panel"] form');
+      await expect(form.locator('input[name="sku"]')).toHaveValue(sku);
+      let body = '';
+      await page.route('**/api/checkout', (route) => {
+        body = route.request().postData() ?? '';
+        return route.fulfill({ status: 200, body: 'ok' });
+      });
+      await form.locator('button[type="submit"]').click();
+      await expect.poll(() => body).toContain(`sku=${sku}`);
+    });
+
+    test(`/product-page/${sku}: the invoice link goes to the request form with the sku`, async ({ page }) => {
+      await page.goto(`/product-page/${sku}`);
+      await expect(page.locator('.buy__invoice-link')).toHaveAttribute('href', `/request-invoice?sku=${encodeURIComponent(sku)}`);
+    });
+  }
+
+  test('/blog lists every post (5), newest first', async ({ page }, info) => {
+    await setFirstViewport(page, info);
+    await page.goto('/blog');
+    const cards = page.locator('[data-component="blog-card"]');
+    await expect(cards).toHaveCount(5);
+    await expect(cards).toHaveCount(postSlugs.length);
+    const dates = await cards.locator('time').evaluateAll((els) => els.map((e) => e.getAttribute('datetime') ?? ''));
+    expect([...dates].sort().reverse()).toEqual(dates);
+  });
+
+  test('/reviews shows every review', async ({ page }, info) => {
+    await setFirstViewport(page, info);
+    await page.goto('/reviews');
+    const count = readdirSync('content/reviews').filter((f) => f.endsWith('.json')).length;
+    await expect(page.locator('[data-component="testimonial"]')).toHaveCount(count);
+  });
+
+  test('/ourteam lists Elisa first with a photo, role and bio', async ({ page }, info) => {
+    await setFirstViewport(page, info);
+    await page.goto('/ourteam');
+    const first = page.locator('[data-component="founder-card"]').first();
+    await expect(first.locator('.founder__name')).toHaveText('Elisa');
+    await expect(first.locator('.founder__role')).toHaveText(/\S/);
+    await expect(first.locator('img')).toHaveAttribute('alt', /.+/);
+  });
+
+  test('/contact-8 shows the school field in the enquiry form', async ({ page }, info) => {
+    await setFirstViewport(page, info);
+    await page.goto('/contact-8');
+    await expect(page.locator('#enquiry-school')).toHaveCount(1);
+  });
+
+  test('404: an unknown page returns status 404 under preview, with one h1 and the phone and email', async ({ page }, info) => {
+    await setFirstViewport(page, info);
+    const res = await page.goto('/no-such-page-a13');
+    expect(res?.status()).toBe(404);
+    await expect(page.locator('h1')).toHaveCount(1);
+    await expect(page.locator('[data-contact="phone"]')).toBeVisible();
+    await expect(page.locator('[data-contact="email"]')).toBeVisible();
+  });
+
+  test('thank-you, privacy and terms are noindex', async ({ page }) => {
+    for (const url of ['/thank-you', '/privacy', '/terms']) {
+      await page.goto(url);
+      await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+    }
+  });
+
+  test('privacy and terms are not linked from any page', async ({ page }) => {
+    for (const url of ['/', '/musicals', '/shopprimaryschoolmusicals', '/contact-8', '/thank-you', ...newPages]) {
+      await page.goto(url);
+      await expect(page.locator('a[href="/privacy"], a[href="/terms"]')).toHaveCount(0);
+    }
+  });
+});
+
+for (const url of newPages) {
+  test.describe(`${url} (A-13)`, () => {
+    test('phone and email are in the first viewport and there is one h1', async ({ page }, info) => {
+      await setFirstViewport(page, info);
+      await page.goto(url);
+      await expect(page.locator('h1')).toHaveCount(1);
+      const phone = page.locator('[data-contact="phone"]').first();
+      const email = page.locator('[data-contact="email"]').first();
+      await expect(phone).toBeVisible();
+      await expect(email).toBeVisible();
+      expect(await inFirstViewport(phone, page)).toBe(true);
+      expect(await inFirstViewport(email, page)).toBe(true);
+    });
+
+    test('axe reports no violations', async ({ page }, info) => {
+      await setFirstViewport(page, info);
+      await page.goto(url);
+      const results = await new AxeBuilder({ page }).analyze();
+      expect(results.violations, JSON.stringify(results.violations.map((v) => [v.id, v.nodes.length]))).toEqual([]);
+    });
+
+    test('no horizontal scroll at 360px', async ({ page }) => {
+      await page.setViewportSize({ width: 360, height: 800 });
+      await page.goto(url);
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      expect(overflow).toBeLessThanOrEqual(0);
+    });
+
+    test('no console errors', async ({ page }, info) => {
+      await setFirstViewport(page, info);
+      const errors: string[] = [];
+      page.on('console', (msg) => {
+        if (msg.type() === 'error') errors.push(msg.text());
+      });
+      page.on('pageerror', (err) => errors.push(err.message));
+      await page.goto(url);
+      await page.waitForLoadState('networkidle');
+      expect(errors).toEqual([]);
+    });
+  });
+}

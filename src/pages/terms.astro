@@ -1,0 +1,23 @@
+---
+// A-13 DRAFT terms of sale (/terms). Simple template: content/pages/terms.json (draft: true).
+// Not linked from the nav or footer (H2-04 decides), and noindex while it is a draft.
+import Site from '../layouts/Site.astro';
+import TinaMarkdown from '@tinacms/astro/TinaMarkdown.astro';
+import { getSettings, getPage } from '../lib/data';
+
+// Data: every visible string comes from content through the loaders.
+const settings = (await getSettings()).data.settings;
+const page = (await getPage('terms')).data.pages as Record<string, any>;
+const seo = page.seo ?? {};
+---
+<Site title={seo.title || settings.siteName} description={seo.description || undefined} noindex>
+  <div class="container legal">
+    <h1 class="legal__heading">{page.heading}</h1>
+    {page.body && <div class="legal__text"><TinaMarkdown content={page.body} /></div>}
+  </div>
+</Site>
+<style>
+  .legal { display: grid; gap: var(--space-4); padding-block: var(--space-5); }
+  .legal__heading { font-size: var(--step-4); }
+  .legal__text { display: grid; gap: var(--space-3); }
+</style>

@@ -1,0 +1,53 @@
+---
+// A-13 buy page (/shopprimaryschoolmusicals). Listing template: content/pages/shopprimaryschoolmusicals.json.
+// Every available product, in the order set on each product (golden order), with its price and a link to its page.
+import Site from '../layouts/Site.astro';
+import { getSettings, getPage, listProducts } from '../lib/data';
+import { formatPrice } from '../lib/format';
+import { imageSize } from '../lib/files';
+
+// Data: every visible string, price and image comes from content through the loaders.
+const settings = (await getSettings()).data.settings;
+const page = (await getPage('shopprimaryschoolmusicals')).data.pages as Record<string, any>;
+const products = (await listProducts()).filter((p) => p.available !== false);
+---
+<Site title={page.seo?.title || settings.siteName} description={page.seo?.description || undefined}>
+  <div class="container listing">
+    <h1 class="listing__heading">{page.heading}</h1>
+    {page.intro && <p class="listing__intro">{page.intro}</p>}
+    <ul class="shop">
+      {products.map((p) => {
+        const size = imageSize(p.image);
+        return (
+          <li class="shop__item" data-component="product-card" data-sku={p._sys.filename}>
+            {p.image && (
+              <img class="shop__image" src={p.image} alt={p.imageAlt ?? ''} width={size?.width} height={size?.height} loading="lazy" decoding="async" />
+            )}
+            <div class="shop__body">
+              {p.shopLabel && <p class="shop__label">{p.shopLabel}</p>}
+              <h2 class="shop__name"><a class="shop__link" href={`/product-page/${p._sys.filename}`}>{p.name}</a></h2>
+              <p class="shop__price" data-zone="price">{formatPrice(p.price)}</p>
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+    {page.footnote && <p class="listing__note">{page.footnote}</p>}
+  </div>
+</Site>
+<style>
+  .listing { display: grid; gap: var(--space-4); padding-block: var(--space-5); }
+  .listing__heading { font-size: var(--step-4); }
+  .listing__intro { max-width: none; }
+  .listing__note { font-size: var(--step--1); color: var(--color-text-muted); }
+  .shop { list-style: none; padding: 0; display: grid; gap: var(--space-4); }
+  .shop__item { display: grid; gap: var(--space-3); }
+  .shop__image { width: 100%; height: auto; }
+  .shop__body { display: grid; gap: var(--space-1); }
+  .shop__name { font-size: var(--step-1); }
+  .shop__label, .shop__price { margin: 0; max-width: none; }
+  .shop__price { font-weight: 700; }
+  @media (min-width: 48rem) {
+    .shop { grid-template-columns: repeat(3, 1fr); }
+  }
+</style>
