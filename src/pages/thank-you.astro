@@ -1,0 +1,33 @@
+---
+// A-13 thank-you page (/thank-you): Stripe's success_url (src/lib/checkout.ts). It reads only Site settings and
+// never fetches order data. noindex.
+import Site from '../layouts/Site.astro';
+import { getSettings } from '../lib/data';
+
+// New wording, needing client approval (DECISIONS.md, [A-13]). Used for any box left empty in
+// Site settings > Thank-you page (after payment).
+const DEFAULT_TEXT = {
+  heading: 'Thank you for your order',
+  body: 'Your payment is complete. We are sending your order details and download links to the email address you gave us.',
+  helpLine: 'Questions about your order? Use the contact details at the top of this page.',
+};
+
+const settings = (await getSettings()).data.settings;
+const ty = settings.thankYou ?? {};
+const heading = ty.heading || DEFAULT_TEXT.heading;
+const body = ty.body || DEFAULT_TEXT.body;
+const helpLine = ty.helpLine || DEFAULT_TEXT.helpLine;
+---
+<Site title={`${heading} | ${settings.siteName}`} noindex>
+  <div class="container thanks">
+    <h1 class="thanks__heading">{heading}</h1>
+    <p class="thanks__body">{body}</p>
+    <p class="thanks__help">{helpLine}</p>
+  </div>
+</Site>
+<style>
+  .thanks { display: grid; gap: var(--space-4); padding-block: var(--space-6); }
+  .thanks__heading { font-size: var(--step-4); }
+  .thanks__body, .thanks__help { max-width: none; }
+  .thanks__help { font-size: var(--step--1); color: var(--color-text-muted); }
+</style>

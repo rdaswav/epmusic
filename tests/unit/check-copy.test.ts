@@ -3,6 +3,7 @@ import {
   buildCorpus,
   checkStrings,
   collectStrings,
+  isDraftContent,
   isExcludedKey,
   markdownStrings,
   normalise,
@@ -134,5 +135,23 @@ describe('markdown', () => {
       'first item',
       'second item',
     ]);
+  });
+});
+
+describe('draft content files', () => {
+  it('treats a top-level draft: true as a draft', () => {
+    expect(isDraftContent({ _template: 'simple', draft: true, body: 'New legal text.' })).toBe(true);
+  });
+
+  it('checks files whose draft is false, missing or not a boolean true', () => {
+    expect(isDraftContent({ draft: false })).toBe(false);
+    expect(isDraftContent({ heading: 'contact.' })).toBe(false);
+    expect(isDraftContent({ draft: 'true' })).toBe(false);
+    expect(isDraftContent(null)).toBe(false);
+    expect(isDraftContent(['draft'])).toBe(false);
+  });
+
+  it('ignores a nested draft key: only the top level counts', () => {
+    expect(isDraftContent({ seo: { draft: true }, heading: 'x' })).toBe(false);
   });
 });

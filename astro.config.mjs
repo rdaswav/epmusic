@@ -8,11 +8,14 @@ import { tinaAdminDevRedirect } from '@tinacms/astro/vite';
 // Every content page prerenders to static HTML. Only the on-demand routes
 // (/tina-island/* for visual editing, /api/* and /dl/* for commerce) run in
 // the Cloudflare Worker. See deliverables/F-build-plan.md §1–2.
+// noindex pages (src/pages): kept out of the sitemap too. The drafts stay out until approved.
+const NOINDEX = new Set(['/thank-you', '/404', '/privacy', '/terms']);
+
 export default defineConfig({
   site: process.env.SITE_URL || 'https://www.epmusic.com.au',
   output: 'static',
   adapter: cloudflare(),
-  integrations: [sitemap({ filter: (page) => !page.includes('/dev/') }), tina()],
+  integrations: [sitemap({ filter: (page) => !page.includes('/dev/') && !NOINDEX.has(new URL(page).pathname.replace(/\/$/, '')) }), tina()],
   build: { inlineStylesheets: 'always' },
   vite: {
     plugins: [tinaAdminDevRedirect()],

@@ -126,6 +126,16 @@ export const settings: Collection = {
       ],
     },
     {
+      type: 'object', name: 'thankYou', label: 'Thank-you page (after payment)',
+      description: 'Optional. Leave a box empty to use the standard wording.',
+      fields: [text('heading', 'Heading'), longText('body', 'Text'), longText('helpLine', 'Help line')],
+    },
+    {
+      type: 'object', name: 'notFound', label: 'Page not found (404)',
+      description: 'Optional. Leave a box empty to use the standard wording.',
+      fields: [text('heading', 'Heading'), longText('body', 'Text')],
+    },
+    {
       type: 'object', name: 'features', label: 'Optional features', description: developerNote,
       fields: [{ type: 'boolean', name: 'musicalsFilter', label: 'Musicals filter' }, { type: 'boolean', name: 'comparisonTable', label: 'Comparison table' }],
     },

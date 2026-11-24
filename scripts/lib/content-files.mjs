@@ -3,7 +3,7 @@
 import { existsSync } from 'node:fs';
 import { readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
-import { collectStrings, markdownStrings, splitFrontMatter } from './copy.mjs';
+import { collectStrings, isDraftContent, markdownStrings, splitFrontMatter } from './copy.mjs';
 
 export async function walk(dir) {
   if (!existsSync(dir)) return [];
@@ -18,16 +18,22 @@ export async function walk(dir) {
 
 /**
  * Collect every visitor-facing string under `contentDir`.
- * Returns { items: [{ file, key, text }], rawFiles: [{ file, text }] }, where rawFiles holds each
- * file's full text (used for the raw-file match in check-coverage).
+ * Returns { items: [{ file, key, text }], rawFiles: [{ file, text }], drafts: [file] }, where rawFiles
+ * holds each file's full text (used for the raw-file match in check-coverage). Files whose top-level
+ * `draft` is true are left out of items and rawFiles and listed in drafts.
  */
 export async function collectContent(contentDir, root) {
   const items = [];
   const rawFiles = [];
+  const drafts = [];
   const files = (await walk(contentDir)).sort();
   for (const full of files) {
     const rel = path.relative(root, full).split(path.sep).join('/');
     const text = await readFile(full, 'utf8');
+    if (full.endsWith('.json') && isDraftContent(JSON.parse(text))) {
+      drafts.push(rel);
+      continue;
+    }
     rawFiles.push({ file: rel, text });
     if (full.endsWith('.json')) {
       const data = JSON.parse(text);
@@ -38,5 +44,5 @@ export async function collectContent(contentDir, root) {
       markdownStrings(body).forEach((t, i) => items.push({ file: rel, key: `body[${i}]`, text: t }));
     }
   }
-  return { items, rawFiles };
+  return { items, rawFiles, drafts };
 }
