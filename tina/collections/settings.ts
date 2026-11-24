@@ -87,6 +87,20 @@ export const settings: Collection = {
       ],
     },
     {
+      type: 'object', name: 'emails', label: 'Order emails',
+      description: 'Wording of the emails sent after a purchase. Leave a box empty to use the standard wording. You can use {musical}, {school}, {licenceNumber}, {expiryDate} (licence expiry), {linksExpiry} (download links expiry) and {orderId}.',
+      fields: [
+        text('buyerSubject', 'Buyer email: subject'), longText('buyerIntro', 'Buyer email: opening line'),
+        longText('buyerLinksNote', 'Buyer email: note above the download links'),
+        longText('buyerLicenceNote', 'Buyer email: licence note'),
+        text('buyerInvoiceNote', 'Buyer email: line before the invoice link'),
+        text('buyerInvoiceFallback', 'Buyer email: line when the invoice link is not ready'),
+        text('buyerSignoff', 'Buyer email: sign-off'),
+        text('resendSubject', 'Resent links email: subject'), longText('resendIntro', 'Resent links email: opening line'),
+        text('ownerSubject', 'Owner notification: subject'),
+      ],
+    },
+    {
       type: 'object', name: 'features', label: 'Optional features', description: developerNote,
       fields: [{ type: 'boolean', name: 'musicalsFilter', label: 'Musicals filter' }, { type: 'boolean', name: 'comparisonTable', label: 'Comparison table' }],
     },

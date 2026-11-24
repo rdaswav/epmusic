@@ -16,3 +16,20 @@ What to check:
 To regenerate (needs Node 22 or newer):
 
     pnpm samples:licence
+
+## Sample order emails
+
+Also for H2-06. Made-up order (school "Sample Primary School", fake links and licence number), rendered by the real email code with the current Site settings > Order emails.
+
+- `email-buyer.html`: the buyer email as it is sent (open in a browser). `email-buyer.txt` is its plain-text version, with the subject.
+- `email-owner.txt`: the notification to the owner (includes the buyer's email address and school).
+
+What to check:
+
+- The wording is new, not site copy, and needs the client's approval. The standard wording is in `EMAIL_TEXT` in `src/lib/email.ts`; the client can override each line in Site settings > Order emails. Placeholders: `{musical}`, `{school}`, `{licenceNumber}`, `{expiryDate}` (licence expiry), `{linksExpiry}` (download links expiry), `{orderId}`.
+- The styling is plain black on white; brand styling waits for Track S.
+- The licence PDF is attached to the real email as `<licence number>.pdf` (not shown in the samples). Choreography and perusal purchases get the same email without the licence parts.
+
+To regenerate:
+
+    pnpm samples:email

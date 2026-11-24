@@ -1,0 +1,15 @@
+Subject: New order ord_sample_0001: The Prize for Sample Primary School
+
+Order: ord_sample_0001
+Product: The Prize (script, music and licence)
+School: Sample Primary School
+Buyer email: teacher@sample.example
+Performances: 4
+Dates and venue: 14 and 15 August 2026, Sample Primary School hall
+Amount paid: $225.00
+Promotion code discount: $25.00 (catalogue total $250.00)
+Licence number: EP-2026-0002
+
+Stripe payment:
+
+https://dashboard.stripe.com/test/payments/pi_sample

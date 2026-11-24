@@ -3,13 +3,14 @@
 //   C-05 licence PDF       (repeatable: builds the PDF into job.outputs and
 //                           stores it in R2 at links.licencePdfKey(order))
 //   C-04 download-links    (repeatable: signs fresh links into job.outputs.downloadLinks)
-//   C-06 links and emails  (side effect: recorded once sent)
+//   C-06 buyer-email, owner-email (side effects: recorded once sent)
 //   C-07 perusal credit and amended licence (side effect)
 // The interface is FulfilmentStep in ./fulfilment.ts.
 import type { FulfilmentJob, FulfilmentStep } from './fulfilment';
 import type { Catalogue } from './catalogue';
 import { renderLicencePdf, type LicencePdfInput } from './licence-pdf';
 import type { R2Bucket } from './r2';
+import { emailSettingsOf, renderBuyerEmail, renderOwnerEmail, sendEmail, type EmailEnv } from './email';
 import { licencePdfKey, linkExpiry, signDownloadLinks, type DownloadLink, type LinkEnv } from './links';
 
 /** What download-links puts in job.outputs (read by C-06). */
@@ -142,4 +143,85 @@ export const licencePdfStep: FulfilmentStep = {
   },
 };
 
-export const fulfilmentSteps: readonly FulfilmentStep[] = [licencePdfStep, downloadLinksStep];
+// --------------------------------------------------------------- email (C-06)
+
+/** The product's musical title, else its name: what the emails call the purchase. */
+const subjectOf = (job: FulfilmentJob) => job.product.musicalTitle || job.product.name;
+
+const licenceOf = (job: FulfilmentJob) =>
+  job.licence ? { number: job.licence.licence_number, expiresAt: job.licence.expires_at } : null;
+
+/** Stripe's hosted invoice page, or null when there is no invoice yet or Stripe can't be asked. Never throws. */
+async function hostedInvoiceUrl(job: FulfilmentJob): Promise<string | null> {
+  const { ctx } = job;
+  const direct = ctx.invoice?.hosted_invoice_url;
+  if (direct) return direct;
+  const inv = ctx.session?.invoice;
+  if (!inv) return null;
+  if (typeof inv === 'object') return inv.hosted_invoice_url ?? null;
+  try {
+    const got = await ctx.stripe?.invoices.retrieve(inv);
+    return got?.hosted_invoice_url ?? null;
+  } catch (e) {
+    ctx.log?.({ orderId: job.order.id, step: 'buyer-email', outcome: 'invoice_lookup_failed', error: (e as Error).message });
+    return null;
+  }
+}
+
+/**
+ * Emails the buyer: links, licence PDF attached, invoice link. Side effect, so
+ * recorded once sent; a failed send throws (webhook 500, Stripe retries) and
+ * the idempotency key stops Resend sending it twice if the first call landed.
+ */
+export const buyerEmailStep: FulfilmentStep = {
+  name: 'buyer-email',
+  async run(job: FulfilmentJob) {
+    const { order, ctx } = job;
+    const env = ctx.env as EmailEnv;
+    const { emails, contactEmail } = emailSettingsOf(ctx.catalogue);
+    const licence = licenceOf(job);
+    const pdf = job.outputs.licencePdf;
+    if (licence && !(pdf instanceof Uint8Array)) throw new Error(`order ${order.id}: licence PDF bytes missing for buyer email`);
+    const links = (job.outputs.downloadLinks as DownloadLink[] | undefined) ?? [];
+    const expireAt = (job.outputs.downloadLinksExpireAt as string | undefined) ?? '';
+    const mail = renderBuyerEmail({
+      orderId: order.id, musical: subjectOf(job), school: order.school_name, licence, links,
+      linksExpireAt: expireAt, invoiceUrl: await hostedInvoiceUrl(job),
+    }, emails);
+    await sendEmail(env, {
+      to: order.customer_email, subject: mail.subject, html: mail.html, text: mail.text,
+      replyTo: contactEmail || undefined,
+      attachments: licence && pdf instanceof Uint8Array
+        ? [{ filename: `${licence.number}.pdf`, content: pdf, contentType: 'application/pdf' }] : undefined,
+    }, { idempotencyKey: `${order.id}:buyer-email` });
+  },
+};
+
+/** Tells the owner about the order. Includes buyer details; sent only to the owner. */
+export const ownerEmailStep: FulfilmentStep = {
+  name: 'owner-email',
+  async run(job: FulfilmentJob) {
+    const { order, ctx } = job;
+    const env = ctx.env as EmailEnv & { OWNER_EMAIL?: string; STRIPE_SECRET_KEY?: string };
+    const { emails, contactEmail } = emailSettingsOf(ctx.catalogue);
+    const to = (typeof env.OWNER_EMAIL === 'string' && env.OWNER_EMAIL.trim()) || contactEmail;
+    const live = ctx.session?.livemode === true || /^(sk|rk)_live_/.test(String(env.STRIPE_SECRET_KEY ?? ''));
+    const pi = order.stripe_payment_intent_id;
+    const paymentUrl = pi && /^pi_[A-Za-z0-9_]+$/.test(pi)
+      ? `https://dashboard.stripe.com/${live ? '' : 'test/'}payments/${pi}` : null;
+    const mail = renderOwnerEmail({
+      orderId: order.id, musical: subjectOf(job), productName: job.product.name, school: order.school_name,
+      buyerEmail: order.customer_email, performances: order.performances,
+      datesAndVenue: order.performance_details?.trim() || null,
+      amountCents: order.amount_total,
+      catalogueTotalCents: job.items.reduce((n, i) => n + i.unitAmount * i.quantity, 0),
+      licence: licenceOf(job), paymentUrl,
+    }, emails);
+    await sendEmail(env, { to, subject: mail.subject, html: mail.html, text: mail.text },
+      { idempotencyKey: `${order.id}:owner-email` });
+  },
+};
+
+export const fulfilmentSteps: readonly FulfilmentStep[] = [
+  licencePdfStep, downloadLinksStep, buyerEmailStep, ownerEmailStep,
+];

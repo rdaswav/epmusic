@@ -36,6 +36,10 @@ export interface Catalogue {
     fillInsertNumber?: boolean;
   };
   business: { legalName: string; abn: string; gstRegistered: boolean };
+  /** settings.contact.email: reply-to and owner-notification fallback (C-06). */
+  contactEmail?: string;
+  /** settings.emails: optional editor overrides for the order-email wording (C-06). */
+  emails?: Partial<Record<string, string | null>>;
 }
 
 const data = catalogue as unknown as Catalogue;

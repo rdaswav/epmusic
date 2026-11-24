@@ -45,6 +45,8 @@ export function buildCatalogue(root) {
   return {
     generatedAt: new Date().toISOString(), currency: 'aud', products,
     licence: { ...settings.licence }, business: { ...settings.business },
+    // Reply-to / owner address and the optional order-email wording (C-06).
+    contactEmail: settings.contact?.email ?? '', emails: { ...settings.emails },
   };
 }
 
