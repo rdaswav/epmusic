@@ -8,11 +8,12 @@ interface Props {
   extraLicencePrice?: number | null;
   /** The musical's own button label (musical.buyLabel); falls back to settings.ui.buyLabel. */
   buyLabel?: string | null;
-  /** Where the "request an invoice" link goes (C-08 wires it). */
+  /** Where the "request an invoice" link goes. Default: the C-08 form with this product preselected. */
   invoiceHref?: string;
   id?: string;
 }
-const { product, settings, extraLicencePrice, buyLabel, invoiceHref = '#invoice', id = 'buy' } = Astro.props;
+const { product, settings, extraLicencePrice, buyLabel, invoiceHref, id = 'buy' } = Astro.props;
+const invoiceLink = invoiceHref ?? `/request-invoice?sku=${encodeURIComponent(product._sys.filename)}`;
 const ui = settings.ui ?? {};
 const lic = settings.licence ?? {};
 const label = buyLabel || ui.buyLabel;
@@ -42,7 +43,7 @@ const extra = extraLicencePrice != null ? formatPrice(extraLicencePrice) : '';
       {label && <button class="buy__submit" type="submit">{label}</button>}
     </form>
   )}
-  {ui.requestInvoiceLabel && <p class="buy__invoice"><a class="buy__invoice-link" href={invoiceHref}>{ui.requestInvoiceLabel}</a></p>}
+  {ui.requestInvoiceLabel && <p class="buy__invoice"><a class="buy__invoice-link" href={invoiceLink}>{ui.requestInvoiceLabel}</a></p>}
   {conditions.length > 0 && <ul class="buy__conditions">{conditions.map((c) => <li>{c}</li>)}</ul>}
   {notes.map((n) => <p class="buy__note">{n}</p>)}
 </section>

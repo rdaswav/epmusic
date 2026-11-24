@@ -128,7 +128,7 @@ export async function sendEmail(
 
 // ---------------------------------------------------------------- rendering
 
-type Block =
+export type Block =
   | { t: 'p'; text: string }
   | { t: 'kv'; rows: [string, string][] }
   | { t: 'links'; items: { label: string; url: string }[] }
@@ -136,7 +136,7 @@ type Block =
 
 const safeHref = (u: string) => /^https?:\/\//i.test(u);
 
-function renderBlocks(blocks: Block[]): { html: string; text: string } {
+export function renderBlocks(blocks: Block[]): { html: string; text: string } {
   const S = {
     p: 'margin:0 0 16px 0;',
     a: 'color:#222222;text-decoration:underline;',

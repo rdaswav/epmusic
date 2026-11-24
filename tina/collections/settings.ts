@@ -88,6 +88,7 @@ export const settings: Collection = {
       type: 'object', name: 'business', label: 'Business details on invoices',
       fields: [
         text('legalName', 'Business name'), text('abn', 'ABN'),
+        longText('bankDetails', 'Bank transfer details (printed on invoices for schools that choose bank transfer; leave empty to omit)'),
         { type: 'boolean', name: 'gstRegistered', label: 'Registered for GST (invoices become tax invoices)' },
       ],
     },
@@ -104,6 +105,23 @@ export const settings: Collection = {
         longText('buyerPromoNote', 'Buyer email: perusal credit code line (use {promoCode} and {creditAmount})'),
         text('resendSubject', 'Resent links email: subject'), longText('resendIntro', 'Resent links email: opening line'),
         text('ownerSubject', 'Owner notification: subject'),
+      ],
+    },
+    {
+      type: 'object', name: 'invoiceRequest', label: 'Invoice request form',
+      description: 'Wording of the "Request an invoice" page and its emails. Leave a box empty to use the standard wording. The acknowledgement email can use {school} and {product}.',
+      fields: [
+        text('heading', 'Page heading'), longText('intro', 'Text above the form'),
+        text('productLabel', 'Label: product'), text('performancesLabel', 'Label: number of performances'),
+        text('schoolLabel', 'Label: school or organisation'), text('contactNameLabel', 'Label: contact name'),
+        text('emailLabel', 'Label: email'), text('paymentLabel', 'Label: preferred payment'),
+        text('paymentCardLabel', 'Option: pay by card'), text('paymentBankLabel', 'Option: pay by bank transfer'),
+        text('licenceNumberLabel', 'Label: existing licence number'), text('datesAndVenueLabel', 'Label: dates and venue'),
+        text('messageLabel', 'Label: message'), text('submitLabel', 'Button label'),
+        longText('successMessage', 'Message shown after the request is sent'),
+        text('ackSubject', 'Confirmation email: subject'), longText('ackBody', 'Confirmation email: text'),
+        { type: 'number', name: 'daysUntilDue', label: 'Days the invoice is open for payment (standard: 14)' },
+        { type: 'boolean', name: 'autoSend', label: 'Send the invoice to the school straight away (standard: off, you review and send it in Stripe)' },
       ],
     },
     {

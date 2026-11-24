@@ -68,6 +68,8 @@ export interface NewOrder {
   items: OrderItem[];
   amountTotal: number;
   currency?: string;
+  /** Licence sku only: the number the buyer says they already hold (C-08 sets it at creation). */
+  existingLicenceNumber?: string | null;
 }
 
 export async function createPendingOrder(db: D1Database, o: NewOrder): Promise<string> {
@@ -76,11 +78,12 @@ export async function createPendingOrder(db: D1Database, o: NewOrder): Promise<s
   await db
     .prepare(
       `INSERT INTO orders (id, stripe_session_id, status, customer_email, school_name, performances,
-         performance_details, items_json, amount_total, currency, created_at, updated_at)
-       VALUES (?, ?, 'pending', ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+         performance_details, items_json, amount_total, currency, existing_licence_number, created_at, updated_at)
+       VALUES (?, ?, 'pending', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     )
     .bind(id, o.stripeSessionId, o.customerEmail, o.schoolName, o.performances,
-      o.performanceDetails ?? null, JSON.stringify(o.items), o.amountTotal, o.currency ?? 'aud', t, t)
+      o.performanceDetails ?? null, JSON.stringify(o.items), o.amountTotal, o.currency ?? 'aud',
+      o.existingLicenceNumber ?? null, t, t)
     .run();
   return id;
 }
@@ -342,4 +345,28 @@ export async function redeemPromoCredit(db: D1Database, code: string, redeemedOr
     .bind(redeemedOrderId, now(), code)
     .run();
   return (r.meta.changes ?? 0) > 0;
+}
+
+// ---------------------------------------------------------------- C-08
+
+/** Requests from this email hash or IP hash since `sinceIso`. */
+export async function countInvoiceRequests(
+  db: D1Database, emailHash: string, ipHash: string, sinceIso: string,
+): Promise<number> {
+  const r = await db
+    .prepare(`SELECT COUNT(*) AS n FROM invoice_requests WHERE (email_hash = ? OR ip_hash = ?) AND created_at > ?`)
+    .bind(emailHash, ipHash, sinceIso)
+    .first<{ n: number }>();
+  return r?.n ?? 0;
+}
+
+/** Records one accepted request and prunes rows older than a day. */
+export async function recordInvoiceRequest(db: D1Database, emailHash: string, ipHash: string): Promise<void> {
+  const t = new Date();
+  await db.batch([
+    db.prepare('INSERT INTO invoice_requests (email_hash, ip_hash, created_at) VALUES (?, ?, ?)')
+      .bind(emailHash, ipHash, t.toISOString()),
+    db.prepare('DELETE FROM invoice_requests WHERE created_at < ?')
+      .bind(new Date(t.getTime() - 24 * 3600 * 1000).toISOString()),
+  ]);
 }

@@ -1,4 +1,3 @@
-import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getPlatformProxy } from 'wrangler';
@@ -6,6 +5,7 @@ import { buildCatalogue } from '../../scripts/build-catalogue.mjs';
 import type { Catalogue } from '../../src/lib/catalogue';
 import type { D1Database } from '../../src/lib/db';
 import { getOrderBySession } from '../../src/lib/db';
+import { resetDb } from './helpers/d1';
 import { handleCheckout, type CheckoutEnv } from '../../src/lib/checkout-handler';
 
 // The generated catalogue.json only exists after a build; tests inject the catalogue.
@@ -16,9 +16,6 @@ const pkg = Object.values(catalogue.products).find((p) => p.kind === 'package')!
 
 let db: D1Database;
 let dispose: () => Promise<void>;
-const sql = readFileSync(new URL('../../migrations/0001_init.sql', import.meta.url), 'utf8')
-  .replace(/--.*$/gm, '').split(';').map((s) => s.trim()).filter(Boolean);
-
 beforeAll(async () => {
   const proxy = await getPlatformProxy<{ DB: any }>({ persist: false });
   db = proxy.env.DB;
@@ -26,9 +23,7 @@ beforeAll(async () => {
 }, 60000);
 afterAll(async () => { await dispose?.(); });
 beforeEach(async () => {
-  await db.batch(['promo_credits', 'licences', 'processed_events', 'licence_counters', 'orders']
-    .map((t) => db.prepare(`DROP TABLE IF EXISTS ${t}`)));
-  await db.batch(sql.map((s) => db.prepare(s)));
+  await resetDb(db);
 });
 
 let calls: { url: string; auth: string | null; body: URLSearchParams }[] = [];
