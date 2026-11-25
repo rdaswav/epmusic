@@ -52,6 +52,7 @@
     { "match": "/^\\d+ views?$/", "reason": "Blog widget: view count" },
     { "match": "/^\\d+ comments?$/i", "reason": "Blog widget: comment count" },
     { "match": "/^Thumbnail: /", "reason": "Wix gallery thumbnail; the same image's main alt is matched separately" },
-    { "match": "/\\.(png|jpe?g|gif|webp)$/i", "reason": "Wix file-name alt (the uploaded file name, not a description)" }
+    { "match": "/\\.(png|jpe?g|gif|webp)$/i", "reason": "Wix file-name alt (the uploaded file name, not a description)" },
+    { "match": "We currently have four exciting primary school musicals available for purchase, with a fifth one coming soon! Check them out here. Listen to the songs, read excerpts from the scripts and drop us an email if you are interested in purchasing one for your next production!", "reason": "Replaced by the client-approved sentence about five musicals (H2-03, 2026-11-25); see golden/allowlist.json." }
   ]
 }
