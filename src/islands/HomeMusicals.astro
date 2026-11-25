@@ -2,22 +2,28 @@
 // Home "Check us out" section: heading and intro from the home page document, one card per musical
 // (each card reads its musical document and its package product document, so a price edit shows here).
 import MusicalCard from '../components/MusicalCard.astro';
+import { splitTrailingPeriod } from '../lib/format';
 import { tf } from './field';
 const { home, settings, cards } = Astro.props as { home: any; settings: any; cards: Array<{ musical: any; product: any }> };
+const { head, dot } = splitTrailingPeriod(home.musicalsHeading);
 ---
-<section class="home__section" aria-labelledby="home-musicals">
-  <h2 id="home-musicals" data-tina-field={tf(home, 'musicalsHeading')}>{home.musicalsHeading}</h2>
-  {home.musicalsIntro && <p data-tina-field={tf(home, 'musicalsIntro')}>{home.musicalsIntro}</p>}
-  <ul class="home__grid">
-    {cards.map((c) => (
-      <li><MusicalCard musical={c.musical} product={c.product} labels={settings.factLabels} /></li>
-    ))}
-  </ul>
+<section class="section section--mint home__musicals" aria-labelledby="home-musicals">
+  <div class="container">
+    <div class="home__head">
+      <h2 id="home-musicals" class="display" data-tina-field={tf(home, 'musicalsHeading')}>{head}{dot && <span class="display__dot">{dot}</span>}</h2>
+      {home.musicalsIntro && <p class="home__lead" data-tina-field={tf(home, 'musicalsIntro')}>{home.musicalsIntro}</p>}
+    </div>
+    <ul class="home__grid">
+      {cards.map((c) => (
+        <li><MusicalCard musical={c.musical} product={c.product} labels={settings.factLabels} /></li>
+      ))}
+    </ul>
+  </div>
 </section>
 <style>
-  .home__section { display: grid; gap: var(--space-3); }
-  .home__grid { list-style: none; padding: 0; display: grid; gap: var(--space-4); }
-  @media (min-width: 48rem) {
-    .home__grid { grid-template-columns: repeat(3, 1fr); }
-  }
+  .home__musicals { --display-size: clamp(44px, 7vw, 80px); }
+  .home__head { margin-block-end: var(--space-6); }
+  .home__lead { margin-block-start: 12px; max-width: 62ch; color: var(--color-text-muted); }
+  .home__grid { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(20rem, 100%), 1fr)); gap: 28px; }
+  .home__grid > li { display: grid; }
 </style>

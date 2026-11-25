@@ -19,11 +19,19 @@ const note = royaltyNote ? settings.royaltyNote : null;
   </section>
 )}
 <style>
-  .trust { padding-block: var(--space-4); background: var(--color-surface-alt); border-block: 1px solid var(--color-border); }
-  .trust__list { list-style: none; padding: 0; display: grid; gap: var(--space-3); }
-  .trust__item { font-size: var(--step--1); }
-  .trust__note { margin-block-start: var(--space-3); font-size: var(--step--1); color: var(--color-text-muted); }
+  /* Deep-teal strip under the hero: the trust lines in a row, the royalty note below. */
+  .trust { padding-block: 20px; background: var(--color-band); color: var(--color-band-text); font-size: 15px; }
+  .trust__list { list-style: none; padding: 0; display: grid; }
+  .trust__item { padding-block: var(--space-3); }
+  .trust__item + .trust__item { border-block-start: 1px solid rgb(255 255 255 / 0.22); }
+  .trust__note { max-width: none; margin-block-start: var(--space-2); padding-block-start: var(--space-3); border-block-start: 1px solid rgb(255 255 255 / 0.22); }
+  .trust__list + .trust__note { margin-block-start: 0; }
   @media (min-width: 48rem) {
-    .trust__list { grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: var(--space-5); }
+    .trust { padding-block: 22px; text-align: center; }
+    .trust__list { grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 12px 48px; }
+    .trust__item { padding-block: 0; }
+    .trust__item + .trust__item { border-block-start: 0; }
+    .trust__note { margin-inline: auto; margin-block-start: var(--space-3); padding-block-start: 0; border-block-start: 0; font-weight: 600; }
+    .trust__list + .trust__note { margin-block-start: var(--space-4); }
   }
 </style>

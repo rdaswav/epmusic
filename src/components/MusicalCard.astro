@@ -28,15 +28,15 @@ const c = musical.compare;
 ---
 <article class="card" data-component="musical-card" data-slug={slug}
   data-roles={c?.roles ?? undefined} data-minutes={c?.minutes ?? undefined} data-season={c?.season ?? undefined}>
-  {musical.poster && <Picture class="card__poster" tinaField={tf(musical, 'poster')} src={musical.poster} alt={musical.posterAlt} sizes="(min-width: 48rem) 33vw, calc(100vw - 2rem)" />}
+  {musical.poster && <Picture class="card__poster" tinaField={tf(musical, 'poster')} src={musical.poster} alt={musical.posterAlt} sizes="(min-width: 75rem) 366px, (min-width: 48rem) 33vw, calc(100vw - 40px)" />}
   <div class="card__body">
     <Heading class="card__title"><a class="card__link" href={`/${slug}`} data-tina-field={tf(musical, 'title')}>{musical.title}</a></Heading>
     {price && <p class="card__price" data-zone="price" data-tina-field={priceField}>{price}</p>}
     {rows.length > 0 && (
       <dl class="card__facts">
         {rows.map((r) => (
-          <div class="card__fact">
-            {r.label && <dt>{r.label}</dt>}
+          <div class="card__fact" data-fact={r.key}>
+            {r.label && <dt class="fact-pill">{r.label}</dt>}
             <dd>{r.value}</dd>
           </div>
         ))}
@@ -45,17 +45,20 @@ const c = musical.compare;
   </div>
 </article>
 <style>
-  .card { position: relative; display: flex; flex-direction: column; background: var(--color-bg); border: 1px solid var(--color-border); border-radius: var(--radius-md); overflow: hidden; }
+  /* White card, soft teal shadow, 4:3 poster, price under the title, fact pills below. The whole card is the title link. */
+  .card { position: relative; display: flex; flex-direction: column; background: var(--color-bg); border: 0; border-radius: var(--radius-card); overflow: hidden; box-shadow: 0 1px 2px rgb(15 74 73 / 0.08), 0 8px 24px rgb(15 74 73 / 0.06); transition: box-shadow var(--duration-base); }
+  .card:hover { box-shadow: 0 1px 2px rgb(15 74 73 / 0.1), 0 12px 32px rgb(15 74 73 / 0.14); }
+  .card:has(.card__link:focus-visible) { outline: 3px solid var(--color-focus); outline-offset: 2px; }
   .card :global(.card__poster) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: var(--color-surface-alt); }
-  .card__body { display: grid; gap: var(--space-2); padding: var(--space-4); }
-  .card__title { font-size: var(--step-1); }
-  .card__link { display: inline-flex; align-items: center; min-height: var(--tap-target); color: var(--color-text); }
-  /* the whole card is clickable through the title link */
+  .card__body { display: flex; flex-direction: column; gap: 12px; padding: 20px 24px 26px; }
+  .card__title { font-size: 25px; line-height: 1.15; }
+  .card__link { display: inline-flex; align-items: center; min-height: var(--tap-target); color: var(--color-text); text-decoration: none; }
+  .card__link:hover { text-decoration: underline; }
+  .card__link:focus-visible { outline: 0; }
   .card__link::after { content: ''; position: absolute; inset: 0; }
-  .card__price { font-size: var(--step-1); font-weight: 700; }
-  .card__facts { display: grid; gap: var(--space-1); font-size: var(--step--1); }
-  .card__fact { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-2); }
-  .card__fact dt { font-weight: 700; }
-  .card__fact dt::after { content: ':'; }
-  .card__fact dd { margin: 0; }
+  .card__price { margin-block-start: -4px; font-family: var(--font-display); font-size: 26px; line-height: 1.1; color: var(--color-accent); }
+  .card__facts { display: grid; gap: 8px; font-size: 15px; }
+  .card__fact { display: flex; align-items: baseline; gap: 12px; }
+  .card__fact dt { flex: none; min-width: 8rem; }
+  .card__fact dd { margin: 0; min-width: 0; }
 </style>

@@ -13,6 +13,8 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 img, picture, video, svg { display: block; max-width: 100%; height: auto; }
+/* A <picture>'s <source> would otherwise be an empty flex item inside a display:contents picture (and add a gap). */
+source { display: none; }
 input, button, textarea, select { font: inherit; color: inherit; }
 p, li, dd, blockquote { overflow-wrap: break-word; }
 p { max-width: var(--measure); }
@@ -108,6 +110,44 @@ a:hover { text-decoration-thickness: 2px; }
   padding-block: clamp(48px, 7vw, 72px) clamp(40px, 6vw, 64px);
 }
 .section--band a:not(.btn) { color: inherit; }
+
+/* Full-bleed pages: the last section carries the bottom padding, so the footer's top margin is dropped
+   (Site.astro adds .main--flush to <main>). */
+.main--flush ~ .tina-island > .site-footer.site-footer { margin-block-start: 0; }
+
+/* Display headings (lowercase page and section titles ending in a full stop): Fraunces, deep teal.
+   --display-size sets the size; the trailing full stop sits in .display__dot (a lighter teal). */
+.display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--display-size, clamp(36px, 5vw, 52px));
+  line-height: 1.05;
+  color: var(--color-accent);
+  overflow-wrap: anywhere;
+}
+.display__dot { color: var(--color-link); }
+
+/* Fact pills: the coloured label chips on cards and show pages. Colours are the mockup's, one per fact
+   (the pairs are all 5.7:1 or better). They live here because tokens.css and the theme are frozen for S-02a. */
+[data-fact='ages'] { --pill-bg: #e3f3e8; --pill-fg: #0d6b35; }
+[data-fact='duration'] { --pill-bg: #e4ece6; --pill-fg: #1f4a2a; }
+[data-fact='featuredRoles'] { --pill-bg: #f6e9e8; --pill-fg: #7a3f3c; }
+[data-fact='ensembleSize'] { --pill-bg: #e6eef3; --pill-fg: #24506b; }
+[data-fact='songs'] { --pill-bg: #fbf0d9; --pill-fg: #7a5300; }
+[data-fact='cost'] { --pill-bg: #f1e8dc; --pill-fg: #5b3b12; }
+.fact-pill {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--pill-bg, var(--color-surface));
+  color: var(--pill-fg, var(--color-accent));
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1.5;
+  text-align: center;
+  text-transform: uppercase;
+}
 
 /* Buttons: 44px tall, 6px radius, weight 600. Links and <button> look the same. */
 .btn {
