@@ -34,6 +34,6 @@ const jsonLd = [
   ...(pkgLd ? [pkgLd] : []),
 ];
 ---
-<Site {...meta} jsonLd={jsonLd}>
+<Site {...meta} jsonLd={jsonLd} flush>
   <Island name="show" component={ShowPage} params={{ slug: `${slug}` }} data={data} primary />
 </Site>

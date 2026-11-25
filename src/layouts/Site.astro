@@ -19,9 +19,11 @@ interface Props {
   jsonLd?: JsonLd[];
   /** Overrides the canonical path (the 404 page canonicalises to the home page). */
   canonicalPath?: string;
+  /** The page body runs in full-width sections that carry their own bottom padding: drops the footer's top margin. */
+  flush?: boolean;
 }
 const {
-  title, description, stickyHeader = false, noindex = false, image, imageAlt, ogType, jsonLd = [], canonicalPath: path,
+  title, description, stickyHeader = false, noindex = false, image, imageAlt, ogType, jsonLd = [], canonicalPath: path, flush = false,
 } = Astro.props;
 
 const settings = (await getSettings()).data.settings;
@@ -50,6 +52,6 @@ const mainImage = image ?? home.heroImage;
   jsonLd={[org, ...jsonLd]}
 >
   <Island name="site-header" component={SiteHeaderIsland} params={{ path: Astro.url.pathname, ...(stickyHeader ? { sticky: '1' } : {}) }} />
-  <main id="main"><slot /></main>
+  <main id="main" class:list={{ 'main--flush': flush }}><slot /></main>
   <Island name="site-footer" component={SiteFooterIsland} />
 </Base>

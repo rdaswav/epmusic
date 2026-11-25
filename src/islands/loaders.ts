@@ -72,7 +72,8 @@ export const defs = {
       return { home, settings, cards };
     },
   },
-  'home-about': { wrapper: block, load: async () => ({ home: await pageDoc('home') }) },
+  // `part`: "intro" (the about section) or "rest" (the teal band of the remaining text blocks); see HomeAbout.
+  'home-about': { wrapper: block, load: async (p: Params) => ({ home: await pageDoc('home'), part: p.part === 'rest' ? 'rest' : 'intro' }) },
   'home-gallery': { wrapper: block, load: async () => ({ home: await pageDoc('home') }) },
   'home-contact': {
     wrapper: block,

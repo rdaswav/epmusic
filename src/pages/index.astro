@@ -1,5 +1,6 @@
 ---
-// A-12 home page. Order follows Deliverable D §3.1 and the live home (golden/pages/home.json).
+// A-12 home page. Order follows the chosen design (Option A): hero, trust strip, about, musicals,
+// the teal band of text blocks, gallery and sign-off, contact.
 // A-14: every editable region is a Tina island (src/islands); the home page document is the primary one (the hero).
 import Site from '../layouts/Site.astro';
 import Island from '../islands/Island.astro';
@@ -14,17 +15,12 @@ import { loadIsland } from '../islands/loaders';
 const hero = await loadIsland('home-hero');
 const meta = (hero as any).meta;
 ---
-<Site {...meta}>
+<Site {...meta} flush>
   <Island name="home-hero" component={HomeHero} data={hero} primary />
   <Island name="trust-bar" component={TrustBarIsland} params={{ royaltyNote: '1' }} />
-
-  <div class="container home">
-    <Island name="home-musicals" component={HomeMusicals} />
-    <Island name="home-about" component={HomeAbout} />
-    <Island name="home-gallery" component={HomeGallery} />
-    <Island name="home-contact" component={HomeContact} />
-  </div>
+  <Island name="home-about" component={HomeAbout} params={{ part: 'intro' }} />
+  <Island name="home-musicals" component={HomeMusicals} />
+  <Island name="home-about" component={HomeAbout} params={{ part: 'rest' }} />
+  <Island name="home-gallery" component={HomeGallery} />
+  <Island name="home-contact" component={HomeContact} />
 </Site>
-<style>
-  .home { display: grid; gap: var(--space-6); padding-block: var(--space-6); }
-</style>

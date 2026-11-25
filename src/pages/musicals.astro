@@ -21,19 +21,19 @@ const jsonLd = [breadcrumbJsonLd([
   { name: navOf('/musicals') || (head as any).page.heading, url: absoluteUrl('/musicals/', String(Astro.site)) },
 ])];
 ---
-<Site {...meta} jsonLd={jsonLd}>
+<Site {...meta} jsonLd={jsonLd} flush>
   <Island name="listing-head" component={ListingHead} data={head} primary />
-  <div class="container listing">
-    <ul class="listing__grid">
-      {musicals.map((m) => <Island name="musical-card" component={MusicalCardIsland} params={{ slug: m._sys.filename }} />)}
-    </ul>
-    <Island name="listing-note" component={ListingNote} />
-  </div>
+  <section class="section section--mint listing">
+    <div class="container">
+      <ul class="listing__grid">
+        {musicals.map((m) => <Island name="musical-card" component={MusicalCardIsland} params={{ slug: m._sys.filename }} />)}
+      </ul>
+      <Island name="listing-note" component={ListingNote} />
+    </div>
+  </section>
 </Site>
 <style>
-  .listing { display: grid; gap: var(--space-4); padding-block: var(--space-5); }
-  .listing__grid { list-style: none; padding: 0; display: grid; gap: var(--space-4); }
-  @media (min-width: 48rem) {
-    .listing__grid { grid-template-columns: repeat(3, 1fr); }
-  }
+  .listing { padding-block: clamp(40px, 6vw, 72px) clamp(64px, 9vw, 96px); }
+  .listing__grid { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(20rem, 100%), 1fr)); gap: 28px; }
+  .listing__grid > :global(li) { display: grid; }
 </style>

@@ -19,9 +19,11 @@ const { price, label, href, name } = Astro.props;
   }
 </style>
 <style>
-  .sticky-cta { position: fixed; inset-inline: 0; bottom: 0; z-index: 40; display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-2) max(var(--space-4), env(safe-area-inset-right, 0px)) calc(var(--space-2) + env(safe-area-inset-bottom, 0px)) max(var(--space-4), env(safe-area-inset-left, 0px)); background: var(--color-bg); border-block-start: 1px solid var(--color-border); }
-  .sticky-cta__price { font-size: var(--step-0); max-width: none; }
-  .sticky-cta__name { font-size: var(--step--1); color: var(--color-text-muted); }
-  .sticky-cta__action { display: inline-flex; align-items: center; justify-content: center; min-height: var(--tap-target); padding: var(--space-2) var(--space-5); background: var(--color-accent); color: var(--color-accent-contrast); border-radius: var(--radius-sm); font-weight: 700; text-decoration: none; }
+  /* Phones only: a white bar fixed to the bottom with the price and the buy link. */
+  .sticky-cta { position: fixed; inset-inline: 0; bottom: 0; z-index: 40; display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-2) max(20px, env(safe-area-inset-right, 0px)) calc(var(--space-2) + env(safe-area-inset-bottom, 0px)) max(20px, env(safe-area-inset-left, 0px)); background: var(--color-bg); border-block-start: 1px solid var(--color-line); box-shadow: 0 -4px 16px rgb(15 74 73 / 0.1); }
+  .sticky-cta__price { font-size: var(--step-0); max-width: none; line-height: 1.2; }
+  .sticky-cta__name { display: block; font-size: 14px; color: var(--color-text-muted); }
+  .sticky-cta__price strong { font-family: var(--font-display); font-size: 24px; font-weight: 400; color: var(--color-accent); }
+  .sticky-cta__action { display: inline-flex; align-items: center; justify-content: center; min-height: var(--tap-target); padding: 0 var(--space-5); background: var(--color-primary); color: var(--color-primary-contrast); border-radius: var(--radius-button); font-weight: 600; text-decoration: none; }
   @media (min-width: 48rem) { .sticky-cta { display: none; } }
 </style>
