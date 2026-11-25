@@ -22,8 +22,8 @@ const jsonLd = [breadcrumbJsonLd([
 ])];
 ---
 <Site {...meta} jsonLd={jsonLd}>
+  <Island name="listing-head" component={ListingHead} data={head} primary />
   <div class="container listing">
-    <Island name="listing-head" component={ListingHead} data={head} primary />
     <ul class="listing__grid">
       {musicals.map((m) => <Island name="musical-card" component={MusicalCardIsland} params={{ slug: m._sys.filename }} />)}
     </ul>

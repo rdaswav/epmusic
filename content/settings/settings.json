@@ -58,7 +58,8 @@
     },
     {
       "label": "blog",
-      "href": "/blog"
+      "href": "/blog",
+      "inFooter": true
     },
     {
       "label": "our clients",

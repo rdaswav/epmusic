@@ -3,6 +3,10 @@ import '../styles/tokens.css';
 import '../styles/theme.css';
 import '../styles/base.css';
 import { jsonLdHtml, type JsonLd } from '../lib/seo';
+// Above-the-fold fonts (self-hosted, latin subset): preloaded so the swap happens early.
+import fraunces from '@fontsource-variable/fraunces/files/fraunces-latin-opsz-normal.woff2?url';
+import jost from '@fontsource-variable/jost/files/jost-latin-wght-normal.woff2?url';
+import oswald from '@fontsource-variable/oswald/files/oswald-latin-wght-normal.woff2?url';
 
 interface Props {
   title: string;
@@ -26,6 +30,7 @@ const {
   <head>
     <meta charset="utf-8" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {[jost, fraunces, oswald].map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     {description && <meta name="description" content={description} />}

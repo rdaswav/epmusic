@@ -1,13 +1,14 @@
 ---
 import Picture from '../components/Picture.astro';
+import PageBand from '../components/PageBand.astro';
 // "Simple" page template (credits, submissions): heading, optional image, text, list and closing line from the page document.
 import TinaMarkdown from '@tinacms/astro/TinaMarkdown.astro';
 import { tf } from './field';
 const { page } = Astro.props as { page: Record<string, any> };
 const listItems = ((page.listItems ?? []) as Array<string | null>).filter((i): i is string => !!i);
 ---
+<PageBand heading={page.heading} headingField={tf(page, 'heading')} />
 <div class="container simple">
-  <h1 class="simple__heading" data-tina-field={tf(page, 'heading')}>{page.heading}</h1>
   {page.image && (
     <figure class="simple__figure">
       <Picture tinaField={tf(page, 'image')} src={page.image} alt={page.imageAlt} sizes="(min-width: 80rem) 1200px, 100vw" />
@@ -23,7 +24,6 @@ const listItems = ((page.listItems ?? []) as Array<string | null>).filter((i): i
 </div>
 <style>
   .simple { display: grid; gap: var(--space-4); padding-block: var(--space-5); }
-  .simple__heading { font-size: var(--step-4); }
   .simple__figure { margin: 0; }
   .simple__figure :global(img) { width: 100%; height: auto; }
   .simple__text { display: grid; gap: var(--space-3); }

@@ -45,3 +45,12 @@ export function youtubeUrls(id: string | null | undefined) {
     watch: `https://www.youtube.com/watch?v=${id}`,
   };
 }
+
+/**
+ * Splits a title into its text and a single trailing full stop, so the stop can be styled
+ * (the page title band shows it in the accent colour). head + dot is always byte-identical to the input.
+ */
+export function splitTrailingPeriod(text: string | null | undefined): { head: string; dot: string } {
+  const s = text ?? '';
+  return s.endsWith('.') && !s.endsWith('..') ? { head: s.slice(0, -1), dot: '.' } : { head: s, dot: '' };
+}

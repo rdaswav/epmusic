@@ -5,7 +5,7 @@ interface Props { contact: NonNullable<Settings['contact']>; }
 const { contact } = Astro.props;
 ---
 <div class="utility-strip" data-component="utility-strip">
-  <div class="container utility-strip__inner">
+  <div class="utility-strip__inner">
     {contact.phone && (
       <a class="utility-strip__link" href={contact.phoneHref ?? undefined} data-contact="phone" data-tina-field={tf(contact, 'phone')}>
         {contact.phoneLabel && <span class="visually-hidden">{contact.phoneLabel}{" "}</span>}{contact.phone}
@@ -19,8 +19,9 @@ const { contact } = Astro.props;
   </div>
 </div>
 <style>
-  .utility-strip { background: var(--color-surface-alt); color: var(--color-text); font-size: var(--step--1); }
-  .utility-strip__inner { display: flex; flex-wrap: wrap; justify-content: center; column-gap: var(--space-5); }
-  .utility-strip__link { display: inline-flex; align-items: center; min-height: var(--tap-target); }
-  @media (min-width: 48rem) { .utility-strip__inner { justify-content: flex-end; } }
+  .utility-strip { color: inherit; font-size: 15px; }
+  .utility-strip__inner { display: flex; flex-wrap: wrap; column-gap: var(--space-5); }
+  .utility-strip__link { display: inline-flex; align-items: center; min-height: var(--tap-target); color: inherit; font-weight: 400; text-decoration: none; }
+  .utility-strip__link:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+  @media (min-width: 48rem) { .utility-strip__inner { column-gap: 28px; } }
 </style>

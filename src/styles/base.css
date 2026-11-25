@@ -8,6 +8,7 @@ body {
   color: var(--color-text);
   font-family: var(--font-body);
   font-size: var(--step-0);
+  font-weight: 400;
   line-height: var(--leading-body);
   -webkit-font-smoothing: antialiased;
 }
@@ -18,18 +19,21 @@ p { max-width: var(--measure); }
 
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-heading);
+  font-weight: 400;
   line-height: var(--leading-heading);
   text-wrap: balance;
 }
-h1 { font-size: var(--step-5); }
+h1 { font-size: var(--step-hero); line-height: 1; }
 h2 { font-size: var(--step-4); }
 h3 { font-size: var(--step-3); }
 h4 { font-size: var(--step-2); }
 h5 { font-size: var(--step-1); }
 h6 { font-size: var(--step-0); }
 
+/* Inline links: teal, semibold, still underlined (colour alone is not enough). */
 a {
   color: var(--color-link);
+  font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 0.15em;
 }
@@ -39,6 +43,8 @@ a:hover { text-decoration-thickness: 2px; }
   outline: 3px solid var(--color-focus);
   outline-offset: 2px;
 }
+/* On the dark bands the ring turns white (3:1 or better on teal, deep teal and near-black). */
+.site-header, .site-footer, .section--band { --color-focus: var(--color-focus-on-dark); }
 
 .skip-link {
   position: absolute;
@@ -49,11 +55,15 @@ a:hover { text-decoration-thickness: 2px; }
   align-items: center;
   padding: var(--space-3) var(--space-4);
   min-height: var(--tap-target);
-  background: var(--color-accent);
-  color: var(--color-accent-contrast);
+  background: var(--color-bg);
+  color: var(--color-accent);
+  border: 2px solid var(--color-accent);
+  border-radius: var(--radius-button);
+  font-weight: 600;
   transform: translateY(-200%);
 }
 .skip-link:focus { transform: none; }
+.skip-link:focus-visible { outline-color: var(--color-focus-on-dark); }
 
 .visually-hidden {
   position: absolute;
@@ -88,3 +98,74 @@ a:hover { text-decoration-thickness: 2px; }
 .tabular { font-variant-numeric: tabular-nums; }
 /* Wrapper around an editable region (<TinaIsland>): takes no part in layout, so pages look as they did without it. */
 .tina-island { display: contents; }
+
+/* Sections: full-width bands of ground colour. Put a .container inside. */
+.section { padding-block: clamp(48px, 7vw, 72px) clamp(64px, 9vw, 96px); }
+.section--mint { background: var(--color-surface); }
+.section--band {
+  background: var(--color-band);
+  color: var(--color-band-text);
+  padding-block: clamp(48px, 7vw, 72px) clamp(40px, 6vw, 64px);
+}
+.section--band a:not(.btn) { color: inherit; }
+
+/* Buttons: 44px tall, 6px radius, weight 600. Links and <button> look the same. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--tap-target);
+  padding: 0 var(--space-5);
+  border: 0;
+  border-radius: var(--radius-button);
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  text-align: center;
+  cursor: pointer;
+}
+.btn--primary { background: var(--color-primary); color: var(--color-primary-contrast); }
+.btn--accent { background: var(--color-accent); color: var(--color-accent-contrast); }
+.btn--soft { background: var(--color-surface); color: var(--color-accent); }
+.btn--light { background: var(--color-bg); color: var(--color-accent); }
+.btn--mint { background: var(--color-mint); color: var(--color-mint-contrast); }
+.btn--primary:hover, .btn--accent:hover { filter: brightness(1.25); }
+.btn--soft:hover, .btn--light:hover, .btn--mint:hover { filter: brightness(0.93); }
+.btn:disabled, .btn[aria-disabled='true'] { opacity: 0.55; cursor: not-allowed; filter: none; }
+
+/* Cards: white, 12px radius. */
+.card {
+  background: var(--color-bg);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+}
+
+/* Chips and pills. .chip--extra is the amber "Optional extra!" chip. */
+.chip {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-accent);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+.chip--extra { background: var(--color-chip-bg); color: var(--color-chip-text); }
+/* Outlined pill link (for example the social links). */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-target);
+  padding: 0 18px;
+  border: 1.5px solid var(--color-accent);
+  border-radius: var(--radius-pill);
+  color: var(--color-accent);
+  font-weight: 500;
+  text-decoration: none;
+}
+.pill:hover { background: var(--color-surface); }

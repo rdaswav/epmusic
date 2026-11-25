@@ -1,13 +1,13 @@
 ---
+import PageBand from '../components/PageBand.astro';
 import Picture from '../components/Picture.astro';
 // Clients page: text, photo and school list from the clients document.
 import ClientList from '../components/ClientList.astro';
 import { tf } from './field';
 const { clients } = Astro.props as { clients: Record<string, any> };
 ---
+<PageBand heading={clients.heading} lead={clients.intro} headingField={tf(clients, 'heading')} leadField={tf(clients, 'intro')} />
 <div class="container clients-page">
-  <h1 class="clients-page__heading" data-tina-field={tf(clients, 'heading')}>{clients.heading}</h1>
-  {clients.intro && <p class="clients-page__intro" data-tina-field={tf(clients, 'intro')}>{clients.intro}</p>}
   {clients.photo && (
     <figure class="clients-page__figure">
       <Picture tinaField={tf(clients, 'photo')} src={clients.photo} alt={clients.photoAlt} sizes="(min-width: 80rem) 1200px, 100vw" />
@@ -19,8 +19,6 @@ const { clients } = Astro.props as { clients: Record<string, any> };
 </div>
 <style>
   .clients-page { display: grid; gap: var(--space-5); padding-block: var(--space-5); }
-  .clients-page__heading { font-size: var(--step-4); }
-  .clients-page__intro { max-width: none; }
   .clients-page__figure { margin: 0; display: grid; gap: var(--space-2); }
   .clients-page__figure :global(img) { width: 100%; height: auto; }
   .clients-page__figure figcaption { font-size: var(--step--1); color: var(--color-text-muted); }

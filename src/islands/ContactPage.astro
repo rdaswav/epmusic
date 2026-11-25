@@ -1,4 +1,5 @@
 ---
+import PageBand from '../components/PageBand.astro';
 // Contact page: labels and form wording from the page document; phone, email, social links and the enquiry form from Site settings.
 import EnquiryForm from '../components/EnquiryForm.astro';
 import { tf } from './field';
@@ -11,8 +12,8 @@ const socials = [
   { href: contact.youtube, label: ui.youtubeLabel, field: tf(contact, 'youtube') },
 ].filter((s): s is { href: string; label: string; field: string | undefined } => !!s.href && !!s.label);
 ---
+<PageBand heading={page.heading} headingField={tf(page, 'heading')} />
 <div class="container contact">
-  <h1 class="contact__heading" data-tina-field={tf(page, 'heading')}>{page.heading}</h1>
 
   <dl class="contact__details">
     {contact.phone && (
@@ -43,7 +44,6 @@ const socials = [
 </div>
 <style>
   .contact { display: grid; gap: var(--space-5); padding-block: var(--space-5); }
-  .contact__heading { font-size: var(--step-4); }
   .contact__details { margin: 0; display: grid; gap: var(--space-3); }
   .contact__row { display: grid; gap: var(--space-1); }
   .contact__row dt { font-weight: 700; }

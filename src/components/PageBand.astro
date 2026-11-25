@@ -1,0 +1,30 @@
+---
+// Page title band: the deep-teal band that opens a page with its h1 and, optionally, a lead line.
+// A trailing full stop in the title is shown in the accent colour; the text itself is unchanged.
+import { splitTrailingPeriod } from '../lib/format';
+interface Props {
+  heading: string | null | undefined;
+  lead?: string | null;
+  /** data-tina-field values (click-to-edit), passed through untouched. */
+  headingField?: string;
+  leadField?: string;
+}
+const { heading, lead, headingField, leadField } = Astro.props;
+const { head, dot } = splitTrailingPeriod(heading);
+---
+<section class="section section--band band" data-component="page-band">
+  <div class="container">
+    <slot name="before" />
+    <h1 class="band__heading" data-tina-field={headingField}>{head}{dot && <span class="band__dot">{dot}</span>}</h1>
+    {lead && <p class="band__lead" data-tina-field={leadField}>{lead}</p>}
+    <slot />
+  </div>
+</section>
+<style>
+  .band__heading { color: inherit; overflow-wrap: anywhere; }
+  .band__dot { color: var(--color-band-accent); }
+  .band__lead { margin-block-start: 14px; max-width: 60ch; font-size: var(--step-1); line-height: 1.5; }
+  .band :global(.crumbs) { margin-block-end: var(--space-3); }
+  .band :global(.crumbs__link), .band :global(.crumbs__current), .band :global(.crumbs__item + .crumbs__item::before) { color: var(--color-band-text); }
+  .band :global(.crumbs__current) { font-weight: 400; }
+</style>

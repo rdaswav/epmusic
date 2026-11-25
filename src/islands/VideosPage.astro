@@ -1,4 +1,5 @@
 ---
+import PageBand from '../components/PageBand.astro';
 // Videos page: heading and each video (title and YouTube ID) from the page document.
 import VideoFacade from '../components/VideoFacade.astro';
 import { tf } from './field';
@@ -7,8 +8,8 @@ const videos = ((page.videos ?? []) as Array<{ title?: string | null; youtubeId?
   (v): v is { title?: string | null; youtubeId?: string | null } => !!v?.title,
 );
 ---
+<PageBand heading={page.heading} headingField={tf(page, 'heading')} />
 <div class="container videos">
-  <h1 class="videos__heading" data-tina-field={tf(page, 'heading')}>{page.heading}</h1>
   <ul class="videos__list">
     {videos.map((v) => (
       <li class="videos__item">
@@ -20,7 +21,6 @@ const videos = ((page.videos ?? []) as Array<{ title?: string | null; youtubeId?
 </div>
 <style>
   .videos { display: grid; gap: var(--space-4); padding-block: var(--space-5); }
-  .videos__heading { font-size: var(--step-4); }
   .videos__list { list-style: none; padding: 0; display: grid; gap: var(--space-6); }
   .videos__item { display: grid; gap: var(--space-3); }
   .videos__title { font-size: var(--step-2); }

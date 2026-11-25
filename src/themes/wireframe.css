@@ -1,4 +1,4 @@
-/* Neutral wireframe theme: system fonts, greys only. Track S replaces this. */
+/* Neutral wireframe theme: system fonts, greys only. Kept as the fallback; theme.css chooses the active theme. */
 :root {
   color-scheme: light;
 
@@ -8,14 +8,38 @@
   --color-text: #1a1a1a;
   --color-text-muted: #595959;
   --color-border: #8c8c8c;
+  --color-line: #d4d4d4;
   --color-accent: #333333;
   --color-accent-contrast: #ffffff;
+  --color-primary: #1a1a1a;
+  --color-primary-contrast: #ffffff;
+  --color-mint: #cccccc;
+  --color-mint-contrast: #1a1a1a;
   --color-link: #1a1a1a;
+  --color-label: #595959;
   --color-focus: #333333;
+  --color-focus-on-dark: #ffffff;
   --color-success: #1a7f37;
   --color-error: #c62828;
 
+  --color-header: #333333;
+  --color-header-text: #ffffff;
+  --color-header-rule: #777777;
+  --color-band: #333333;
+  --color-band-text: #ffffff;
+  --color-band-accent: #cccccc;
+  --color-footer: #1a1a1a;
+  --color-footer-text: #d9d9d9;
+  --color-footer-strong: #ffffff;
+  --color-wordmark-bg: #1a1a1a;
+  --color-wordmark-bg-footer: #000000;
+  --color-wordmark-text: #ffffff;
+  --color-chip-bg: #eeeeee;
+  --color-chip-text: #1a1a1a;
+
   --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-heading: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-wordmark: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
