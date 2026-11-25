@@ -1,31 +1,28 @@
 # Build status
 
 <!-- HAND-OFF REPORT: /build writes the latest report here, replacing the previous one. -->
-**State:** Tracks A and C are built and tested on emulation. Nothing more can run without a human: Track S waits for the design choice, C-11 and S-04 wait for accounts.
-**Last report:** 2026-11-24, `/build` run 1
+**State:** the whole site is built in the client's chosen design (Option A, "Familiar, refined") and verified locally. Commerce is built and tested on emulation. Nothing more can run without a human: S-04 (preview link) needs the Cloudflare and TinaCloud accounts, C-11 needs the Stripe, Resend, Kit and Wix items.
+**Last report:** 2026-11-25, `/build` run 2
 
-**Done this run:** A-04 to A-17 (A-17 added: responsive images), C-01 to C-10. Every page of the current site is rebuilt on the neutral wireframe theme with click-to-edit Tina islands, the full Stripe commerce flow runs end to end on emulation, and the QA gate passed:
-- Unit 372, purchase-path integration 47, browser 548 (stable across 4 runs), copy check 930 strings / 0 off-golden, coverage 0 missing, links 0 broken, 33 old URLs resolve.
-- 38 pages × 390/768/1280: no overflow, no console errors, no axe violations, persona rules met. Lighthouse mobile 99–100 in all four categories on four routes.
+**Done this run:** H2-01 recorded (client chose Option A; source in `mockups/chosen/`), S-01 theme, fonts, header, footer and page title band; S-02 every page restyled (home, musicals, five show pages, buy, product, team, reviews, workshops, contact, blog and post, clients, submissions, videos, credits, request-invoice, thank-you, 404, draft legal pages); S-03 verification.
+- Unit 420, purchase-path integration 47, browser 658 (10 phone/desktop-only skips), copy check 930 strings / 0 off-golden, coverage 0 missing, 39 pages / 0 broken links, type check clean.
+- 38 pages × 390/768/1280: no sideways scroll, no console errors, no axe violations, phone and email in the first viewport everywhere, Elisa in the first viewport on home and show pages. Lighthouse mobile: performance 96–100, accessibility 100, best practices 100, SEO 100 on `/`, `/musicals/`, `/the-prize/`, `/shopprimaryschoolmusicals/`.
+- S-03 was done by the orchestrator (sweep, Lighthouse, side-by-side review of home, show and buy pages against the rendered mockup) rather than a separate qa-verifier run, because the QA agent cannot write scripts.
 
-**Blocked:** none. (No task failed or was marked BLOCKED.)
+**Blocked:** none failed. S-04 and C-11 wait on human packs (below).
 
 **Human packs still needed (and what each unlocks):**
-- **H2-01 design direction** → S-01 to S-03 (skin), then S-04 preview. *The only thing between the build and a client preview, besides accounts.*
-- **H1-01 Cloudflare** → S-04 preview deploy, C-11; also replace the D1 placeholder id, create the R2 bucket, set up Cloudflare Access for `/api/admin/*` (checklist in F-build-plan §6).
-- **H1-02 Stripe (test mode)** → C-11. Webhook events to subscribe: `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `charge.refunded`, `invoice.paid`, `invoice.voided`, `invoice.marked_uncollectible`.
-- **H1-03 TinaCloud** → S-04 (`/admin` on the preview) and live-site editing (only verified in local mode so far).
-- **H1-04 Resend + Kit (+ Turnstile keys)** → C-11, real emails, mailing-list signup (footer form stays switched off until the Kit form ID is set).
-- **H1-05 Wix export** → C-11 with the real package files (every product's `files` list is empty today, so buyers would get only the licence PDF).
-- **H1-06 repo move** → nothing blocked (default: stay until launch).
+- **H1-01 Cloudflare** → S-04 preview deploy, C-11; also the real D1 database id, R2 bucket, Access for `/api/admin/*` (checklist in F-build-plan §6).
+- **H1-03 TinaCloud** → S-04 (`/admin` on the preview) and editing on the live site (verified in local mode only).
+- **H1-02 Stripe (test mode)** → C-11. Webhook events: `checkout.session.completed`, `.async_payment_succeeded`, `.async_payment_failed`, `charge.refunded`, `invoice.paid`, `invoice.voided`, `invoice.marked_uncollectible`.
+- **H1-04 Resend + Kit + Turnstile** → C-11, real emails, mailing-list signup (footer form is disabled until the Kit form ID is set), contact form.
+- **H1-05 Wix export** → C-11 with the real package files (every product's `files` list is empty today).
+- **H1-06 repo move** → nothing blocked.
 
 **Open decisions and the default in use:**
-- H2-02 licence options → standard + performance count + signature line + extra-licence number + $50 perusal credit; extra licences amend only when the school matches, otherwise standalone plus a warning to the owner. Package licences print the Additional Licence product's 16 conditions (packages have none of their own): the client should confirm.
-- H2-03 wording fixes → none; copy verbatim, "(INSERT NUMBER)" printed as is (`licence.fillInsertNumber` switches it on).
-- H2-04 privacy and terms → DRAFT pages at `/privacy` and `/terms`, noindex, unlinked, with bracketed gaps for the client.
-- H2-06 sample licence PDF, invoice and emails → `samples/` (licence PDFs, buyer and owner emails).
-- New wording awaiting client approval (all editable in Tina, listed in DECISIONS.md): checkout labels, emails, invoice-request form, thank-you, 404, enquiry-form error, a few UI labels.
-- For a human to finish: pair 6 home-gallery captions and 2 workshop captions with photos; supply the two blog-post PDFs (audition form, rehearsal schedule); song-sample audio files (titles only today).
+- **From the chosen design (new):** (1) a shopping cart: the mockup shows one, the build checks out one product at a time; default none. (2) mockup-only wording such as "Buy a musical", "Read post →", the Clients statistics, "Elisa reads every message…": default not used, existing wording kept (list in DECISIONS.md `[S]`). (3) the mockup's home text "We currently have five exciting primary school musicals…" fixes the out-of-date "four… fifth one coming soon" line; part of H2-03, default unchanged.
+- H2-02 licence options, H2-03 wording fixes, H2-04 privacy and terms (draft pages, unlinked), H2-06 sample licence PDF, emails and invoice-request wording: defaults as in the previous report; all new wording is flagged in DECISIONS.md.
+- For a human to finish: pair 6 home-gallery captions and 2 workshop captions with photos; two blog-post PDFs; song-sample audio.
 
 Legend: `AUTO` the loop runs it · `HUMAN` needs a person · `DECISION` a choice (most have a default the loop uses meanwhile) · `[x]` done · `BLOCKED: reason`
 
@@ -78,7 +75,7 @@ Emulation used until keys exist: wrangler/miniflare for D1, R2 and KV; Stripe SD
 
 - [x] S-01 AUTO (skin-builder) needs: A-16, H2-01: `src/themes/familiar.css` and tokens (teal palette, Fraunces / Jost / Oswald self-hosted), switch `theme.css` to it, site chrome (header with wordmark block, utility row, nav, footer) and the page title band
 - [x] S-02 AUTO (skin-builder, two agents on separate files) needs: S-01: page by page structure to match `mockups/chosen/` (home, musicals, show pages, buy, product, team, reviews, workshops, contact, blog and the rest) using existing verbatim content only; no cart, no new copy. Old note: (Show Finder: filter on the existing `data-*` attributes; Front Office: comparison table; Storybook: chapter layout; others: none)
-- [ ] S-03 AUTO (qa-verifier) needs: S-02: screenshot comparison against the chosen mockup, contrast, responsive, persona rules
+- [x] S-03 AUTO (qa-verifier) needs: S-02: screenshot comparison against the chosen mockup, contrast, responsive, persona rules
 - [ ] S-04 AUTO (orchestrator) needs: S-03, H1-01, H1-03: deploy preview URL; `/admin` loads on it
 - [ ] S-05 DECISION needs: S-04: client approves the preview. No default
 
