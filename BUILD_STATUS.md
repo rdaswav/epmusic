@@ -76,8 +76,8 @@ Emulation used until keys exist: wrangler/miniflare for D1, R2 and KV; Stripe SD
 
 ## Track S: Skin (the only track that needs the design decision)
 
-- [ ] S-01 AUTO (component-builder) needs: A-16, H2-01: `src/themes/<direction>.css` and tokens for the chosen direction
-- [ ] S-02 AUTO (component-builder) needs: S-01: structural variants the direction needs (Show Finder: filter on the existing `data-*` attributes; Front Office: comparison table; Storybook: chapter layout; others: none)
+- [ ] S-01 AUTO (skin-builder) needs: A-16, H2-01: `src/themes/familiar.css` and tokens (teal palette, Fraunces / Jost / Oswald self-hosted), switch `theme.css` to it, site chrome (header with wordmark block, utility row, nav, footer) and the page title band
+- [ ] S-02 AUTO (skin-builder, two agents on separate files) needs: S-01: page by page structure to match `mockups/chosen/` (home, musicals, show pages, buy, product, team, reviews, workshops, contact, blog and the rest) using existing verbatim content only; no cart, no new copy. Old note: (Show Finder: filter on the existing `data-*` attributes; Front Office: comparison table; Storybook: chapter layout; others: none)
 - [ ] S-03 AUTO (qa-verifier) needs: S-02: screenshot comparison against the chosen mockup, contrast, responsive, persona rules
 - [ ] S-04 AUTO (orchestrator) needs: S-03, H1-01, H1-03: deploy preview URL; `/admin` loads on it
 - [ ] S-05 DECISION needs: S-04: client approves the preview. No default
@@ -99,7 +99,7 @@ Emulation used until keys exist: wrangler/miniflare for D1, R2 and KV; Stripe SD
 - [ ] H1-06 HUMAN: move the repo to the client's GitHub organisation with you as admin. default: stay where it is until launch. detect: `origin` is under the client's organisation
 
 ### H2: Decisions (the build runs on the defaults meanwhile)
-- [ ] H2-01 DECISION: design direction, or a mix. **No default: Track S waits for this, nothing else does**
+- [x] H2-01 DECISION: design direction. **Chosen by the client (2026-11-25): Option A, "Familiar, refined"**, the full-site design canvas https://claude.ai/artifact/L4NiDMhh4vFXYicYHqzFoc (prototype link `#play-2b55a72cf26f`). Source files copied to `mockups/chosen/`
 - [ ] H2-02 DECISION: licence options. default: standard + performance count + signature + extra-licence number + perusal credit (all stored as settings, so changing them is an edit). Extra-licence default (C-07): an amended licence is issued only when the quoted licence's school name matches the buyer's school (case, spacing and punctuation ignored); otherwise a standalone licence is issued and Elisa is warned in the owner email
 - [ ] H2-03 DECISION: wording fixes (out-of-date "four musicals", "coming soon", "(INSERT NUMBER)"). default: none; all copy stays verbatim and the client edits afterwards in the editor
 - [ ] H2-04 DECISION: privacy policy and terms-of-sale text (new copy). default: DRAFT pages exist but are not linked. Must be approved before L-01

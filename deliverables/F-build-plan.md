@@ -22,6 +22,7 @@
 | Invoice | Stripe post-payment invoice (`invoice_creation`), titled "Invoice", ABN shown, "No GST has been charged"; `GST_REGISTERED` flag switches to "Tax Invoice" | Client is not GST-registered ([ATO](https://www.ato.gov.au/businesses-and-organisations/gst-excise-and-indirect-taxes/gst/tax-invoices)); 0.4% per invoice, capped ([Stripe](https://support.stripe.com/questions/pricing-for-post-payment-invoices-for-one-time-purchases-via-checkout-and-payment-links)) |
 | Order records | Cloudflare D1 (orders, licence numbers, idempotency) | Needed for extra licences, re-sends, licence numbering |
 | Transactional email | Resend (free tier), sender `orders@epmusic.com.au`, reply-to the Gmail | Needs SPF/DKIM records in Cloudflare DNS |
+| Design direction | **Option A, "Familiar, refined"** (chosen by the client 2026-11-25; files in `mockups/chosen/`) | Teal palette, Fraunces / Jost / Oswald, the current site's look with the structure fixed. Applied in Track S |
 | Mailing list | Kit free plan, embedded form | 200 subscribers; free up to 10,000 |
 | Contact form | Worker + Turnstile → email to Gmail | No third-party form service |
 | Site search, member login | Dropped | Not needed for 5 products |
