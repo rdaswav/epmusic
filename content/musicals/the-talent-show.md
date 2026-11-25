@@ -76,7 +76,7 @@ included:
   physicalScript: "If you would like to order a physical, ring-bound copy of the script, please let us know! It will be an additional AU$25 plus shipping."
 choreography:
   heading: "choreography video (optional extra)."
-  body: "If choreography is not your strong suit or if you'd just like to save some time, 'The Talent Show Choreography Video' will soon be available for purchase. In these instructional videos, Elisa will take you through each step for the following numbers in 'The Talent Show':"
+  body: "If choreography is not your strong suit or if you'd just like to save some time, 'The Talent Show Choreography Video' is now available for purchase. In these instructional videos, Elisa will take you through each step for the following numbers in 'The Talent Show':"
   numbers:
     - "The Talent Show (Opening Number)"
     - "Perfect"
@@ -89,6 +89,7 @@ choreography:
     - "The Talent Show (Finale)"
   priceNote: "Cost: AU$100.\n\nThe videos are free for schools that purchase choreography workshops."
   product: "content/products/the-talent-show-choreography-videos.md"
+  buyLabel: "Buy video"
 reviewsHeading: "audience/staff reviews."
 reviews:
   - quote: "\"Just wanted to drop you a quick note to say how amazed (and impressed!) I was with 'The Talent Show'. It was absolutely fantastic, it was honestly hard to believe that they're in primary school. No doubt a mountain of time, thought and effort went into producing such a wonderful show.\""

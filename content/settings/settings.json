@@ -140,7 +140,7 @@
   },
   "copyFlags": [
     "Home page: said there were four musicals with a fifth coming soon. FIXED 2026-11-25 (client-approved): now says five are available.",
-    "The Talent Show page: choreography videos are marked 'Coming Soon!' and 'will soon be available', but they are on sale.",
+    "The Talent Show page: said the choreography videos were 'Coming Soon!' and 'will soon be available'. FIXED 2026-11-25 (client-approved): now 'is now available for purchase' with a Buy video button.",
     "Additional Performing Rights Licence: the conditions contain the placeholder '(INSERT NUMBER)' twice.",
     "Product pages: the payment note refers to emailing for an invoice instead of paying by card; schools can now pay by card or use the invoice request form.",
     "Physical script price: AU$25 on four shows, AU$20 on The Christmas Story. Check this is intended.",
