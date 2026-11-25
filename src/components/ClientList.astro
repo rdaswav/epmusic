@@ -20,9 +20,10 @@ const Heading = `h${level}` as 'h2';
   </ul>
 </section>
 <style>
-  .clients { display: grid; gap: var(--space-3); }
-  .clients__list { list-style: none; margin: 0; padding: 0; columns: 1; column-gap: var(--space-6); }
-  .clients__item { break-inside: avoid; padding-block: var(--space-2); border-bottom: 1px solid var(--color-border); overflow-wrap: anywhere; }
+  .clients { display: grid; gap: 20px; }
+  .clients__heading { font-size: clamp(36px, 5vw, 52px); line-height: 1.05; color: var(--color-accent); }
+  .clients__list { list-style: none; margin: 0; padding: 0; columns: 1; column-gap: 40px; }
+  .clients__item { break-inside: avoid; padding-block: 10px; border-top: 1px solid var(--color-line); overflow-wrap: anywhere; }
   @media (min-width: 40rem) { .clients__list { columns: 2; } }
   @media (min-width: 64rem) { .clients__list { columns: 3; } }
 </style>

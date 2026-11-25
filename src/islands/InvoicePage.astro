@@ -8,9 +8,8 @@ const { settings, heading, products } = Astro.props as { settings: any; heading:
 const iw = (settings.invoiceRequest ?? undefined) as Record<string, string | number | boolean | null> | undefined;
 ---
 <PageBand heading={heading} lead={invoiceWording(iw, 'intro')} headingField={tf(iw, 'heading')} leadField={tf(iw, 'intro')} />
-<div class="container invoice-page">
-  <InvoiceRequestForm products={products} settings={settings} siteKey={import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? ''} />
-</div>
-<style>
-  .invoice-page { display: grid; gap: var(--space-4); padding-block: var(--space-6); }
-</style>
+<section class="section section--mint">
+  <div class="container invoice-page">
+    <InvoiceRequestForm products={products} settings={settings} siteKey={import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? ''} />
+  </div>
+</section>

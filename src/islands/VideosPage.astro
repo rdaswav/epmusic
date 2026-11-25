@@ -9,22 +9,22 @@ const videos = ((page.videos ?? []) as Array<{ title?: string | null; youtubeId?
 );
 ---
 <PageBand heading={page.heading} headingField={tf(page, 'heading')} />
-<div class="container videos">
-  <ul class="videos__list">
-    {videos.map((v) => (
-      <li class="videos__item">
-        <h2 class="videos__title" data-tina-field={tf(v, 'title')}>{v.title}</h2>
-        <VideoFacade youtubeId={v.youtubeId} title={v.title ?? ''} />
-      </li>
-    ))}
-  </ul>
-</div>
+<section class="section">
+  <div class="container">
+    <ul class="videos__list">
+      {videos.map((v) => (
+        <li class="videos__item">
+          <VideoFacade youtubeId={v.youtubeId} title={v.title ?? ''} />
+          <h2 class="videos__title" data-tina-field={tf(v, 'title')}>{v.title}</h2>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
 <style>
-  .videos { display: grid; gap: var(--space-4); padding-block: var(--space-5); }
-  .videos__list { list-style: none; padding: 0; display: grid; gap: var(--space-6); }
-  .videos__item { display: grid; gap: var(--space-3); }
-  .videos__title { font-size: var(--step-2); }
-  @media (min-width: 48rem) {
-    .videos__list { grid-template-columns: repeat(2, 1fr); }
-  }
+  .videos__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .videos__item { display: grid; gap: 12px; align-content: start; }
+  .videos__title { font-size: 22px; line-height: 1.25; }
+  @media (min-width: 48rem) { .videos__list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 64rem) { .videos__list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 </style>

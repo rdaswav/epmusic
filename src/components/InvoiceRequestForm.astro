@@ -64,7 +64,7 @@ const max = Math.max(included, lic.maxPerformances ?? included);
       <textarea id="inv-message" name="message" rows="4" maxlength="2000"></textarea>
     </p>
     <div class="cf-turnstile" data-sitekey={siteKey}></div>
-    <button class="invoice__submit" type="submit">{t('submitLabel')}</button>
+    <button class="btn btn--accent invoice__submit" type="submit">{t('submitLabel')}</button>
   </form>
   <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 </section>
@@ -97,16 +97,18 @@ const max = Math.max(included, lic.maxPerformances ?? included);
 </script>
 <style>
   .invoice [hidden] { display: none; }
-  .invoice { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
-  .invoice__success { padding: var(--space-4); border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); font-weight: 700; }
-  .invoice__form { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); max-width: 40rem; min-width: 0; }
-  .invoice__field { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); margin: 0; padding: 0; border: 0; min-width: 0; }
+  .invoice { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; max-width: 40rem; padding: 24px 20px; background: var(--color-bg); border: 1px solid var(--color-line); border-radius: var(--radius-card); }
+  .invoice__success { margin: 0; max-width: none; padding: 16px 20px; border-radius: var(--radius-card); background: var(--color-surface); color: var(--color-text); font-weight: 600; }
+  .invoice__form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-width: 0; }
+  .invoice__field { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; margin: 0; padding: 0; border: 0; min-width: 0; max-width: none; }
   .invoice__field select { width: 100%; max-width: 100%; }
-  .invoice__field label, .invoice__field legend { font-weight: 700; }
-  .invoice__payment label { display: flex; align-items: center; gap: var(--space-2); min-height: var(--tap-target); font-weight: 400; }
+  .invoice__field label, .invoice__field legend { font-size: 14px; font-weight: 500; padding: 0; }
+  .invoice__payment label { display: flex; align-items: center; gap: 10px; min-height: var(--tap-target); font-size: 16px; font-weight: 400; }
+  .invoice__payment input { width: 20px; height: 20px; accent-color: var(--color-accent); }
   .invoice__field input[type='text'], .invoice__field input[type='email'], .invoice__field input[type='number'], .invoice__field select, .invoice__field textarea {
-    min-height: var(--tap-target); padding: var(--space-2) var(--space-3); background: var(--color-bg); color: var(--color-text);
-    border: 1px solid var(--color-border); border-radius: var(--radius-sm); font: inherit;
+    min-height: var(--tap-target); padding: 12px 14px; background: var(--color-bg); color: var(--color-text);
+    border: 1px solid var(--color-border); border-radius: var(--radius-button); font: inherit; font-size: 16px;
   }
-  .invoice__submit { justify-self: start; min-height: var(--tap-target); padding: var(--space-2) var(--space-5); background: var(--color-accent); color: var(--color-accent-contrast); border: 2px solid var(--color-accent); border-radius: var(--radius-sm); font-weight: 700; cursor: pointer; }
+  .invoice__submit { justify-self: start; min-height: 48px; padding-inline: 28px; font-size: 16px; }
+  @media (min-width: 48rem) { .invoice { padding: 32px; } }
 </style>

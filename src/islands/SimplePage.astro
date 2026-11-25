@@ -2,31 +2,58 @@
 import Picture from '../components/Picture.astro';
 import PageBand from '../components/PageBand.astro';
 // "Simple" page template (credits, submissions): heading, optional image, text, list and closing line from the page document.
+// With a list (submissions) the text and closing line sit on the left and the list is a mint card on the right;
+// without one (credits) the text is a single column of names.
 import TinaMarkdown from '@tinacms/astro/TinaMarkdown.astro';
 import { tf } from './field';
 const { page } = Astro.props as { page: Record<string, any> };
 const listItems = ((page.listItems ?? []) as Array<string | null>).filter((i): i is string => !!i);
+const withList = listItems.length > 0;
 ---
 <PageBand heading={page.heading} headingField={tf(page, 'heading')} />
-<div class="container simple">
-  {page.image && (
-    <figure class="simple__figure">
-      <Picture tinaField={tf(page, 'image')} src={page.image} alt={page.imageAlt} sizes="(min-width: 80rem) 1200px, 100vw" />
-    </figure>
-  )}
-  {page.body && <div class="simple__text" data-tina-field={tf(page, 'body')}><TinaMarkdown content={page.body} /></div>}
-  {listItems.length > 0 && (
-    <ul class="simple__list" data-tina-field={tf(page, 'listItems')}>
-      {listItems.map((i) => <li>{i}</li>)}
-    </ul>
-  )}
-  {page.closing && <p class="simple__closing" data-tina-field={tf(page, 'closing')}>{page.closing}</p>}
-</div>
+<section class="section">
+  <div class:list={['container', 'simple', { 'simple--list': withList }]}>
+    {page.body && <div class="simple__text" data-tina-field={tf(page, 'body')}><TinaMarkdown content={page.body} /></div>}
+    {withList && (
+      <div class="simple__card">
+        <ul class="simple__list" data-tina-field={tf(page, 'listItems')}>
+          {listItems.map((i) => <li>{i}</li>)}
+        </ul>
+      </div>
+    )}
+    {page.closing && <p class="simple__closing" data-tina-field={tf(page, 'closing')}>{page.closing}</p>}
+    {page.image && (
+      <figure class="simple__figure">
+        <Picture tinaField={tf(page, 'image')} src={page.image} alt={page.imageAlt} sizes="(min-width: 64rem) 560px, calc(100vw - 2 * var(--gutter))" />
+      </figure>
+    )}
+  </div>
+</section>
 <style>
-  .simple { display: grid; gap: var(--space-4); padding-block: var(--space-5); }
+  .simple { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; align-items: start; }
+  .simple__text { display: grid; gap: 16px; font-size: 18px; }
+  .simple__closing { margin: 0; max-width: none; font-size: 18px; }
   .simple__figure { margin: 0; }
-  .simple__figure :global(img) { width: 100%; height: auto; }
-  .simple__text { display: grid; gap: var(--space-3); }
-  .simple__list { padding-inline-start: var(--space-5); display: grid; gap: var(--space-2); }
-  .simple__closing { max-width: none; }
+  .simple__figure :global(img) { width: 100%; height: auto; border-radius: var(--radius-card); background: var(--color-surface-alt); }
+
+  /* Without a list (credits): names in the display face, one column. */
+  .simple:not(.simple--list) .simple__text { max-width: 40rem; gap: 6px; font-family: var(--font-display); font-size: clamp(20px, 3vw, 22px); line-height: 1.35; }
+  .simple:not(.simple--list) .simple__text :global(p) { margin: 0; }
+  .simple:not(.simple--list) .simple__text :global(h2),
+  .simple:not(.simple--list) .simple__text :global(h3) { margin: 22px 0 0; padding-top: 14px; border-top: 2px solid var(--color-label); font-family: var(--font-body); font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-label); font-weight: 600; }
+
+  /* With a list (submissions). */
+  .simple__card { padding: 12px 20px; background: var(--color-surface); border-radius: var(--radius-card); }
+  .simple__list { list-style: none; margin: 0; padding: 0; }
+  .simple__list li { position: relative; padding: 12px 0 12px 26px; border-top: 1px solid var(--color-line); }
+  .simple__list li:first-child { border-top: 0; }
+  .simple__list li::before { content: ''; position: absolute; left: 4px; top: 1.15em; width: 8px; height: 8px; border-radius: 50%; background: var(--color-label); }
+  @media (min-width: 48rem) { .simple__card { padding: 20px 32px; } }
+  @media (min-width: 64rem) {
+    .simple--list { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 56px; grid-template-areas: 'text card' 'closing card' 'figure card'; }
+    .simple--list .simple__text { grid-area: text; }
+    .simple--list .simple__card { grid-area: card; }
+    .simple--list .simple__closing { grid-area: closing; }
+    .simple--list .simple__figure { grid-area: figure; }
+  }
 </style>

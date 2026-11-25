@@ -45,7 +45,7 @@ const extra = extraLicencePrice != null ? formatPrice(extraLicencePrice) : '';
           {extra && <span class="buy__hint" data-zone="extra-price">{extra} {ui.extraPerformanceLabel}</span>}
         </p>
       )}
-      {label && <button class="buy__submit" type="submit">{label}</button>}
+      {label && <button class="btn btn--accent buy__submit" type="submit">{label}</button>}
     </form>
   )}
   {ui.requestInvoiceLabel && <p class="buy__invoice"><a class="buy__invoice-link" href={invoiceLink}>{ui.requestInvoiceLabel}</a></p>}
@@ -53,17 +53,23 @@ const extra = extraLicencePrice != null ? formatPrice(extraLicencePrice) : '';
   {notes.map((n) => <p class="buy__note" data-tina-field={tf(product, 'purchaseNote')}>{n}</p>)}
 </section>
 <style>
-  .buy { display: grid; gap: var(--space-3); padding: var(--space-4); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-md); }
-  .buy__name { font-size: var(--step-2); }
-  .buy__price { font-size: var(--step-3); font-weight: 700; }
-  .buy__form { display: grid; gap: var(--space-3); }
-  .buy__field { display: grid; gap: var(--space-2); }
-  .buy__field label { font-weight: 700; }
-  .buy__field select { max-width: 20rem; min-height: var(--tap-target); padding-inline: var(--space-3); background: var(--color-bg); border: 1px solid var(--color-border); border-radius: var(--radius-sm); }
+  /* A white card: sits on white or on the mint ground. */
+  .buy { display: grid; gap: 16px; padding: 24px 20px; background: var(--color-bg); border: 1px solid var(--color-line); border-radius: var(--radius-card); }
+  .buy__name { font-size: 28px; line-height: 1.15; }
+  .buy__price { margin: 0; max-width: none; font-family: var(--font-display); font-size: 40px; line-height: 1.1; color: var(--color-accent); }
+  .buy__form { display: grid; gap: 16px; }
+  .buy__field { display: grid; gap: 6px; margin: 0; max-width: none; }
+  .buy__field label { font-size: 14px; font-weight: 500; }
+  .buy__field select { width: 100%; min-height: var(--tap-target); padding: 10px 14px; background: var(--color-bg); border: 1px solid var(--color-border); border-radius: var(--radius-button); font-size: 16px; }
   .buy__hint { font-size: var(--step--1); color: var(--color-text-muted); }
-  .buy__submit { min-height: var(--tap-target); padding: var(--space-2) var(--space-5); background: var(--color-accent); color: var(--color-accent-contrast); border: 2px solid var(--color-accent); border-radius: var(--radius-sm); font-weight: 700; cursor: pointer; }
+  .buy__submit { width: 100%; }
+  .buy__invoice { margin: 0; max-width: none; }
   .buy__invoice-link { display: inline-flex; align-items: center; min-height: var(--tap-target); }
-  .buy__conditions { padding-inline-start: var(--space-5); display: grid; gap: var(--space-2); font-size: var(--step--1); }
-  .buy__note { font-size: var(--step--1); color: var(--color-text-muted); }
-  @media (min-width: 48rem) { .buy__submit { justify-self: start; } }
+  .buy__conditions { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--color-line); font-size: 15px; line-height: 1.5; color: var(--color-text-muted); }
+  .buy__conditions li { padding: 10px 0; border-bottom: 1px solid var(--color-line); }
+  .buy__note { margin: 0; max-width: none; font-size: var(--step--1); color: var(--color-text-muted); }
+  @media (min-width: 48rem) {
+    .buy { padding: 28px; }
+    .buy__submit { width: auto; justify-self: start; }
+  }
 </style>

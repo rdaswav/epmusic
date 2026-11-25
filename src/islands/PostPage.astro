@@ -3,11 +3,13 @@
 import Article from '../components/Article.astro';
 const { post } = Astro.props as { post: any };
 ---
-<div class="container post">
-  <Article post={post} />
-</div>
+<section class="section">
+  <div class="container post">
+    <Article post={post} />
+  </div>
+</section>
 <style>
-  .post { padding-block: var(--space-5); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+  .post { display: grid; grid-template-columns: minmax(0, 1fr); }
   /* Article's grids use auto tracks, so an image's natural width widened the page at 360px.
      minmax(0, 1fr) keeps every track inside the column (no horizontal scroll). */
   .post :global(.article),

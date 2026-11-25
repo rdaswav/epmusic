@@ -1,24 +1,80 @@
 ---
 import PageBand from '../components/PageBand.astro';
-// Team page: heading from the page document; each member from their own team document (the founder first).
+import Picture from '../components/Picture.astro';
+// Team page: heading from the page document; each member from their own team document (the founder first, large,
+// beside her bio; the others as cards on mint).
 import TinaMarkdown from '@tinacms/astro/TinaMarkdown.astro';
-import FounderCard from '../components/FounderCard.astro';
 import { tf } from './field';
 const { page, team } = Astro.props as { page: any; team: any[] };
+const lead = team.find((m) => m.founder) ?? team[0];
+const others = team.filter((m) => m !== lead);
+const initial = (name: string | null | undefined) => (name ?? '').trim().charAt(0).toUpperCase();
 ---
 <PageBand heading={page.heading} headingField={tf(page, 'heading')} />
-<div class="container team">
-  <ul class="team__list">
-    {team.map((m) => (
-      <li class="team__member">
-        <FounderCard member={m} showBio={false} />
-        {m.body && <div class="team__bio" data-tina-field={tf(m, 'body')}><TinaMarkdown content={m.body} /></div>}
-      </li>
-    ))}
-  </ul>
-</div>
+{lead && (
+  <section class="section team-lead" aria-labelledby="team-lead-name">
+    <div class="container">
+      <div class="lead" data-component="team-member" data-variant="lead">
+        {lead.photo && (
+          <Picture class="lead__photo" tinaField={tf(lead, 'photo')} src={lead.photo} alt={lead.photoAlt} sizes="(min-width: 64rem) 380px, 40vw" loading="eager" />
+        )}
+        <div class="lead__head">
+          {lead.role && <p class="team__role" data-tina-field={tf(lead, 'role')}>{lead.role}</p>}
+          <h2 class="lead__name team__name" id="team-lead-name" data-tina-field={tf(lead, 'name')}>{lead.name}</h2>
+        </div>
+        {lead.body && <div class="lead__bio" data-tina-field={tf(lead, 'body')}><TinaMarkdown content={lead.body} /></div>}
+      </div>
+    </div>
+  </section>
+)}
+{others.length > 0 && (
+  <section class="section section--mint team-others">
+    <div class="container">
+      <ul class="others">
+        {others.map((m) => (
+          <li class="others__item card" data-component="team-member" data-variant="card">
+            {m.photo
+              ? <Picture class="others__photo" tinaField={tf(m, 'photo')} src={m.photo} alt={m.photoAlt} sizes="96px" />
+              : <div class="others__photo others__initial" aria-hidden="true">{initial(m.name)}</div>}
+            <div>
+              {m.role && <p class="team__role" data-tina-field={tf(m, 'role')}>{m.role}</p>}
+              <h3 class="others__name team__name" data-tina-field={tf(m, 'name')}>{m.name}</h3>
+            </div>
+            {m.body && <div class="others__bio" data-tina-field={tf(m, 'body')}><TinaMarkdown content={m.body} /></div>}
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+)}
 <style>
-  .team { display: grid; gap: var(--space-5); padding-block: var(--space-5); }
-  .team__list { list-style: none; padding: 0; display: grid; gap: var(--space-6); }
-  .team__member, .team__bio { display: grid; gap: var(--space-3); }
+  .team-lead { padding-block: clamp(40px, 6vw, 80px); }
+  .team-others { padding-block: clamp(40px, 6vw, 80px); }
+  .team__role { margin: 0; max-width: none; font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-label); font-weight: 600; line-height: 1.4; }
+  .team__name { font-weight: 400; }
+
+  /* Elisa: photo and heading side by side on a phone, photo beside the whole bio from tablet up. */
+  .lead { display: grid; grid-template-columns: minmax(0, 38%) minmax(0, 1fr); grid-template-areas: 'photo head' 'bio bio'; column-gap: 20px; row-gap: 20px; align-items: end; }
+  .lead :global(.lead__photo) { grid-area: photo; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--radius-card); background: var(--color-surface-alt); }
+  .lead__head { grid-area: head; display: grid; gap: 4px; }
+  .lead__name { font-size: clamp(36px, 9vw, 56px); line-height: 1; color: var(--color-accent); overflow-wrap: anywhere; }
+  .lead__bio { grid-area: bio; display: grid; gap: 16px; font-size: 18px; }
+  .lead__bio :global(p) { max-width: 68ch; }
+  @media (min-width: 48rem) {
+    .lead { grid-template-columns: minmax(0, 340px) minmax(0, 1fr); grid-template-areas: 'photo head' 'photo bio'; grid-template-rows: auto 1fr; column-gap: 40px; row-gap: 20px; align-items: start; }
+  }
+  @media (min-width: 64rem) {
+    .lead { grid-template-columns: minmax(0, 380px) minmax(0, 1fr); column-gap: 56px; }
+  }
+
+  /* The others: white cards on mint. */
+  .others { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 20px; }
+  .others__item { display: flex; flex-direction: column; gap: 16px; padding: 24px 20px; }
+  .others :global(.others__photo), .others__initial { flex: none; width: 96px; height: 96px; border-radius: 50%; object-fit: cover; background: var(--color-surface-alt); }
+  .others__initial { display: flex; align-items: center; justify-content: center; background: var(--color-mint); color: var(--color-accent); font-family: var(--font-display); font-size: 40px; }
+  .others__name { margin-top: 2px; font-size: 30px; line-height: 1.1; }
+  .others__bio { display: grid; gap: 12px; color: var(--color-text-muted); }
+  @media (min-width: 48rem) {
+    .others__item { padding: 32px; }
+  }
 </style>

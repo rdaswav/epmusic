@@ -86,23 +86,26 @@ const sitekey = siteKey || import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '1x00000
   {/* Loaded only on pages that include the form, once per page. */}
   {loadScript && <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>}
 
-  <button class="enquiry__submit" type="submit">{text.submit}</button>
+  <button class="btn btn--accent enquiry__submit" type="submit">{text.submit}</button>
 
   <div class="enquiry__status enquiry__status--ok" role="status" aria-live="polite" data-success={okText} data-state="idle"></div>
   <div class="enquiry__status enquiry__status--error" role="alert" aria-live="assertive" data-error={errText}></div>
 </form>
 <style>
-  .enquiry { display: grid; gap: var(--space-4); max-width: 40rem; }
-  .enquiry__field { display: grid; gap: var(--space-2); }
-  .enquiry__field label { font-weight: 700; }
-  .enquiry input, .enquiry textarea { width: 100%; min-height: var(--tap-target); padding: var(--space-2) var(--space-3); background: var(--color-bg); border: 1px solid var(--color-border); border-radius: var(--radius-sm); }
+  /* A mint card with white fields. Set --enquiry-bg to change the card colour (for example white on a mint section). */
+  .enquiry { display: grid; gap: 16px; padding: 24px 20px; background: var(--enquiry-bg, var(--color-surface)); border-radius: var(--radius-card); }
+  .enquiry__intro { margin: 0; max-width: none; }
+  .enquiry__field { display: grid; gap: 6px; }
+  .enquiry__field label { font-size: 14px; font-weight: 500; }
+  .enquiry input, .enquiry textarea { width: 100%; min-height: var(--tap-target); padding: 12px 14px; background: var(--color-bg); border: 1px solid var(--color-border); border-radius: var(--radius-button); font-size: 16px; }
   .enquiry textarea { resize: vertical; }
-  .enquiry__submit { justify-self: start; min-height: var(--tap-target); padding: var(--space-2) var(--space-5); background: var(--color-accent); color: var(--color-accent-contrast); border: 1px solid var(--color-accent); border-radius: var(--radius-sm); cursor: pointer; font-weight: 700; }
+  .enquiry__submit { justify-self: start; min-height: 48px; padding-inline: 28px; font-size: 16px; }
   .enquiry__submit[disabled] { opacity: 0.6; cursor: progress; }
   .enquiry__trap { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
   .enquiry__status:empty { display: none; }
-  .enquiry__status--ok { color: var(--color-success); font-weight: 700; }
-  .enquiry__status--error { color: var(--color-error); font-weight: 700; }
+  .enquiry__status--ok { color: var(--color-success); font-weight: 600; }
+  .enquiry__status--error { color: var(--color-error); font-weight: 600; }
+  @media (min-width: 48rem) { .enquiry { padding: 32px; } }
 </style>
 <script>
   // Progressive enhancement: send in place and announce the result. Without JS the form posts normally.

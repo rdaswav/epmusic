@@ -2,41 +2,100 @@
 import PageBand from '../components/PageBand.astro';
 import Picture from '../components/Picture.astro';
 // Buy page: every available product, in order, with its price (each read from its own product document).
+// Products are grouped under the musical they belong to (its title, from the musical document); products with
+// no musical (the licence, perusal scripts) follow in a group with no heading. Each row is one link to the product page.
 import { formatPrice } from '../lib/format';
 import { tf } from './field';
 const { page, products } = Astro.props as { page: any; products: any[] };
+
+interface Group { key: string; title: string | null; slug: string | null; items: any[] }
+const groups: Group[] = [];
+for (const p of products) {
+  const slug: string | null = p.musical?._sys?.filename ?? null;
+  const key = slug ?? '';
+  let g = groups.find((x) => x.key === key);
+  if (!g) {
+    g = { key, title: slug ? (p.musical?.title ?? null) : null, slug, items: [] };
+    groups.push(g);
+  }
+  g.items.push(p);
+}
+// Musical groups first (in the order their first product appears), then the products with no musical.
+groups.sort((a, b) => Number(a.key === '') - Number(b.key === ''));
 ---
 <PageBand heading={page.heading} lead={page.intro} headingField={tf(page, 'heading')} leadField={tf(page, 'intro')} />
-<div class="container listing">
-  <ul class="shop">
-    {products.map((p) => {
+<section class="section section--mint" data-component="shop">
+  <div class="container">
+   <div class="shop">
+    {groups.map((g) => {
+      const Name = g.title ? 'h3' : 'h2';
       return (
-        <li class="shop__item" data-component="product-card" data-sku={p._sys.filename}>
-          {p.image && (
-            <Picture class="shop__image" tinaField={tf(p, 'image')} src={p.image} alt={p.imageAlt} sizes="(min-width: 48rem) 33vw, calc(100vw - 2rem)" />
-          )}
-          <div class="shop__body">
-            {p.shopLabel && <p class="shop__label" data-tina-field={tf(p, 'shopLabel')}>{p.shopLabel}</p>}
-            <h2 class="shop__name"><a class="shop__link" href={`/product-page/${p._sys.filename}`} data-tina-field={tf(p, 'name')}>{p.name}</a></h2>
-            <p class="shop__price" data-zone="price" data-tina-field={tf(p, 'price')}>{formatPrice(p.price)}</p>
-          </div>
-        </li>
+        <div class:list={['shop__group', 'card', { 'shop__group--plain': !g.title }]}>
+          {g.title && <h2 class="shop__group-title">{g.slug ? <a class="shop__group-link" href={`/${g.slug}`}>{g.title}</a> : g.title}</h2>}
+          <ul class="shop__list">
+            {g.items.map((p) => (
+              <li class:list={['shop__item', { 'shop__item--noimg': !p.image }]} data-component="product-card" data-sku={p._sys.filename}>
+                {p.image && (
+                  <Picture class="shop__image" tinaField={tf(p, 'image')} src={p.image} alt={p.imageAlt} sizes="96px" />
+                )}
+                <div class="shop__body">
+                  {p.shopLabel && <span class="chip chip--extra shop__label" data-tina-field={tf(p, 'shopLabel')}>{p.shopLabel}</span>}
+                  <Name class="shop__name"><a class="shop__link" href={`/product-page/${p._sys.filename}`} data-tina-field={tf(p, 'name')}>{p.name}</a></Name>
+                </div>
+                <p class="shop__price" data-zone="price" data-tina-field={tf(p, 'price')}>{formatPrice(p.price)}</p>
+                <span class="shop__go" aria-hidden="true"></span>
+              </li>
+            ))}
+          </ul>
+        </div>
       );
     })}
-  </ul>
-  {page.footnote && <p class="listing__note" data-tina-field={tf(page, 'footnote')}>{page.footnote}</p>}
-</div>
+    {page.footnote && <p class="shop__note" data-tina-field={tf(page, 'footnote')}>{page.footnote}</p>}
+   </div>
+  </div>
+</section>
 <style>
-  .listing { display: grid; gap: var(--space-4); padding-block: var(--space-5); }
-  .listing__note { font-size: var(--step--1); color: var(--color-text-muted); }
-  .shop { list-style: none; padding: 0; display: grid; gap: var(--space-4); }
-  .shop__item { display: grid; gap: var(--space-3); }
-  .shop :global(.shop__image) { width: 100%; height: auto; }
-  .shop__body { display: grid; gap: var(--space-1); }
-  .shop__name { font-size: var(--step-1); }
-  .shop__label, .shop__price { margin: 0; max-width: none; }
-  .shop__price { font-weight: 700; }
+  .shop { display: grid; gap: 20px; max-width: 880px; }
+  .shop__group { padding: 8px 20px 10px; }
+  .shop__group--plain .shop__item:first-child { border-top: 0; }
+  .shop__group-title { margin: 18px 0 4px; font-size: 28px; line-height: 1.15; }
+  .shop__group-link { color: var(--color-text); font-weight: 400; text-decoration: none; }
+  .shop__group-link:hover { text-decoration: underline; }
+  .shop__list { list-style: none; margin: 0; padding: 0; }
+  .shop__item {
+    position: relative;
+    display: grid;
+    grid-template-columns: 72px minmax(0, 1fr);
+    grid-template-areas: 'img body' 'img price';
+    column-gap: 14px;
+    row-gap: 2px;
+    align-items: center;
+    padding: 16px 0;
+    border-top: 1px solid var(--color-line);
+  }
+  .shop__item--noimg { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'body' 'price'; }
+  .shop__item :global(.shop__image) { grid-area: img; width: 72px; height: 54px; object-fit: cover; border-radius: 6px; background: var(--color-surface-alt); }
+  .shop__body { grid-area: body; display: grid; gap: 4px; justify-items: start; min-width: 0; }
+  .shop__name { font-family: var(--font-body); font-size: 18px; font-weight: 500; line-height: 1.3; }
+  .shop__link { color: var(--color-text); font-weight: 500; text-decoration: none; }
+  .shop__link::after { content: ''; position: absolute; inset: 0; }
+  .shop__link:focus-visible { outline: none; }
+  .shop__link:focus-visible::after { outline: 3px solid var(--color-focus); outline-offset: -3px; border-radius: 6px; }
+  .shop__item:hover .shop__link { text-decoration: underline; text-underline-offset: 0.15em; }
+  .shop__price { grid-area: price; margin: 0; max-width: none; font-family: var(--font-display); font-size: 26px; line-height: 1.2; color: var(--color-accent); }
+  .shop__go { display: none; }
+  .shop__note { margin: 4px 0 0; max-width: none; font-size: var(--step--1); color: var(--color-text-muted); }
   @media (min-width: 48rem) {
-    .shop { grid-template-columns: repeat(3, 1fr); }
+    .shop__group { padding: 8px 28px 10px; }
+    .shop__item {
+      grid-template-columns: 96px minmax(0, 1fr) auto 16px;
+      grid-template-areas: 'img body price go';
+      column-gap: 18px;
+      padding: 18px 0;
+    }
+    .shop__item--noimg { grid-template-columns: minmax(0, 1fr) auto 16px; grid-template-areas: 'body price go'; }
+    .shop__item :global(.shop__image) { width: 96px; height: 72px; }
+    .shop__price { min-width: 96px; text-align: right; }
+    .shop__go { display: block; grid-area: go; width: 9px; height: 9px; border: solid var(--color-accent); border-width: 2px 2px 0 0; transform: rotate(45deg); }
   }
 </style>

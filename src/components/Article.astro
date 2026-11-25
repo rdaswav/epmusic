@@ -36,20 +36,21 @@ const downloads = (post.downloads ?? []).filter((d): d is NonNullable<typeof d> 
   )}
 </article>
 <style>
-  .article { display: grid; gap: var(--space-5); max-width: var(--measure); }
-  .article__head { display: grid; gap: var(--space-2); }
-  .article__title { font-size: var(--step-3); }
-  .article__date { font-size: var(--step--1); color: var(--color-text-muted); }
-  .article__hero { margin: 0; display: grid; gap: var(--space-2); }
-  .article__hero :global(img) { width: 100%; height: auto; border-radius: var(--radius-md); background: var(--color-surface-alt); }
-  .article__caption { font-size: var(--step--1); color: var(--color-text-muted); }
-  .article__body { display: grid; gap: var(--space-4); }
-  .article__body :global(h2) { font-size: var(--step-2); }
-  .article__body :global(h3) { font-size: var(--step-1); }
-  .article__body :global(h4), .article__body :global(h5), .article__body :global(h6) { font-size: var(--step-0); }
-  .article__body :global(ul), .article__body :global(ol) { padding-inline-start: var(--space-5); }
-  .article__body :global(img) { max-width: 100%; height: auto; }
-  .article__downloads { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-3); }
-  .article__download { display: inline-flex; align-items: center; min-height: var(--tap-target); padding: var(--space-2) var(--space-4); border: 1px solid var(--color-border); border-radius: var(--radius-sm); }
-  span.article__download { color: var(--color-text-muted); }
+  .article { display: grid; gap: 32px; max-width: 760px; margin-inline: auto; }
+  .article__head { display: grid; gap: 12px; }
+  .article__title { font-size: clamp(34px, 5.2vw, 56px); line-height: 1.05; color: var(--color-accent); overflow-wrap: anywhere; }
+  .article__date { margin: 0; font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-label); font-weight: 600; }
+  .article__hero { margin: 0; display: grid; gap: 10px; }
+  .article__hero :global(img) { width: 100%; height: auto; border-radius: var(--radius-card); background: var(--color-surface-alt); }
+  .article__caption { font-size: 15px; color: var(--color-text-muted); }
+  .article__body { display: grid; gap: 16px; font-size: 18px; }
+  .article__body :global(h2) { font-size: var(--step-3); }
+  .article__body :global(h3) { font-size: var(--step-2); }
+  .article__body :global(h4), .article__body :global(h5), .article__body :global(h6) { font-size: var(--step-1); }
+  .article__body :global(ul), .article__body :global(ol) { margin: 0; padding-inline-start: 24px; display: grid; gap: 6px; }
+  .article__body :global(img) { max-width: 100%; height: auto; border-radius: 8px; }
+  .article__downloads { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 12px; }
+  .article__download { display: inline-flex; align-items: center; min-height: var(--tap-target); padding: 0 18px; border: 1.5px solid var(--color-accent); border-radius: var(--radius-pill); color: var(--color-accent); font-weight: 500; text-decoration: none; }
+  a.article__download:hover { background: var(--color-surface); }
+  span.article__download { border-color: var(--color-border); color: var(--color-text-muted); }
 </style>

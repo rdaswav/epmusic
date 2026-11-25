@@ -6,17 +6,17 @@ import { tf } from './field';
 const { page, posts } = Astro.props as { page: any; posts: any[] };
 ---
 <PageBand heading={page.heading} headingField={tf(page, 'heading')} />
-<div class="container blog-index">
-  <ul class="blog-index__list">
-    {posts.map((p) => (
-      <li><BlogCard post={p} level={2} /></li>
-    ))}
-  </ul>
-</div>
+<section class="section">
+  <div class="container">
+    <ul class="blog-index__list">
+      {posts.map((p) => (
+        <li><BlogCard post={p} level={2} /></li>
+      ))}
+    </ul>
+  </div>
+</section>
 <style>
-  .blog-index { display: grid; gap: var(--space-4); padding-block: var(--space-5); }
-  .blog-index__list { list-style: none; padding: 0; display: grid; gap: var(--space-5); }
-  @media (min-width: 48rem) {
-    .blog-index__list { grid-template-columns: repeat(2, 1fr); }
-  }
+  .blog-index__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  @media (min-width: 40rem) { .blog-index__list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; } }
+  @media (min-width: 64rem) { .blog-index__list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 </style>

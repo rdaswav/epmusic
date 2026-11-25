@@ -235,10 +235,12 @@ test.describe('A-13 pages', () => {
   test('/ourteam lists Elisa first with a photo, role and bio', async ({ page }, info) => {
     await setFirstViewport(page, info);
     await page.goto('/ourteam');
-    const first = page.locator('[data-component="founder-card"]').first();
-    await expect(first.locator('.founder__name')).toHaveText('Elisa');
-    await expect(first.locator('.founder__role')).toHaveText(/\S/);
+    // S-02b: the team page has its own member layout (role label above the name), not the founder card.
+    const first = page.locator('[data-component="team-member"]').first();
+    await expect(first.locator('.team__name')).toHaveText('Elisa');
+    await expect(first.locator('.team__role')).toHaveText(/\S/);
     await expect(first.locator('img')).toHaveAttribute('alt', /.+/);
+    await expect(first.locator('img')).toBeVisible();
   });
 
   test('/contact-8 shows the school field in the enquiry form', async ({ page }, info) => {

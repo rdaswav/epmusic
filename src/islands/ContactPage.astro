@@ -13,19 +13,20 @@ const socials = [
 ].filter((s): s is { href: string; label: string; field: string | undefined } => !!s.href && !!s.label);
 ---
 <PageBand heading={page.heading} headingField={tf(page, 'heading')} />
+<section class="section">
 <div class="container contact">
 
   <dl class="contact__details">
     {contact.phone && (
       <div class="contact__row">
         <dt data-tina-field={tf(page, 'phoneLabel')}>{page.phoneLabel}</dt>
-        <dd><a href={contact.phoneHref ?? undefined} data-contact="phone" data-tina-field={tf(contact, 'phone')}>{contact.phone}</a></dd>
+        <dd><a class="contact__big" href={contact.phoneHref ?? undefined} data-contact="phone" data-tina-field={tf(contact, 'phone')}>{contact.phone}</a></dd>
       </div>
     )}
     {contact.email && (
       <div class="contact__row">
         <dt data-tina-field={tf(page, 'emailLabel')}>{page.emailLabel}</dt>
-        <dd><a href={`mailto:${contact.email}`} data-contact="email" data-tina-field={tf(contact, 'email')}>{contact.email}</a></dd>
+        <dd><a class="contact__big" href={`mailto:${contact.email}`} data-contact="email" data-tina-field={tf(contact, 'email')}>{contact.email}</a></dd>
       </div>
     )}
     {socials.length > 0 && (
@@ -33,7 +34,7 @@ const socials = [
         <dt data-tina-field={tf(page, 'socialLabel')}>{page.socialLabel}</dt>
         <dd>
           <ul class="contact__socials">
-            {socials.map((s) => <li><a href={s.href} data-tina-field={s.field}>{s.label}</a></li>)}
+            {socials.map((s) => <li><a class="pill" href={s.href} data-tina-field={s.field}>{s.label}</a></li>)}
           </ul>
         </dd>
       </div>
@@ -42,12 +43,17 @@ const socials = [
 
   <EnquiryForm form={settings.enquiryForm} labels={page.formLabels} />
 </div>
+</section>
 <style>
-  .contact { display: grid; gap: var(--space-5); padding-block: var(--space-5); }
-  .contact__details { margin: 0; display: grid; gap: var(--space-3); }
-  .contact__row { display: grid; gap: var(--space-1); }
-  .contact__row dt { font-weight: 700; }
+  .contact { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; align-items: start; }
+  .contact__details { margin: 0; display: grid; gap: 28px; min-width: 0; }
+  .contact__row { display: grid; gap: 2px; }
+  .contact__row dt { font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-label); font-weight: 600; }
   .contact__row dd { margin: 0; }
-  .contact__row a { display: inline-flex; align-items: center; min-height: var(--tap-target); }
-  .contact__socials { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-3); }
+  .contact__big { display: inline-flex; align-items: center; min-height: var(--tap-target); font-family: var(--font-display); font-weight: 400; font-size: clamp(22px, 6.4vw, 32px); line-height: 1.2; color: var(--color-accent); text-decoration: none; overflow-wrap: anywhere; }
+  .contact__big:hover { text-decoration: underline; }
+  .contact__socials { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+  @media (min-width: 64rem) {
+    .contact { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 56px; }
+  }
 </style>

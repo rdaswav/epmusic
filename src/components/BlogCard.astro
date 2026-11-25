@@ -19,11 +19,15 @@ const Heading = `h${level}` as 'h3';
   </div>
 </article>
 <style>
-  .blog { position: relative; display: flex; flex-direction: column; background: var(--color-bg); border: 1px solid var(--color-border); border-radius: var(--radius-md); overflow: hidden; }
-  .blog :global(.blog__image) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: var(--color-surface-alt); }
-  .blog__body { display: grid; gap: var(--space-2); padding: var(--space-4); }
-  .blog__title { font-size: var(--step-1); }
-  .blog__link { display: inline-flex; align-items: center; min-height: var(--tap-target); color: var(--color-text); }
+  .blog { position: relative; display: flex; flex-direction: column; height: 100%; background: var(--blog-card-bg, var(--color-surface)); border-radius: var(--radius-card); overflow: hidden; }
+  .blog :global(.blog__image) { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; background: var(--color-surface-alt); }
+  .blog__body { display: flex; flex-direction: column; gap: 10px; flex: 1; padding: 20px 20px 24px; }
+  .blog__title { font-size: 26px; line-height: 1.2; }
+  .blog__link { display: inline-flex; align-items: center; min-height: var(--tap-target); color: var(--color-text); font-weight: 400; text-decoration: none; }
   .blog__link::after { content: ''; position: absolute; inset: 0; }
-  .blog__date { font-size: var(--step--1); color: var(--color-text-muted); }
+  .blog:hover .blog__link { text-decoration: underline; text-underline-offset: 0.15em; }
+  .blog__link:focus-visible { outline: none; }
+  .blog__link:focus-visible::after { outline: 3px solid var(--color-focus); outline-offset: -3px; border-radius: var(--radius-card); }
+  .blog__date { margin: 0; margin-top: auto; font-size: var(--step--1); color: var(--color-text-muted); }
+  @media (min-width: 48rem) { .blog__body { padding: 22px 24px 26px; } }
 </style>
