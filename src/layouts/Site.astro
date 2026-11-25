@@ -23,7 +23,7 @@ interface Props {
   flush?: boolean;
 }
 const {
-  title, description, stickyHeader = false, noindex = false, image, imageAlt, ogType, jsonLd = [], canonicalPath: path, flush = false,
+  title, description, stickyHeader = false, noindex = false, image, imageAlt, ogType, jsonLd = [], canonicalPath: path, flush = true,
 } = Astro.props;
 
 const settings = (await getSettings()).data.settings;
