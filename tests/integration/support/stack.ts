@@ -154,6 +154,8 @@ export async function startStack(mockOrigin: string): Promise<Running> {
     STRIPE_SECRET_KEY: target === 'mock' ? 'sk_test_integration' : (process.env.STRIPE_SECRET_KEY ?? ''),
     TURNSTILE_SECRET_KEY: target === 'mock' ? TURNSTILE_PASS : (process.env.TURNSTILE_SECRET_KEY ?? ''),
     ...(target === 'mock' ? { TURNSTILE_VERIFY_URL: `${mockOrigin}/turnstile/siteverify` } : {}),
+    // C-13: reports are filed on the mock GitHub. Real mode files nothing unless a token is supplied (it would create real issues).
+    ...(target === 'mock' ? { GITHUB_ISSUES_TOKEN: 'gh_test_integration', GITHUB_API_BASE: `${mockOrigin}/github` } : process.env.GITHUB_ISSUES_TOKEN ? { GITHUB_ISSUES_TOKEN: process.env.GITHUB_ISSUES_TOKEN } : {}),
   }, true);
   // Second Worker: a live-looking Stripe key (must be refused) and Cloudflare's always-fail Turnstile secret.
   const restricted = await mkInstance('restricted', {

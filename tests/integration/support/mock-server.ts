@@ -1,5 +1,5 @@
 // One local HTTP server standing in for Stripe (/v1/*), Resend (/resend/emails) and Cloudflare Turnstile
-// (/turnstile/siteverify), plus a control API (/__mock/*) the tests use to read what was recorded and to
+// (/turnstile/siteverify) and GitHub issues (/github/repos/<owner>/<repo>/issues), plus a control API (/__mock/*) the tests use to read what was recorded and to
 // inject failures. It keeps just enough state to behave like the real services for the paths the Worker uses:
 // sessions with computed totals, invoices and items, customers, coupons, promotion codes, idempotency keys.
 import { createServer, type IncomingMessage, type Server } from 'node:http';
@@ -7,7 +7,8 @@ import { randomBytes } from 'node:crypto';
 
 type Json = Record<string, any>;
 
-export interface RecordedRequest { n: number; service: 'stripe' | 'resend' | 'turnstile'; method: string; path: string; body: any; idempotencyKey?: string }
+export interface RecordedRequest { n: number; service: 'stripe' | 'resend' | 'turnstile' | 'github'; method: string; path: string; body: any; idempotencyKey?: string }
+export interface RecordedIssue { n: number; owner: string; repo: string; title: string; body: string; labels: string[]; number: number; authorization?: string; userAgent?: string }
 export interface RecordedEmail {
   n: number; to: string; subject: string; text: string; html: string; replyTo?: string; from?: string;
   attachments: { filename: string; content: string; content_type?: string }[]; idempotencyKey?: string;
@@ -51,6 +52,8 @@ export async function startMockServer(): Promise<MockServer> {
   const promoCodes = new Map<string, Json>();
   const idem = new Map<string, { status: number; body: unknown }>();
   const emailIdem = new Map<string, string>();
+  const issues: RecordedIssue[] = [];
+  const githubFailRules: { status: number; times: number }[] = [];
 
   const reply = (status: number, body: unknown) => ({ status, body });
   const notFound = (what: string) => reply(404, { error: { type: 'invalid_request_error', code: 'resource_missing', message: `No such ${what}` } });
@@ -153,6 +156,17 @@ export async function startMockServer(): Promise<MockServer> {
     return reply(200, { id: eid });
   }
 
+  function github(headers: IncomingMessage['headers'], owner: string, repo: string, body: Json) {
+    if (!/^Bearer gh_test_/.test(String(headers.authorization ?? ''))) return reply(401, { message: 'Bad credentials' });
+    if (!headers['user-agent']) return reply(403, { message: 'Request forbidden by administrative rules. Please make sure your request has a User-Agent header' });
+    const rule = githubFailRules.find((r) => r.times > 0);
+    if (rule) { rule.times -= 1; return reply(rule.status, { message: 'injected failure' }); }
+    if (typeof body.title !== 'string' || !body.title || typeof body.body !== 'string') return reply(422, { message: 'Validation Failed' });
+    const number = issues.length + 1;
+    issues.push({ n: ++n, owner, repo, title: body.title, body: body.body, labels: Array.isArray(body.labels) ? body.labels : [], number, authorization: String(headers.authorization), userAgent: String(headers['user-agent']) });
+    return reply(201, { number, html_url: `https://github.com/${owner}/${repo}/issues/${number}` });
+  }
+
   function turnstile(body: Json) {
     const s = String(body.secret ?? '');
     if (s.startsWith('1x')) return reply(200, { success: true });
@@ -173,11 +187,15 @@ export async function startMockServer(): Promise<MockServer> {
         customers: [...customers.values()], coupons: [...coupons.values()], promotionCodes: [...promoCodes.values()],
       });
     }
+    if (method === 'GET' && path === '/__mock/github') return reply(200, { issues });
+    if (method === 'POST' && path === '/__mock/github-fail') {
+      githubFailRules.push({ status: body.status ?? 500, times: body.times ?? 1 }); return reply(200, { ok: true });
+    }
     if (method === 'POST' && path === '/__mock/resend-fail') {
       failRules.push({ to: body.to, status: body.status ?? 500, times: body.times ?? 1 }); return reply(200, { ok: true });
     }
     if (method === 'POST' && path === '/__mock/reset') {
-      requests.length = 0; emails.length = 0; failedEmailAttempts.length = 0; failRules.length = 0; return reply(200, { ok: true });
+      requests.length = 0; emails.length = 0; failedEmailAttempts.length = 0; failRules.length = 0; issues.length = 0; githubFailRules.length = 0; return reply(200, { ok: true });
     }
     return reply(404, { error: 'unknown control route' });
   }
@@ -204,6 +222,10 @@ export async function startMockServer(): Promise<MockServer> {
       } else if (path === '/resend/emails' && method === 'POST') {
         requests.push({ n: ++n, service: 'resend', method, path, body: { to: body.to, subject: body.subject }, idempotencyKey: String(req.headers['idempotency-key'] ?? '') || undefined });
         out = resend(req.headers, body);
+      } else if (method === 'POST' && /^\/github\/repos\/[^/]+\/[^/]+\/issues$/.test(path)) {
+        const [, , , owner, repo] = path.split('/'); // /github/repos/<owner>/<repo>/issues
+        requests.push({ n: ++n, service: 'github', method, path, body: { title: body.title, labels: body.labels } });
+        out = github(req.headers, owner, repo, body);
       } else if (path === '/turnstile/siteverify' && method === 'POST') {
         requests.push({ n: ++n, service: 'turnstile', method, path, body: { secret: body.secret, response: body.response } });
         out = turnstile(body);

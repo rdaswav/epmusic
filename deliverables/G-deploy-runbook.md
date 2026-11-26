@@ -92,6 +92,7 @@ None of these may be committed. The scripts also read a git-ignored `.env.previe
 | `STRIPE_TEST_WEBHOOK_SECRET` (or `STRIPE_WEBHOOK_SECRET`) | written as `STRIPE_WEBHOOK_SECRET` | "secret already known" | | normally unset: `setup:stripe` stores it itself |
 | `STRIPE_WEBHOOK_API_VERSION` | | optional | | default: the version `stripe` in `package.json` is pinned to; `default` = the account's |
 | `RESEND_API_KEY` | written | | | |
+| `GITHUB_ISSUES_TOKEN` | not written by the script: set by hand with `wrangler secret put GITHUB_ISSUES_TOKEN` (never in the repo) | | | optional. Fine-grained GitHub token, Issues write on `rdaswav/epmusic` only. Without it `/api/report` still stores and emails the report and the page says it was not filed |
 | `TURNSTILE_SECRET_KEY`, `PUBLIC_TURNSTILE_SITE_KEY` | if both are set no widget is created; else the widget's values are used | | the site key is a build variable | |
 | `TURNSTILE_EXTRA_DOMAINS` | optional | | | comma-separated, besides the preview host |
 | `DOWNLOAD_SIGNING_KEY` | written if set; else generated once, never replaced | | | at least 32 bytes |
@@ -115,7 +116,7 @@ None of these may be committed. The scripts also read a git-ignored `.env.previe
 2. `d1`: get-or-create database `epmusic`. `r2`: get-or-create bucket `epmusic-deliverables`, then check that the `r2.dev` URL and custom domains are off; if either is on it warns and exits non-zero, and never changes it. The bucket stays private; files leave only through signed `/dl/` links. `kv`: get-or-create namespace `epmusic-session`.
 3. `subdomain`: reads the account's `workers.dev` subdomain (registers one only if `WORKERS_SUBDOMAIN` is set). This gives the preview URL `https://epmusic.<subdomain>.workers.dev` before the first deploy.
 4. `patch`: edits `wrangler.jsonc` as text, so every comment stays: the D1 `database_id` replaces `local-placeholder-replace-at-H1-01`, and a `kv_namespaces` entry pins the `SESSION` id. The Astro adapter adds an unpinned `SESSION` KV binding when the config has none, and wrangler then provisions a new namespace on a fresh deploy, which breaks the editor-triggered second deploy. **Commit the patched file**: ids are not secrets.
-5. `migrate`: `wrangler d1 migrations apply DB --remote` (migrations 0001 to 0004; already-applied ones are skipped).
+5. `migrate`: `wrangler d1 migrations apply DB --remote` (migrations 0001 to 0005; already-applied ones are skipped).
 6. `turnstile` (optional): widget "EPmusic site forms" for the preview hostname. Site key to `.env.preview`; secret straight to the Worker.
 7. `access` (optional): Access application "EPmusic admin" for `<host>/api/admin/` with an Allow policy for `ACCESS_ALLOWED_EMAILS`; captures the AUD tag and team domain.
 8. `secrets`: `wrangler secret put` for each value that is provided. A value that is not provided is left alone (never deleted). `DOWNLOAD_SIGNING_KEY` is generated only when the Worker has none.
@@ -164,7 +165,7 @@ npx wrangler rollback <version-id> --name epmusic   # a specific version
 npx wrangler deployments status --name epmusic      # check what is live now
 ```
 
-A rollback changes the Worker code and static files only. D1 migrations are forward-only and are not undone; the 0001 to 0004 migrations are additive, so older code keeps working with the newer schema. Secret changes create their own versions, so check `deployments status` after a rollback and re-run `pnpm setup:cloudflare --only secrets` if a value is not what you expect. If the problem is content, revert the commit in Git and let TinaCloud or the next deploy rebuild.
+A rollback changes the Worker code and static files only. D1 migrations are forward-only and are not undone; the 0001 to 0005 migrations are additive, so older code keeps working with the newer schema. Secret changes create their own versions, so check `deployments status` after a rollback and re-run `pnpm setup:cloudflare --only secrets` if a value is not what you expect. If the problem is content, revert the commit in Git and let TinaCloud or the next deploy rebuild.
 
 ## 8. C-11: the real-service tests
 
@@ -193,6 +194,7 @@ Rotation is: change the value at the provider, then `VAR=new pnpm setup:cloudfla
 | `STRIPE_SECRET_KEY` | Stripe Dashboard (test mode) > Developers > API keys > roll; then `STRIPE_TEST_SECRET_KEY=... pnpm setup:cloudflare --only secrets` | none for buyers |
 | `STRIPE_WEBHOOK_SECRET` | `pnpm setup:stripe --rotate` | the new endpoint's secret replaces the old one; the old endpoint is deleted |
 | `RESEND_API_KEY` | Resend dashboard > API keys > create new, delete old; then `RESEND_API_KEY=... pnpm setup:cloudflare --only secrets` | emails fail between delete and update: set the new one first |
+| `GITHUB_ISSUES_TOKEN` | GitHub > Settings > Developer settings > fine-grained tokens > regenerate (repository `rdaswav/epmusic` only, permission Issues: read and write, nothing else); then `wrangler secret put GITHUB_ISSUES_TOKEN` | reports are not filed as issues between expiry and update; they are still emailed |
 | `TURNSTILE_SECRET_KEY` | Turnstile dashboard > widget > rotate secret; then `TURNSTILE_SECRET_KEY=... pnpm setup:cloudflare --only secrets` | forms fail in between |
 | `ACCESS_AUD`, `ACCESS_TEAM_DOMAIN` | change only if the Access application is recreated; re-run `--only access,secrets` | admin resend 403s until updated |
 | `CLOUDFLARE_API_TOKEN` | dashboard > token > Roll; give the new value through the session prompt | the Worker does not hold it |

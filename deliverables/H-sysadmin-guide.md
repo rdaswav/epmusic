@@ -55,7 +55,7 @@ These are build-time only. Missing ones silently produce a wrong build, so check
 
 Set as **Secrets** (Worker > Settings > Variables and Secrets), not plain text. A deploy deletes plain-text dashboard variables that are not in `wrangler.jsonc`; secrets survive.
 
-`STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `RESEND_API_KEY`, `TURNSTILE_SECRET_KEY`, `DOWNLOAD_SIGNING_KEY`, `SITE_URL`, `OWNER_EMAIL`, `EMAIL_FROM`. Optional: `DOWNLOAD_LINK_DAYS` (1 to 366, default 30), `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD`.
+`STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `RESEND_API_KEY`, `TURNSTILE_SECRET_KEY`, `DOWNLOAD_SIGNING_KEY`, `SITE_URL`, `OWNER_EMAIL`, `EMAIL_FROM`. Optional: `GITHUB_ISSUES_TOKEN` (fine-grained, Issues write on `rdaswav/epmusic` only; without it reports are emailed but not filed as issues), `DOWNLOAD_LINK_DAYS` (1 to 366, default 30), `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD`.
 
 Rules that cost real time before:
 
@@ -141,7 +141,7 @@ npx wrangler rollback --name epmusic          # previous version
 npx wrangler rollback <version-id> --name epmusic
 ```
 
-Rolling back changes code and static files only. D1 migrations are forward-only (0001 to 0004 are additive). If the problem is content, revert the commit on `main` and let the build run. See G section 7.
+Rolling back changes code and static files only. D1 migrations are forward-only (0001 to 0005 are additive). If the problem is content, revert the commit on `main` and let the build run. See G section 7.
 
 ## 8. Known gaps (as of this writing)
 

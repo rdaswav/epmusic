@@ -16,7 +16,7 @@ export const migrationStatements = (): string[] =>
         .filter(Boolean),
     );
 
-const TABLES = ['rate_limits', 'invoice_requests', 'fulfilment_steps', 'promo_credits', 'licences', 'processed_events', 'licence_counters', 'orders'];
+const TABLES = ['reports', 'rate_limits', 'invoice_requests', 'fulfilment_steps', 'promo_credits', 'licences', 'processed_events', 'licence_counters', 'orders'];
 
 /** Drops every table and re-applies all migrations. */
 export async function resetDb(db: D1Database): Promise<void> {

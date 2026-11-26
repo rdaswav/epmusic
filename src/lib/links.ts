@@ -32,6 +32,13 @@ export const PRODUCT_PREFIX = 'products/';
 /** Prefix for per-order licence PDFs (stored by C-05): licences/<order id>/<licence number>.pdf. */
 export const LICENCE_PREFIX = 'licences/';
 
+/** Prefix for private report screenshots (C-13): reports/<report id>/<safe file name>. */
+export const REPORT_PREFIX = 'reports/';
+/** Report ids (also the token's "order id" for a screenshot link) start with this. */
+export const REPORT_ID_PREFIX = 'rpt_';
+/** Screenshot links in report issues and emails last this long (not DOWNLOAD_LINK_DAYS). */
+export const REPORT_LINK_DAYS = 90;
+
 /** Missing or unusable link configuration (signing key, lifetime, site URL). */
 export class LinkConfigError extends Error {}
 
@@ -339,4 +346,25 @@ export async function signDownloadLinks(
     links.push({ label: basename(key), url: `${origin}/dl/${token}` });
   }
   return links;
+}
+
+// ---------------------------------------------------------------- report screenshots (C-13)
+
+export const reportKey = (reportId: string, fileName: string) => `${REPORT_PREFIX}${reportId}/${fileName}`;
+
+/** True when a verified token's claims name a report screenshot: id `rpt_...`, key `reports/<same id>/<name>`. */
+export function isReportClaim(orderId: string, key: string): boolean {
+  if (!orderId.startsWith(REPORT_ID_PREFIX) || orderId.includes('/')) return false;
+  const prefix = `${REPORT_PREFIX}${orderId}/`;
+  return key.startsWith(prefix) && key.length > prefix.length && !key.slice(prefix.length).includes('/');
+}
+
+/** Signed /dl/ link to one report screenshot, valid REPORT_LINK_DAYS days. Throws LinkConfigError on missing key or SITE_URL. */
+export async function signReportLink(
+  reportId: string, key: string, env: Pick<LinkEnv, 'DOWNLOAD_SIGNING_KEY' | 'SITE_URL'>, now: Date = new Date(),
+): Promise<{ url: string; exp: number }> {
+  await signingKey(env.DOWNLOAD_SIGNING_KEY);
+  const origin = siteOrigin(env);
+  const exp = Math.floor(now.getTime() / 1000) + REPORT_LINK_DAYS * 86400;
+  return { url: `${origin}/dl/${await signToken({ orderId: reportId, key, exp }, env.DOWNLOAD_SIGNING_KEY)}`, exp };
 }
