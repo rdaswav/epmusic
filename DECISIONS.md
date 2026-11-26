@@ -378,3 +378,5 @@ See `phase1/content-inventory.md` §8 for the 23 flags found in the audit.
 
 - [A-18] Posters and staff photos: the 4:3 poster crop, 4:5 lead-photo crop and 21:8 clients crop were zooming into images, so posters, the lead staff photo and the clients photo now keep their own proportions; small round staff photos anchor to the top. Landscape photos on home, workshops and blog cards keep their mild crops; the portrait Horsham blog photo (0.56) is still cropped on its card.
 - [C-12] The e2e test that expected an inert footer form was updated for kitFormId 10248205 (the form now posts to Kit).
+
+- [C-12] PR #9 merged to main and deployed; `pnpm setup:stripe` updated the real test webhook to the 8 events (secret unchanged). The three old pending test orders stay pending (Stripe does not resend past events).
