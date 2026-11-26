@@ -3,6 +3,7 @@ import Picture from './Picture.astro';
 import type { Post } from '../lib/data';
 import { formatDate } from '../lib/format';
 import { tf } from '../islands/field';
+import { imageSize } from '../lib/files';
 interface Props {
   post: Pick<Post, 'title' | 'date' | 'heroImage' | 'heroImageAlt'> & { _sys: { filename: string } };
   level?: 2 | 3 | 4;
@@ -10,9 +11,12 @@ interface Props {
 const { post, level = 3 } = Astro.props;
 const date = formatDate(post.date);
 const Heading = `h${level}` as 'h3';
+// A portrait or near-square photo is letterboxed in the 16:10 frame instead of being cropped.
+const size = post.heroImage ? imageSize(post.heroImage) : null;
+const letterbox = !!size && size.width / size.height < 1.2;
 ---
 <article class="blog" data-component="blog-card" data-slug={post._sys.filename}>
-  {post.heroImage && <Picture class="blog__image" tinaField={tf(post, 'heroImage')} src={post.heroImage} alt={post.heroImageAlt} sizes="(min-width: 48rem) 33vw, calc(100vw - 2rem)" />}
+  {post.heroImage && <Picture class={letterbox ? 'blog__image blog__image--letterbox' : 'blog__image'} tinaField={tf(post, 'heroImage')} src={post.heroImage} alt={post.heroImageAlt} sizes="(min-width: 48rem) 33vw, calc(100vw - 2rem)" />}
   <div class="blog__body">
     <Heading class="blog__title"><a class="blog__link" href={`/post/${post._sys.filename}`} data-tina-field={tf(post, 'title')}>{post.title}</a></Heading>
     {date && <p class="blog__date"><time datetime={String(post.date).slice(0, 10)}>{date}</time></p>}
@@ -21,6 +25,7 @@ const Heading = `h${level}` as 'h3';
 <style>
   .blog { position: relative; display: flex; flex-direction: column; height: 100%; background: var(--blog-card-bg, var(--color-surface)); border-radius: var(--radius-card); overflow: hidden; }
   .blog :global(.blog__image) { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; background: var(--color-surface-alt); }
+  .blog :global(.blog__image--letterbox) { object-fit: contain; }
   .blog__body { display: flex; flex-direction: column; gap: 10px; flex: 1; padding: 20px 20px 24px; }
   .blog__title { font-size: 26px; line-height: 1.2; }
   .blog__link { display: inline-flex; align-items: center; min-height: var(--tap-target); color: var(--color-text); font-weight: 400; text-decoration: none; }

@@ -380,3 +380,5 @@ See `phase1/content-inventory.md` §8 for the 23 flags found in the audit.
 - [C-12] The e2e test that expected an inert footer form was updated for kitFormId 10248205 (the form now posts to Kit).
 
 - [C-12] PR #9 merged to main and deployed; `pnpm setup:stripe` updated the real test webhook to the 8 events (secret unchanged). The three old pending test orders stay pending (Stripe does not resend past events).
+
+- [A-18] Blog cards: a portrait or near-square hero photo (width/height under 1.2) is now letterboxed in the 16:10 frame instead of cropped; this applies to the Horsham newspaper photo only today. Landscape photos keep the cover crop.
