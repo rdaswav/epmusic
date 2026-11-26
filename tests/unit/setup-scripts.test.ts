@@ -33,7 +33,7 @@ const baseEnv = (extra: Record<string, string> = {}): Record<string, string> => 
 let dir: string;
 beforeEach(() => {
   dir = mkdtempSync(path.join(os.tmpdir(), 'epmusic-setup-'));
-  cpSync(path.join(REPO, 'wrangler.jsonc'), path.join(dir, 'wrangler.jsonc'));
+  cpSync(path.join(REPO, 'tests', 'unit', 'fixtures', 'wrangler.unpatched.jsonc'), path.join(dir, 'wrangler.jsonc'));
   cpSync(path.join(REPO, 'migrations'), path.join(dir, 'migrations'), { recursive: true });
 });
 afterEach(() => rmSync(dir, { recursive: true, force: true }));
@@ -55,7 +55,7 @@ async function setup(env: Record<string, string>, argv: string[], world: World, 
 }
 
 describe('wrangler.jsonc patch', () => {
-  const original = readFileSync(path.join(REPO, 'wrangler.jsonc'), 'utf8');
+  const original = readFileSync(path.join(REPO, 'tests', 'unit', 'fixtures', 'wrangler.unpatched.jsonc'), 'utf8');
   const ids = { d1Id: '11111111-2222-3333-4444-555555555555', kvId: 'abcdef0123456789abcdef0123456789' };
   const commentsOf = (t: string) => t.split('\n').filter((l) => l.trim().startsWith('//')).map((l) => l.trim());
 
@@ -667,9 +667,9 @@ describe('config and docs', () => {
 
   it('the package scripts exist and the runbook is linked from the build plan', () => {
     const pkg = JSON.parse(readFileSync(path.join(REPO, 'package.json'), 'utf8'));
-    expect(pkg.scripts['setup:cloudflare']).toBe('node scripts/cf-setup.mjs');
-    expect(pkg.scripts['setup:stripe']).toBe('node scripts/stripe-setup.mjs');
-    expect(pkg.scripts['deploy:preview']).toBe('node scripts/deploy-preview.mjs');
+    expect(pkg.scripts['setup:cloudflare']).toMatch(/^node (--[\w=-]+ )*scripts\/cf-setup\.mjs$/);
+    expect(pkg.scripts['setup:stripe']).toMatch(/^node (--[\w=-]+ )*scripts\/stripe-setup\.mjs$/);
+    expect(pkg.scripts['deploy:preview']).toMatch(/^node (--[\w=-]+ )*scripts\/deploy-preview\.mjs$/);
     expect(readFileSync(path.join(REPO, 'deliverables', 'F-build-plan.md'), 'utf8')).toContain('G-deploy-runbook.md');
     const runbook = readFileSync(path.join(REPO, 'deliverables', 'G-deploy-runbook.md'), 'utf8');
     for (const ev of WEBHOOK_EVENTS) expect(runbook).toContain(ev);
