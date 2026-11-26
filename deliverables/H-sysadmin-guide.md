@@ -1,0 +1,171 @@
+# Deliverable H: Sysadmin guide
+
+**For:** the person who runs the back end of the EPmusic site. **Companion:** the client's day-to-day guide (a Claude Doc, shared separately; see section 11). **Related:** [`G-deploy-runbook.md`](G-deploy-runbook.md) (scripts, token permissions, secret rotation), [`F-build-plan.md`](F-build-plan.md), [`../CLAUDE.md`](../CLAUDE.md), [`../BUILD_STATUS.md`](../BUILD_STATUS.md), [`../DECISIONS.md`](../DECISIONS.md).
+
+This guide is the map. It says what runs where, who owns each account, how a change reaches the site, and what to do when something breaks. The G runbook has the exact commands and is not repeated here.
+
+## 1. What the system is
+
+| Layer | What | Where it runs |
+|---|---|---|
+| Site | Astro 6 static pages, plus a Cloudflare Worker for `/api/*`, `/dl/*` and `/tina-island/*` | Cloudflare Workers (static assets through the `ASSETS` binding) |
+| Editor | TinaCMS in cloud mode, at `/admin`. Content is files in `content/`, committed to GitHub | TinaCloud + GitHub |
+| Payments | Stripe Checkout (hosted page). The Worker builds each Checkout Session from `catalogue.json`, never from request input | Stripe |
+| Orders | D1 database `epmusic` (orders, licences, processed webhook events, fulfilment steps, invoice requests, rate limits) | Cloudflare D1 |
+| Files | R2 bucket `epmusic-deliverables`, private. Files leave only through signed `/dl/<token>` links (30 days by default) | Cloudflare R2 |
+| Sessions | KV namespace bound as `SESSION` | Cloudflare KV |
+| Email | Resend (order emails, enquiries) | Resend |
+| Mailing list | Kit form sign-up (`kitFormId` in Site settings) | Kit |
+| Spam | Turnstile on the forms | Cloudflare |
+
+Data flow for a sale: browser > `POST /api/checkout` > Stripe Checkout > Stripe sends `checkout.session.completed` to `/api/webhook` > the Worker verifies the signature, claims the event in `processed_events`, then runs the fulfilment steps (`licence-pdf`, `download-links`, `perusal-credit`, `buyer-email`, `owner-email`). Each step is recorded in `fulfilment_steps`, so a retry never repeats a finished step.
+
+## 2. Accounts and who owns them
+
+| Account | Used for | Owner today | Notes |
+|---|---|---|---|
+| GitHub `rdaswav/epmusic` | Code and content | You | Branch `main` is production. TinaCMS commits to it |
+| Cloudflare | Worker, D1, R2, KV, Turnstile, DNS later | You (your email) | **Decide whether the client should own it before launch**, then add her as a member or transfer. Account id is in `.env.preview` and `wrangler.jsonc` ids are not secrets |
+| TinaCloud | Editor sign-in and the content API | You | Add Elisa as a user before the editor walkthrough (H3-04) |
+| Stripe | Payments, invoices, refunds | Client (test mode now) | Live keys only at H3-01 |
+| Resend | Order emails | You | The test sender `onboarding@resend.dev` only delivers to the account owner. A verified sending domain is needed before launch |
+| Kit | Mailing list | Client | Free plan, form id in Site settings |
+| Registrar (Crazy Domains) | `epmusic.com.au` | Client | Nameservers move to Cloudflare at H3-02 |
+
+## 3. How a change reaches the site
+
+Content change: Elisa presses Save in `/admin`, TinaCloud commits to GitHub `main`, Cloudflare Workers Builds sees the commit, runs `pnpm build` and deploys. Allow a few minutes.
+
+Code change: work on a branch, open a pull request, merge to `main`. The merge is the deploy. Branch builds are switched off in Workers Builds on purpose: a build for another branch can overwrite production settings.
+
+Build commands: build `pnpm build`, deploy `npx wrangler deploy`. `pnpm build` runs the image pipeline (sharp WebP variants into `src/generated/image-sizes.json`) and, when `PUBLIC_TINA_CLIENT_ID` and `TINA_TOKEN` are set, a TinaCloud build.
+
+### Build variables (Workers Builds > Settings > Build)
+
+These are build-time only. Missing ones silently produce a wrong build, so check them first when a deploy looks odd.
+
+| Variable | Why |
+|---|---|
+| `SITE_URL` | Canonical URLs, sitemap, Stripe `success_url`. A `*.workers.dev` value makes the build a **preview**: `robots.txt` disallows everything, every route sends `X-Robots-Tag: noindex, nofollow`, no sitemap |
+| `PREVIEW_NOINDEX=1` | Forces preview mode. **Remove before go-live** |
+| `PUBLIC_TINA_CLIENT_ID`, `TINA_TOKEN` | TinaCloud mode. Without them `/admin` does not work |
+| `PUBLIC_TURNSTILE_SITE_KEY` | Public site key for the forms |
+
+### Worker secrets (runtime)
+
+Set as **Secrets** (Worker > Settings > Variables and Secrets), not plain text. A deploy deletes plain-text dashboard variables that are not in `wrangler.jsonc`; secrets survive.
+
+`STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `RESEND_API_KEY`, `TURNSTILE_SECRET_KEY`, `DOWNLOAD_SIGNING_KEY`, `SITE_URL`, `OWNER_EMAIL`, `EMAIL_FROM`. Optional: `DOWNLOAD_LINK_DAYS` (1 to 366, default 30), `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD`.
+
+Rules that cost real time before:
+
+- **Never change a secret in the dashboard while a build is running.** A build that started earlier can overwrite it. Check Builds is idle first.
+- Never paste a key into chat, an issue or a file in the repo. If it happens, roll it at the provider straight away.
+- The preview is Stripe **test mode only**. Scripts and the Worker refuse a live key until `H3-01` is ticked.
+- Rotation steps for each secret are in G section 10. Rotating `DOWNLOAD_SIGNING_KEY` kills every link already emailed.
+
+## 4. Day-to-day tasks
+
+### Look at orders
+
+Stripe Dashboard > Payments is the first stop. For the database view, from the repo with a Cloudflare token in the environment:
+
+```bash
+export CLOUDFLARE_API_TOKEN=...  CLOUDFLARE_ACCOUNT_ID=...
+npx wrangler d1 execute epmusic --remote --command \
+  "select id, status, customer_email, school_name, amount_total, licence_number from orders order by rowid desc limit 20"
+npx wrangler d1 execute epmusic --remote --command \
+  "select licence_number, musical_slug, school_name, performances, issued_at, expires_at from licences order by issued_at desc limit 20"
+npx wrangler d1 execute epmusic --remote --command \
+  "select step, status, error from fulfilment_steps where order_id = '<order id>'"
+```
+
+Order status values: `pending` (checkout started), `paid`, `fulfilled`, `refunded`, `failed`. `amount_total` is in cents.
+
+### Resend download links
+
+`POST /api/admin/resend` re-issues links for an order. It needs a Cloudflare Access login and the handler checks the Access JWT itself, so it answers 401/403 until Access is set up (not yet: see section 8). There is no user interface for it. Until Access exists, a link problem is fixed by querying the order, then signing a new link through the Worker once Access is in place.
+
+### Refunds
+
+Refund in the Stripe Dashboard (Payments > the payment > Refund). Stripe sends `charge.refunded`; the Worker marks the order `refunded` and `/dl/` then answers 410 for that order. Partial refunds change nothing. Checked end to end on the preview (C-11).
+
+### Invoice requests
+
+`/api/invoice-request` makes a **draft** Stripe invoice and emails the owner. It is sent only if Site settings > Invoice request form > Send straight away is on (off by default). Elisa reviews the draft in Stripe and presses Send.
+
+### Change prices, licence options, email wording
+
+All through the editor, never in code. Prices are on **Products and prices**; the Worker reads them from `catalogue.json`, generated at build from `content/products`. Licence options (performances included, maximum, validity) are in Site settings > Performing Rights Licence options.
+
+### Add a musical or a product
+
+Needs a developer: a `content/musicals/<slug>.md`, a matching product in `content/products`, a `musical` and `package` reference in each, images, and files uploaded to R2 under `products/<product>/`. Then `pnpm build` and the checks in section 7. Copy is verbatim: new wording comes from the client, never from Claude.
+
+### Product files
+
+Upload to R2 (bucket `epmusic-deliverables`) at `products/<product>/<file name>`, then list the names in the product's `files` field. All current products have `files: []`, so downloads cannot work until H1-05 is done and the lists are filled. Keep the bucket private: `r2.dev` and custom domains must stay off, and `pnpm setup:cloudflare` warns if they are on.
+
+## 5. Tests and checks
+
+| Command | What it proves |
+|---|---|
+| `pnpm build` | Full build, image pipeline, content shape |
+| `pnpm test` | Unit tests. Run one suite at a time: running several at once gives flaky failures |
+| `INTEGRATION_REUSE_BUILD=1 pnpm test:integration` | Checkout, webhook, links, licences, forms, against a local Worker with mocked Stripe and Resend |
+| `pnpm test:e2e` | Playwright on phone and desktop |
+| `pnpm check:copy`, `check:coverage`, `check:links` | Verbatim copy against `golden/`, nothing missing, no broken links |
+| `pnpm exec tsc --noEmit` | Types |
+| `INTEGRATION_TARGET=real pnpm test:integration` | Same scenarios on real Stripe test mode and Resend (G section 8) |
+
+## 6. Troubleshooting
+
+| Symptom | Likely cause and fix |
+|---|---|
+| Deploy succeeded but canonical URLs, robots or sitemap are wrong | A build variable was missing. Fix the variable, retry the build |
+| `/admin` will not load or sign in | `PUBLIC_TINA_CLIENT_ID` or `TINA_TOKEN` missing at build; or Elisa is not a TinaCloud user |
+| Editor images show but load slowly or from `assets.tina.io` | The rewrite in `src/lib/tina-request.ts` maps those URLs to `/uploads/<file>`; check it still runs and the file is in `public/uploads` |
+| Payment succeeded but the order is stuck at `paid` | Look at `fulfilment_steps` for the failing step. Stripe retries the webhook; the finished steps are not repeated |
+| Webhook shows failed deliveries in Stripe | Wrong `STRIPE_WEBHOOK_SECRET` (re-run `pnpm setup:stripe --rotate`) or the endpoint URL is not the current `SITE_URL` |
+| No buyer email | `RESEND_API_KEY` missing or the sender is the test address, which only delivers to the Resend account owner |
+| Orders stuck at `pending` | Abandoned checkouts. Task C-12 marks them `failed` on `checkout.session.expired`, once the webhook subscribes to that event (`pnpm setup:stripe`) |
+| Stripe key shows as plain text in the dashboard | Re-add it as a Secret and roll the key |
+| Checkout shows prices in another currency | Stripe Adaptive Pricing. Turn it off in Stripe settings if AUD only is wanted |
+| Headless browsers cannot complete Stripe Checkout | hCaptcha. Pay by hand with a test card for end-to-end checks |
+
+## 7. Rollback
+
+```bash
+npx wrangler deployments list --name epmusic
+npx wrangler rollback --name epmusic          # previous version
+npx wrangler rollback <version-id> --name epmusic
+```
+
+Rolling back changes code and static files only. D1 migrations are forward-only (0001 to 0004 are additive). If the problem is content, revert the commit on `main` and let the build run. See G section 7.
+
+## 8. Known gaps (as of this writing)
+
+- **Cloudflare Access is not enabled**, so `/api/admin/resend` cannot be used. Needs a Zero Trust organisation and an Access application for `/api/admin/*`, or the Worker's own Access route; then set `ACCESS_TEAM_DOMAIN` and `ACCESS_AUD`.
+- **Resend sends from the test address.** A verified domain (SPF/DKIM records at the registrar, through Cloudflare DNS after H3-02) is needed before real customers.
+- **No product files in R2** (H1-05), and `files` lists are empty.
+- **Cloudflare account ownership** is with you personally, not the client.
+- Webhook replay and expired or tampered link tests on the live Worker still to do (C-11).
+
+## 9. Go-live checklist (summary)
+
+The full list is H3 in `BUILD_STATUS.md`. In order:
+
+1. Client approves the preview (S-05). Product files uploaded and downloads tested.
+2. Resend sending domain verified. Cloudflare Access on. Stripe identity, bank and ABN complete; **live keys** set as Worker secrets (H3-01).
+3. Production `SITE_URL` set in Workers Builds. **Remove `PREVIEW_NOINDEX`.** Check `robots.txt` shows the sitemap and no `X-Robots-Tag: noindex`.
+4. Nameservers at Crazy Domains moved to Cloudflare; the Worker gets the production hostname (H3-02); redirects from the old Wix URLs checked.
+5. Re-run `pnpm setup:stripe` against the production URL with the live key (the scripts' live refusal is lifted only by H3-01).
+6. One real purchase and refund on the live site (H3-03). Editor walkthrough with Elisa (H3-04). Mailing list import (H3-05). Client says go (H3-06). Cancel Wix two weeks later (H3-07).
+
+## 10. Working rules for agents and developers
+
+From [`../CLAUDE.md`](../CLAUDE.md): copy is verbatim from `golden/` and `content/`; prices and licence terms come from content only; design stays inside the tokens and the chosen mockup; no secrets in the repo; Stripe test mode until H3-01; schema changes (renaming or removing a field) can break Elisa's editor, so add only optional fields. One task, one commit: `[<task id>] <what>`. Material choices go to `DECISIONS.md`.
+
+## 11. The client guide
+
+Elisa's day-to-day guide is a Claude Doc titled "EPmusic website: day-to-day guide". It covers the editor, pages, prices, orders, emails, refunds and when to call you. Before H3-04, add your name and number to its last section, and re-read it against the live site, because it describes behaviour that is only proven in test mode until launch.
