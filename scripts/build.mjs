@@ -28,3 +28,10 @@ const cloud = Boolean(process.env.TINA_TOKEN && process.env.PUBLIC_TINA_CLIENT_I
 const tina = cloud ? 'tinacms build --content=local' : 'tinacms build --local --skip-cloud-checks';
 console.log(`[build] Tina ${cloud ? 'cloud' : 'local'} mode`);
 execSync(`npx ${tina} --port ${gqlPort} --datalayer-port ${dataPort} -c "astro build"`, { stdio: 'inherit' });
+
+// Preview deployments (a *.workers.dev SITE_URL, or PREVIEW_NOINDEX=1): robots.txt, headers and no
+// sitemap. A no-op for production builds. See scripts/lib/preview.mjs (S-04p).
+const { applyPreviewOutput, isPreviewBuild } = await import('./lib/preview.mjs');
+if (isPreviewBuild(process.env)) {
+  for (const line of applyPreviewOutput('dist/client')) console.log(`[build] preview noindex: ${line}`);
+}

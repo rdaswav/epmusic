@@ -130,6 +130,7 @@ Everything else (naming, file structure, library choice within the stack, test s
 
 ## 6. Environment notes
 
+- **Deploy runbook (S-04p):** [`G-deploy-runbook.md`](G-deploy-runbook.md) holds the order of operations, the Cloudflare token permissions, the scripts that create the account resources, the Stripe test webhook and the preview deploy (`pnpm setup:cloudflare`, `pnpm deploy:preview`, `pnpm setup:stripe`), rollback and secret rotation. The human checklists below stay the source for Access and R2.
 - Build agents need network access to `api.stripe.com`, `api.cloudflare.com`, `api.resend.com`, TinaCloud's API (for `tinacms build`) and the npm registry. Add hosts to the cloud environment only when a call is blocked. Until TinaCloud credentials exist, agents build with `tinacms dev`'s local mode.
 - Credentials are read from environment variables named in `BUILD_STATUS.md` (`H1-*`). `detect:` checks look for them, so setting them is the signal that a pack is done.
 - Secrets (Stripe keys, webhook secret, Resend key, link-signing key, `TINA_TOKEN`) are set by a human with `wrangler secret put`, Workers Builds variables, or the session's credential prompt. They never go in the repo.
