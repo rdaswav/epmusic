@@ -5,7 +5,7 @@
  * overlaid). Calls here never pass `priority: 'primary'`: the page's primary island is marked on
  * `<TinaIsland primary>`, and its first loaded document is the form the editor opens.
  */
-import { requestWithMetadata } from '@tinacms/astro/data';
+import { requestWithMetadata } from '../lib/tina-request';
 import client from '../../tina/__generated__/client';
 
 export { listMusicals, listProducts, listReviews, listTeam, listPosts } from '../lib/data';
