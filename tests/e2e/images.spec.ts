@@ -20,7 +20,7 @@ for (const path of PAGES) {
       }),
     );
     for (const i of imgs) {
-      // External YouTube thumbnails (video facade) are excluded: they are not uploads. A new editor upload with no manifest entry falls back to the plain original until the next build.
+      // External YouTube thumbnails (video facade) are excluded: they are not uploads. Editor uploads are scanned at build time (A-18), so they get the same treatment.
       expect(i.webp, `${i.src} needs a WebP srcset`).toMatch(/\/uploads\/_img\/.+-\d+\.webp \d+w/);
       expect(i.sizes, i.src).not.toBe('');
       expect(i.width, `${i.src} width`).toMatch(/^\d+$/);
