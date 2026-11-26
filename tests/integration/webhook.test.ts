@@ -80,6 +80,36 @@ describe('webhook replay', () => {
   });
 });
 
+describe('abandoned checkout (C-12)', () => {
+  const expiredEvent = (session: any, id?: string) =>
+    makeEvent('checkout.session.expired', { ...session, _params: undefined, status: 'expired', payment_status: 'unpaid' }, id);
+
+  it('checkout.session.expired marks the pending order failed; a replay and a paid order are left alone', async () => {
+    if (!isMock()) return; // a real session only expires after 24 h (or by hand)
+    const abandoned = await startCheckout({ sku: pkg().sku });
+    expect(orderBySession(abandoned.session.id).status).toBe('pending');
+    const event = expiredEvent(abandoned.session);
+    expect((await postWebhook(event)).status).toBe(200);
+    expect(orderBySession(abandoned.session.id).status).toBe('failed');
+    const replay = await postWebhook(event);
+    expect(replay.status).toBe(200);
+    expect(await replay.json()).toMatchObject({ received: true, duplicate: true });
+    expect(orderBySession(abandoned.session.id).status).toBe('failed');
+    expect(licenceFor(orderBySession(abandoned.session.id).id)).toHaveLength(0);
+
+    // A paid order is never moved by an expiry event.
+    const b = await buy({ sku: pkg().sku });
+    expect((await postWebhook(expiredEvent(b.session))).status).toBe(200);
+    expect(sql('SELECT status FROM orders WHERE id = ?', b.order.id)[0].status).toBe('fulfilled');
+    expect(licenceFor(b.order.id)).toHaveLength(1);
+
+    // A session we never created is acknowledged and writes nothing.
+    const before = sql('SELECT COUNT(*) n FROM orders')[0].n;
+    expect((await postWebhook(makeEvent('checkout.session.expired', { id: 'cs_test_unknown_c12', object: 'checkout.session', metadata: {}, status: 'expired' }))).status).toBe(200);
+    expect(sql('SELECT COUNT(*) n FROM orders')[0].n).toBe(before);
+  });
+});
+
 describe('retry after a failure', () => {
   it('owner email fails once: 500, then the retry gives 200 and the buyer is not emailed twice', async () => {
     if (!isMock()) return;

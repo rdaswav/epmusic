@@ -223,6 +223,25 @@ async function dispatch(event: Stripe.Event, base: Omit<FulfilmentContext, 'deta
         const changed = await markOrderFailed(db, order.id);
         return { orderId: order.id, outcome: changed ? 'failed' : 'unchanged' };
       }
+      case 'checkout.session.expired': {
+        // Abandoned or timed-out Checkout (C-12): the buyer never paid. Only a
+        // still-pending order moves to failed; markOrderFailed never touches
+        // paid, fulfilled or refunded rows. A later completed event still
+        // fulfils a failed order (markOrderPaid accepts pending and failed).
+        const s = event.data.object;
+        const orderId = s.metadata?.orderId;
+        // The session id is authoritative. Fall back to metadata.orderId only
+        // when that order belongs to this very session.
+        let order = await getOrderBySession(db, s.id);
+        if (!order && orderId) {
+          const byId = await getOrderById(db, orderId);
+          if (byId && byId.stripe_session_id === s.id) order = byId;
+        }
+        if (!order) return { orderId: orderId ?? null, outcome: 'order_not_found' };
+        track(order);
+        const changed = await markOrderFailed(db, order.id);
+        return { orderId: order.id, outcome: changed ? 'failed' : 'unchanged' };
+      }
       case 'invoice.paid': {
         const inv = event.data.object;
         const orderId = inv.metadata?.orderId;
