@@ -32,6 +32,7 @@ import LegalPage from './LegalPage.astro';
 import ThankYouPage from './ThankYouPage.astro';
 import NotFoundPage from './NotFoundPage.astro';
 import InvoicePage from './InvoicePage.astro';
+import ReportPage from './ReportPage.astro';
 
 const components: Record<keyof typeof defs, any> = {
   'site-header': SiteHeaderIsland,
@@ -61,6 +62,7 @@ const components: Record<keyof typeof defs, any> = {
   'thank-you': ThankYouPage,
   'not-found': NotFoundPage,
   'invoice-request': InvoicePage,
+  report: ReportPage,
 };
 
 export const registry: IslandRegistry = Object.fromEntries(

@@ -11,7 +11,8 @@ import { isPreviewBuild, previewNoindexIntegration } from './scripts/lib/preview
 // the Cloudflare Worker. See deliverables/F-build-plan.md §1–2.
 // noindex pages (src/pages): kept out of the sitemap too. The drafts stay out until approved.
 // /request-invoice is a transactional form (A-15): noindex, so it is out of the sitemap as well.
-const NOINDEX = new Set(['/thank-you', '/404', '/privacy', '/terms', '/request-invoice']);
+// /report is the unlisted client report form (A-19): noindex, no links, out of the sitemap.
+const NOINDEX = new Set(['/thank-you', '/404', '/privacy', '/terms', '/request-invoice', '/report']);
 
 // Preview builds (a *.workers.dev SITE_URL, or PREVIEW_NOINDEX=1) are never indexed: no sitemap and
 // a noindex middleware (robots.txt and _headers are rewritten after the build, scripts/build.mjs).

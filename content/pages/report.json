@@ -1,0 +1,34 @@
+{
+  "_template": "report",
+  "seo": {
+    "title": "Report a problem or change",
+    "description": "Tell us what needs changing on the site, or what is not working."
+  },
+  "heading": "Report a problem or change",
+  "intro": "Tell us what needs changing on the site, or what is not working. We read every report.",
+  "labels": {
+    "typeQuestion": "What is it about?",
+    "design": "Design or layout",
+    "wording": "Wording or text",
+    "order": "An order or download",
+    "broken": "Something is broken",
+    "page": "Page address",
+    "pageHelp": "For example /musicals/. Change it if it is not the right page.",
+    "message": "Your report",
+    "name": "Your name (optional)",
+    "screenshot": "Screenshot (optional)",
+    "screenshotHelp": "A PNG, JPEG or WebP image, up to 3 MB.",
+    "submit": "Send report"
+  },
+  "messages": {
+    "verification": "Verification failed. Please try again.",
+    "verificationDown": "Verification is not available right now. Please try again.",
+    "tooMany": "Too many reports. Please try again later.",
+    "notSent": "Your report could not be sent. Please try again.",
+    "screenshotFailed": "The screenshot could not be saved. Please try again without it.",
+    "unavailable": "Reports are not available right now.",
+    "invalid": "Please check the form. Something is missing or not valid.",
+    "tooLarge": "That screenshot is larger than 3 MB. Choose a smaller image or send the report without it.",
+    "notImage": "Choose a PNG, JPEG or WebP image."
+  }
+}

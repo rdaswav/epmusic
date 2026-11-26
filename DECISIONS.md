@@ -328,6 +328,18 @@ Judgement calls made during the build (one line each), plus copy flags for the c
 - [C-13] `r2.ts` gained `R2WritableBucket` (put, delete) and the `/dl/` MIME table gained `webp`. The unit-test D1 helper now drops the `reports` table too.
 - [C-13] Setup: `git merge --ff-only` was impossible (main has two empty merge commits, a93892f and b278b73, that the brief branch lacks), so the brief branch was merged in with an ordinary merge commit (no content conflict; the merge commits add no changes).
 
+- [A-19] NEW WORDING NEEDING CLIENT APPROVAL: the /report heading and title, intro, meta description, all form labels and the page's messages in `content/pages/report.json` (each listed in `golden/allowlist.json` with a reason). Six messages are the C-13 `REPORT_TEXT` strings, the same text the endpoint sends. Editable in the editor under Pages > Report page (unlisted).
+- [A-19] Page: `/report` (`src/pages/report.astro`, island `ReportPage.astro`, form `ReportForm.astro`, loader `report`). Noindex through the Site prop, and `/report` added to `NOINDEX` in `astro.config.mjs` so it is out of the sitemap. It has no links from anywhere; menu and footer come from settings, which do not list it.
+- [A-19] Pure browser helpers in `src/lib/report-page.ts` (viewport string, page pre-fill, screenshot check, which message for which status), unit tested. `HANDLER_TEXT` copies `REPORT_TEXT`; a test fails if they drift.
+- [A-19] Success shows the handler's own `message`. Failures show the page wording chosen by the handler's text when it sent one, else by status: 400 invalid, 413 too large, 429 too many, 503 verification not available, anything else "could not be sent". A network failure shows the "could not be sent" text.
+- [A-19] Screenshot checked in the browser before sending: PNG, JPEG or WebP only, at most 3 MB (3 x 1024 x 1024 bytes). A problem is shown next to the field (`aria-describedby`, `aria-invalid`) and nothing is posted. The server still checks the real bytes and size.
+- [A-19] Judgement call: with JavaScript off the form still shows and fills in, but the post goes to `/api/report` as a plain form post, and the browser shows the endpoint's JSON response. Turnstile needs JavaScript anyway, so there is no no-JS success path (as C-13 decided). Revisit if the client wants a friendlier no-JS page.
+- [A-19] Pre-fill: `?page=` first (a path on this site only), else the referrer's path when it is on the same origin. `/report` itself is never suggested. The visitor can edit the field.
+- [A-19] The viewport field is the window's inner size at the moment of sending (`window.innerWidth` x `innerHeight`), as the handler expects.
+- [A-19] Turnstile: the site key is the island prop or `PUBLIC_TURNSTILE_SITE_KEY`, falling back to Cloudflare's always-pass test key as `EnquiryForm` does. The widget script is loaded once, inside the form.
+- [A-19] Layout: form grids use `minmax(0, 1fr)` so the file input and text fields cannot push the page sideways at 390 px (found by the e2e suite).
+- [A-19] `tests/unit/content.test.ts` expectation changed from 13 to 14 page files and the template list gained `report` (the new file). No other test changed.
+
 ## Copy flags
 
 See `phase1/content-inventory.md` §8 for the 23 flags found in the audit.

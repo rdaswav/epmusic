@@ -1,0 +1,13 @@
+---
+// A-19: unlisted /report (noindex; not in menus, sitemap or search). Body is the report page document, loaded by the 'report' island.
+import Site from '../layouts/Site.astro';
+import Island from '../islands/Island.astro';
+import ReportPage from '../islands/ReportPage.astro';
+import { loadIsland } from '../islands/loaders';
+
+const data = await loadIsland('report');
+const meta = (data as any).meta;
+---
+<Site {...meta} noindex>
+  <Island name="report" component={ReportPage} data={data} primary />
+</Site>
