@@ -80,6 +80,7 @@ Emulation used until keys exist: wrangler/miniflare for D1, R2 and KV; Stripe SD
 - [x] C-09 AUTO (worker-engineer) needs: A-11: contact form with Turnstile; Kit embed (placeholder form ID until H1-04)
 - [x] C-10 AUTO (qa-verifier) needs: C-02, C-03, C-04, C-05, C-06, C-07, C-08, C-09: integration and e2e tests for every SKU on emulation; webhook replay; link expiry
 - [ ] C-11 AUTO (worker-engineer, qa-verifier) needs: C-10, H1-01, H1-02, H1-04, H1-05: the same e2e against real Stripe test mode, Resend and R2 with the real package files; Stripe account in test mode only
+- [ ] C-12 AUTO (worker-engineer) needs: C-03: abandoned checkouts leave `pending` orders forever; subscribe the webhook to `checkout.session.expired` and mark them failed (found in the first paid test)
 
 ## Track S: Skin (the only track that needs the design decision)
 
@@ -135,7 +136,7 @@ Tick the matching `H` line below when each is done. `detect:` checks tick H1 ite
 - [x] H1-07 HUMAN: Workers Builds: connect the `epmusic` Worker to the GitHub repo (production branch `main`; build `pnpm install --frozen-lockfile && pnpm build`; deploy `npx wrangler deploy`; variables `SITE_URL`, `PUBLIC_TURNSTILE_SITE_KEY`, `NODE_VERSION=22`, later `PUBLIC_TINA_CLIENT_ID`, `TINA_TOKEN`). Needed because `wrangler deploy` cannot run from the Claude session. detect: the Worker has a Git build trigger
 - [x] H1-02 HUMAN: Stripe account in the client's name. Test mode only for now: `STRIPE_TEST_SECRET_KEY`, `STRIPE_TEST_WEBHOOK_SECRET`. detect: authenticated call to `/v1/balance` returns 200
 - [x] H1-03 HUMAN: TinaCloud Free account in the client's name, project connected to the repo, you as the second user: `PUBLIC_TINA_CLIENT_ID`, `TINA_TOKEN`. detect: both set and a cloud `tinacms build` passes
-- [ ] H1-04 HUMAN (Kit DONE: free plan, form 10248205; Resend account made, key still to be added to the Worker as a Secret + EMAIL_FROM and OWNER_EMAIL): Resend account (sending domain verified later) and Kit account: `RESEND_API_KEY`, Kit form ID. detect: both set
+- [x] H1-04 HUMAN (DONE 2026-11-26: Kit free plan, form 10248205, signup tested; Resend key, EMAIL_FROM and OWNER_EMAIL set as Worker secrets; Turnstile widget created): Resend account (sending domain verified later) and Kit account: `RESEND_API_KEY`, Kit form ID. detect: both set
 - [ ] H1-05 HUMAN: Wix exports: product files for all 11 products (recommended: upload into the R2 bucket under `products/<product>/` after H1-01 and send Claude the file names; alternative: `private/wix-export/`, git-ignored), orders CSV and contacts CSV (optional). detect: directory holds the product files, or R2 lists them
 - [ ] H1-06 HUMAN: move the repo to the client's GitHub organisation with you as admin. default: stay where it is until launch. detect: `origin` is under the client's organisation
 
