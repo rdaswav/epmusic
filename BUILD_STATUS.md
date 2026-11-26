@@ -80,7 +80,7 @@ Emulation used until keys exist: wrangler/miniflare for D1, R2 and KV; Stripe SD
 - [x] C-09 AUTO (worker-engineer) needs: A-11: contact form with Turnstile; Kit embed (placeholder form ID until H1-04)
 - [x] C-10 AUTO (qa-verifier) needs: C-02, C-03, C-04, C-05, C-06, C-07, C-08, C-09: integration and e2e tests for every SKU on emulation; webhook replay; link expiry
 - [ ] C-11 AUTO (worker-engineer, qa-verifier) needs: C-10, H1-01, H1-02, H1-04, H1-05: the same e2e against real Stripe test mode, Resend and R2 with the real package files; Stripe account in test mode only
-- [ ] C-12 AUTO (worker-engineer) needs: C-03: abandoned checkouts leave `pending` orders forever; subscribe the webhook to `checkout.session.expired` and mark them failed (found in the first paid test)
+- [x] C-12 AUTO (worker-engineer) needs: C-03: abandoned checkouts leave `pending` orders forever; subscribe the webhook to `checkout.session.expired` and mark them failed (found in the first paid test)
 
 ## Track S: Skin (the only track that needs the design decision)
 
