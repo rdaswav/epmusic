@@ -90,7 +90,7 @@ Emulation used until keys exist: wrangler/miniflare for D1, R2 and KV; Stripe SD
 Tick the matching `H` line below when each is done. `detect:` checks tick H1 items on their own once the keys exist. Tell Claude "run /build" after each step and it picks up whatever is newly unblocked.
 
 **Step 1: let the build be deployed (5 minutes)**
-- [ ] **H1-00** Ask Claude to open a pull request from the build branch into `main` and merge it. Cloudflare and TinaCloud both build from `main`, so nothing below works until the site is on it. Also set GitHub's default branch to `main` if it isn't.
+- [x] **H1-00** Ask Claude to open a pull request from the build branch into `main` and merge it. Cloudflare and TinaCloud both build from `main`, so nothing below works until the site is on it. Also set GitHub's default branch to `main` if it isn't.
 
 **Step 2: accounts, in the client's name (one sitting, about an hour)** Do them in this order: each later one needs the one before.
 - [ ] **H1-01** Cloudflare: create the account (client's email), add yourself as a member, create an API token (Workers, R2, D1, KV, DNS edit) and give Claude `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` through the session's secret prompt, never in chat or the repo. *Unlocks: the preview link (S-04), C-11. Claude then creates the database, the file bucket and the Access rule for the resend page.*
@@ -119,7 +119,7 @@ Tick the matching `H` line below when each is done. `detect:` checks tick H1 ite
 ## H. Human packs (done in parallel; none of these block Tracks A or C)
 
 ### H1: Accounts (one sitting; unlocks real-service checks and previews)
-- [ ] H1-00 HUMAN: approve Claude opening a pull request and merging the build branch into `main` (Cloudflare and TinaCloud build from `main`). detect: `main` contains `astro.config.mjs`
+- [x] H1-00 HUMAN: approve Claude opening a pull request and merging the build branch into `main` (Cloudflare and TinaCloud build from `main`). detect: `main` contains `astro.config.mjs`
 - [ ] H1-01 HUMAN: Cloudflare account in the client's name, you added as member, API token for Workers, R2, D1, KV and DNS set as `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. detect: `npx wrangler whoami` succeeds
 - [ ] H1-02 HUMAN: Stripe account in the client's name. Test mode only for now: `STRIPE_TEST_SECRET_KEY`, `STRIPE_TEST_WEBHOOK_SECRET`. detect: authenticated call to `/v1/balance` returns 200
 - [ ] H1-03 HUMAN: TinaCloud Free account in the client's name, project connected to the repo, you as the second user: `PUBLIC_TINA_CLIENT_ID`, `TINA_TOKEN`. detect: both set and a cloud `tinacms build` passes
