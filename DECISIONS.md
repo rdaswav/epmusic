@@ -368,3 +368,5 @@ See `phase1/content-inventory.md` §8 for the 23 flags found in the audit.
 - [H2-03] Copy change approved by the user on 2026-11-25: The Talent Show page choreography text now reads "…is now available for purchase" (was "will soon be available"), and the page shows a "Buy video" button (`choreography.buyLabel`, wording already used on the other show pages) in place of "Coming Soon!". Allowlisted and old strings added to the coverage ignore list. No other Talent Show text changed.
 
 - [C-11] Email delivery confirmed by the user on the preview: buyer email with licence PDF, owner notification and the Stripe receipt/invoice link all arrived (test sender, account-owner address only).
+
+- [C-11] Refund test passed on the preview (Stripe test mode): refunding A$250.00 charge sent charge.refunded; webhook processed it once and order moved fulfilled -> refunded. Licence EP-2026-0001 row is kept as the record.
