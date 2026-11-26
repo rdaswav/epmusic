@@ -1,48 +1,21 @@
 ---
 // Responsive content image: a <picture> with a WebP srcset built by scripts/build-images.mjs.
-// Size comes from the upload manifest (so width/height are always set and CLS is unchanged).
-// An image with no derivative (a new upload not yet in the manifest, or dev mode) renders the
-// plain original <img>, so the editor preview still shows it.
-import { imageSize } from '../lib/files';
-import { buildSrcset, fallbackVariant, hasVariants } from '../lib/image-variants.mjs';
+// Size comes from src/generated/image-sizes.json (the manifest plus every other file in public/uploads,
+// merged at build time), so width/height are set and CLS is unchanged, also for images uploaded in the editor.
+// An image with no derivative (a file that is missing, an SVG, a bad upload, or dev mode) renders the
+// plain original <img>, so the editor preview still shows it. The decision lives in src/lib/picture.ts.
+import { pictureModel, type PictureInput } from '../lib/picture';
 
-interface Props {
-  src: string;
-  alt?: string | null;
-  /** `sizes` attribute: how wide the image is laid out at each breakpoint. */
-  sizes: string;
-  /** Above-the-fold image: loads eagerly with fetchpriority high. */
-  priority?: boolean;
-  /** Override loading (default lazy, or eager when priority). */
-  loading?: 'lazy' | 'eager';
-  /** data-tina-field value for click-to-edit (from tf()). */
-  tinaField?: string;
-  class?: string;
-}
-const { src, alt, sizes, priority = false, loading = priority ? 'eager' : 'lazy', tinaField, class: className } = Astro.props;
-const size = imageSize(src);
-// MODE, not DEV: the Cloudflare prerender reports DEV true during `astro build`. In `astro dev` the derivatives may not exist, so use the originals.
-const derived = import.meta.env.MODE !== 'development' && size && hasVariants(src);
-const srcset = derived ? buildSrcset(src, size.width) : '';
-const fallback = derived ? fallbackVariant(src, size.width) : null;
-const img = {
-  class: className,
-  'data-tina-field': tinaField,
-  alt: alt ?? '',
-  width: size?.width,
-  height: size?.height,
-  loading,
-  fetchpriority: priority ? 'high' : undefined,
-  decoding: 'async',
-} as const;
+type Props = PictureInput;
+const m = pictureModel(Astro.props);
 ---
-{srcset && fallback ? (
+{m.picture ? (
   <picture>
-    <source type="image/webp" srcset={srcset} sizes={sizes} />
-    <img {...img} src={fallback.path} />
+    <source type="image/webp" srcset={m.srcset} sizes={m.sizes} />
+    <img {...m.img} />
   </picture>
 ) : (
-  <img {...img} src={src} />
+  <img {...m.img} />
 )}
 <style>
   /* Keeps layout identical to a bare <img>: the picture wrapper takes no box. */

@@ -209,3 +209,7 @@ These are unverifiable until the first real run; each has a fallback.
 - **Stripe API version.** The endpoint is pinned to the SDK's version (`stripe` in `package.json`). If Stripe rejects it, set `STRIPE_WEBHOOK_API_VERSION=default`.
 - **A secret set before the first deploy** makes a placeholder Worker. If the later deploy shows the secrets missing, re-run `pnpm setup:cloudflare --only secrets`.
 - **Wrangler prompts.** Wrangler may ask to confirm in some states (for example overwriting a deployment made from the dashboard). Run the printed command by hand and answer.
+
+## 12. Images Elisa uploads
+
+An image uploaded in the TinaCMS media manager is committed to GitHub as `public/uploads/<name>`, and the next Cloudflare build treats it like the migrated ones: `pnpm build` scans `public/uploads/` (png, jpg, jpeg, webp, gif), reads each file's real size, writes its WebP variants (cached by sha256, so a rebuild with no new images adds about 0.1 s) and merges the sizes with `manifest.json` into the git-ignored `src/generated/image-sizes.json`, so pages get `width`, `height`, a WebP `srcset` and lazy loading with no manual step. `manifest.json` is never edited and its entries win. A corrupt file or an unsupported type (avif, heic, tiff) does not fail the build: the Cloudflare build log shows `[images] warning: <file>: <reason>; skipped` and the page shows the original image. An SVG is served as it is. Until the build that follows an upload has run (and in `astro dev`), the page shows the original file.

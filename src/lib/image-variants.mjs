@@ -7,7 +7,7 @@ export const STANDARD_WIDTHS = [400, 640, 800, 1200, 1600];
 /** Largest variant used for the plain `<img src>` fallback. */
 export const FALLBACK_WIDTH = 1200;
 export const VARIANT_DIR = '/uploads/_img';
-const RASTER = /\.(jpe?g|png|webp)$/i;
+const RASTER = /\.(jpe?g|png|webp|gif)$/i;
 
 /** True when a content path is an upload we make derivatives for. */
 export const hasVariants = (src) => typeof src === 'string' && src.startsWith('/uploads/') && !src.startsWith(`${VARIANT_DIR}/`) && RASTER.test(src);
@@ -20,9 +20,26 @@ export function variantWidths(originalWidth) {
   return widths;
 }
 
-/** `/uploads/foo~mv2.png` + 800 -> `/uploads/_img/foo~mv2-800.webp` */
+/**
+ * The on-disk form of an upload path. Tina URLs may be percent-encoded (`My%20Photo.jpg`); the file is
+ * `My Photo.jpg`. Returns the input when it is not valid percent-encoding.
+ */
+export function canonicalUpload(src) {
+  if (typeof src !== 'string') return src;
+  try {
+    return decodeURI(src);
+  } catch {
+    return src;
+  }
+}
+
+/**
+ * `/uploads/foo~mv2.png` + 800 -> `/uploads/_img/foo~mv2-800.webp`.
+ * Characters outside `A-Za-z0-9._~-` become `_`, so an editor upload named `My Photo (1).jpg` still
+ * gives a path that is safe in a `srcset` (no spaces or commas). Existing names are unchanged.
+ */
 export function variantPath(src, width) {
-  const stem = src.slice(src.lastIndexOf('/') + 1).replace(/\.[^.]+$/, '');
+  const stem = src.slice(src.lastIndexOf('/') + 1).replace(/\.[^.]+$/, '').replace(/[^A-Za-z0-9._~-]/g, '_');
   return `${VARIANT_DIR}/${stem}-${width}.webp`;
 }
 
