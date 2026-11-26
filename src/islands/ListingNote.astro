@@ -1,0 +1,9 @@
+---
+// Musicals listing footnote: the page document.
+import { tf } from './field';
+const { page } = Astro.props as { page: any };
+---
+{page.footnote && <p class="listing__note" data-tina-field={tf(page, 'footnote')}>{page.footnote}</p>}
+<style>
+  .listing__note { max-width: none; margin-block-start: 40px; font-size: 15px; color: var(--color-text-muted); }
+</style>

@@ -1,0 +1,120 @@
+{
+  "entries": [
+    {
+      "text": "Success! Message received.",
+      "reason": "Home-page contact form's success message on the live site. It is in the page source but hidden until a form is sent, so the rendered crawl cannot capture it. Verified with curl on 23 Nov 2026."
+    },
+    {
+      "text": "Menu",
+      "reason": "A-09: new UI label for the mobile menu button (D-build-handoff-spec section 3 calls it Menu). Not on the live site; editable in Site settings > Menu and link labels."
+    },
+    {
+      "text": "Close",
+      "reason": "A-09: new UI label for the mobile menu button when open. Not on the live site."
+    },
+    {
+      "text": "Footer",
+      "reason": "A-09: screen-reader-only name of the footer navigation landmark. Not visible."
+    },
+    {
+      "text": "Social media",
+      "reason": "A-09: screen-reader-only name of the social links landmark. Not visible."
+    },
+    {
+      "text": "Breadcrumb",
+      "reason": "A-11: screen-reader-only name of the breadcrumb navigation landmark. Not visible. Editable in Site settings > Menu and link labels."
+    },
+    {
+      "text": "Sorry, your message could not be sent. Please call or email us instead.",
+      "reason": "A-11: enquiry form error message, shown only when sending fails. The live site has no error text. Needs client sign-off. Editable in Site settings > Enquiry form."
+    },
+    {
+      "text": "Request an invoice",
+      "reason": "A-10: link text in the buy panel for the invoice request (wired by C-08). The live site only says 'request an invoice' in a sentence under the buy button. Editable in Site settings > Menu and link labels."
+    },
+    {
+      "text": "Tell us what you need and we will email you an invoice that you can pay by card or bank transfer.",
+      "reason": "C-08: default wording of the invoice request page (intro). Not on the live site; needs client approval. Editable in Site settings > Invoice request form."
+    },
+    {
+      "text": "Product",
+      "reason": "C-08: default wording of the invoice request page (productLabel). Not on the live site; needs client approval. Editable in Site settings > Invoice request form."
+    },
+    {
+      "text": "Number of performances",
+      "reason": "C-08: default wording of the invoice request page (performancesLabel). Not on the live site; needs client approval. Editable in Site settings > Invoice request form."
+    },
+    {
+      "text": "School or organisation name",
+      "reason": "C-08: default wording of the invoice request page (schoolLabel). Not on the live site; needs client approval. Editable in Site settings > Invoice request form."
+    },
+    {
+      "text": "Contact name",
+      "reason": "C-08: default wording of the invoice request page (contactNameLabel). Not on the live site; needs client approval. Editable in Site settings > Invoice request form."
+    },
+    {
+      "text": "Email",
+      "reason": "C-08: default wording of the invoice request page (emailLabel). Not on the live site; needs client approval. Editable in Site settings > Invoice request form."
+    },
+    {
+      "text": "How would you prefer to pay?",
+      "reason": "C-08: default wording of the invoice request page (paymentLabel). Not on the live site; needs client approval. Editable in Site settings > Invoice request form."
+    },
+    {
+      "text": "Credit card",
+      "reason": "C-08: default wording of the invoice request page (paymentCardLabel). Not on the live site; needs client approval. Editable in Site settings > Invoice request form."
+    },
+    {
+      "text": "Bank transfer",
+      "reason": "C-08: default wording of the invoice request page (paymentBankLabel). Not on the live site; needs client approval. Editable in Site settings > Invoice request form."
+    },
+    {
+      "text": "Existing licence number (if you have one)",
+      "reason": "C-08: default wording of the invoice request page (licenceNumberLabel). Not on the live site; needs client approval. Editable in Site settings > Invoice request form."
+    },
+    {
+      "text": "Performance dates and venue",
+      "reason": "C-08: default wording of the invoice request page (datesAndVenueLabel). Not on the live site; needs client approval. Editable in Site settings > Invoice request form."
+    },
+    {
+      "text": "Message",
+      "reason": "C-08: default wording of the invoice request page (messageLabel). Not on the live site; needs client approval. Editable in Site settings > Invoice request form."
+    },
+    {
+      "text": "Send request",
+      "reason": "C-08: default wording of the invoice request page (submitLabel). Not on the live site; needs client approval. Editable in Site settings > Invoice request form."
+    },
+    {
+      "text": "Thank you. We have your request and will email your invoice soon.",
+      "reason": "C-08: default wording of the invoice request page (successMessage). Not on the live site; needs client approval. Editable in Site settings > Invoice request form."
+    },
+    {
+      "text": "Thank you for your order",
+      "reason": "A-13: NEW WORDING NEEDING CLIENT APPROVAL. Default heading of the thank-you page (after payment). Not on the live site. Editable in Site settings > Thank-you page (after payment)."
+    },
+    {
+      "text": "Your payment is complete. We are sending your order details and download links to the email address you gave us.",
+      "reason": "A-13: NEW WORDING NEEDING CLIENT APPROVAL. Default text of the thank-you page. Not on the live site. Editable in Site settings > Thank-you page (after payment)."
+    },
+    {
+      "text": "Questions about your order? Use the contact details at the top of this page.",
+      "reason": "A-13: NEW WORDING NEEDING CLIENT APPROVAL. Default help line of the thank-you page. Not on the live site. Editable in Site settings > Thank-you page (after payment)."
+    },
+    {
+      "text": "Page not found",
+      "reason": "A-13: NEW WORDING NEEDING CLIENT APPROVAL. Default heading of the 404 page. Not on the live site. Editable in Site settings > Page not found (404)."
+    },
+    {
+      "text": "Sorry, we could not find the page you were looking for. You can try one of these pages instead.",
+      "reason": "A-13: NEW WORDING NEEDING CLIENT APPROVAL. Default text of the 404 page. Not on the live site. Editable in Site settings > Page not found (404)."
+    },
+    {
+      "text": "We currently have five exciting primary school musicals available for purchase. Check them out here. Listen to the songs, read excerpts from the scripts and drop us an email if you are interested in purchasing one for your next production!",
+      "reason": "Client-approved copy change (2026-11-25, H2-03): the live home page says there are four musicals with a fifth coming soon, but all five are on sale. Same sentence with \"four\" changed to \"five\" and \", with a fifth one coming soon\" removed."
+    },
+    {
+      "text": "If choreography is not your strong suit or if you'd just like to save some time, 'The Talent Show Choreography Video' is now available for purchase. In these instructional videos, Elisa will take you through each step for the following numbers in 'The Talent Show':",
+      "reason": "Client-approved copy change (2026-11-25, H2-03): the live Talent Show page says the choreography videos 'will soon be available', but they are on sale in the shop at AU$100. 'will soon be available for purchase' became 'is now available for purchase'."
+    }
+  ]
+}

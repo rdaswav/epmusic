@@ -1,0 +1,39 @@
+---
+// A-12 musicals listing (/musicals). Template: content/pages/musicals.json (listing).
+// A-14: head and footnote are islands of the page document (the head is primary); each card is its own island
+// (its wrapper is the <li>), fed by its musical document and its package product document.
+import Site from '../layouts/Site.astro';
+import Island from '../islands/Island.astro';
+import ListingHead from '../islands/ListingHead.astro';
+import ListingNote from '../islands/ListingNote.astro';
+import MusicalCardIsland from '../islands/MusicalCardIsland.astro';
+import { loadIsland } from '../islands/loaders';
+import { listMusicals } from '../lib/data';
+import { absoluteUrl, breadcrumbJsonLd } from '../lib/seo';
+
+const head = await loadIsland('listing-head');
+const meta = (head as any).meta;
+const musicals = await listMusicals();
+// JSON-LD: the trail the listing shows (Home, then the musicals label), with the same labels.
+const navOf = (href: string) => (head as any).settings.nav?.find((n: any) => n?.href === href)?.label ?? '';
+const jsonLd = [breadcrumbJsonLd([
+  { name: navOf('/'), url: absoluteUrl('/', String(Astro.site)) },
+  { name: navOf('/musicals') || (head as any).page.heading, url: absoluteUrl('/musicals/', String(Astro.site)) },
+])];
+---
+<Site {...meta} jsonLd={jsonLd} flush>
+  <Island name="listing-head" component={ListingHead} data={head} primary />
+  <section class="section section--mint listing">
+    <div class="container">
+      <ul class="listing__grid">
+        {musicals.map((m) => <Island name="musical-card" component={MusicalCardIsland} params={{ slug: m._sys.filename }} />)}
+      </ul>
+      <Island name="listing-note" component={ListingNote} />
+    </div>
+  </section>
+</Site>
+<style>
+  .listing { padding-block: clamp(40px, 6vw, 72px) clamp(64px, 9vw, 96px); }
+  .listing__grid { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(20rem, 100%), 1fr)); gap: 28px; }
+  .listing__grid > :global(li) { display: grid; }
+</style>

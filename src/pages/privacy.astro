@@ -1,0 +1,14 @@
+---
+// A-13 DRAFT privacy policy (/privacy). Simple template: content/pages/privacy.json (draft: true). Not linked; noindex while a draft.
+// A-14: the page body is the "legal" island (the page document is primary).
+import Site from '../layouts/Site.astro';
+import Island from '../islands/Island.astro';
+import LegalPage from '../islands/LegalPage.astro';
+import { loadIsland } from '../islands/loaders';
+
+const data = await loadIsland('legal', { name: 'privacy' });
+const meta = (data as any).meta;
+---
+<Site {...meta} noindex>
+  <Island name="legal" component={LegalPage} params={{ name: 'privacy' }} data={data} primary />
+</Site>

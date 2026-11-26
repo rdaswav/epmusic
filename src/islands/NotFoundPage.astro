@@ -1,0 +1,27 @@
+---
+import PageBand from '../components/PageBand.astro';
+// 404 body: Site settings > Page not found (404), with the fallbacks the page used before; links use the menu labels.
+import { tf } from './field';
+const { settings, text } = Astro.props as { settings: any; text: { heading: string; body: string } };
+const nf = settings.notFound ?? {};
+const links = ['/', '/musicals', '/contact-8']
+  .map((href) => settings.nav?.find((n: any) => n?.href === href))
+  .filter((n: any): n is NonNullable<typeof n> => !!n?.label && !!n?.href);
+---
+<PageBand heading={text.heading} headingField={tf(nf, 'heading')} />
+<section class="section section--mint">
+  <div class="container">
+    <div class="notfound card">
+      <p class="notfound__body" data-tina-field={tf(nf, 'body')}>{text.body}</p>
+      <ul class="notfound__links">
+        {links.map((l: any) => <li><a class="btn btn--accent" href={l.href} data-tina-field={tf(l, 'label')}>{l.label}</a></li>)}
+      </ul>
+    </div>
+  </div>
+</section>
+<style>
+  .notfound { display: grid; gap: 20px; max-width: 760px; padding: 28px 24px; }
+  .notfound__body { margin: 0; max-width: none; font-size: var(--step-1); }
+  .notfound__links { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 12px; }
+  .notfound__links a { text-decoration: none; }
+</style>

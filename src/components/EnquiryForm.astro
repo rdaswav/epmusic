@@ -1,0 +1,143 @@
+---
+import type { Settings } from '../lib/data';
+interface FormLabels {
+  name?: string | null;
+  school?: string | null;
+  email?: string | null;
+  subject?: string | null;
+  message?: string | null;
+  submit?: string | null;
+}
+interface Props {
+  /** settings.enquiryForm */
+  form?: NonNullable<Settings['enquiryForm']> | null;
+  /** The contact page's formLabels; when given they override the settings labels (and add the school field). */
+  labels?: FormLabels | null;
+  /** Message after sending; defaults to settings.enquiryForm.success (the contact page has its own). */
+  success?: string | null;
+  /** Message when sending fails; defaults to settings.enquiryForm.error. */
+  error?: string | null;
+  /** Cloudflare Turnstile site key (public). C-09 wires the widget and loads its script. */
+  siteKey?: string | null;
+  action?: string;
+  id?: string;
+}
+const { form, labels, success, error, siteKey, action = '/api/contact', id = 'enquiry' } = Astro.props;
+const override = !!labels;
+const f = form ?? {};
+const text = {
+  name: labels?.name ?? f.nameLabel,
+  school: labels?.school,
+  email: labels?.email ?? f.emailLabel,
+  subject: labels?.subject ?? f.subjectLabel,
+  message: labels?.message ?? f.messageLabel,
+  submit: labels?.submit ?? f.submit,
+  // the home form has a performances field; the contact page's labels do not
+  performances: override ? undefined : f.performancesLabel,
+};
+const okText = success ?? f.success ?? '';
+const errText = error ?? f.error ?? '';
+const SCRIPT_KEY = Symbol.for('epmusic.turnstile-script');
+const store = Astro.request as unknown as Record<symbol, boolean>;
+const loadScript = !store[SCRIPT_KEY];
+store[SCRIPT_KEY] = true;
+// Unset (local builds, before H1-04): Cloudflare's documented always-pass test key. The Worker still verifies with its own secret, so a test-key token never passes a real one.
+const sitekey = siteKey || import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '1x00000000000000000000AA';
+---
+<form class="enquiry" data-component="enquiry-form" method="post" action={action} id={id}>
+  {!override && f.intro && <p class="enquiry__intro">{f.intro}</p>}
+
+  <div class="enquiry__field">
+    <label for={`${id}-name`}>{text.name}</label>
+    <input id={`${id}-name`} name="name" type="text" autocomplete="name" required />
+  </div>
+  {text.school && (
+    <div class="enquiry__field">
+      <label for={`${id}-school`}>{text.school}</label>
+      <input id={`${id}-school`} name="school" type="text" autocomplete="organization" />
+    </div>
+  )}
+  <div class="enquiry__field">
+    <label for={`${id}-email`}>{text.email}</label>
+    <input id={`${id}-email`} name="email" type="email" autocomplete="email" inputmode="email" required />
+  </div>
+  <div class="enquiry__field">
+    <label for={`${id}-subject`}>{text.subject}</label>
+    <input id={`${id}-subject`} name="subject" type="text" autocomplete="off" required />
+  </div>
+  {text.performances && (
+    <div class="enquiry__field">
+      <label for={`${id}-performances`}>{text.performances}</label>
+      <input id={`${id}-performances`} name="performances" type="number" inputmode="numeric" min="1" autocomplete="off" />
+    </div>
+  )}
+  <div class="enquiry__field">
+    <label for={`${id}-message`}>{text.message}</label>
+    <textarea id={`${id}-message`} name="message" rows="6" autocomplete="off" required></textarea>
+  </div>
+
+  {/* Honeypot: hidden from people and assistive tech; bots fill it and the endpoint drops the message. */}
+  <div class="enquiry__trap" aria-hidden="true">
+    <label for={`${id}-website`}>Leave this field empty</label>
+    <input id={`${id}-website`} name="website" type="text" tabindex="-1" autocomplete="off" />
+  </div>
+
+  <slot name="turnstile"><div class="cf-turnstile" data-sitekey={sitekey}></div></slot>
+  {/* Loaded only on pages that include the form, once per page. */}
+  {loadScript && <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>}
+
+  <button class="btn btn--accent enquiry__submit" type="submit">{text.submit}</button>
+
+  <div class="enquiry__status enquiry__status--ok" role="status" aria-live="polite" data-success={okText} data-state="idle"></div>
+  <div class="enquiry__status enquiry__status--error" role="alert" aria-live="assertive" data-error={errText}></div>
+</form>
+<style>
+  /* A mint card with white fields. Set --enquiry-bg to change the card colour (for example white on a mint section). */
+  .enquiry { display: grid; gap: 16px; padding: 24px 20px; background: var(--enquiry-bg, var(--color-surface)); border-radius: var(--radius-card); }
+  .enquiry__intro { margin: 0; max-width: none; }
+  .enquiry__field { display: grid; gap: 6px; }
+  .enquiry__field label { font-size: 14px; font-weight: 500; }
+  .enquiry input, .enquiry textarea { width: 100%; min-height: var(--tap-target); padding: 12px 14px; background: var(--color-bg); border: 1px solid var(--color-border); border-radius: var(--radius-button); font-size: 16px; }
+  .enquiry textarea { resize: vertical; }
+  .enquiry__submit { justify-self: start; min-height: 48px; padding-inline: 28px; font-size: 16px; }
+  .enquiry__submit[disabled] { opacity: 0.6; cursor: progress; }
+  .enquiry__trap { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+  .enquiry__status:empty { display: none; }
+  .enquiry__status--ok { color: var(--color-success); font-weight: 600; }
+  .enquiry__status--error { color: var(--color-error); font-weight: 600; }
+  @media (min-width: 48rem) { .enquiry { padding: 32px; } }
+</style>
+<script>
+  // Progressive enhancement: send in place and announce the result. Without JS the form posts normally.
+  // No-JS posts come back with ?sent=1 or ?error=1: show the matching message (the first form on the page).
+  const params = new URLSearchParams(location.search);
+  const first = document.querySelector<HTMLFormElement>('form[data-component="enquiry-form"]');
+  if (first && (params.has('sent') || params.has('error'))) {
+    const target = first.querySelector<HTMLElement>(params.has('sent') ? '[data-success]' : '[data-error]');
+    if (target) target.textContent = (params.has('sent') ? target.dataset.success : target.dataset.error) ?? '';
+  }
+  document.querySelectorAll<HTMLFormElement>('form[data-component="enquiry-form"]').forEach((form) => {
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const ok = form.querySelector<HTMLElement>('[data-success]')!;
+      const bad = form.querySelector<HTMLElement>('[data-error]')!;
+      const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+      ok.textContent = '';
+      bad.textContent = '';
+      button.disabled = true;
+      try {
+        // The Turnstile widget adds cf-turnstile-response to the form; FormData sends it with the other fields.
+        const res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
+        if (!res.ok) throw new Error(String(res.status));
+        form.reset();
+        ok.textContent = ok.dataset.success ?? '';
+      } catch {
+        bad.textContent = bad.dataset.error ?? '';
+      } finally {
+        button.disabled = false;
+        // A Turnstile token works once: get a fresh one for the next attempt.
+        (window as unknown as { turnstile?: { reset: (el?: Element | null) => void } }).turnstile?.reset(form.querySelector('.cf-turnstile'));
+      }
+    });
+  });
+</script>

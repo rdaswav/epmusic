@@ -1,0 +1,28 @@
+---
+import type { Musical, Settings } from '../lib/data';
+import { tf } from '../islands/field';
+interface Props {
+  facts: Musical['facts'];
+  labels: Settings['factLabels'];
+}
+const { facts, labels } = Astro.props;
+const order = ['ages', 'duration', 'featuredRoles', 'ensembleSize', 'songs', 'cost'] as const;
+const rows = order.flatMap((k) => (facts?.[k] ? [{ k, label: labels?.[k], value: facts[k]! }] : []));
+---
+{rows.length > 0 && (
+  <dl class="facts" data-component="fact-panel">
+    {rows.map((r) => (
+      <div class="facts__row" data-fact={r.k}>
+        {r.label && <dt class="facts__label fact-pill">{r.label}</dt>}
+        <dd class="facts__value" data-tina-field={tf(facts, r.k)}>{r.value}</dd>
+      </div>
+    ))}
+  </dl>
+)}
+<style>
+  /* A coloured pill per fact, label then value. No box: it sits straight on the page ground. */
+  .facts { display: grid; gap: 12px; }
+  .facts__row { display: flex; align-items: baseline; gap: 12px; }
+  .facts__label { flex: none; min-width: 8rem; }
+  .facts__value { margin: 0; min-width: 0; overflow-wrap: break-word; }
+</style>

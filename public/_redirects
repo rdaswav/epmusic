@@ -1,0 +1,36 @@
+# Old Wix URLs (phase1/content-inventory.md section 1). Wix served these without a trailing slash;
+# this build's canonical URLs end with one. Each rule sends the bare URL to its one new home (200).
+# Every other old URL is served at the same path, so needs no rule. Scheme and host (http to https,
+# epmusic.com.au to www) are Cloudflare redirect rules for L-01, not this file.
+/musicals /musicals/ 301
+/itsajungleoutthere /itsajungleoutthere/ 301
+/whenigrowup /whenigrowup/ 301
+/the-prize /the-prize/ 301
+/the-talent-show /the-talent-show/ 301
+/christmasmusical /christmasmusical/ 301
+/shopprimaryschoolmusicals /shopprimaryschoolmusicals/ 301
+/videos /videos/ 301
+/ourteam /ourteam/ 301
+/contact-8 /contact-8/ 301
+/reviews /reviews/ 301
+/workshops /workshops/ 301
+/ourclients /ourclients/ 301
+/submissions /submissions/ 301
+/credits /credits/ 301
+/blog /blog/ 301
+/post/how-to-prepare-for-your-primary-school-production /post/how-to-prepare-for-your-primary-school-production/ 301
+/post/st-joey-s-in-the-christmas-story /post/st-joey-s-in-the-christmas-story/ 301
+/post/a-guide-to-running-auditions-and-casting-your-primary-school-musical /post/a-guide-to-running-auditions-and-casting-your-primary-school-musical/ 301
+/post/horsham-primary-in-when-i-grow-up /post/horsham-primary-in-when-i-grow-up/ 301
+/post/it-s-a-jungle-out-there-makes-headlines-in-horsham /post/it-s-a-jungle-out-there-makes-headlines-in-horsham/ 301
+/product-page/the-prize-complete-musical-package /product-page/the-prize-complete-musical-package/ 301
+/product-page/perusal-scripts-1 /product-page/perusal-scripts-1/ 301
+/product-page/it-s-a-jungle-out-there-choreography-video /product-page/it-s-a-jungle-out-there-choreography-video/ 301
+/product-page/the-christmas-story /product-page/the-christmas-story/ 301
+/product-page/it-s-a-jungle-out-there-complete-script-rehearsal-tracks-performance-tracks /product-page/it-s-a-jungle-out-there-complete-script-rehearsal-tracks-performance-tracks/ 301
+/product-page/additional-performing-rights-licence /product-page/additional-performing-rights-licence/ 301
+/product-page/when-i-grow-up-choreography-video /product-page/when-i-grow-up-choreography-video/ 301
+/product-page/the-talent-show-choreography-videos /product-page/the-talent-show-choreography-videos/ 301
+/product-page/when-i-grow-up-complete-musical-pack /product-page/when-i-grow-up-complete-musical-pack/ 301
+/product-page/the-prize-choreography-video /product-page/the-prize-choreography-video/ 301
+/product-page/the-talent-show-musical-package /product-page/the-talent-show-musical-package/ 301

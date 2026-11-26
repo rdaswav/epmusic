@@ -1,0 +1,99 @@
+/* Semantic design tokens, named by role. Structure and non-colour defaults live
+   here; the active theme (src/themes/*.css, chosen in theme.css) supplies every
+   colour and font value. Every empty token below must have a value in each theme
+   (tests/unit/tokens.test.ts and familiar.test.ts check this). */
+:root {
+  /* colour: values come from the theme */
+  --color-bg:;
+  --color-surface:;
+  --color-surface-alt:;
+  --color-text:;
+  --color-text-muted:;
+  --color-border:;
+  --color-line:;
+  --color-accent:;
+  --color-accent-contrast:;
+  --color-primary:;
+  --color-primary-contrast:;
+  --color-mint:;
+  --color-mint-contrast:;
+  --color-link:;
+  --color-label:;
+  --color-focus:;
+  --color-focus-on-dark:;
+  --color-success:;
+  --color-error:;
+
+  /* site chrome */
+  --color-header:;
+  --color-header-text:;
+  --color-header-rule:;
+  --color-band:;
+  --color-band-text:;
+  --color-band-accent:;
+  --color-footer:;
+  --color-footer-text:;
+  --color-footer-strong:;
+  --color-wordmark-bg:;
+  --color-wordmark-bg-footer:;
+  --color-wordmark-text:;
+  --color-chip-bg:;
+  --color-chip-text:;
+
+  /* type: font stacks come from the theme */
+  --font-body:;
+  --font-heading:;
+  --font-display:;
+  --font-wordmark:;
+  --font-mono:;
+  --step--1: clamp(0.8rem, 0.77rem + 0.15vw, 0.9rem);
+  --step-0: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+  --step-1: clamp(1.2rem, 1.12rem + 0.4vw, 1.4rem);
+  --step-2: clamp(1.44rem, 1.3rem + 0.7vw, 1.75rem);
+  --step-3: clamp(1.73rem, 1.5rem + 1.15vw, 2.2rem);
+  --step-4: clamp(2.07rem, 1.7rem + 1.85vw, 2.75rem);
+  --step-5: clamp(2.49rem, 1.9rem + 2.95vw, 3.5rem);
+  --step-hero: clamp(52px, 8vw, 96px);
+  --leading-body: 1.6;
+  --leading-heading: 1.2;
+  --measure: 65ch;
+
+  /* space (0.25rem base) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+  --space-9: 6rem;
+  --space-10: 8rem;
+
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 1rem;
+  --radius-pill: 999px;
+  --radius-card: 12px;
+  --radius-button: 6px;
+  --shadow-card: 0 1px 3px rgb(0 0 0 / 0.12);
+
+  --container: 1200px;
+  --gutter: max(20px, env(safe-area-inset-left, 0px));
+  --tap-target: 44px;
+
+  /* motion */
+  --duration-fast: 120ms;
+  --duration-base: 240ms;
+}
+
+@media (min-width: 48rem) {
+  :root { --gutter: max(32px, env(safe-area-inset-left, 0px)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+  }
+}

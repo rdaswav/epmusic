@@ -1,72 +1,152 @@
 # Build status
 
-<!-- GATE REPORT: the build loop writes the latest gate report here. -->
-**Current phase:** 0 (waiting on decisions and accounts)
-**Last gate report:** none yet
+<!-- HAND-OFF REPORT: /build writes the latest report here, replacing the previous one. -->
+**State:** the whole site is built in the client's chosen design (Option A, "Familiar, refined") and verified locally. Commerce is built and tested on emulation. Nothing more can run without a human: S-04 (preview link) needs the Cloudflare and TinaCloud accounts, C-11 needs the Stripe, Resend, Kit and Wix items.
+**Last report:** 2026-11-25, `/build` run 2
 
-Legend: `AUTO` = loop runs it · `HUMAN` = needs a person · `DECISION` = material decision · `[x]` done · `BLOCKED: reason`
+**Done this run:** H2-01 recorded (client chose Option A; source in `mockups/chosen/`), S-01 theme, fonts, header, footer and page title band; S-02 every page restyled (home, musicals, five show pages, buy, product, team, reviews, workshops, contact, blog and post, clients, submissions, videos, credits, request-invoice, thank-you, 404, draft legal pages); S-03 verification.
+- Unit 420, purchase-path integration 47, browser 658 (10 phone/desktop-only skips), copy check 930 strings / 0 off-golden, coverage 0 missing, 39 pages / 0 broken links, type check clean.
+- 38 pages × 390/768/1280: no sideways scroll, no console errors, no axe violations, phone and email in the first viewport everywhere, Elisa in the first viewport on home and show pages. Lighthouse mobile: performance 96–100, accessibility 100, best practices 100, SEO 100 on `/`, `/musicals/`, `/the-prize/`, `/shopprimaryschoolmusicals/`.
+- S-03 was done by the orchestrator (sweep, Lighthouse, side-by-side review of home, show and buy pages against the rendered mockup) rather than a separate qa-verifier run, because the QA agent cannot write scripts.
 
-## Phase 0: Decisions & accounts
-- [ ] P0-01 DECISION: design direction chosen (proposal decision 1)
-- [ ] P0-02 DECISION: licence options (proposal decision 2)
-- [x] P0-03 DECISION: pay-by-invoice at launch: **yes** (decided 23 Nov 2026)
-- [ ] P0-04 DECISION: approve copy-fix list (decision 4)
-- [ ] P0-05 DECISION: launch window (decision 8)
-- [ ] P0-06 HUMAN: client GitHub org created; repo transferred; you added as admin
-- [ ] P0-07 HUMAN: Cloudflare account (client) with you as member; R2 and D1 enabled
-- [ ] P0-08 HUMAN: Stripe account (client): identity, bank, ABN, statement descriptor; you added as developer
-- [ ] P0-09 HUMAN: Resend and Kit accounts (client email); API keys handed over securely
-- [ ] P0-13 HUMAN: TinaCloud account (client) on Free plan; project connected to the client's GitHub repo; you invited as the second user; `PUBLIC_TINA_CLIENT_ID` and `TINA_TOKEN` set as Workers Builds variables
-- [ ] P0-10 HUMAN: Wix exports: product files for all 11 products, orders CSV, contacts CSV
-- [ ] P0-11 HUMAN: Crazy Domains login available for launch day
-- [ ] P0-12 DECISION: privacy policy and terms-of-sale page text (new copy, client to approve)
+**Blocked:** none failed. S-04 and C-11 wait on human packs (below).
 
-## Phase 1: Foundations & content
-- [ ] P1-01 AUTO (orchestrator): scaffold Astro + `@astrojs/cloudflare` adapter + `@tinacms/astro` integration + wrangler (`nodejs_compat`, pinned `SESSION` KV) + scripts (`build` = `tinacms build && astro build`, `check:copy`, `check:links`, `test:e2e`)
-- [ ] P1-01b AUTO (orchestrator): `tina/config.ts` schema for musicals, reviews, team, posts, pages, settings (field names fixed before content migration)
-- [ ] P1-02 AUTO (content-migrator): re-crawl the 33 URLs; freeze verbatim extracts into `golden/`
-- [ ] P1-03 AUTO (component-builder): `tokens.css` from Deliverable A JSON tokens
-- [ ] P1-04 AUTO (content-migrator): musicals collection in `content/musicals/` matching the Tina schema (5 entries, all fact/synopsis/songs/inclusions/reviews fields)
-- [ ] P1-05 AUTO (content-migrator): reviews, team, clients, posts, page singletons, settings
-- [ ] P1-06 AUTO (content-migrator): download images/PDFs/audio from Wix CDN into `public/uploads` (Tina repo-based media) with manifest
-- [ ] P1-07 AUTO (qa-verifier): `check:copy` 100% against `golden/`
-- [ ] P1-08 HUMAN: upload package files (from P0-10) to R2 `epmusic-deliverables`
+**Human packs still needed (and what each unlocks):**
+- **H1-01 Cloudflare** → S-04 preview deploy, C-11; also the real D1 database id, R2 bucket, Access for `/api/admin/*` (checklist in F-build-plan §6).
+- **H1-03 TinaCloud** → S-04 (`/admin` on the preview) and editing on the live site (verified in local mode only).
+- **H1-02 Stripe (test mode)** → C-11. Webhook events: `checkout.session.completed`, `.async_payment_succeeded`, `.async_payment_failed`, `charge.refunded`, `invoice.paid`, `invoice.voided`, `invoice.marked_uncollectible`.
+- **H1-04 Resend + Kit + Turnstile** → C-11, real emails, mailing-list signup (footer form is disabled until the Kit form ID is set), contact form.
+- **H1-05 Wix export** → C-11 with the real package files (every product's `files` list is empty today).
+- **H1-06 repo move** → nothing blocked.
 
-## Phase 2: Components & pages
-- [ ] P2-01 AUTO (component-builder): header, utility strip, mobile nav, footer
-- [ ] P2-02 AUTO (component-builder): hero, founder card, trust bar, musical card, fact panel, buy panel, sticky mobile CTA
-- [ ] P2-03 AUTO (component-builder): testimonial, client list, video facade, audio list, enquiry form, blog card/article, breadcrumb
-- [ ] P2-04 AUTO (page-assembler): home, musicals, 5 detail pages
-- [ ] P2-05 AUTO (page-assembler): buy, workshops, reviews (+ clients), team, videos, contact, submissions, credits, blog, posts, 404
-- [ ] P2-06 AUTO (qa-verifier): responsive, axe, persona-rule and copy checks
-- [ ] P2-07 AUTO (orchestrator): deploy preview URL
-- [ ] P2-08 DECISION: client approves preview
+**Open decisions and the default in use:**
+- **From the chosen design (new):** (1) a shopping cart: the mockup shows one, the build checks out one product at a time; default none. (2) mockup-only wording such as "Buy a musical", "Read post →", the Clients statistics, "Elisa reads every message…": default not used, existing wording kept (list in DECISIONS.md `[S]`). (3) the mockup's home text "We currently have five exciting primary school musicals…" fixes the out-of-date "four… fifth one coming soon" line; part of H2-03, default unchanged.
+- H2-02 licence options, H2-03 wording fixes, H2-04 privacy and terms (draft pages, unlinked), H2-06 sample licence PDF, emails and invoice-request wording: defaults as in the previous report; all new wording is flagged in DECISIONS.md.
+- For a human to finish: pair 6 home-gallery captions and 2 workshop captions with photos; two blog-post PDFs; song-sample audio.
 
-## Phase 3: Commerce (Stripe test mode)
-- [ ] P3-01 AUTO (worker-engineer): D1 schema; catalogue.json generation from content
-- [ ] P3-02 AUTO (worker-engineer): `/api/checkout` (custom fields: school, performances, optional dates/venue; extra-performance line item; invoice_creation; promo codes)
-- [ ] P3-03 AUTO (worker-engineer): webhook with signature check and idempotency
-- [ ] P3-04 AUTO (worker-engineer): signed expiring `/dl/` links from R2; resend endpoint behind Cloudflare Access
-- [ ] P3-05 AUTO (worker-engineer): licence PDF (template from current PRL conditions; options from P0-02)
-- [ ] P3-06 AUTO (worker-engineer): buyer email + owner notification via Resend
-- [ ] P3-07 AUTO (worker-engineer): perusal → one-use $50 promotion code; extra licence → amended licence by licence number
-- [ ] P3-08 AUTO (worker-engineer): invoice-request flow: school submits form → Stripe invoice sent (card or bank transfer) → `invoice.paid` webhook runs the same fulfilment (files, licence, owner notification)
-- [ ] P3-09 AUTO (qa-verifier): e2e test purchase for every SKU; replay webhook; expiry test
-- [ ] P3-10 DECISION: client approves licence PDF and invoice layout
-- [ ] P3-11 HUMAN: live keys and webhook secret set; live webhook endpoint registered
+Legend: `AUTO` the loop runs it · `HUMAN` needs a person · `DECISION` a choice (most have a default the loop uses meanwhile) · `[x]` done · `BLOCKED: reason`
 
-## Phase 4: Editor, forms, SEO
-- [ ] P4-01 AUTO (component-builder): register Tina islands and wrap editable regions (hero, musical cards, fact panel, inclusions, reviews, team, page text) in `<TinaIsland>`; `primary` island per page
-- [ ] P4-01b AUTO (qa-verifier): `tinacms build` passes; scripted edit in `tinacms dev` updates island preview and committed file; `/admin` loads on preview deploy
-- [ ] P4-02 AUTO (worker-engineer): contact form + Turnstile; Kit embed
-- [ ] P4-03 AUTO (seo-auditor): titles/meta, JSON-LD, sitemap, `_redirects` for every old URL, alt-text audit
-- [ ] P4-04 AUTO (qa-verifier): Lighthouse ≥ 90 ×4 routes; old-URL sweep; scripted editor edit appears on preview
-- [ ] P4-05 HUMAN: TinaCMS walkthrough with client (click-to-edit, forms, images, blog post); one-page guide delivered
-- [ ] P4-06 HUMAN: client imports offline list into Kit
+How the loop reads this file (`/build`, see `deliverables/F-build-plan.md` §5):
+- `needs:` a task is runnable only when every listed task is ticked.
+- `detect:` for HUMAN tasks, a check the loop runs itself at the start of each run; if it passes, the task is ticked without anyone saying so.
+- `model:` dispatch that task's agent on this model instead of its usual one (used for security-sensitive work).
+- `default:` for DECISION tasks, what the build uses until a human says otherwise. A decision with a default never blocks anything.
+- Until Track S runs, all UI uses the neutral `wireframe` theme. No visual decision can arise before then.
 
-## Phase 5: Launch
-- [ ] P5-01 AUTO (orchestrator): pre-flight (DNS zone staged in Cloudflare, SPF/DKIM, redirects, sitemap)
-- [ ] P5-02 HUMAN: change nameservers at Crazy Domains to Cloudflare
-- [ ] P5-03 HUMAN: real purchase + refund on live site
-- [ ] P5-04 HUMAN: client says go; announce to mailing list (optional)
-- [ ] P5-05 HUMAN: cancel Wix plan after 2 weeks
+---
+
+## Track A: Core site (no human input needed)
+
+- [x] A-01 AUTO (orchestrator) needs: none: scaffold Astro + `@astrojs/cloudflare` adapter + `@tinacms/astro` integration + `wrangler.jsonc` (`nodejs_compat`, pinned `SESSION` KV) + scripts (`build` = `tinacms build && astro build`, `check:copy`, `check:links`, `test`, `test:e2e`, `detect`) + `scripts/detect.mjs` + CI workflow file
+- [x] A-02 AUTO (orchestrator) needs: A-01: `tina/config.ts` schema for musicals, reviews, team, clients, posts, pages, settings (field names fixed before content migration). `settings` holds licence options and feature flags so later choices are edits, not code
+- [x] A-03 AUTO (content-migrator) needs: A-01: re-crawl the 33 URLs and freeze verbatim extracts into `golden/`
+- [x] A-04 AUTO (component-builder) needs: A-01: neutral `wireframe` theme: semantic tokens in `src/styles/tokens.css`, `src/themes/wireframe.css` (system fonts, greys, plain spacing, no brand colour)
+- [x] A-05 AUTO (content-migrator) needs: A-02, A-03: `content/musicals/` (5 entries: facts, synopsis, songs, inclusions, reviews, plus `compare` values `roles`, `minutes`, `season`) and `content/products/` (all 11 products, the sole source of prices)
+- [x] A-06 AUTO (content-migrator) needs: A-02, A-03: reviews, team, clients, posts, page singletons, settings
+- [x] A-07 AUTO (content-migrator) needs: A-03: download images, PDFs and audio from the Wix CDN into `public/uploads` with a manifest; draft alt text
+- [x] A-08 AUTO (qa-verifier) needs: A-05, A-06: `check:copy` 100% against `golden/`
+- [x] A-09 AUTO (component-builder) needs: A-04: header, utility strip, mobile nav behaviour, footer
+- [x] A-10 AUTO (component-builder) needs: A-04: hero, founder card, trust bar, musical card (with `data-roles`, `data-minutes`, `data-season`), fact panel, buy panel, sticky mobile CTA
+- [x] A-11 AUTO (component-builder) needs: A-04: testimonial, client list, video facade, audio list, enquiry form, blog card and article, breadcrumb
+- [x] A-12 AUTO (page-assembler) needs: A-05, A-07, A-09, A-10: home, musicals, five show pages
+- [x] A-13 AUTO (page-assembler) needs: A-06, A-07, A-09, A-11: buy, workshops, reviews (+ clients), team, videos, contact, submissions, credits, blog, posts, 404, DRAFT privacy and terms pages (unlinked)
+- [x] A-14 AUTO (component-builder) needs: A-12, A-13: Tina islands wrapping every editable region, `primary` island per page; verify in `tinacms dev` local mode (edit a price and a review: island preview updates and the content file changes)
+- [x] A-15 AUTO (seo-auditor) needs: A-12, A-13: titles and meta, JSON-LD, sitemap, `_redirects` for every old URL, alt-text audit
+- [x] A-17 AUTO (component-builder) needs: A-13: responsive images: resized WebP/AVIF variants of every upload at build, `srcset`/`sizes` on every image (several posters are 7–9 MB PNGs)
+- [x] A-16 AUTO (qa-verifier) needs: A-08, A-14, A-15, A-17: wireframe QA: 390/768/1280px with no horizontal scroll or console errors, axe, persona rules (price on every musical card; Elisa, phone and email in first viewport), links, old-URL sweep, Lighthouse 90+ on four routes
+
+## Track C: Commerce (built and tested against local emulation; real services at C-11)
+
+Emulation used until keys exist: wrangler/miniflare for D1, R2 and KV; Stripe SDK with mocked HTTP and correctly signed webhook fixtures; Resend mocked; Turnstile's public test keys; Tina local mode.
+
+- [x] C-01 AUTO (worker-engineer) needs: A-05: D1 schema (orders, licence numbers, event idempotency); `catalogue.json` generated from content
+- [x] C-02 AUTO (worker-engineer) needs: C-01: `/api/checkout` (custom fields: school, performances, optional dates and venue; extra-performance line item; `invoice_creation`; promotion codes)
+- [x] C-03 AUTO (worker-engineer, model: opus) needs: C-01: webhook with signature check and idempotency
+- [x] C-04 AUTO (worker-engineer, model: opus) needs: C-01: signed, expiring `/dl/` links from R2; resend endpoint behind Cloudflare Access
+- [x] C-05 AUTO (worker-engineer) needs: C-01: licence PDF from current Performing Rights Licence conditions; options read from `settings` (default: standard + performance count + signature + extra-licence number). Writes a sample PDF to `samples/` for client review
+- [x] C-06 AUTO (worker-engineer) needs: C-03, C-05: buyer email (links, licence, invoice) and owner notification
+- [x] C-07 AUTO (worker-engineer) needs: C-03, C-05: perusal purchase issues a one-use $50 promotion code; extra licence issues an amended licence by licence number
+- [x] C-08 AUTO (worker-engineer) needs: C-03: invoice-request flow (decided: included at launch): form, Stripe invoice by card or bank transfer, `invoice.paid` runs the same fulfilment
+- [x] C-09 AUTO (worker-engineer) needs: A-11: contact form with Turnstile; Kit embed (placeholder form ID until H1-04)
+- [x] C-10 AUTO (qa-verifier) needs: C-02, C-03, C-04, C-05, C-06, C-07, C-08, C-09: integration and e2e tests for every SKU on emulation; webhook replay; link expiry
+- [ ] C-11 AUTO (worker-engineer, qa-verifier) needs: C-10, H1-01, H1-02, H1-04, H1-05: the same e2e against real Stripe test mode, Resend and R2 with the real package files; Stripe account in test mode only
+
+## Track S: Skin (the only track that needs the design decision)
+
+- [x] S-01 AUTO (skin-builder) needs: A-16, H2-01: `src/themes/familiar.css` and tokens (teal palette, Fraunces / Jost / Oswald self-hosted), switch `theme.css` to it, site chrome (header with wordmark block, utility row, nav, footer) and the page title band
+- [x] S-02 AUTO (skin-builder, two agents on separate files) needs: S-01: page by page structure to match `mockups/chosen/` (home, musicals, show pages, buy, product, team, reviews, workshops, contact, blog and the rest) using existing verbatim content only; no cart, no new copy. Old note: (Show Finder: filter on the existing `data-*` attributes; Front Office: comparison table; Storybook: chapter layout; others: none)
+- [x] S-03 AUTO (qa-verifier) needs: S-02: screenshot comparison against the chosen mockup, contrast, responsive, persona rules
+- [ ] S-04 AUTO (orchestrator) needs: S-03, H1-01, H1-03: deploy preview URL; `/admin` loads on it
+- [ ] S-05 DECISION needs: S-04: client approves the preview. No default
+
+## Track L: Launch
+
+- [ ] L-01 AUTO (orchestrator) needs: S-05, C-11, H2-04: pre-flight (DNS zone staged in Cloudflare, SPF and DKIM, redirects, sitemap, privacy and terms linked, live-mode configuration ready)
+
+---
+
+## Your checklist (human steps, in the order that gets the build moving fastest)
+
+Tick the matching `H` line below when each is done. `detect:` checks tick H1 items on their own once the keys exist. Tell Claude "run /build" after each step and it picks up whatever is newly unblocked.
+
+**Step 1: let the build be deployed (5 minutes)**
+- [ ] **H1-00** Ask Claude to open a pull request from the build branch into `main` and merge it. Cloudflare and TinaCloud both build from `main`, so nothing below works until the site is on it. Also set GitHub's default branch to `main` if it isn't.
+
+**Step 2: accounts, in the client's name (one sitting, about an hour)** Do them in this order: each later one needs the one before.
+- [ ] **H1-01** Cloudflare: create the account (client's email), add yourself as a member, create an API token (Workers, R2, D1, KV, DNS edit) and give Claude `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` through the session's secret prompt, never in chat or the repo. *Unlocks: the preview link (S-04), C-11. Claude then creates the database, the file bucket and the Access rule for the resend page.*
+- [ ] **H1-03** TinaCloud (Free plan): create the project, connect the GitHub repo and the `main` branch, add yourself as a second user, give Claude `PUBLIC_TINA_CLIENT_ID` and `TINA_TOKEN`. *Unlocks: the editor on the live site (S-04).*
+- [ ] **H1-02** Stripe: create the account (client's name), stay in TEST mode, give Claude the test secret key and, after Claude creates the webhook endpoint on the preview, its signing secret. *Unlocks: C-11 real-payment test.*
+- [ ] **H1-04** Resend (email) account and API key, Kit (mailing list) account and its form ID, and a Cloudflare Turnstile widget (site key and secret). *Unlocks: real emails, the mailing-list signup, the contact form.*
+- [ ] **H1-05** Product files from Wix: the real package files for all 11 products (scripts, tracks, backdrops, videos). Easiest route: once H1-01 is done, drag them into the R2 bucket in the Cloudflare dashboard under `products/<product name>/` and tell Claude the file names, so it can fill each product's file list. (The orders and contacts CSVs are optional; they only help a later import.) *Unlocks: buyers receive their real files.*
+- [ ] **H1-06** Move the repo to the client's GitHub organisation. Optional; the default is to stay where it is until launch.
+
+**Step 3: Elisa's reviews (can happen any time, not blocked by the accounts)**
+- [ ] **H2-06** Review the sample licence PDFs and emails in `samples/`. Packages have no licence conditions of their own, so they print the 16 conditions from the "Additional Performing Rights Licence" product: confirm those are the right terms.
+- [ ] **H2-02** Confirm the licence options (two performances included, up to 6, $35 each extra, school name must match to amend a licence, $50 perusal credit).
+- [ ] **H2-04** Read and approve (or rewrite) the draft privacy and terms pages. Needed before launch, not before the preview.
+- [ ] **H2-03** Approve the new wording listed in `DECISIONS.md`: checkout labels, emails, request-an-invoice form, thank-you page, 404 page, enquiry-form error. All editable in the editor afterwards.
+- [ ] **H2-07** Decide on the two design leftovers: a shopping cart (default: none) and the mockup-only wording such as "Buy a musical" and the Clients statistics (default: not used).
+
+**Step 4: content gaps (Elisa, or you in the editor)**
+- [ ] **H4-01** Match the 6 home-gallery captions and 2 workshop captions to photos.
+- [ ] **H4-02** Supply the two blog-post PDFs: the audition form and the rehearsal schedule example.
+- [ ] **H4-03** Supply the song-sample audio (MP3) for the show pages; today they show titles only.
+- [ ] **H4-04** Confirm the founding year (2017) and supply a logo file if she has one, for search-engine data; check the redrafted blog photo descriptions.
+
+**Step 5: launch (after Claude reports the preview and the real-service test pass)**
+- [ ] **H3-01 to H3-07** as listed below. The client approving the preview (S-05) comes first.
+
+## H. Human packs (done in parallel; none of these block Tracks A or C)
+
+### H1: Accounts (one sitting; unlocks real-service checks and previews)
+- [ ] H1-00 HUMAN: approve Claude opening a pull request and merging the build branch into `main` (Cloudflare and TinaCloud build from `main`). detect: `main` contains `astro.config.mjs`
+- [ ] H1-01 HUMAN: Cloudflare account in the client's name, you added as member, API token for Workers, R2, D1, KV and DNS set as `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. detect: `npx wrangler whoami` succeeds
+- [ ] H1-02 HUMAN: Stripe account in the client's name. Test mode only for now: `STRIPE_TEST_SECRET_KEY`, `STRIPE_TEST_WEBHOOK_SECRET`. detect: authenticated call to `/v1/balance` returns 200
+- [ ] H1-03 HUMAN: TinaCloud Free account in the client's name, project connected to the repo, you as the second user: `PUBLIC_TINA_CLIENT_ID`, `TINA_TOKEN`. detect: both set and a cloud `tinacms build` passes
+- [ ] H1-04 HUMAN: Resend account (sending domain verified later) and Kit account: `RESEND_API_KEY`, Kit form ID. detect: both set
+- [ ] H1-05 HUMAN: Wix exports: product files for all 11 products (recommended: upload into the R2 bucket under `products/<product>/` after H1-01 and send Claude the file names; alternative: `private/wix-export/`, git-ignored), orders CSV and contacts CSV (optional). detect: directory holds the product files, or R2 lists them
+- [ ] H1-06 HUMAN: move the repo to the client's GitHub organisation with you as admin. default: stay where it is until launch. detect: `origin` is under the client's organisation
+
+### H2: Decisions (the build runs on the defaults meanwhile)
+- [x] H2-01 DECISION: design direction. **Chosen by the client (2026-11-25): Option A, "Familiar, refined"**, the full-site design canvas https://claude.ai/artifact/L4NiDMhh4vFXYicYHqzFoc (prototype link `#play-2b55a72cf26f`). Source files copied to `mockups/chosen/`
+- [ ] H2-02 DECISION: licence options. default: standard + performance count + signature + extra-licence number + perusal credit (all stored as settings, so changing them is an edit). Extra-licence default (C-07): an amended licence is issued only when the quoted licence's school name matches the buyer's school (case, spacing and punctuation ignored); otherwise a standalone licence is issued and Elisa is warned in the owner email
+- [ ] H2-03 DECISION: wording fixes (out-of-date "four musicals", "coming soon", "(INSERT NUMBER)"). default: none; all copy stays verbatim and the client edits afterwards in the editor
+- [ ] H2-04 DECISION: privacy policy and terms-of-sale text (new copy). default: DRAFT pages exist but are not linked. Must be approved before L-01
+- [ ] H2-05 DECISION: launch window. Needed only at launch
+- [ ] H2-07 DECISION: design leftovers from the chosen mockup: a shopping cart (default none) and mockup-only wording (default not used). See DECISIONS.md `[S]`
+- [ ] H2-06 DECISION: client approves the sample licence PDF and invoice layout. default: the standard layout in `samples/`. needs: C-05
+
+### H4: Content gaps (client or you; none block the build)
+- [ ] H4-01 HUMAN: pair 6 home-gallery captions and 2 workshop captions with photos
+- [ ] H4-02 HUMAN: supply the audition-form and rehearsal-schedule PDFs for the two blog posts
+- [ ] H4-03 HUMAN: supply song-sample MP3s (titles show today, no audio)
+- [ ] H4-04 HUMAN: confirm founding year 2017, supply a logo if one exists, check the redrafted blog photo descriptions
+
+### H3: Launch (only after Tracks A, C and S are done)
+- [ ] H3-01 HUMAN: Stripe identity, bank and ABN completed; live keys set
+- [ ] H3-02 HUMAN: change nameservers at Crazy Domains to Cloudflare
+- [ ] H3-03 HUMAN: one real purchase and refund on the live site
+- [ ] H3-04 HUMAN: editor walkthrough with the client; one-page guide delivered
+- [ ] H3-05 HUMAN: client imports the offline mailing list into Kit
+- [ ] H3-06 HUMAN: client says go
+- [ ] H3-07 HUMAN: cancel the Wix plan two weeks after launch

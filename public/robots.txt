@@ -1,0 +1,7 @@
+User-agent: *
+Disallow: /admin
+Disallow: /api/
+Disallow: /dl/
+Disallow: /tina-island/
+
+Sitemap: https://www.epmusic.com.au/sitemap-index.xml

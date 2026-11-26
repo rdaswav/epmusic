@@ -1,0 +1,57 @@
+---
+import Base from './Base.astro';
+import Island from '../islands/Island.astro';
+import SiteFooterIsland from '../islands/SiteFooterIsland.astro';
+import SiteHeaderIsland from '../islands/SiteHeaderIsland.astro';
+import { getPage, getSettings } from '../lib/data';
+import { absoluteUrl, canonicalPath, organizationJsonLd, type JsonLd } from '../lib/seo';
+
+interface Props {
+  title: string;
+  description?: string;
+  stickyHeader?: boolean;
+  noindex?: boolean;
+  /** Main image of the page (a content path such as /uploads/...). Defaults to the home hero. */
+  image?: string;
+  imageAlt?: string;
+  ogType?: 'website' | 'article' | 'product';
+  /** Page-specific JSON-LD (Organization is added for every page). */
+  jsonLd?: JsonLd[];
+  /** Overrides the canonical path (the 404 page canonicalises to the home page). */
+  canonicalPath?: string;
+  /** The page body runs in full-width sections that carry their own bottom padding: drops the footer's top margin. */
+  flush?: boolean;
+}
+const {
+  title, description, stickyHeader = false, noindex = false, image, imageAlt, ogType, jsonLd = [], canonicalPath: path, flush = true,
+} = Astro.props;
+
+const settings = (await getSettings()).data.settings;
+const home = (await getPage('home')).data.pages as Record<string, any>;
+const site = String(Astro.site);
+const contact = settings.contact ?? {};
+const org = organizationJsonLd({
+  name: settings.siteName,
+  url: site,
+  telephone: contact.phone,
+  email: contact.email,
+  sameAs: [contact.instagram, contact.facebook, contact.youtube],
+});
+const canonical = absoluteUrl(canonicalPath(path ?? Astro.url.pathname), site);
+const mainImage = image ?? home.heroImage;
+---
+<Base
+  title={title}
+  description={description}
+  noindex={noindex}
+  canonical={canonical}
+  siteName={settings.siteName}
+  ogType={ogType}
+  image={mainImage ? absoluteUrl(mainImage, site) : undefined}
+  imageAlt={image ? imageAlt : home.heroImageAlt}
+  jsonLd={[org, ...jsonLd]}
+>
+  <Island name="site-header" component={SiteHeaderIsland} params={{ path: Astro.url.pathname, ...(stickyHeader ? { sticky: '1' } : {}) }} />
+  <main id="main" class:list={{ 'main--flush': flush }}><slot /></main>
+  <Island name="site-footer" component={SiteFooterIsland} />
+</Base>

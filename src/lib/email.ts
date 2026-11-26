@@ -1,0 +1,293 @@
+// Transactional email via Resend (C-06): sending, wording defaults and rendering.
+// Pure module: only type imports from other local files, so the sample script
+// (scripts/sample-email.mjs) can load it directly under Node.
+//
+// The wording below is new transactional text, not site copy. The client can
+// override each line in Site settings > Order emails (optional `emails`
+// object); the defaults in EMAIL_TEXT apply to any field left empty. Needs
+// client approval with the H2-06 samples.
+import type { Catalogue } from './catalogue';
+
+export const RESEND_URL = 'https://api.resend.com/emails';
+/**
+ * Send URL. TEST ONLY override (C-10): RESEND_API_BASE + "/emails" is used
+ * only when RESEND_API_KEY starts with "re_test_" (real keys are
+ * "re_<8 chars>_<24 chars>", so they never match) and the base is http(s)
+ * without credentials. Anything else gets the real Resend URL.
+ */
+export function resendUrl(env: { RESEND_API_KEY?: unknown; RESEND_API_BASE?: unknown }, fallback: string = RESEND_URL): string {
+  const key = typeof env.RESEND_API_KEY === 'string' ? env.RESEND_API_KEY.trim() : '';
+  if (!key.startsWith('re_test_') || typeof env.RESEND_API_BASE !== 'string') return fallback;
+  try {
+    const u = new URL(env.RESEND_API_BASE.trim());
+    if ((u.protocol !== 'http:' && u.protocol !== 'https:') || u.username || u.password) return fallback;
+    return `${u.origin}${u.pathname.replace(/\/+$/, '')}/emails`;
+  } catch {
+    return fallback;
+  }
+}
+
+export const DEFAULT_FROM = 'EPmusic <orders@epmusic.com.au>';
+
+/** Wording defaults. Placeholders: {musical} {school} {licenceNumber} {expiryDate} {orderId} {linksExpiry} {promoCode} {creditAmount}. */
+export const EMAIL_TEXT = {
+  buyerSubject: 'Your EPmusic order: {musical}',
+  buyerIntro: 'Thank you for your order of {musical}.',
+  buyerLinksNote: 'Your download links are below. They work until {linksExpiry}. If you need new links after that, reply to this email.',
+  buyerLicenceNote: 'Your Performing Rights Licence {licenceNumber} is attached as a PDF. It is valid until {expiryDate}.',
+  buyerInvoiceNote: 'Your invoice is available here:',
+  buyerInvoiceFallback: 'Stripe will email your invoice separately.',
+  buyerPromoNote: 'Your {creditAmount} credit code is {promoCode}. Enter it at checkout when you buy a complete musical package.',
+  buyerSignoff: 'Kind regards, EPmusic',
+  resendSubject: 'Your EPmusic download links: {musical}',
+  resendIntro: 'Here are new download links for your order of {musical}.',
+  ownerSubject: 'New order {orderId}: {musical} for {school}',
+  labels: {
+    musical: 'Musical', product: 'Product', school: 'School', licenceNumber: 'Licence number', validUntil: 'Valid until',
+    order: 'Order', buyer: 'Buyer email', performances: 'Performances', datesAndVenue: 'Dates and venue',
+    amount: 'Amount paid', discount: 'Promotion code discount', payment: 'Stripe payment', noPayment: 'not recorded yet',
+    promoIssued: 'Perusal credit code issued', promoRedeemed: 'Perusal credit code redeemed', licenceCheck: 'LICENCE CHECK',
+  },
+} as const;
+
+export type EmailTextKey = Exclude<keyof typeof EMAIL_TEXT, 'labels'>;
+export type EmailSettings = Partial<Record<string, string | null>>;
+
+/** Settings reach the Worker through the generated catalogue (scripts/build-catalogue.mjs). */
+export function emailSettingsOf(c: Pick<Catalogue, 'emails' | 'contactEmail'>): { emails: EmailSettings; contactEmail: string } {
+  return { emails: c.emails ?? {}, contactEmail: c.contactEmail ?? '' };
+}
+
+// ------------------------------------------------------------------ helpers
+
+export const escapeHtml = (s: string) =>
+  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+
+/** Replaces {name} with vars[name]; unknown placeholders are left as written. */
+export function fill(template: string, vars: Record<string, string>): string {
+  return template.replace(/\{(\w+)\}/g, (m, k: string) => (Object.hasOwn(vars, k) ? vars[k] : m));
+}
+
+export function wording(settings: EmailSettings | undefined, key: EmailTextKey): string {
+  const v = settings?.[key];
+  return typeof v === 'string' && v.trim() ? v.trim() : EMAIL_TEXT[key];
+}
+
+const oneLine = (s: string) => s.replace(/\s+/g, ' ').trim();
+
+export function formatDate(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  return new Intl.DateTimeFormat('en-AU', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Australia/Sydney' }).format(d);
+}
+
+/** "$50" for whole dollars, else "$49.50". */
+export function formatAudShort(cents: number): string {
+  return cents % 100 === 0 ? `$${cents / 100}` : formatAud(cents);
+}
+
+export function formatAud(cents: number): string {
+  return new Intl.NumberFormat('en-AU', { style: 'currency', currency: 'AUD' }).format(cents / 100);
+}
+
+export function toBase64(bytes: Uint8Array): string {
+  let s = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(s);
+}
+
+// ------------------------------------------------------------------ sending
+
+export class EmailConfigError extends Error {}
+export class EmailSendError extends Error {
+  status: number;
+  constructor(status: number, detail: string) {
+    super(`Resend responded ${status}: ${detail}`);
+    this.status = status;
+  }
+}
+
+export interface EmailEnv { RESEND_API_KEY?: string; EMAIL_FROM?: string; /** Test-only, guarded in test-overrides.ts. */ RESEND_API_BASE?: string; [k: string]: unknown }
+export interface EmailAttachment { filename: string; content: Uint8Array; contentType: string }
+export interface EmailMessage {
+  to: string;
+  subject: string;
+  html: string;
+  text: string;
+  replyTo?: string;
+  attachments?: EmailAttachment[];
+}
+
+/** Posts one message to Resend. Throws on a missing key or any non-2xx so the fulfilment step fails and Stripe retries. */
+export async function sendEmail(
+  env: EmailEnv, msg: EmailMessage, opts: { idempotencyKey: string; fetch?: typeof fetch },
+): Promise<void> {
+  const key = typeof env.RESEND_API_KEY === 'string' ? env.RESEND_API_KEY.trim() : '';
+  if (!key) throw new EmailConfigError('RESEND_API_KEY is not set');
+  if (!msg.to) throw new EmailConfigError('email has no recipient');
+  const from = typeof env.EMAIL_FROM === 'string' && env.EMAIL_FROM.trim() ? env.EMAIL_FROM.trim() : DEFAULT_FROM;
+  const body: Record<string, unknown> = {
+    from, to: [msg.to], subject: oneLine(msg.subject), html: msg.html, text: msg.text,
+  };
+  if (msg.replyTo) body.reply_to = msg.replyTo;
+  if (msg.attachments?.length) {
+    body.attachments = msg.attachments.map((a) => ({ filename: a.filename, content: toBase64(a.content), content_type: a.contentType }));
+  }
+  const res = await (opts.fetch ?? globalThis.fetch)(resendUrl(env), {
+    method: 'POST',
+    headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json', 'idempotency-key': opts.idempotencyKey },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) {
+    const detail = (await res.text().catch(() => '')).slice(0, 200);
+    throw new EmailSendError(res.status, detail);
+  }
+}
+
+// ---------------------------------------------------------------- rendering
+
+export type Block =
+  | { t: 'p'; text: string }
+  | { t: 'kv'; rows: [string, string][] }
+  | { t: 'links'; items: { label: string; url: string }[] }
+  | { t: 'link'; url: string };
+
+const safeHref = (u: string) => /^https?:\/\//i.test(u);
+
+export function renderBlocks(blocks: Block[]): { html: string; text: string } {
+  const S = {
+    p: 'margin:0 0 16px 0;',
+    a: 'color:#222222;text-decoration:underline;',
+    td: 'padding:4px 12px 4px 0;vertical-align:top;',
+  };
+  const link = (url: string, label: string) =>
+    safeHref(url) ? `<a href="${escapeHtml(url)}" style="${S.a}">${escapeHtml(label)}</a>` : escapeHtml(label);
+  const html = blocks.map((b) => {
+    switch (b.t) {
+      case 'p': return `<p style="${S.p}">${escapeHtml(b.text).replace(/\n/g, '<br>')}</p>`;
+      case 'kv':
+        return `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 16px 0;border-top:1px solid #cccccc;border-bottom:1px solid #cccccc;">${
+          b.rows.map(([k, v]) => `<tr><td style="${S.td}color:#555555;">${escapeHtml(k)}</td><td style="${S.td}">${escapeHtml(v)}</td></tr>`).join('')}</table>`;
+      case 'links':
+        return `<ul style="margin:0 0 16px 0;padding-left:20px;">${b.items.map((i) => `<li style="margin:0 0 6px 0;">${link(i.url, i.label)}</li>`).join('')}</ul>`;
+      case 'link': return `<p style="${S.p}">${link(b.url, b.url)}</p>`;
+    }
+  }).join('');
+  const text = blocks.map((b) => {
+    switch (b.t) {
+      case 'p': return b.text;
+      case 'kv': return b.rows.map(([k, v]) => `${k}: ${v}`).join('\n');
+      case 'links': return b.items.map((i) => `- ${i.label}: ${i.url}`).join('\n');
+      case 'link': return b.url;
+    }
+  }).join('\n\n') + '\n';
+  return {
+    html: `<!doctype html><html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>` +
+      `<body style="margin:0;padding:16px;background:#ffffff;color:#222222;font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.5;">` +
+      `<div style="max-width:600px;margin:0 auto;">${html}</div></body></html>`,
+    text,
+  };
+}
+
+export interface Rendered { subject: string; html: string; text: string }
+export interface MailLink { label: string; url: string }
+
+export interface BuyerEmailData {
+  orderId: string;
+  /** Musical title, else the product name. */
+  musical: string;
+  school: string;
+  licence: { number: string; expiresAt: string } | null;
+  links: MailLink[];
+  linksExpireAt: string;
+  /** Stripe hosted invoice URL, or null when not available yet. */
+  invoiceUrl: string | null;
+  /** Perusal credit code issued by this order (C-07), with its value in cents. */
+  promoCode?: string | null;
+  promoAmountCents?: number | null;
+}
+
+interface VarSource {
+  orderId: string; musical: string; school: string;
+  licence: { number: string; expiresAt: string } | null; linksExpireAt?: string;
+  promoCode?: string | null; promoAmountCents?: number | null;
+}
+function vars(d: VarSource): Record<string, string> {
+  return {
+    musical: d.musical, school: d.school, orderId: d.orderId,
+    licenceNumber: d.licence?.number ?? '', expiryDate: d.licence ? formatDate(d.licence.expiresAt) : '',
+    linksExpiry: d.linksExpireAt ? formatDate(d.linksExpireAt) : '',
+    promoCode: d.promoCode ?? '', creditAmount: d.promoAmountCents ? formatAudShort(d.promoAmountCents) : '',
+  };
+}
+
+export function renderBuyerEmail(d: BuyerEmailData, s?: EmailSettings): Rendered {
+  const v = vars(d);
+  const w = (k: EmailTextKey) => fill(wording(s, k), v);
+  const L = EMAIL_TEXT.labels;
+  const blocks: Block[] = [{ t: 'p', text: w('buyerIntro') }];
+  const rows: [string, string][] = [[L.musical, d.musical], [L.school, d.school]];
+  if (d.licence) rows.push([L.licenceNumber, d.licence.number], [L.validUntil, formatDate(d.licence.expiresAt)]);
+  blocks.push({ t: 'kv', rows });
+  if (d.links.length) blocks.push({ t: 'p', text: w('buyerLinksNote') }, { t: 'links', items: d.links });
+  if (d.licence) blocks.push({ t: 'p', text: w('buyerLicenceNote') });
+  if (d.promoCode) blocks.push({ t: 'p', text: w('buyerPromoNote') });
+  if (d.invoiceUrl) blocks.push({ t: 'p', text: w('buyerInvoiceNote') }, { t: 'link', url: d.invoiceUrl });
+  else blocks.push({ t: 'p', text: w('buyerInvoiceFallback') });
+  blocks.push({ t: 'p', text: w('buyerSignoff') });
+  return { subject: w('buyerSubject'), ...renderBlocks(blocks) };
+}
+
+export function renderResendEmail(d: Omit<BuyerEmailData, 'invoiceUrl'>, s?: EmailSettings): Rendered {
+  const v = vars(d);
+  const w = (k: EmailTextKey) => fill(wording(s, k), v);
+  const blocks: Block[] = [{ t: 'p', text: w('resendIntro') }];
+  if (d.links.length) blocks.push({ t: 'p', text: w('buyerLinksNote') }, { t: 'links', items: d.links });
+  if (d.licence) blocks.push({ t: 'p', text: w('buyerLicenceNote') });
+  blocks.push({ t: 'p', text: w('buyerSignoff') });
+  return { subject: w('resendSubject'), ...renderBlocks(blocks) };
+}
+
+export interface OwnerEmailData {
+  orderId: string;
+  /** Musical title, else the product name. */
+  musical: string;
+  productName: string;
+  school: string;
+  buyerEmail: string;
+  performances: number;
+  datesAndVenue: string | null;
+  amountCents: number;
+  /** Sum of the stored items at catalogue prices. */
+  catalogueTotalCents: number;
+  licence: { number: string; expiresAt: string } | null;
+  paymentUrl: string | null;
+  /** Perusal credit code this order earned (C-07). */
+  promoIssued?: string | null;
+  /** Perusal credit code this order used, with the discount it gave. */
+  promoRedeemed?: { code: string; discountCents: number } | null;
+  /** Warning for Elisa, shown first (e.g. an extra licence quoted another school's number). */
+  licenceWarning?: string | null;
+}
+
+export function renderOwnerEmail(d: OwnerEmailData, s?: EmailSettings): Rendered {
+  const L = EMAIL_TEXT.labels;
+  const rows: [string, string][] = [
+    [L.order, d.orderId], [L.product, d.productName], [L.school, d.school], [L.buyer, d.buyerEmail],
+    [L.performances, String(d.performances)],
+  ];
+  if (d.datesAndVenue) rows.push([L.datesAndVenue, d.datesAndVenue]);
+  rows.push([L.amount, formatAud(d.amountCents)]);
+  if (d.amountCents < d.catalogueTotalCents) {
+    rows.push([L.discount, `${formatAud(d.catalogueTotalCents - d.amountCents)} (catalogue total ${formatAud(d.catalogueTotalCents)})`]);
+  }
+  if (d.licence) rows.push([L.licenceNumber, d.licence.number]);
+  if (d.promoIssued) rows.push([L.promoIssued, d.promoIssued]);
+  if (d.promoRedeemed) rows.push([L.promoRedeemed, `${d.promoRedeemed.code} (${formatAud(d.promoRedeemed.discountCents)} off)`]);
+  const blocks: Block[] = [];
+  if (d.licenceWarning) blocks.push({ t: 'p', text: `${L.licenceCheck}: ${d.licenceWarning}` });
+  blocks.push({ t: 'kv', rows });
+  if (d.paymentUrl) blocks.push({ t: 'p', text: `${L.payment}:` }, { t: 'link', url: d.paymentUrl });
+  else blocks.push({ t: 'p', text: `${L.payment}: ${L.noPayment}` });
+  return { subject: fill(wording(s, 'ownerSubject'), vars(d)), ...renderBlocks(blocks) };
+}

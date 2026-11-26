@@ -1,0 +1,22 @@
+Subject: Your EPmusic order: The Prize
+
+Thank you for your order of The Prize.
+
+Musical: The Prize
+School: Sample Primary School
+Licence number: EP-2026-0002
+Valid until: 2 September 2028
+
+Your download links are below. They work until 1 April 2026. If you need new links after that, reply to this email.
+
+- Script.pdf: https://www.epmusic.com.au/dl/SAMPLE-LINK-1
+- Backing tracks.zip: https://www.epmusic.com.au/dl/SAMPLE-LINK-2
+- EP-2026-0002.pdf: https://www.epmusic.com.au/dl/SAMPLE-LINK-3
+
+Your Performing Rights Licence EP-2026-0002 is attached as a PDF. It is valid until 2 September 2028.
+
+Your invoice is available here:
+
+https://invoice.stripe.com/i/sample
+
+Kind regards, EPmusic

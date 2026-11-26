@@ -1,0 +1,20 @@
+{
+  "_template": "simple",
+  "seo": {
+    "title": "Submissions | EPmusic",
+    "description": "EPmusic welcome submissions of primary school musicals or plays. "
+  },
+  "heading": "submissions.",
+  "body": "EPmusic welcomes submissions of children's musicals and plays. We love to work with creative, innovative, motivated and talented writers and composers. All writers and composers are welcome to submit, regardless of previous experience.\n\nAll submissions should be sent to epmusicmail@gmail.com and include the following:",
+  "image": "/uploads/04d64a_3220998a62814bafbf0b139f7d46d377~mv2.jpg",
+  "imageAlt": "Cast of It's A Jungle Out There pointing in all directions on stage",
+  "listItems": [
+    "Information about yourself as a writer/composer/teacher, including whether your work has been published elsewhere",
+    "A sample of the script (PDF)",
+    "Song samples (MP3)",
+    "Cast size",
+    "Duration",
+    "Intended age of performers"
+  ],
+  "closing": "We will be in touch within two weeks to let you know if we would like to discuss your submission further."
+}

@@ -1,0 +1,33 @@
+---
+// A-13 blog post (/post/<slug>). One page per post file in content/posts/. A-14: the body is the "post" island.
+import Site from '../../layouts/Site.astro';
+import Island from '../../islands/Island.astro';
+import PostPage from '../../islands/PostPage.astro';
+import { loadIsland } from '../../islands/loaders';
+import { listPosts } from '../../lib/data';
+import { absoluteUrl, blogPostingJsonLd, canonicalPath } from '../../lib/seo';
+
+export async function getStaticPaths() {
+  const posts = await listPosts();
+  return posts.map((p) => ({ params: { slug: p._sys.filename } }));
+}
+
+const { slug } = Astro.params;
+const data = await loadIsland('post', { slug: `${slug}` });
+const meta = (data as any).meta;
+// JSON-LD: BlogPosting. The content names no person as author, so the author is EPmusic.
+const site = String(Astro.site);
+const post = (data as any).post;
+const jsonLd = [blogPostingJsonLd({
+  headline: post.title,
+  url: absoluteUrl(canonicalPath(Astro.url.pathname), site),
+  image: post.heroImage ? absoluteUrl(post.heroImage, site) : undefined,
+  datePublished: post.date ?? undefined,
+  dateModified: post.updated ?? undefined,
+  author: 'EPmusic',
+  publisher: 'EPmusic',
+})];
+---
+<Site {...meta} ogType="article" jsonLd={jsonLd}>
+  <Island name="post" component={PostPage} params={{ slug: `${slug}` }} data={data} primary />
+</Site>

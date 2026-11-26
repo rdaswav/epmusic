@@ -1,0 +1,14 @@
+---
+// A-13 not found page (any unknown URL, status 404). Heading and text: Site settings > Page not found (404). noindex.
+// A-14: the page body is the "not-found" island (the page document is primary).
+import Site from '../layouts/Site.astro';
+import Island from '../islands/Island.astro';
+import NotFoundPage from '../islands/NotFoundPage.astro';
+import { loadIsland } from '../islands/loaders';
+
+const data = await loadIsland('not-found');
+const meta = (data as any).meta;
+---
+<Site {...meta} noindex canonicalPath="/">
+  <Island name="not-found" component={NotFoundPage} data={data} primary />
+</Site>

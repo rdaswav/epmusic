@@ -1,0 +1,25 @@
+---
+import PageBand from '../components/PageBand.astro';
+// Reviews page: heading from the page document; every review from its own review document, in order.
+import Testimonial from '../components/Testimonial.astro';
+import { tf } from './field';
+const { page, reviews } = Astro.props as { page: any; reviews: any[] };
+---
+<PageBand heading={page.heading} headingField={tf(page, 'heading')} />
+<section class="section reviews-section">
+  <div class="container">
+    <ul class="reviews__list">
+      {reviews.map((r) => (
+        <li class="reviews__item"><Testimonial review={r} /></li>
+      ))}
+    </ul>
+  </div>
+</section>
+<style>
+  /* The mockup sets the quotes on the mint accent ground, in three masonry columns. */
+  .reviews-section { background: var(--color-mint); }
+  .reviews__list { list-style: none; margin: 0; padding: 0; columns: 1; column-gap: 24px; }
+  .reviews__item { break-inside: avoid; margin: 0 0 24px; }
+  @media (min-width: 48rem) { .reviews__list { columns: 2; } }
+  @media (min-width: 64rem) { .reviews__list { columns: 3; } }
+</style>

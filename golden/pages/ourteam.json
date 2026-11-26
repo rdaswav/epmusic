@@ -1,0 +1,289 @@
+{
+  "url": "https://www.epmusic.com.au/ourteam",
+  "finalUrl": "https://www.epmusic.com.au/ourteam",
+  "status": 200,
+  "title": "Primary School Musicals - EPmusic Team",
+  "metaDescription": "At EPmusic our writers are experienced primary school music teachers and performing arts experts creating funny and modern musicals that children can relate to.",
+  "blocks": [
+    {
+      "tag": "button",
+      "text": "Skip to Main Content"
+    },
+    {
+      "tag": "h1",
+      "text": "EPmusic"
+    },
+    {
+      "tag": "a",
+      "text": "0",
+      "href": "https://www.epmusic.com.au/cart"
+    },
+    {
+      "tag": "button",
+      "text": "Log In"
+    },
+    {
+      "tag": "h1",
+      "text": "Primary School Musicals"
+    },
+    {
+      "tag": "li",
+      "text": "about"
+    },
+    {
+      "tag": "li",
+      "text": "musicals"
+    },
+    {
+      "tag": "li",
+      "text": "our team"
+    },
+    {
+      "tag": "li",
+      "text": "reviews"
+    },
+    {
+      "tag": "li",
+      "text": "buy"
+    },
+    {
+      "tag": "li",
+      "text": "workshops"
+    },
+    {
+      "tag": "li",
+      "text": "More..."
+    },
+    {
+      "tag": "h1",
+      "text": "our team."
+    },
+    {
+      "tag": "p",
+      "text": "Elisa"
+    },
+    {
+      "tag": "p",
+      "text": "Elisa is an accomplished composer, pianist and educator. She holds a Bachelor of Music (Piano Performance), a Diploma of Education and a Diploma of Languages (Italian) from Melbourne's Monash University."
+    },
+    {
+      "tag": "p",
+      "text": "Elisa is an experienced Performing Arts teacher. Her roles have included Early Learning Music Specialist, Primary School Head of Performing Arts, Piano Teacher and Performing Arts euducator/Musical Director when she lived for a year in Bangalore, India."
+    },
+    {
+      "tag": "p",
+      "text": "In 2013, Elisa wrote ‘When I Grow Up’, which was first performed in August of the same year and achieved high accolades. She continued writing funny musicals, each containing an important message that children could easily relate to, and quickly discovered that they were highly appealing, not just to her students but to their audience as well. This inspired Elisa to start ‘EPmusic – Primary School Musicals’ which launched in 2017. Since then, primary schools around Australia have enjoyed rehearsing and performing EPmusic musicals, helping to instil a love of the arts in children and giving them an experience they will never forget."
+    },
+    {
+      "tag": "p",
+      "text": "Principal writer/composer"
+    },
+    {
+      "tag": "p",
+      "text": "Renata"
+    },
+    {
+      "tag": "p",
+      "text": "Co-writer"
+    },
+    {
+      "tag": "p",
+      "text": "Renata is a talented comic writer. She co-wrote the hilarious and powerful story of 'It's A Jungle Out There'."
+    },
+    {
+      "tag": "p",
+      "text": "Annabelle"
+    },
+    {
+      "tag": "p",
+      "text": "Choreographer"
+    },
+    {
+      "tag": "p",
+      "text": "Annabelle has completed professional dance training at The Space Dance and Arts Centre and Kelly Aykers Fulltime Dance. During this time she obtained both a certificate IV in Dance and Certificate IV in Dance Teaching and Management. Ever since Annabelle finished school she has been teaching dance to a variety of ages and has choreographed and directed a number of original dance productions. Annabelle has choreographed dance numbers for 'The Prize' and 'When I Grow Up'."
+    },
+    {
+      "tag": "p",
+      "text": "Laura"
+    },
+    {
+      "tag": "p",
+      "text": "Choreographer"
+    },
+    {
+      "tag": "p",
+      "text": "Laura has choreographed dances for 'When I Grow Up' and 'It's A Jungle Out There'. She is a gifted choreographer and dance teacher."
+    },
+    {
+      "tag": "a",
+      "text": "Back to home",
+      "href": "https://www.epmusic.com.au/"
+    },
+    {
+      "tag": "p",
+      "text": "Copyright © EPmusic"
+    }
+  ],
+  "inputs": [
+    {
+      "tag": "button",
+      "type": "",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "",
+      "label": "",
+      "text": "Skip to Main Content",
+      "visible": true
+    },
+    {
+      "tag": "button",
+      "type": "",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "",
+      "label": "",
+      "text": "Log In",
+      "visible": true
+    },
+    {
+      "tag": "input",
+      "type": "search",
+      "name": "q",
+      "placeholder": "Search...",
+      "ariaLabel": "Search...",
+      "label": "",
+      "text": "",
+      "visible": true
+    },
+    {
+      "tag": "button",
+      "type": "submit",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "Search...",
+      "label": "",
+      "text": "",
+      "visible": false
+    },
+    {
+      "tag": "input",
+      "type": "submit",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "",
+      "label": "",
+      "text": "Search...",
+      "visible": false
+    }
+  ],
+  "images": [
+    {
+      "src": "https://static.wixstatic.com/media/4b638eda91074488962f2ed310eba030.jpg",
+      "alt": ""
+    },
+    {
+      "src": "https://static.wixstatic.com/media/8d6893330740455c96d218258a458aa4.png",
+      "alt": "Instagram"
+    },
+    {
+      "src": "https://static.wixstatic.com/media/11062b_2381e8a6e7444f4f902e7b649aa3f0ac~mv2.png",
+      "alt": "Facebook"
+    },
+    {
+      "src": "https://static.wixstatic.com/media/11062b_8dcadfa428954b1d919f8499f75aa27a~mv2.png",
+      "alt": "Youtube "
+    },
+    {
+      "src": "https://static.wixstatic.com/media/04d64a_c7d42f20bfa041b9b5feb7fda18f2bac~mv2.jpg",
+      "alt": "Elisa from EPmusic Primary School Musicals"
+    },
+    {
+      "src": "https://static.wixstatic.com/media/04d64a_f297e84b408c4f79a62024fb094d2fc4~mv2.png",
+      "alt": "Renata from EPmusic Primary School Musicals"
+    },
+    {
+      "src": "https://static.wixstatic.com/media/04d64a_2b576cb0a5ba46298df331b138fef88b~mv2.png",
+      "alt": "Laura from EPmusic Primary School Musicals"
+    },
+    {
+      "src": "https://static.wixstatic.com/media/04d64a_bf9e8631dafa4d6cb658bdd99999c985~mv2.jpg",
+      "alt": "Annabelle from EPmusic Primary School Musicals"
+    }
+  ],
+  "iframes": [],
+  "links": [
+    {
+      "text": "",
+      "href": "https://www.epmusic.com.au/"
+    },
+    {
+      "text": "0",
+      "href": "https://www.epmusic.com.au/cart"
+    },
+    {
+      "text": "",
+      "href": "https://www.instagram.com/epmusicmusicals/"
+    },
+    {
+      "text": "",
+      "href": "https://www.facebook.com/profile.php?id=61555543258840"
+    },
+    {
+      "text": "",
+      "href": "https://www.youtube.com/channel/UCwZsu4S_US6ceOp1tmmuMlQ?app=desktop"
+    },
+    {
+      "text": "about",
+      "href": "https://www.epmusic.com.au/"
+    },
+    {
+      "text": "musicals",
+      "href": "https://www.epmusic.com.au/musicals"
+    },
+    {
+      "text": "our team",
+      "href": "https://www.epmusic.com.au/ourteam"
+    },
+    {
+      "text": "reviews",
+      "href": "https://www.epmusic.com.au/reviews"
+    },
+    {
+      "text": "buy",
+      "href": "https://www.epmusic.com.au/shopprimaryschoolmusicals"
+    },
+    {
+      "text": "workshops",
+      "href": "https://www.epmusic.com.au/workshops"
+    },
+    {
+      "text": "",
+      "href": "https://www.epmusic.com.au/contact-8"
+    },
+    {
+      "text": "",
+      "href": "https://www.epmusic.com.au/blog"
+    },
+    {
+      "text": "",
+      "href": "https://www.epmusic.com.au/ourclients"
+    },
+    {
+      "text": "",
+      "href": "https://www.epmusic.com.au/submissions"
+    },
+    {
+      "text": "",
+      "href": "https://www.epmusic.com.au/videos"
+    },
+    {
+      "text": "",
+      "href": "https://www.epmusic.com.au/credits"
+    },
+    {
+      "text": "Back to home",
+      "href": "https://www.epmusic.com.au/"
+    }
+  ],
+  "crawledAt": "2026-11-23T20:20:23.940Z"
+}

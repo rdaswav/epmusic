@@ -1,0 +1,19 @@
+{
+  "_template": "contact",
+  "seo": {
+    "title": "Contact | EPmusic",
+    "description": "Get in touch with EPmusic. Send us an email or give us a call if you have any questions about our primary school musicals or workshops."
+  },
+  "heading": "contact.",
+  "phoneLabel": "Phone",
+  "emailLabel": "Email",
+  "socialLabel": "Social Media",
+  "formLabels": {
+    "name": "Name",
+    "school": "Name of school/theatre group",
+    "email": "Email (please check for accuracy)",
+    "subject": "Subject",
+    "message": "Message",
+    "submit": "Send"
+  }
+}

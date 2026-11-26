@@ -1,0 +1,56 @@
+---
+// Home text blocks from the home page document, in two parts (the page places two islands):
+// "intro" is the about section (heading, then the first two blocks); "rest" is the teal band with the other blocks.
+import TinaMarkdown from '@tinacms/astro/TinaMarkdown.astro';
+import { splitTrailingPeriod } from '../lib/format';
+import { tf } from './field';
+const { home, part = 'intro' } = Astro.props as { home: any; part?: 'intro' | 'rest' };
+const INTRO_BLOCKS = 2;
+const all = (home.sections ?? []) as any[];
+const blocks = part === 'intro' ? all.slice(0, INTRO_BLOCKS) : all.slice(INTRO_BLOCKS);
+const { head, dot } = splitTrailingPeriod(home.aboutHeading);
+---
+{part === 'intro' && (
+  <section class="section home__about" aria-labelledby="home-about">
+    <div class="container home__cols">
+      <h2 id="home-about" class="display" data-tina-field={tf(home, 'aboutHeading')}>{head}{dot && <span class="display__dot">{dot}</span>}</h2>
+      <div class="home__text">
+        {blocks.map((s) => (
+          <div class="home__block" data-tina-field={tf(s, 'body')}>
+            {s.heading && <h3 class="home__subhead" data-tina-field={tf(s, 'heading')}>{s.heading}</h3>}
+            <TinaMarkdown content={s.body} />
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+)}
+{part === 'rest' && blocks.length > 0 && (
+  <section class="section section--teal">
+    <div class="container">
+      {blocks.map((s) => (
+        <div class="home__item" data-tina-field={tf(s, 'body')}>
+          {s.heading && <h3 class="home__itemhead" data-tina-field={tf(s, 'heading')}>{s.heading}</h3>}
+          <div class="home__itembody"><TinaMarkdown content={s.body} /></div>
+        </div>
+      ))}
+    </div>
+  </section>
+)}
+<style>
+  .home__about { --display-size: clamp(52px, 7vw, 88px); }
+  .home__cols { display: grid; gap: var(--space-6); align-items: start; }
+  .home__text { display: grid; gap: 18px; font-size: 18px; }
+  .home__block { display: grid; gap: 18px; }
+  .home__block :global(p) { max-width: 62ch; }
+  .home__subhead { font-family: var(--font-display); font-size: 26px; color: var(--color-accent); }
+  .section--teal { background: var(--color-header); color: var(--color-header-text); --color-focus: var(--color-focus-on-dark); padding-block: clamp(32px, 6vw, 64px); }
+  .section--teal :global(a) { color: inherit; }
+  .home__item { display: grid; gap: 8px 40px; padding-block: 28px; border-block-start: 1px solid rgb(255 255 255 / 0.28); }
+  .home__itemhead { font-size: 22px; font-weight: 500; line-height: 1.25; }
+  .home__itembody { display: grid; gap: 12px; max-width: 70ch; }
+  @media (min-width: 48rem) {
+    .home__cols { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 56px; }
+    .home__item { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+  }
+</style>

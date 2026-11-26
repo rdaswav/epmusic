@@ -1,0 +1,14 @@
+---
+// A-13 thank-you page (/thank-you): Stripe's success_url (src/lib/checkout.ts). Reads only Site settings; never fetches order data. noindex.
+// A-14: the page body is the "thank-you" island (the page document is primary).
+import Site from '../layouts/Site.astro';
+import Island from '../islands/Island.astro';
+import ThankYouPage from '../islands/ThankYouPage.astro';
+import { loadIsland } from '../islands/loaders';
+
+const data = await loadIsland('thank-you');
+const meta = (data as any).meta;
+---
+<Site {...meta} noindex>
+  <Island name="thank-you" component={ThankYouPage} data={data} primary />
+</Site>

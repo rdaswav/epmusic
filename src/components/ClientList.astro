@@ -1,0 +1,29 @@
+---
+interface Props {
+  schools: ReadonlyArray<string | null | undefined>;
+  /** Heading shown above the list (content), if any. */
+  heading?: string | null;
+  /** Heading level (default 2). */
+  level?: 2 | 3 | 4;
+  id?: string;
+  /** data-tina-field values (from tf()) for the heading and the list. */
+  fields?: { heading?: string; list?: string };
+}
+const { schools, heading, level = 2, id = 'client-list', fields = {} } = Astro.props;
+const items = schools.filter((s): s is string => !!s);
+const Heading = `h${level}` as 'h2';
+---
+<section class="clients" data-component="client-list" aria-labelledby={heading ? id : undefined}>
+  {heading && <Heading class="clients__heading" id={id} data-tina-field={fields.heading}>{heading}</Heading>}
+  <ul class="clients__list" data-tina-field={fields.list}>
+    {items.map((s) => <li class="clients__item">{s}</li>)}
+  </ul>
+</section>
+<style>
+  .clients { display: grid; gap: 20px; }
+  .clients__heading { font-size: clamp(36px, 5vw, 52px); line-height: 1.05; color: var(--color-accent); }
+  .clients__list { list-style: none; margin: 0; padding: 0; columns: 1; column-gap: 40px; }
+  .clients__item { break-inside: avoid; padding-block: 10px; border-top: 1px solid var(--color-line); overflow-wrap: anywhere; }
+  @media (min-width: 40rem) { .clients__list { columns: 2; } }
+  @media (min-width: 64rem) { .clients__list { columns: 3; } }
+</style>

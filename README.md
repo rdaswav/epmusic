@@ -12,7 +12,7 @@ Redesign package for [www.epmusic.com.au](https://www.epmusic.com.au) (EPmusic �
 | **C** | [`mockups/`](mockups/) | Seven self-contained HTML mockups (open directly in a browser, no setup): **Curtain Call**, **Front Office** (incl. show page), **Storybook**, **Playbill**, **Familiar** (closest to today's site, incl. show page), **Classroom**, **Show Finder**. See [`mockups/README.md`](mockups/README.md) for rationales and the buyer-persona compliance matrix. |
 | **D** | [`deliverables/D-build-handoff-spec.md`](deliverables/D-build-handoff-spec.md) | Build handoff for the implementation agent: stack recommendation, page-by-page content→component mapping, interactions/states, acceptance checklist, out-of-scope list. *(Stack and scope superseded by F; page mapping still applies.)* |
 | **E** | [`deliverables/E-platform-options.md`](deliverables/E-platform-options.md) | Research record (decided: Stripe + TinaCMS). Platform options for leaving Wix: hosting, client editing (CMS), payments and digital delivery, cost comparison, recommendation, Wix exit checklist, open questions for the client. |
-| **F** | [`deliverables/F-build-plan.md`](deliverables/F-build-plan.md) | Final decisions (Astro + Cloudflare + TinaCMS + Stripe), repo layout, phases with exit checks and gates, cheap sub-agent roster, and the `/build-phase` loop. Live state in [`BUILD_STATUS.md`](BUILD_STATUS.md); agent rules in [`CLAUDE.md`](CLAUDE.md). |
+| **F** | [`deliverables/F-build-plan.md`](deliverables/F-build-plan.md) | Final decisions (Astro + Cloudflare + TinaCMS + Stripe), repo layout, dependency tracks (design-neutral until the skin track), cheap sub-agent roster, and the `/build` loop. Live state in [`BUILD_STATUS.md`](BUILD_STATUS.md); agent rules in [`CLAUDE.md`](CLAUDE.md). |
 
 ## How to review the mockups
 
@@ -33,5 +33,5 @@ Download any file in `mockups/` and open it in a browser — images are embedded
 
 1. Everything is on `main` of `rdaswav/epmusic`. Start the session from `main`; the session works on its own branch and opens a pull request back into `main`.
 2. A new session starts with no memory of past conversations. It reads `CLAUDE.md` automatically; point it at `BUILD_STATUS.md` (what's done, what needs a human or a decision) and `deliverables/F-build-plan.md` (the plan and the agent roster).
-3. `/build-phase <N>` runs a phase; `.claude/agents/` holds the sub-agents.
+3. `/build` runs the build through its dependency graph (add a track letter to limit it); `.claude/agents/` holds the sub-agents.
 4. The proposal doc and the mockups page above live in the claude.ai account, not the repo.

@@ -1,0 +1,26 @@
+---
+// A-12 home page. Order follows the chosen design (Option A): hero, trust strip, about, musicals,
+// the teal band of text blocks, gallery and sign-off, contact.
+// A-14: every editable region is a Tina island (src/islands); the home page document is the primary one (the hero).
+import Site from '../layouts/Site.astro';
+import Island from '../islands/Island.astro';
+import HomeAbout from '../islands/HomeAbout.astro';
+import HomeContact from '../islands/HomeContact.astro';
+import HomeGallery from '../islands/HomeGallery.astro';
+import HomeHero from '../islands/HomeHero.astro';
+import HomeMusicals from '../islands/HomeMusicals.astro';
+import TrustBarIsland from '../islands/TrustBarIsland.astro';
+import { loadIsland } from '../islands/loaders';
+
+const hero = await loadIsland('home-hero');
+const meta = (hero as any).meta;
+---
+<Site {...meta} flush>
+  <Island name="home-hero" component={HomeHero} data={hero} primary />
+  <Island name="trust-bar" component={TrustBarIsland} params={{ royaltyNote: '1' }} />
+  <Island name="home-about" component={HomeAbout} params={{ part: 'intro' }} />
+  <Island name="home-musicals" component={HomeMusicals} />
+  <Island name="home-about" component={HomeAbout} params={{ part: 'rest' }} />
+  <Island name="home-gallery" component={HomeGallery} />
+  <Island name="home-contact" component={HomeContact} />
+</Site>

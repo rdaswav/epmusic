@@ -1,0 +1,24 @@
+name: CI
+on:
+  push:
+  pull_request:
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: pnpm test
+      # Commerce integration suite on the built Worker: local D1/R2 and mock Stripe/Resend/Turnstile, localhost only.
+      - run: pnpm test:integration
+        env:
+          INTEGRATION_REUSE_BUILD: '1'
+      - run: pnpm check:copy
+      - run: pnpm check:coverage
+      - run: pnpm check:links
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm test:e2e

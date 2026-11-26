@@ -1,0 +1,384 @@
+{
+  "url": "https://www.epmusic.com.au/product-page/it-s-a-jungle-out-there-complete-script-rehearsal-tracks-performance-tracks",
+  "finalUrl": "https://www.epmusic.com.au/product-page/it-s-a-jungle-out-there-complete-script-rehearsal-tracks-performance-tracks",
+  "status": 200,
+  "title": "It's A Jungle Out There - Musical Package | EPmusic",
+  "metaDescription": null,
+  "blocks": [
+    {
+      "tag": "button",
+      "text": "Skip to Main Content"
+    },
+    {
+      "tag": "h1",
+      "text": "EPmusic"
+    },
+    {
+      "tag": "a",
+      "text": "0",
+      "href": "https://www.epmusic.com.au/cart"
+    },
+    {
+      "tag": "button",
+      "text": "Log In"
+    },
+    {
+      "tag": "h1",
+      "text": "Primary School Musicals"
+    },
+    {
+      "tag": "li",
+      "text": "about"
+    },
+    {
+      "tag": "li",
+      "text": "musicals"
+    },
+    {
+      "tag": "li",
+      "text": "our team"
+    },
+    {
+      "tag": "li",
+      "text": "reviews"
+    },
+    {
+      "tag": "li",
+      "text": "buy"
+    },
+    {
+      "tag": "li",
+      "text": "workshops"
+    },
+    {
+      "tag": "li",
+      "text": "More..."
+    },
+    {
+      "tag": "a",
+      "text": "Home",
+      "href": "https://www.epmusic.com.au/"
+    },
+    {
+      "tag": "span",
+      "text": "/"
+    },
+    {
+      "tag": "a",
+      "text": "It's A Jungle Out There - Musical Package",
+      "href": ""
+    },
+    {
+      "tag": "a",
+      "text": "It's A Jungle Out There",
+      "href": "https://www.epmusic.com.au/itsajungleoutthere"
+    },
+    {
+      "tag": "p",
+      "text": "This package contains:"
+    },
+    {
+      "tag": "li",
+      "text": "A PDF file of the full script"
+    },
+    {
+      "tag": "li",
+      "text": "An editable Word file of the full script"
+    },
+    {
+      "tag": "li",
+      "text": "13 Rehearsal Tracks (MP3)"
+    },
+    {
+      "tag": "li",
+      "text": "24 Performance Tracks (MP3)"
+    },
+    {
+      "tag": "li",
+      "text": "Sheet music (lead sheets for all 13 songs)"
+    },
+    {
+      "tag": "li",
+      "text": "A digital backdrop (JPEG)"
+    },
+    {
+      "tag": "li",
+      "text": "Cover artwork that can be used on programs, posters, and other advertising material (PNG)"
+    },
+    {
+      "tag": "li",
+      "text": "Performing rights licence for TWO performances (this will be emailed to you after purchase)"
+    },
+    {
+      "tag": "p",
+      "text": "*If you would like to order a physical, ring-bound copy of the script, please let us know! It will be an additional $25.00 plus shipping."
+    },
+    {
+      "tag": "p",
+      "text": "Performing rights licence:"
+    },
+    {
+      "tag": "li",
+      "text": "The licence lasts for EIGHTEEN MONTHS from the date of issue and entitles the class, group or school to give TWO performances of the above-named musical"
+    },
+    {
+      "tag": "li",
+      "text": "If you will be performing the show more than twice, you will require an additional performing rights licence per extra performance at AU$35.00 each"
+    },
+    {
+      "tag": "li",
+      "text": "For the purposes of this licence, a performance is defined as any presentation of the musical to a non-paying or paying audience of up to 800 people"
+    },
+    {
+      "tag": "li",
+      "text": "If your audience is expected to exceed 800 people, please notify EPmusic as you will need to purchase an additional performing rights licence for AU$35.00"
+    },
+    {
+      "tag": "h1",
+      "text": "It's A Jungle Out There - Musical Package"
+    },
+    {
+      "tag": "span",
+      "text": "$250.00"
+    },
+    {
+      "tag": "span",
+      "text": "Price"
+    },
+    {
+      "tag": "button",
+      "text": "Add to Cart"
+    },
+    {
+      "tag": "button",
+      "text": "Buy now via PayPal"
+    },
+    {
+      "tag": "p",
+      "text": "If you would prefer to pay directly via credit card or bank transfer please email us and request an invoice. Please specify how you would prefer to pay."
+    },
+    {
+      "tag": "a",
+      "text": "email us",
+      "href": "https://www.epmusic.com.au/contact-8"
+    },
+    {
+      "tag": "p",
+      "text": "Please note: due to the non-returnable nature of digital products, there are no refunds."
+    },
+    {
+      "tag": "p",
+      "text": "​"
+    },
+    {
+      "tag": "p",
+      "text": "*If you would like to order a physical, ring-bound copy of the script, please let us know!"
+    },
+    {
+      "tag": "a",
+      "text": "let us know",
+      "href": "https://www.epmusic.com.au/contact-8"
+    },
+    {
+      "tag": "a",
+      "text": "Back to 'buy' page",
+      "href": "https://www.epmusic.com.au/shopprimaryschoolmusicals"
+    },
+    {
+      "tag": "p",
+      "text": "Copyright © EPmusic"
+    }
+  ],
+  "inputs": [
+    {
+      "tag": "button",
+      "type": "",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "",
+      "label": "",
+      "text": "Skip to Main Content",
+      "visible": true
+    },
+    {
+      "tag": "button",
+      "type": "",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "",
+      "label": "",
+      "text": "Log In",
+      "visible": true
+    },
+    {
+      "tag": "input",
+      "type": "search",
+      "name": "q",
+      "placeholder": "Search...",
+      "ariaLabel": "Search...",
+      "label": "",
+      "text": "",
+      "visible": true
+    },
+    {
+      "tag": "button",
+      "type": "submit",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "Search...",
+      "label": "",
+      "text": "",
+      "visible": false
+    },
+    {
+      "tag": "input",
+      "type": "submit",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "",
+      "label": "",
+      "text": "Search...",
+      "visible": false
+    },
+    {
+      "tag": "button",
+      "type": "button",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "",
+      "label": "",
+      "text": "Add to Cart",
+      "visible": true
+    },
+    {
+      "tag": "button",
+      "type": "button",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "",
+      "label": "",
+      "text": "Buy now via PayPal",
+      "visible": true
+    },
+    {
+      "tag": "button",
+      "type": "button",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "",
+      "label": "",
+      "text": "",
+      "visible": false
+    }
+  ],
+  "images": [
+    {
+      "src": "https://static.wixstatic.com/media/8d6893330740455c96d218258a458aa4.png",
+      "alt": "Instagram"
+    },
+    {
+      "src": "https://static.wixstatic.com/media/11062b_2381e8a6e7444f4f902e7b649aa3f0ac~mv2.png",
+      "alt": "Facebook"
+    },
+    {
+      "src": "https://static.wixstatic.com/media/11062b_8dcadfa428954b1d919f8499f75aa27a~mv2.png",
+      "alt": "Youtube "
+    },
+    {
+      "src": "https://static.wixstatic.com/media/04d64a_72d406f95b714f6c9334edaa5305e5a2~mv2.jpg",
+      "alt": "It's A Jungle Out There - Musical Package"
+    }
+  ],
+  "iframes": [],
+  "links": [
+    {
+      "text": "",
+      "href": "https://www.epmusic.com.au/"
+    },
+    {
+      "text": "0",
+      "href": "https://www.epmusic.com.au/cart"
+    },
+    {
+      "text": "",
+      "href": "https://www.instagram.com/epmusicmusicals/"
+    },
+    {
+      "text": "",
+      "href": "https://www.facebook.com/profile.php?id=61555543258840"
+    },
+    {
+      "text": "",
+      "href": "https://www.youtube.com/channel/UCwZsu4S_US6ceOp1tmmuMlQ?app=desktop"
+    },
+    {
+      "text": "about",
+      "href": "https://www.epmusic.com.au/"
+    },
+    {
+      "text": "musicals",
+      "href": "https://www.epmusic.com.au/musicals"
+    },
+    {
+      "text": "our team",
+      "href": "https://www.epmusic.com.au/ourteam"
+    },
+    {
+      "text": "reviews",
+      "href": "https://www.epmusic.com.au/reviews"
+    },
+    {
+      "text": "buy",
+      "href": "https://www.epmusic.com.au/shopprimaryschoolmusicals"
+    },
+    {
+      "text": "workshops",
+      "href": "https://www.epmusic.com.au/workshops"
+    },
+    {
+      "text": "",
+      "href": "https://www.epmusic.com.au/contact-8"
+    },
+    {
+      "text": "",
+      "href": "https://www.epmusic.com.au/blog"
+    },
+    {
+      "text": "",
+      "href": "https://www.epmusic.com.au/ourclients"
+    },
+    {
+      "text": "",
+      "href": "https://www.epmusic.com.au/submissions"
+    },
+    {
+      "text": "",
+      "href": "https://www.epmusic.com.au/videos"
+    },
+    {
+      "text": "",
+      "href": "https://www.epmusic.com.au/credits"
+    },
+    {
+      "text": "Home",
+      "href": "https://www.epmusic.com.au/"
+    },
+    {
+      "text": "It's A Jungle Out There",
+      "href": "https://www.epmusic.com.au/itsajungleoutthere"
+    },
+    {
+      "text": "email us",
+      "href": "https://www.epmusic.com.au/contact-8"
+    },
+    {
+      "text": "let us know",
+      "href": "https://www.epmusic.com.au/contact-8"
+    },
+    {
+      "text": "Back to 'buy' page",
+      "href": "https://www.epmusic.com.au/shopprimaryschoolmusicals"
+    }
+  ],
+  "crawledAt": "2026-11-23T20:19:09.226Z"
+}

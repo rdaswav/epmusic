@@ -1,0 +1,149 @@
+{
+  "siteName": "EPmusic",
+  "tagline": "Primary School Musicals",
+  "contact": {
+    "phone": "+61 414 697 761",
+    "phoneLabel": "Call us on",
+    "phoneHref": "tel:+61414697761",
+    "email": "epmusicmail@gmail.com",
+    "emailLabel": "Email us at",
+    "instagram": "https://www.instagram.com/epmusicmusicals/",
+    "facebook": "https://www.facebook.com/profile.php?id=61555543258840",
+    "youtube": "https://www.youtube.com/channel/UCwZsu4S_US6ceOp1tmmuMlQ?app=desktop"
+  },
+  "ui": {
+    "menuLabel": "Menu",
+    "closeLabel": "Close",
+    "primaryNavLabel": "Main",
+    "footerNavLabel": "Footer",
+    "socialNavLabel": "Social media",
+    "instagramLabel": "Instagram",
+    "facebookLabel": "Facebook",
+    "youtubeLabel": "Youtube",
+    "mailingListLabel": "Email Address",
+    "buyLabel": "Buy musical",
+    "performancesLabel": "Number of performances",
+    "extraPerformanceLabel": "per extra performance",
+    "requestInvoiceLabel": "Request an invoice",
+    "breadcrumbLabel": "Breadcrumb"
+  },
+  "nav": [
+    {
+      "label": "about",
+      "href": "/"
+    },
+    {
+      "label": "musicals",
+      "href": "/musicals"
+    },
+    {
+      "label": "our team",
+      "href": "/ourteam"
+    },
+    {
+      "label": "reviews",
+      "href": "/reviews"
+    },
+    {
+      "label": "buy",
+      "href": "/shopprimaryschoolmusicals"
+    },
+    {
+      "label": "workshops",
+      "href": "/workshops"
+    },
+    {
+      "label": "contact",
+      "href": "/contact-8"
+    },
+    {
+      "label": "blog",
+      "href": "/blog",
+      "inFooter": true
+    },
+    {
+      "label": "our clients",
+      "href": "/ourclients",
+      "inFooter": true
+    },
+    {
+      "label": "submissions",
+      "href": "/submissions",
+      "inFooter": true
+    },
+    {
+      "label": "videos",
+      "href": "/videos",
+      "inFooter": true
+    },
+    {
+      "label": "credits",
+      "href": "/credits",
+      "inFooter": true
+    }
+  ],
+  "trust": [
+    {
+      "text": "We do NOT charge royalties."
+    },
+    {
+      "text": "Our primary school musicals are written by experienced teachers and writers with school performances in mind."
+    },
+    {
+      "text": "Our musicals have been performed by primary schools and theatre groups all around Australia, in New Zealand and India!"
+    }
+  ],
+  "factLabels": {
+    "ages": "Ages",
+    "duration": "Duration",
+    "featuredRoles": "Featured Roles",
+    "ensembleSize": "Ensemble Size",
+    "songs": "Songs",
+    "cost": "Cost"
+  },
+  "royaltyNote": "*EPmusic is royalty free! We do NOT take a percentage of your ticket sales.",
+  "mailingList": {
+    "text": "Join our mailing list and never miss out on an update or special offer!",
+    "placeholder": "Email Address",
+    "button": "Subscribe Now",
+    "kitFormId": ""
+  },
+  "enquiryForm": {
+    "intro": "Or use the contact form below:",
+    "nameLabel": "Name and name of school (if applicable)",
+    "emailLabel": "Email (please check for accuracy)",
+    "subjectLabel": "Subject",
+    "performancesLabel": "Number of performances (if applicable)",
+    "messageLabel": "Message",
+    "submit": "Send",
+    "success": "Success! Message received.",
+    "error": "Sorry, your message could not be sent. Please call or email us instead."
+  },
+  "copyright": "Copyright © EPmusic",
+  "licence": {
+    "performanceCount": true,
+    "maxPerformances": 6,
+    "includedPerformances": 2,
+    "datesAndVenue": false,
+    "extraLicenceByNumber": true,
+    "perusalCredit": true,
+    "validityMonths": 18
+  },
+  "business": {
+    "legalName": "EPmusic",
+    "abn": "",
+    "gstRegistered": false
+  },
+  "features": {
+    "musicalsFilter": false,
+    "comparisonTable": false
+  },
+  "copyFlags": [
+    "Home page: said there were four musicals with a fifth coming soon. FIXED 2026-11-25 (client-approved): now says five are available.",
+    "The Talent Show page: said the choreography videos were 'Coming Soon!' and 'will soon be available'. FIXED 2026-11-25 (client-approved): now 'is now available for purchase' with a Buy video button.",
+    "Additional Performing Rights Licence: the conditions contain the placeholder '(INSERT NUMBER)' twice.",
+    "Product pages: the payment note refers to emailing for an invoice instead of paying by card; schools can now pay by card or use the invoice request form.",
+    "Physical script price: AU$25 on four shows, AU$20 on The Christmas Story. Check this is intended.",
+    "The Prize facts: label reads 'Feature Roles' on the old site; the new site uses 'Featured Roles' for every show."
+  ]
+}

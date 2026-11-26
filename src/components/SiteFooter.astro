@@ -1,0 +1,82 @@
+---
+import type { Settings } from '../lib/data';
+import { kitFormAttrs } from '../lib/kit';
+import { tf } from '../islands/field';
+interface Props { settings: Settings; }
+const { settings } = Astro.props;
+const ui = settings.ui ?? {};
+const contact = settings.contact ?? {};
+const ml = settings.mailingList;
+const kit = kitFormAttrs(ml?.kitFormId);
+const navItems = (settings.nav ?? []).filter((n) => n?.inFooter);
+const socials = [
+  { href: contact.instagram, label: ui.instagramLabel },
+  { href: contact.facebook, label: ui.facebookLabel },
+  { href: contact.youtube, label: ui.youtubeLabel },
+].filter((s) => s.href && s.label);
+---
+<footer class="site-footer" data-component="site-footer">
+  <div class="container site-footer__inner">
+    <div class="site-footer__col site-footer__col--about">
+      <a class="site-footer__wordmark" href="/" data-tina-field={tf(settings, 'siteName')}>{settings.siteName}</a>
+      <div class="site-footer__zone" data-zone="contact">
+        <ul class="site-footer__list site-footer__list--row">
+          {contact.email && (
+            <li><a class="site-footer__link" href={`mailto:${contact.email}`} data-tina-field={tf(contact, 'email')}>{contact.emailLabel && <>{contact.emailLabel}{" "}</>}{contact.email}</a></li>
+          )}
+          {contact.phone && (
+            <li><a class="site-footer__link" href={contact.phoneHref ?? undefined} data-tina-field={tf(contact, 'phone')}>{contact.phoneLabel && <>{contact.phoneLabel}{" "}</>}{contact.phone}</a></li>
+          )}
+        </ul>
+        {socials.length > 0 && (
+          <nav aria-label={ui.socialNavLabel ?? undefined}>
+            <ul class="site-footer__list site-footer__list--row">
+              {socials.map((s) => <li><a class="site-footer__link" href={s.href!}>{s.label}</a></li>)}
+            </ul>
+          </nav>
+        )}
+      </div>
+      {settings.copyright && <p class="site-footer__copyright" data-tina-field={tf(settings, 'copyright')}>{settings.copyright}</p>}
+    </div>
+    <div class="site-footer__col site-footer__col--more">
+      {navItems.length > 0 && (
+        <nav class="site-footer__zone" data-zone="nav" aria-label={ui.footerNavLabel ?? undefined}>
+          <ul class="site-footer__list site-footer__list--row">
+            {navItems.map((n) => <li><a class="site-footer__link" href={n!.href} data-tina-field={tf(n, 'label')}>{n!.label}</a></li>)}
+          </ul>
+        </nav>
+      )}
+      {ml && (
+        <form class="site-footer__zone site-footer__form" data-zone="mailing-list" data-kit-form-id={ml.kitFormId || undefined}
+          data-kit-pending={kit.pending ? '' : undefined} method={kit.method} action={kit.action} aria-disabled={kit.pending ? 'true' : undefined}>
+          {ml.text && <p id="mailing-list-text" data-tina-field={tf(ml, 'text')}>{ml.text}</p>}
+          <div class="site-footer__field">
+            <input type="email" name={kit.emailField} required autocomplete="email" disabled={kit.pending} placeholder={ml.placeholder ?? undefined}
+              aria-label={ui.mailingListLabel ?? ml.placeholder ?? undefined} aria-describedby={ml.text ? 'mailing-list-text' : undefined} />
+            {ml.button && <button type="submit" class="btn btn--mint" disabled={kit.pending} data-tina-field={tf(ml, 'button')}>{ml.button}</button>}
+          </div>
+        </form>
+      )}
+    </div>
+  </div>
+</footer>
+<style>
+  .site-footer { background: var(--color-footer); color: var(--color-footer-text); font-size: 15px; margin-block-start: var(--space-8); padding-block: var(--space-7); }
+  .site-footer__inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-6) var(--space-9); }
+  .site-footer__col { display: flex; flex-direction: column; gap: 10px; }
+  .site-footer__col--more { flex: 1 1 18rem; max-width: 440px; }
+  .site-footer__zone { display: grid; gap: var(--space-1); align-content: start; }
+  .site-footer__wordmark { align-self: flex-start; background: var(--color-wordmark-bg-footer); color: var(--color-wordmark-text); font: 600 22px/1 var(--font-wordmark); padding: 7px 11px; text-decoration: none; }
+  .site-footer__list { list-style: none; padding: 0; display: flex; flex-direction: column; }
+  .site-footer__list--row { flex-direction: row; flex-wrap: wrap; column-gap: 0; }
+  .site-footer__list--row li + li::before { content: '\00b7' / ''; margin-inline: var(--space-3); }
+  .site-footer__link { display: inline-flex; align-items: center; min-height: var(--tap-target); color: var(--color-footer-strong); font-weight: 400; text-decoration: none; }
+  .site-footer__link:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+  .site-footer__form { gap: var(--space-2); margin-block-start: var(--space-2); }
+  .site-footer__form p { color: var(--color-footer-strong); font-weight: 500; }
+  .site-footer__field { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .site-footer__field input { flex: 1 1 13.75rem; min-height: var(--tap-target); padding: 0 14px; background: var(--color-bg); color: var(--color-text); border: 0; border-radius: var(--radius-button); }
+  .site-footer__field input::placeholder { color: var(--color-text-muted); opacity: 1; }
+  .site-footer__field input:disabled { opacity: 0.7; cursor: not-allowed; }
+  .site-footer__copyright { font-size: 13px; color: var(--color-footer-text); }
+</style>

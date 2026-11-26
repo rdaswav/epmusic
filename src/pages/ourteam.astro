@@ -1,0 +1,14 @@
+---
+// A-13 team (/ourteam). Listing template: content/pages/ourteam.json. Elisa (the founder) first, then the rest.
+// A-14: the page body is the "team" island (the page document is primary).
+import Site from '../layouts/Site.astro';
+import Island from '../islands/Island.astro';
+import TeamPage from '../islands/TeamPage.astro';
+import { loadIsland } from '../islands/loaders';
+
+const data = await loadIsland('team');
+const meta = (data as any).meta;
+---
+<Site {...meta}>
+  <Island name="team" component={TeamPage} data={data} primary />
+</Site>

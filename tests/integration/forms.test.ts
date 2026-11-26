@@ -1,0 +1,269 @@
+// Invoice request, contact form, admin resend and the live-key refusal.
+import { join } from 'node:path';
+import { readFileSync } from 'node:fs';
+import { getPlatformProxy } from 'wrangler';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import type { Catalogue } from '../../src/lib/catalogue';
+import { createSendLinks } from '../../src/lib/email-resend';
+import { handleResend, type ResendEnv } from '../../src/lib/resend-handler';
+import { checkDownloads } from './support/downloads';
+import { FIXTURE_FILES } from './support/constants';
+import {
+  buy, downloadLinks, emailsTo, freshIp, isMock, json, licenceFor, makeEvent, mockGet, mockStripe, mockStripeRequests, postWebhook,
+  skuOf, sql, stack, uniq, worker,
+} from './support/helpers';
+
+const post = (base: string, path: string, body: unknown, headers: Record<string, string> = {}) =>
+  fetch(`${base}${path}`, { method: 'POST', redirect: 'manual', headers: { 'content-type': 'application/json', 'cf-connecting-ip': freshIp(), ...headers }, body: JSON.stringify(body) });
+
+// ---------------------------------------------------------------- invoice request
+
+describe('invoice request', () => {
+  const request = (over: Record<string, unknown> = {}) => ({
+    sku: skuOf('package').sku, performances: 3, school: uniq('Invoice School '), contactName: 'Pat Teacher',
+    email: `${uniq('inv')}@school.test`, payment: 'card', 'cf-turnstile-response': 'XXXX.DUMMY.TOKEN.XXXX', ...over,
+  });
+
+  async function invoiceFor(email: string) {
+    const stripe = await mockStripe();
+    const customer = stripe.customers.find((c: any) => c.email === email);
+    return { stripe, customer, invoice: stripe.invoices.find((i: any) => i.customer === customer?.id) };
+  }
+
+  it('POST gives a draft invoice with catalogue prices; invoice.paid fulfils the order', async () => {
+    if (!isMock()) return;
+    const pkg = skuOf('package');
+    const lic = skuOf('licence');
+    const body = request();
+    const res = await post(stack().main.url, '/api/invoice-request', body);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ ok: true });
+
+    const { stripe, customer, invoice } = await invoiceFor(body.email);
+    expect(customer).toMatchObject({ email: body.email, name: body.school });
+    expect(invoice).toMatchObject({ status: 'draft', collection_method: 'send_invoice', auto_advance: 'false' }); // owner reviews and sends it
+    expect(stripe.invoiceItems.filter((i: any) => i.invoice === invoice.id).map((i: any) => [Number(i.quantity), Number(i.price_data.unit_amount)]))
+      .toEqual([[1, pkg.unitAmount], [1, lic.unitAmount]]);
+    const sent = (await mockStripeRequests()).filter((r) => r.path.startsWith(`/v1/invoices/${invoice.id}/`));
+    expect(sent).toEqual([]); // not finalised or sent: autoSend is off
+
+    const order = sql('SELECT * FROM orders WHERE stripe_invoice_id = ?', invoice.id)[0];
+    expect(order).toMatchObject({ status: 'pending', customer_email: body.email, school_name: body.school, performances: 3, amount_total: pkg.unitAmount + lic.unitAmount });
+    expect(order.stripe_session_id).toMatch(/^invreq_/);
+
+    // Owner is told, with a dashboard link; the requester gets an acknowledgement.
+    const owner = (await emailsTo(stack().secrets.ownerEmail, body.school))[0];
+    expect(owner.subject).toContain(body.school);
+    expect(owner.replyTo).toBe(body.email);
+    expect(owner.text).toContain(`https://dashboard.stripe.com/test/invoices/${invoice.id}`);
+    expect((await emailsTo(body.email)).map((e) => e.subject)).toEqual([expect.stringContaining('invoice request')]);
+    // Turnstile was checked against its verify endpoint (the mock) with the always-pass secret.
+    const ts = await mockGet<any[]>('/__mock/requests?service=turnstile');
+    expect(ts.at(-1).body.secret.startsWith('1x')).toBe(true);
+
+    // Payment arrives: same fulfilment as a paid checkout.
+    const paidInvoice = {
+      ...invoice, status: 'paid', amount_paid: order.amount_total, currency: 'aud', customer_email: body.email,
+      payments: { data: [{ payment: { type: 'payment_intent', payment_intent: `pi_test_${uniq('')}` } }] },
+    };
+    expect((await postWebhook(makeEvent('invoice.paid', paidInvoice))).status).toBe(200);
+    const done = sql('SELECT * FROM orders WHERE id = ?', order.id)[0];
+    expect(done.status).toBe('fulfilled');
+    expect(licenceFor(order.id)).toMatchObject([{ school_name: body.school, performances: 3 }]);
+    const buyerMail = (await emailsTo(body.email)).find((e) => e.subject.startsWith('Your EPmusic order'))!;
+    expect(buyerMail).toBeTruthy();
+    const links = downloadLinks(buyerMail);
+    await checkDownloads(pkg.sku, links, Buffer.from(buyerMail.attachments[0].content, 'base64'));
+    // Replay: nothing is sent twice.
+    expect((await postWebhook(makeEvent('invoice.paid', paidInvoice))).status).toBe(200);
+    expect((await emailsTo(body.email)).filter((e) => e.subject.startsWith('Your EPmusic order'))).toHaveLength(1);
+  });
+
+  it('invoice.voided on another request marks that order failed, and its links never work', async () => {
+    if (!isMock()) return;
+    const body = request({ sku: skuOf('choreography').sku, performances: undefined, payment: 'bank' });
+    expect((await post(stack().main.url, '/api/invoice-request', body)).status).toBe(200);
+    const { invoice } = await invoiceFor(body.email);
+    const order = sql('SELECT * FROM orders WHERE stripe_invoice_id = ?', invoice.id)[0];
+    expect((await postWebhook(makeEvent('invoice.voided', { ...invoice, status: 'void' }))).status).toBe(200);
+    expect(sql('SELECT status FROM orders WHERE id = ?', order.id)[0].status).toBe('failed');
+    expect((await emailsTo(body.email)).filter((e) => e.subject.startsWith('Your EPmusic order'))).toHaveLength(0);
+    expect(licenceFor(order.id)).toHaveLength(0);
+  });
+
+  it('is refused when Turnstile fails, with nothing created in Stripe', async () => {
+    const before = (await mockStripeRequests()).length;
+    const body = request();
+    const res = await post(stack().restricted.url, '/api/invoice-request', body);
+    // The restricted Worker also has a live-looking Stripe key, so it refuses on configuration first (500).
+    expect([400, 500]).toContain(res.status);
+    expect((await mockStripeRequests()).length).toBe(before);
+  });
+
+  it('limits a requester to three per hour and rejects bad input', async () => {
+    if (!isMock()) return;
+    const email = `${uniq('limit')}@school.test`;
+    const statuses: number[] = [];
+    for (let i = 0; i < 4; i++) statuses.push((await post(stack().main.url, '/api/invoice-request', request({ email }))).status);
+    expect(statuses).toEqual([200, 200, 200, 429]);
+    expect((await post(stack().main.url, '/api/invoice-request', request({ email: 'not-an-email' }))).status).toBe(400);
+    expect((await post(stack().main.url, '/api/invoice-request', request({ sku: 'nope' }))).status).toBe(400);
+    expect((await post(stack().main.url, '/api/invoice-request', request({ 'cf-turnstile-response': '' }))).status).toBe(400);
+  });
+});
+
+// ---------------------------------------------------------------- contact form
+
+describe('contact form', () => {
+  const message = (over: Record<string, unknown> = {}) => ({
+    name: 'Sam Parent', email: `${uniq('contact')}@school.test`, subject: uniq('Question '), message: 'Do you offer a perusal copy?',
+    'cf-turnstile-response': 'XXXX.DUMMY.TOKEN.XXXX', ...over,
+  });
+
+  it('a post emails the owner with the sender as reply-to', async () => {
+    if (!isMock()) return;
+    const m = message({ school: 'Sunny PS', performances: '3' });
+    const res = await post(stack().main.url, '/api/contact', m, { accept: 'application/json' });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ ok: true });
+    const mail = (await emailsTo(stack().secrets.ownerEmail, m.subject))[0];
+    expect(mail.subject).toBe(`Website enquiry: ${m.subject}`);
+    expect(mail.replyTo).toBe(m.email);
+    for (const v of ['Sam Parent', 'Sunny PS', m.email, 'Do you offer a perusal copy?']) expect(mail.text).toContain(v);
+  });
+
+  it('a no-JS form post redirects back with ?sent=1 (same-origin referrer)', async () => {
+    if (!isMock()) return;
+    const m = message();
+    const res = await fetch(`${stack().main.url}/api/contact`, {
+      method: 'POST', redirect: 'manual',
+      headers: { 'content-type': 'application/x-www-form-urlencoded', origin: stack().main.url, referer: `${stack().main.url}/contact-8?x=1`, 'cf-connecting-ip': freshIp() },
+      body: new URLSearchParams(m as Record<string, string>),
+    });
+    expect(res.status).toBe(303);
+    expect(res.headers.get('location')).toBe('/contact-8?sent=1');
+    expect(await emailsTo(stack().secrets.ownerEmail, m.subject)).toHaveLength(1);
+  });
+
+  it('a Turnstile failure is refused (400) and no email is sent; a no-JS post goes to ?error=1', async () => {
+    const m = message();
+    const res = await post(stack().restricted.url, '/api/contact', m, { accept: 'application/json' });
+    expect(res.status).toBe(400);
+    expect(await res.json()).toMatchObject({ ok: false });
+    const form = await fetch(`${stack().restricted.url}/api/contact`, {
+      method: 'POST', redirect: 'manual',
+      headers: { 'content-type': 'application/x-www-form-urlencoded', origin: stack().restricted.url, referer: `${stack().restricted.url}/contact-8`, 'cf-connecting-ip': freshIp() },
+      body: new URLSearchParams(m as Record<string, string>),
+    });
+    expect(form.status).toBe(303);
+    expect(form.headers.get('location')).toBe('/contact-8?error=1');
+    if (isMock()) expect(await emailsTo(stack().secrets.ownerEmail, m.subject)).toHaveLength(0);
+  });
+
+  it('honeypot posts look successful but send nothing; the fourth message from one address in an hour is limited', async () => {
+    if (!isMock()) return;
+    const bot = message({ website: 'http://spam.test' });
+    expect((await post(stack().main.url, '/api/contact', bot, { accept: 'application/json' })).status).toBe(200);
+    expect(await emailsTo(stack().secrets.ownerEmail, bot.subject)).toHaveLength(0);
+    const email = `${uniq('rate')}@school.test`;
+    const statuses: number[] = [];
+    for (let i = 0; i < 4; i++) statuses.push((await post(stack().main.url, '/api/contact', message({ email }), { accept: 'application/json' })).status);
+    expect(statuses).toEqual([200, 200, 200, 429]);
+    expect((await post(stack().main.url, '/api/contact', message({ message: '' }), { accept: 'application/json' })).status).toBe(400);
+  });
+});
+
+// ---------------------------------------------------------------- admin resend
+
+describe('admin resend', () => {
+  it('without an Access JWT the route answers 401; with a malformed one, 403', async () => {
+    const body = { orderId: 'whatever' };
+    const none = await post(stack().main.url, '/api/admin/resend', body, { origin: stack().main.url });
+    expect(none.status).toBe(401);
+    const bad = await post(stack().main.url, '/api/admin/resend', body, { origin: stack().main.url, 'cf-access-jwt-assertion': 'not-a-jwt' });
+    expect(bad.status).toBe(403);
+    expect((await fetch(`${stack().main.url}/api/admin/resend`)).status).toBe(405);
+  });
+
+  // The route never accepts an injected verifier (a bypass must not exist in production), and a real Access JWT
+  // needs the team's JWKS from cloudflareaccess.com. So the verified path runs at handler level here, but against
+  // the Worker's own persisted D1 and R2 and its secrets (.dev.vars), and the fresh links are then fetched from
+  // the running Worker. The admin-JWT verification itself is covered by tests/unit/download.test.ts.
+  describe('with an injected verifier (handler level, real data)', () => {
+    let env: ResendEnv & { DELIVERABLES: unknown };
+    let dispose: () => Promise<void>;
+    beforeAll(async () => {
+      const proxy = await getPlatformProxy({ configPath: join(stack().main.dir, 'wrangler.json'), persist: { path: join(stack().main.persist, 'v3') } });
+      env = proxy.env as unknown as typeof env;
+      dispose = proxy.dispose;
+    }, 60_000);
+    afterAll(async () => { await dispose?.(); });
+
+    const fixtureCatalogue = (): Catalogue => {
+      const cat = JSON.parse(readFileSync(new URL('../../src/generated/catalogue.json', import.meta.url), 'utf8')) as Catalogue;
+      for (const p of Object.values(cat.products)) p.files = [...FIXTURE_FILES];
+      return cat;
+    };
+    const asAdmin = async () => ({ subject: 'admin@epmusic.test', email: 'admin@epmusic.test', claims: {} });
+    const call = (body: unknown) => handleResend(
+      new Request('http://worker.test/api/admin/resend', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }),
+      env, { verifyAccess: asAdmin, sendLinks: createSendLinks({ catalogue: fixtureCatalogue() }), catalogue: fixtureCatalogue() },
+    );
+
+    it('issues fresh links that work, emails them to the buyer or a new address, and refuses a refunded order', async () => {
+      if (!isMock()) return;
+      const b = await buy({ sku: skuOf('package').sku });
+      const before = (await emailsTo(b.email)).length;
+
+      const res = await call({ orderId: b.order.id });
+      expect(res.status).toBe(200);
+      const out = await res.json() as { links: { label: string; url: string }[]; sent: boolean; to: string };
+      expect(out).toMatchObject({ sent: true, to: b.email });
+      expect(out.links.length).toBe(FIXTURE_FILES.length + 1);
+      const mails = await emailsTo(b.email);
+      expect(mails).toHaveLength(before + 1);
+      const fresh = mails.at(-1)!;
+      expect(fresh.subject).toContain('download links');
+      expect(fresh.attachments).toHaveLength(1);
+      const links = downloadLinks(fresh);
+      expect(links).toHaveLength(FIXTURE_FILES.length + 1);
+      await checkDownloads(skuOf('package').sku, links, Buffer.from(fresh.attachments[0].content, 'base64'));
+
+      // To another address (the school changed contact).
+      const other = `${uniq('new')}@school.test`;
+      expect((await call({ orderId: b.order.id, newEmail: other })).status).toBe(200);
+      expect(await emailsTo(other)).toHaveLength(1);
+
+      // Refunded orders are not re-issued.
+      await postWebhook(makeEvent('charge.refunded', { id: 'ch_x', object: 'charge', payment_intent: b.order.stripe_payment_intent_id, amount: b.order.amount_total, amount_refunded: b.order.amount_total, refunded: true }));
+      expect((await call({ orderId: b.order.id })).status).toBe(409);
+      expect((await call({ orderId: 'does-not-exist' })).status).toBe(404);
+    });
+  });
+});
+
+// ---------------------------------------------------------------- live key refusal
+
+describe('live-looking Stripe key', () => {
+  it('refuses checkout (500) and never contacts Stripe, even though STRIPE_API_BASE is set', async () => {
+    const before = (await mockStripeRequests()).length;
+    const res = await fetch(`${stack().restricted.url}/api/checkout`, { method: 'POST', ...json({ sku: skuOf('package').sku }) });
+    expect(res.status).toBe(500);
+    expect(await res.text()).toBe('Checkout is not available right now.');
+    expect((await mockStripeRequests()).length).toBe(before);
+    expect(sql('SELECT COUNT(*) n FROM orders WHERE stripe_session_id LIKE ?', 'cs_live%')[0].n).toBe(0);
+  });
+
+  it('refuses webhooks and invoice requests too, without contacting Stripe or Turnstile', async () => {
+    const before = (await mockStripeRequests()).length;
+    const turnstileBefore = (await mockGet<any[]>('/__mock/requests?service=turnstile')).length;
+    const hook = await postWebhook(makeEvent('checkout.session.completed', { id: 'cs_test_x' }), { base: stack().restricted.url });
+    expect(hook.status).toBe(500);
+    const inv = await post(stack().restricted.url, '/api/invoice-request', { sku: skuOf('package').sku });
+    expect(inv.status).toBe(500);
+    expect((await mockStripeRequests()).length).toBe(before);
+    expect((await mockGet<any[]>('/__mock/requests?service=turnstile')).length).toBe(turnstileBefore);
+  });
+});
+
+void worker;

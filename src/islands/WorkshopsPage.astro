@@ -1,0 +1,94 @@
+---
+import PageBand from '../components/PageBand.astro';
+import Picture from '../components/Picture.astro';
+// Workshops page: the page document, plus each presenter's team document.
+// Layout: the lead photo beside the text, any further photos in a row, presenters as cards on mint, then the closing line.
+import TinaMarkdown from '@tinacms/astro/TinaMarkdown.astro';
+import { splitTrailingPeriod } from '../lib/format';
+import { tf } from './field';
+const { page, presenters } = Astro.props as { page: Record<string, any>; presenters: any[] };
+const photos = ((page.photos ?? []) as Array<Record<string, any> | null>).filter((p): p is Record<string, any> => !!p?.image);
+// The lead photo is the page's hero image when there is one, otherwise the first photo.
+const hero = page.heroImage
+  ? { image: page.heroImage, imageAlt: page.heroImageAlt, caption: page.heroCaption, src: page, key: 'heroImage', capKey: 'heroCaption' }
+  : photos[0] ? { ...photos[0], src: photos[0], key: 'image', capKey: 'caption' } : null;
+const more = page.heroImage ? photos : photos.slice(1);
+const presenters_h = splitTrailingPeriod(page.presentersHeading);
+const initial = (name: string | null | undefined) => (name ?? '').trim().charAt(0).toUpperCase();
+---
+<PageBand heading={page.heading} headingField={tf(page, 'heading')} />
+<section class="section workshops-intro">
+  <div class="container intro">
+    {hero && (
+      <figure class="intro__figure">
+        <Picture class="intro__image" tinaField={tf(hero.src, hero.key)} src={hero.image} alt={hero.imageAlt} sizes="(min-width: 64rem) 560px, calc(100vw - 2 * var(--gutter))" loading="eager" />
+        {hero.caption && <figcaption data-tina-field={tf(hero.src, hero.capKey)}>{hero.caption}</figcaption>}
+      </figure>
+    )}
+    {page.body && <div class="intro__text" data-tina-field={tf(page, 'body')}><TinaMarkdown content={page.body} /></div>}
+  </div>
+  {more.length > 0 && (
+    <div class="container">
+      <ul class="photos">
+        {more.map((p) => (
+          <li>
+            <figure class="photos__figure">
+              <Picture class="photos__image" tinaField={tf(p, 'image')} src={p.image} alt={p.imageAlt} sizes="(min-width: 48rem) 33vw, calc(100vw - 2 * var(--gutter))" />
+              {p.caption && <figcaption data-tina-field={tf(p, 'caption')}>{p.caption}</figcaption>}
+            </figure>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )}
+</section>
+
+{(presenters.length > 0 || page.closing) && (
+  <section class="section section--mint presenters" aria-labelledby={presenters.length > 0 ? 'workshops-presenters' : undefined}>
+    <div class="container">
+      {presenters.length > 0 && (
+        <>
+          <h2 class="presenters__heading" id="workshops-presenters" data-tina-field={tf(page, 'presentersHeading')}>{presenters_h.head}{presenters_h.dot && <span class="presenters__dot">{presenters_h.dot}</span>}</h2>
+          <ul class="presenters__list">
+            {presenters.map((m) => (
+              <li class="presenter card" data-component="workshop-presenter">
+                {m.photo
+                  ? <Picture class="presenter__photo" tinaField={tf(m, 'photo')} src={m.photo} alt={m.photoAlt} sizes="84px" />
+                  : <div class="presenter__photo presenter__initial" aria-hidden="true">{initial(m.name)}</div>}
+                <div>
+                  <p class="presenter__name" data-tina-field={tf(m, 'name')}>{m.name}</p>
+                  {m.workshopRole && <p class="presenter__role" data-tina-field={tf(m, 'workshopRole')}>{m.workshopRole}</p>}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      {page.closing && <p class="presenters__closing" data-tina-field={tf(page, 'closing')}>{page.closing}</p>}
+    </div>
+  </section>
+)}
+<style>
+  .workshops-intro { padding-block: clamp(40px, 6vw, 80px); }
+  .intro { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; align-items: start; }
+  .intro__figure, .photos__figure { margin: 0; }
+  .intro__figure :global(.intro__image) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius-card); background: var(--color-surface-alt); }
+  .photos__figure :global(.photos__image) { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: var(--radius-card); background: var(--color-surface-alt); }
+  .intro__figure figcaption, .photos__figure figcaption { margin-top: 10px; font-size: 15px; line-height: 1.4; color: var(--color-text-muted); }
+  .intro__text { display: grid; gap: 16px; font-size: 18px; }
+  .photos { list-style: none; margin: clamp(32px, 5vw, 48px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 24px; }
+  @media (min-width: 64rem) {
+    .intro { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 56px; }
+  }
+
+  .presenters__heading { font-size: clamp(36px, 5vw, 52px); line-height: 1.05; color: var(--color-accent); margin-bottom: 28px; }
+  .presenters__dot { color: var(--color-label); }
+  .presenters__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 20px; }
+  .presenter { display: flex; align-items: center; gap: 18px; padding: 24px 20px; }
+  .presenter :global(.presenter__photo), .presenter__initial { flex: none; width: 84px; height: 84px; border-radius: 50%; object-fit: cover; background: var(--color-surface-alt); }
+  .presenter__initial { display: flex; align-items: center; justify-content: center; background: var(--color-mint); color: var(--color-accent); font-family: var(--font-display); font-size: 35px; }
+  .presenter__name { margin: 0; font-family: var(--font-display); font-size: 26px; line-height: 1.15; }
+  .presenter__role { margin: 0; color: var(--color-text-muted); }
+  .presenters__closing { margin: 32px 0 0; max-width: 70ch; }
+  @media (min-width: 48rem) { .presenter { padding: 28px; } }
+</style>

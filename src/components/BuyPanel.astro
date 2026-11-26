@@ -1,0 +1,75 @@
+---
+import type { Product, Settings } from '../lib/data';
+import { formatPrice } from '../lib/format';
+import { tf } from '../islands/field';
+interface Props {
+  product: Pick<Product, 'name' | 'price' | 'kind' | 'available' | 'conditions' | 'purchaseNote'> & { _sys: { filename: string } };
+  settings: Pick<Settings, 'ui' | 'licence'>;
+  /** Price of the additional performing rights licence product (content), for the per-extra-performance hint. */
+  extraLicencePrice?: number | null;
+  /** The musical's own button label (musical.buyLabel); falls back to settings.ui.buyLabel. */
+  buyLabel?: string | null;
+  /** Where the "request an invoice" link goes. Default: the C-08 form with this product preselected. */
+  invoiceHref?: string;
+  id?: string;
+  /** Show the product name as the panel's h2 (default). The product page passes false: its own h1 is the name. */
+  showName?: boolean;
+  /** Show the price in the panel (default). The product page passes false when its own header shows it. */
+  showPrice?: boolean;
+}
+const { product, settings, extraLicencePrice, buyLabel, invoiceHref, id = 'buy', showName = true, showPrice = true } = Astro.props;
+const invoiceLink = invoiceHref ?? `/request-invoice?sku=${encodeURIComponent(product._sys.filename)}`;
+const ui = settings.ui ?? {};
+const lic = settings.licence ?? {};
+const label = buyLabel || ui.buyLabel;
+const showPerformances = product.kind === 'package' && !!lic.performanceCount;
+const included = Math.max(1, lic.includedPerformances ?? 1);
+const max = Math.max(included, lic.maxPerformances ?? included);
+const counts = Array.from({ length: max - included + 1 }, (_, i) => included + i);
+const notes = (product.purchaseNote ?? '').split(/\n\s*\n/).map((s) => s.trim()).filter(Boolean);
+const conditions = (product.conditions ?? []).filter(Boolean) as string[];
+const extra = extraLicencePrice != null ? formatPrice(extraLicencePrice) : '';
+---
+<section class="buy" id={id} data-component="buy-panel" data-sku={product._sys.filename} aria-labelledby={showName ? `${id}-name` : undefined}>
+  {showName && <h2 class="buy__name" id={`${id}-name`} data-tina-field={tf(product, 'name')}>{product.name}</h2>}
+  {showPrice && <p class="buy__price" data-zone="price" data-tina-field={tf(product, 'price')}>{formatPrice(product.price)}</p>}
+  {product.available !== false && (
+    <form class="buy__form" method="post" action="/api/checkout">
+      <input type="hidden" name="sku" value={product._sys.filename} />
+      {showPerformances && (
+        <p class="buy__field">
+          <label for={`${id}-performances`}>{ui.performancesLabel}</label>
+          <select id={`${id}-performances`} name="performances">
+            {counts.map((n) => <option value={n} selected={n === included}>{n}</option>)}
+          </select>
+          {extra && <span class="buy__hint" data-zone="extra-price">{extra} {ui.extraPerformanceLabel}</span>}
+        </p>
+      )}
+      {label && <button class="btn btn--accent buy__submit" type="submit">{label}</button>}
+    </form>
+  )}
+  {ui.requestInvoiceLabel && <p class="buy__invoice"><a class="buy__invoice-link" href={invoiceLink}>{ui.requestInvoiceLabel}</a></p>}
+  {conditions.length > 0 && <ul class="buy__conditions" data-tina-field={tf(product, 'conditions')}>{conditions.map((c) => <li>{c}</li>)}</ul>}
+  {notes.map((n) => <p class="buy__note" data-tina-field={tf(product, 'purchaseNote')}>{n}</p>)}
+</section>
+<style>
+  /* A white card: sits on white or on the mint ground. */
+  .buy { display: grid; gap: 16px; padding: 24px 20px; background: var(--color-bg); border: 1px solid var(--color-line); border-radius: var(--radius-card); }
+  .buy__name { font-size: 28px; line-height: 1.15; }
+  .buy__price { margin: 0; max-width: none; font-family: var(--font-display); font-size: 40px; line-height: 1.1; color: var(--color-accent); }
+  .buy__form { display: grid; gap: 16px; }
+  .buy__field { display: grid; gap: 6px; margin: 0; max-width: none; }
+  .buy__field label { font-size: 14px; font-weight: 500; }
+  .buy__field select { width: 100%; min-height: var(--tap-target); padding: 10px 14px; background: var(--color-bg); border: 1px solid var(--color-border); border-radius: var(--radius-button); font-size: 16px; }
+  .buy__hint { font-size: var(--step--1); color: var(--color-text-muted); }
+  .buy__submit { width: 100%; }
+  .buy__invoice { margin: 0; max-width: none; }
+  .buy__invoice-link { display: inline-flex; align-items: center; min-height: var(--tap-target); }
+  .buy__conditions { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--color-line); font-size: 15px; line-height: 1.5; color: var(--color-text-muted); }
+  .buy__conditions li { padding: 10px 0; border-bottom: 1px solid var(--color-line); }
+  .buy__note { margin: 0; max-width: none; font-size: var(--step--1); color: var(--color-text-muted); }
+  @media (min-width: 48rem) {
+    .buy { padding: 28px; }
+    .buy__submit { width: auto; justify-self: start; }
+  }
+</style>

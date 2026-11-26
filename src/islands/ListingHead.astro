@@ -1,0 +1,16 @@
+---
+// Musicals listing head: breadcrumb, heading and intro. The page document (content/pages/musicals.json) is the primary form.
+import Breadcrumb from '../components/Breadcrumb.astro';
+import PageBand from '../components/PageBand.astro';
+import { tf } from './field';
+const { page, settings } = Astro.props as { page: any; settings: any };
+const home = settings.nav?.find((n: any) => n?.href === '/');
+const musicalsNav = settings.nav?.find((n: any) => n?.href === '/musicals');
+const crumbs = [
+  { label: home?.label ?? '', href: '/' },
+  { label: musicalsNav?.label ?? page.heading ?? '' },
+];
+---
+<PageBand heading={page.heading} lead={page.intro} headingField={tf(page, 'heading')} leadField={tf(page, 'intro')}>
+  <Fragment slot="before"><Breadcrumb items={crumbs} ui={settings.ui} /></Fragment>
+</PageBand>

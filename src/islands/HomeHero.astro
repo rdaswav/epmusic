@@ -1,0 +1,17 @@
+---
+// Home hero: the home page document, the writer's team document and the menu labels of the musicals and contact links.
+import Hero from '../components/Hero.astro';
+import FounderCard from '../components/FounderCard.astro';
+import { tf } from './field';
+const { home, settings, founder } = Astro.props as { home: any; settings: any; founder?: any };
+const musicalsNav = settings.nav?.find((n: any) => n?.href === '/musicals');
+const contactNav = settings.nav?.find((n: any) => n?.href === '/contact-8');
+---
+<Hero heading={home.heroHeading} intro={home.heroLead} image={home.heroImage} imageAlt={home.heroImageAlt}
+  ctas={[
+    musicalsNav ? { label: musicalsNav.label, href: musicalsNav.href } : null,
+    contactNav ? { label: contactNav.label, href: contactNav.href } : null,
+  ]}
+  fields={{ heading: tf(home, 'heroHeading'), intro: tf(home, 'heroLead'), image: tf(home, 'heroImage'), ctas: [tf(musicalsNav, 'label'), tf(contactNav, 'label')] }}>
+  {founder && <FounderCard member={founder} variant="inline" />}
+</Hero>

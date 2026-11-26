@@ -1,0 +1,89 @@
+---
+import type { Settings } from '../lib/data';
+import { tf } from '../islands/field';
+/** `path`: the current page's path (the island route cannot see it from the request). */
+interface Props { settings: Settings; sticky?: boolean; path?: string; }
+const { settings, sticky = false, path: pathProp } = Astro.props;
+const ui = settings.ui ?? {};
+const path = (pathProp ?? Astro.url.pathname).replace(/(.)\/$/, '$1');
+const items = (settings.nav ?? []).filter((n) => n && !n.inFooter);
+/** The header button goes to the buy page. */
+const BUY_HREF = '/shopprimaryschoolmusicals';
+---
+<header class="site-header" data-component="site-header" data-sticky={sticky ? '' : undefined}>
+  <div class="container site-header__top">
+    <a class="site-header__brand" href="/">
+      <span class="site-header__name" data-tina-field={tf(settings, 'siteName')}>{settings.siteName}</span>
+      {settings.tagline && <span class="site-header__tagline" data-tina-field={tf(settings, 'tagline')}>{settings.tagline}</span>}
+    </a>
+    <div class="site-header__actions">
+      <slot name="strip" />
+      {ui.buyLabel && <a class="btn btn--light site-header__buy" href={BUY_HREF} data-tina-field={tf(ui, 'buyLabel')}>{ui.buyLabel}</a>}
+    </div>
+  </div>
+  <div class="container site-header__bar">
+    {ui.menuLabel && (
+      <button type="button" class="site-header__toggle" aria-expanded="false" aria-controls="site-nav"
+        data-menu-label={ui.menuLabel} data-close-label={ui.closeLabel ?? ui.menuLabel} hidden>{ui.menuLabel}</button>
+    )}
+    <nav id="site-nav" class="site-header__nav" aria-label={ui.primaryNavLabel ?? undefined}>
+      <ul class="site-header__list">
+        {items.map((n) => (
+          <li><a class="site-header__link" href={n!.href} aria-current={n!.href === path ? 'page' : undefined} data-tina-field={tf(n, 'label')}>{n!.label}</a></li>
+        ))}
+      </ul>
+    </nav>
+  </div>
+</header>
+<script>
+  const header = document.querySelector<HTMLElement>('[data-component="site-header"]');
+  const btn = header?.querySelector<HTMLButtonElement>('.site-header__toggle');
+  const nav = header?.querySelector<HTMLElement>('#site-nav');
+  if (header && btn && nav) {
+    document.documentElement.classList.add('js');
+    btn.hidden = false;
+    const set = (open: boolean, restoreFocus = false) => {
+      btn.setAttribute('aria-expanded', String(open));
+      btn.textContent = (open ? btn.dataset.closeLabel : btn.dataset.menuLabel) ?? '';
+      nav.toggleAttribute('data-open', open);
+      if (open) nav.querySelector<HTMLElement>('a')?.focus();
+      else if (restoreFocus) btn.focus();
+    };
+    btn.addEventListener('click', () => set(btn.getAttribute('aria-expanded') !== 'true'));
+    nav.addEventListener('click', (e) => { if ((e.target as Element).closest('a')) set(false); });
+    header.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && btn.getAttribute('aria-expanded') === 'true') set(false, true);
+    });
+  }
+</script>
+<style>
+  .site-header { background: var(--color-header); color: var(--color-header-text); }
+  .site-header[data-sticky] { position: sticky; top: 0; z-index: 50; }
+  .site-header__top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-5); padding-block: 16px 4px; }
+  .site-header__brand { display: inline-flex; align-items: center; gap: 10px; color: inherit; text-decoration: none; font-weight: 400; }
+  .site-header__name { background: var(--color-wordmark-bg); color: var(--color-wordmark-text); font: 600 26px/1 var(--font-wordmark); padding: 8px 12px; }
+  .site-header__tagline { max-width: 7.5em; font-family: var(--font-display); font-size: 16px; line-height: 1.2; }
+  .site-header__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-5); }
+  .site-header__buy { padding-inline: 20px; font-size: 1rem; }
+  .site-header__bar { display: flex; flex-wrap: wrap; align-items: center; margin-block-start: 12px; border-block-start: 1px solid var(--color-header-rule); }
+  .site-header__toggle { min-height: var(--tap-target); min-width: var(--tap-target); margin-block: 4px; padding: var(--space-2) var(--space-4); background: transparent; color: inherit; border: 1px solid currentColor; border-radius: var(--radius-button); font-weight: 600; cursor: pointer; }
+  .site-header__nav { flex-basis: 100%; font-family: var(--font-display); }
+  .site-header__list { list-style: none; padding: 0; display: flex; flex-direction: column; align-items: flex-start; padding-block-end: var(--space-2); }
+  .site-header__link { display: inline-flex; align-items: center; min-height: var(--tap-target); padding-block: 6px; color: inherit; font-size: 16px; font-weight: 400; text-decoration: none; border-block-end: 2px solid transparent; }
+  .site-header__link:hover { border-block-end-color: var(--color-header-rule); }
+  .site-header__link[aria-current='page'] { border-block-end-color: var(--color-header-text); }
+  @media (max-width: 47.99rem) {
+    :global(.js) .site-header__nav:not([data-open]) { display: none; }
+  }
+  @media (min-width: 48rem) {
+    .site-header__top { padding-block: 22px 6px; }
+    .site-header__brand { gap: 14px; }
+    .site-header__name { font-size: 30px; padding: 9px 14px; }
+    .site-header__tagline { font-size: 17px; }
+    .site-header__bar { margin-block-start: 16px; }
+    .site-header__toggle { display: none; }
+    .site-header__nav { flex-basis: auto; }
+    .site-header__list { flex-direction: row; flex-wrap: wrap; align-items: stretch; gap: 0 32px; padding-block-end: 0; }
+    .site-header__link { padding-block: 14px; }
+  }
+</style>

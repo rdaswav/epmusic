@@ -1,0 +1,274 @@
+---
+// Musical show page body. Sections come from the musical document; the buy panel, the sticky bar and the price
+// come from the package product document (and the licence product for the extra-performance hint).
+// Layout follows the chosen design (Option A): breadcrumb strip, mint hero (poster, title, Elisa, facts, buy panel),
+// synopsis beside the numbered songs, samples, cost box, choreography card, reviews band, trailer.
+import TinaMarkdown from '@tinacms/astro/TinaMarkdown.astro';
+import Picture from '../components/Picture.astro';
+import FounderCard from '../components/FounderCard.astro';
+import FactPanel from '../components/FactPanel.astro';
+import BuyPanel from '../components/BuyPanel.astro';
+import StickyCta from '../components/StickyCta.astro';
+import ScriptSamples from '../components/ScriptSamples.astro';
+import AudioList from '../components/AudioList.astro';
+import VideoFacade from '../components/VideoFacade.astro';
+import Testimonial from '../components/Testimonial.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import { formatPrice, musicalPrice, splitTrailingPeriod } from '../lib/format';
+import { tf } from './field';
+
+const { musical, settings, pkg, licence, founder, choreoProductSlug } = Astro.props as {
+  musical: any; settings: any; pkg: any; licence: any; founder?: any; choreoProductSlug?: string | null;
+};
+const musicalsNav = settings.nav?.find((n: any) => n?.href === '/musicals');
+const choreo = musical.choreography as Record<string, any> | null | undefined;
+const reviewsList = (musical.reviews ?? []) as Array<{ quote?: string | null; attribution?: unknown }>;
+const studentReviews = (musical.studentReviews ?? []) as Array<{ quote?: string | null }>;
+const price = pkg ? formatPrice(pkg.price) : musicalPrice(musical);
+const paragraphs = (s: string | null | undefined) => (s ?? '').split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+const attributionLines = (a: unknown): string[] => (Array.isArray(a) ? a : a ? [String(a)] : []).filter((l): l is string => !!l);
+const crumbs = [{ label: musicalsNav?.label ?? '', href: '/musicals' }, { label: musical.title }];
+const includedItems = (musical.included?.items ?? []).filter((i: any) => i?.text);
+const songs = (musical.songList ?? []) as string[];
+const hasScripts = (musical.scriptSamples ?? []).some((s: any) => s?.label);
+const hasAudio = (musical.musicSamples ?? []).some((s: any) => s?.title);
+const choreoNumbers = (choreo?.numbers ?? []) as string[];
+/** A heading's trailing full stop goes in its own span (the text itself is unchanged). */
+const split = (t: string | null | undefined) => splitTrailingPeriod(t);
+const synopsis = split(musical.synopsisHeading);
+const songsHead = split(musical.songsHeading);
+const includedHead = split(musical.included?.heading);
+const choreoHead = split(choreo?.heading);
+const trailerHead = split(musical.trailer?.heading);
+const reviewsHead = split(musical.reviewsHeading);
+const studentHead = split(musical.studentReviewsHeading);
+const royaltyInCost = !!(musical.included?.heading && settings.royaltyNote);
+---
+<div class="show-crumbs"><div class="container"><Breadcrumb items={crumbs} ui={settings.ui} /></div></div>
+
+<section class="show-hero" data-component="show-hero">
+  <div class="container show-hero__grid">
+    <div class="show-hero__head">
+      <h1 class="show-hero__title" data-tina-field={tf(musical, 'title')}>{musical.title}</h1>
+      {musical.tagline && <p class="show-hero__tagline" data-tina-field={tf(musical, 'tagline')}>{musical.tagline}</p>}
+      {founder && <FounderCard member={founder} variant="inline" />}
+    </div>
+    {musical.poster && (
+      <div class="show-hero__poster">
+        <Picture tinaField={tf(musical, 'poster')} src={musical.poster} alt={musical.posterAlt} sizes="(min-width: 62rem) 420px, (min-width: 48rem) 34vw, 272px" priority />
+      </div>
+    )}
+    <div class="show-hero__details">
+      {musical.facts && <FactPanel facts={musical.facts} labels={settings.factLabels} />}
+      {pkg && (
+        <div class="show-hero__buy">
+          <BuyPanel product={pkg} settings={settings} extraLicencePrice={licence?.price} buyLabel={musical.buyLabel} />
+        </div>
+      )}
+      {settings.royaltyNote && !royaltyInCost && <p class="show__note" data-tina-field={tf(settings, 'royaltyNote')}>{settings.royaltyNote}</p>}
+    </div>
+  </div>
+</section>
+
+{(musical.body || songs.length > 0) && (
+  <section class="show-section">
+    <div class="container show-cols">
+      {musical.body && (
+        <section class="show__block" aria-labelledby="show-synopsis">
+          <h2 id="show-synopsis" class="display" data-tina-field={tf(musical, 'synopsisHeading')}>{synopsis.head}{synopsis.dot && <span class="display__dot">{synopsis.dot}</span>}</h2>
+          <div class="show__text" data-tina-field={tf(musical, 'body')}><TinaMarkdown content={musical.body} /></div>
+        </section>
+      )}
+      {songs.length > 0 && (
+        <section class="show__block" aria-labelledby="show-songs">
+          <h2 id="show-songs" class="display" data-tina-field={tf(musical, 'songsHeading')}>{songsHead.head}{songsHead.dot && <span class="display__dot">{songsHead.dot}</span>}</h2>
+          <ol class="show__songs" data-tina-field={tf(musical, 'songList')}>
+            {songs.map((s) => <li>{s}</li>)}
+          </ol>
+        </section>
+      )}
+    </div>
+  </section>
+)}
+
+{(hasScripts || hasAudio) && (
+  <section class="show-section show-section--flush">
+    <div class="container show-samples">
+      <ScriptSamples samples={musical.scriptSamples ?? []} heading={musical.scriptSamplesHeading} level={2} id="show-scripts" />
+      <AudioList samples={musical.musicSamples ?? []} heading={musical.musicSamplesHeading} level={2} id="show-audio" />
+    </div>
+  </section>
+)}
+
+{musical.included?.heading && (
+  <section class="show-section show-section--flush" aria-labelledby="show-included">
+    <div class="container">
+      <div class="show-cost">
+        <div class="show-cost__intro">
+          <h2 id="show-included" class="display" data-tina-field={tf(musical.included, 'heading')}>{includedHead.head}{includedHead.dot && <span class="display__dot">{includedHead.dot}</span>}</h2>
+          {musical.included.intro && <p class="show-cost__lead" data-tina-field={tf(musical.included, 'intro')}>{musical.included.intro}</p>}
+          {musical.included.physicalScript && <p class="show__note" data-tina-field={tf(musical.included, 'physicalScript')}>{musical.included.physicalScript}</p>}
+          {royaltyInCost && <p class="show-cost__royalty" data-tina-field={tf(settings, 'royaltyNote')}>{settings.royaltyNote}</p>}
+        </div>
+        {includedItems.length > 0 && (
+          <ul class="show-cost__list">
+            {includedItems.map((i: any) => (
+              <li data-tina-field={tf(i, 'text')}>
+                {i.link ? <a href={i.link}>{i.text}</a> : i.text}
+                {paragraphs(i.detail).map((p) => <p class="show__detail" data-tina-field={tf(i, 'detail')}>{p}</p>)}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </div>
+  </section>
+)}
+
+{choreo?.heading && (
+  <section class="show-section show-section--flush" aria-labelledby="show-choreo">
+    <div class="container">
+      <div class="show-choreo">
+        <div class="show-choreo__row">
+          <div class="show-choreo__text">
+            <h2 id="show-choreo" class="display" data-tina-field={tf(choreo, 'heading')}>{choreoHead.head}{choreoHead.dot && <span class="display__dot">{choreoHead.dot}</span>}</h2>
+            {choreo.body && <p data-tina-field={tf(choreo, 'body')}>{choreo.body}</p>}
+            {choreoNumbers.length > 0 && (
+              <ul class="show-choreo__numbers" data-tina-field={tf(choreo, 'numbers')}>
+                {choreoNumbers.map((n) => <li>{n}</li>)}
+              </ul>
+            )}
+            {paragraphs(choreo.priceNote).map((p) => <p data-tina-field={tf(choreo, 'priceNote')}>{p}</p>)}
+          </div>
+          {choreoProductSlug && choreo.buyLabel && (
+            <a class="btn btn--light show-choreo__buy" href={`/product-page/${choreoProductSlug}`} data-tina-field={tf(choreo, 'buyLabel')}>{choreo.buyLabel}</a>
+          )}
+        </div>
+        <VideoFacade youtubeId={choreo.youtubeId} title={choreo.heading} />
+      </div>
+    </div>
+  </section>
+)}
+
+{(reviewsList.length > 0 || studentReviews.length > 0) && (
+  <section class="show-reviews">
+    <div class="container show-reviews__cols">
+      {reviewsList.length > 0 && (
+        <section class="show-reviews__col" aria-labelledby="show-reviews">
+          <h2 id="show-reviews" class="display" data-tina-field={tf(musical, 'reviewsHeading')}>{reviewsHead.head}{reviewsHead.dot && <span class="display__dot">{reviewsHead.dot}</span>}</h2>
+          {reviewsList.map((r) => (
+            <Testimonial review={{ ...r, quote: r.quote ?? '', attribution: attributionLines(r.attribution), musical: null } as any} />
+          ))}
+        </section>
+      )}
+      {studentReviews.length > 0 && (
+        <section class="show-reviews__col" aria-labelledby="show-student-reviews">
+          <h2 id="show-student-reviews" class="display" data-tina-field={tf(musical, 'studentReviewsHeading')}>{studentHead.head}{studentHead.dot && <span class="display__dot">{studentHead.dot}</span>}</h2>
+          {studentReviews.map((r) => (
+            <Testimonial review={{ ...r, quote: r.quote ?? '', attribution: [], musical: null } as any} />
+          ))}
+        </section>
+      )}
+    </div>
+  </section>
+)}
+
+{musical.trailer?.heading && (
+  <section class="show-section" aria-labelledby="show-trailer">
+    <div class="container show__block">
+      <h2 id="show-trailer" class="display" data-tina-field={tf(musical.trailer, 'heading')}>{trailerHead.head}{trailerHead.dot && <span class="display__dot">{trailerHead.dot}</span>}</h2>
+      {musical.trailer.intro && <p data-tina-field={tf(musical.trailer, 'intro')}>{musical.trailer.intro}</p>}
+      <VideoFacade youtubeId={musical.trailer.youtubeId} title={musical.trailer.heading} />
+    </div>
+  </section>
+)}
+
+{musical.closingCaption && (
+  <div class="show-caption"><div class="container"><p class="show__note" data-tina-field={tf(musical, 'closingCaption')}>{musical.closingCaption}</p></div></div>
+)}
+
+{pkg && (
+  <StickyCta price={price} label={musical.buyLabel || settings.ui?.buyLabel || ''} href="#buy" name={musical.title} />
+)}
+<style>
+  /* breadcrumb strip */
+  .show-crumbs { background: var(--color-surface); }
+
+  /* hero: mint accent ground; poster, title, Elisa, facts and buy panel. A phone stacks title, poster, details. */
+  .show-hero { background: var(--color-mint); color: var(--color-text); padding-block: 32px 48px; --display-size: clamp(36px, 5vw, 52px); }
+  .show-hero__grid { display: grid; gap: 24px; align-items: start; }
+  .show-hero__head { display: grid; gap: 12px; justify-items: start; }
+  /* a compact Elisa card so the facts and the price stay high on the page */
+  .show-hero__head :global(.founder) { padding: 8px 16px 8px 10px; gap: 12px; }
+  .show-hero__head :global(.founder .founder__photo) { width: 3.5rem; height: 3.5rem; }
+  .show-hero__head :global(.founder .founder__name) { font-size: 20px; }
+  .show-hero__title { font-size: clamp(40px, 5vw, 60px); line-height: 1.05; color: var(--color-text); }
+  .show-hero__tagline { font-size: 18px; max-width: 54ch; }
+  .show-hero__poster { justify-self: center; width: min(100%, 17rem); }
+  .show-hero__poster :global(img) { width: 100%; height: auto; border-radius: 10px; box-shadow: 0 18px 40px rgb(15 74 73 / 0.25); background: var(--color-surface); }
+  .show-hero__details { display: grid; gap: 20px; min-width: 0; }
+  .show-hero__buy { background: var(--color-bg); border-radius: var(--radius-card); padding: 8px; }
+  .show-hero__details .show__note { color: var(--color-text); }
+  @media (min-width: 48rem) {
+    .show-hero { padding-block: 32px 72px; }
+    .show-hero__grid { grid-template-columns: minmax(0, clamp(240px, 34vw, 420px)) minmax(0, 1fr); column-gap: clamp(32px, 5vw, 56px); row-gap: 24px; grid-template-areas: 'poster head' 'poster details'; grid-template-rows: auto 1fr; }
+    .show-hero__head { grid-area: head; }
+    .show-hero__poster { grid-area: poster; justify-self: stretch; width: auto; }
+    .show-hero__details { grid-area: details; }
+  }
+
+  /* body sections */
+  .show-section { padding-block: clamp(40px, 6vw, 72px); }
+  .show-section--flush { padding-block: 0 clamp(40px, 6vw, 72px); }
+  .show-cols { display: grid; gap: 40px; align-items: start; }
+  .show__block { display: grid; gap: 24px; align-content: start; min-width: 0; }
+  .show__text { display: grid; gap: 16px; font-size: 18px; }
+  .show__text :global(p) { max-width: 62ch; }
+  .show__songs { list-style: none; margin: 0; padding: 0; counter-reset: song; }
+  .show__songs li { counter-increment: song; display: flex; gap: 14px; padding: 10px 0; border-block-start: 1px solid var(--color-line); }
+  .show__songs li::before { content: counter(song); min-width: 22px; font-weight: 600; color: var(--color-label); }
+  @media (min-width: 62rem) {
+    .show-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 56px; }
+    .show-cols > :only-child { grid-column: 1 / -1; }
+  }
+  .show__note { max-width: none; font-size: 15px; color: var(--color-text-muted); }
+  .show__detail { margin: 0; font-size: 15px; color: var(--color-text-muted); white-space: pre-line; }
+
+  /* samples: two mint cards side by side */
+  .show-samples { display: grid; gap: 20px; align-items: start; }
+  @media (min-width: 48rem) { .show-samples { grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); } }
+
+  /* cost box: heading and notes beside the check-marked list of what is included */
+  .show-cost { display: grid; gap: 32px; padding: clamp(24px, 4vw, 40px); border: 1px solid var(--color-line); border-radius: var(--radius-card); }
+  .show-cost__intro { display: grid; gap: 14px; align-content: start; }
+  .show-cost__lead { color: var(--color-text-muted); }
+  .show-cost__royalty { max-width: none; font-weight: 600; color: var(--color-accent); }
+  .show-cost__list { list-style: none; margin: 0; padding: 0; }
+  .show-cost__list li { position: relative; padding: 9px 0 9px 30px; border-block-start: 1px solid var(--color-line); }
+  .show-cost__list li::before { content: '\2713' / ''; position: absolute; inset-inline-start: 0; top: 9px; font-weight: 700; color: var(--color-label); }
+  .show-cost__list li:first-child { border-block-start: 0; }
+  @media (min-width: 62rem) { .show-cost { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px; } }
+
+  /* choreography: teal card, white text */
+  .show-choreo { display: grid; gap: 28px; padding: clamp(24px, 4vw, 40px); background: var(--color-header); color: var(--color-header-text); border-radius: var(--radius-card); --color-focus: var(--color-focus-on-dark); }
+  .show-choreo :global(.display) { color: inherit; }
+  .show-choreo :global(.display__dot) { color: var(--color-mint); }
+  .show-choreo__row { display: flex; flex-wrap: wrap; gap: 24px 32px; align-items: center; }
+  .show-choreo__text { flex: 1 1 28rem; display: grid; gap: 12px; }
+  .show-choreo__text p { white-space: pre-line; max-width: 70ch; }
+  .show-choreo__numbers { margin: 0; padding-inline-start: 1.25rem; display: grid; gap: 4px; }
+  .show-choreo__buy { flex: none; }
+  .show-choreo :global(a:not(.btn)) { color: inherit; }
+
+  /* reviews: mint accent band, white quote cards in two columns */
+  .show-reviews { background: var(--color-mint); padding-block: clamp(40px, 6vw, 72px); --display-size: clamp(30px, 4vw, 40px); }
+  .show-reviews :global(.display__dot) { color: inherit; }
+  .show-reviews__cols { display: grid; gap: 40px; align-items: start; }
+  .show-reviews__col { display: grid; gap: 20px; align-content: start; min-width: 0; }
+  @media (min-width: 62rem) {
+    .show-reviews__cols { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 56px; }
+    .show-reviews__cols > :only-child { grid-column: 1 / -1; }
+  }
+
+  .show-caption { border-block-start: 1px solid var(--color-line); padding-block: 28px; }
+</style>

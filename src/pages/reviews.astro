@@ -1,0 +1,14 @@
+---
+// A-13 reviews (/reviews). Listing template: content/pages/reviews.json. Every review, in its order.
+// A-14: the page body is the "reviews" island (the page document is primary).
+import Site from '../layouts/Site.astro';
+import Island from '../islands/Island.astro';
+import ReviewsPage from '../islands/ReviewsPage.astro';
+import { loadIsland } from '../islands/loaders';
+
+const data = await loadIsland('reviews');
+const meta = (data as any).meta;
+---
+<Site {...meta}>
+  <Island name="reviews" component={ReviewsPage} data={data} primary />
+</Site>

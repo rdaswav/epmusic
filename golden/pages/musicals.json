@@ -1,0 +1,321 @@
+{
+  "url": "https://www.epmusic.com.au/musicals",
+  "finalUrl": "https://www.epmusic.com.au/musicals",
+  "status": 200,
+  "title": "musicals | EPmusic",
+  "metaDescription": "All of EPmusic's musicals in one place! Click on the posters to find out more about each show, listen to song samples and read a sample of the script.",
+  "blocks": [
+    {
+      "tag": "button",
+      "text": "Skip to Main Content"
+    },
+    {
+      "tag": "h1",
+      "text": "EPmusic"
+    },
+    {
+      "tag": "a",
+      "text": "0",
+      "href": "https://www.epmusic.com.au/cart"
+    },
+    {
+      "tag": "button",
+      "text": "Log In"
+    },
+    {
+      "tag": "h1",
+      "text": "Primary School Musicals"
+    },
+    {
+      "tag": "li",
+      "text": "about"
+    },
+    {
+      "tag": "li",
+      "text": "musicals"
+    },
+    {
+      "tag": "li",
+      "text": "our team"
+    },
+    {
+      "tag": "li",
+      "text": "reviews"
+    },
+    {
+      "tag": "li",
+      "text": "buy"
+    },
+    {
+      "tag": "li",
+      "text": "workshops"
+    },
+    {
+      "tag": "li",
+      "text": "More..."
+    },
+    {
+      "tag": "h2",
+      "text": "musicals."
+    },
+    {
+      "tag": "h5",
+      "text": "Click on the poster for details"
+    },
+    {
+      "tag": "h6",
+      "text": "THE TALENT SHOW"
+    },
+    {
+      "tag": "p",
+      "text": "Ages 8-12 (lead cast)"
+    },
+    {
+      "tag": "h6",
+      "text": "IT'S A JUNGLE OUT THERE"
+    },
+    {
+      "tag": "p",
+      "text": "Ages 8-12 (lead cast)"
+    },
+    {
+      "tag": "h6",
+      "text": "WHEN I GROW UP"
+    },
+    {
+      "tag": "p",
+      "text": "Ages 8-12 (lead cast)"
+    },
+    {
+      "tag": "h6",
+      "text": "THE PRIZE"
+    },
+    {
+      "tag": "p",
+      "text": "Ages 8-12 (lead cast)"
+    },
+    {
+      "tag": "h6",
+      "text": "THE CHRISTMAS STORY"
+    },
+    {
+      "tag": "p",
+      "text": "Ages 8-12 (lead cast)"
+    },
+    {
+      "tag": "a",
+      "text": "Back to home",
+      "href": "https://www.epmusic.com.au/"
+    },
+    {
+      "tag": "h6",
+      "text": "THE TALENT SHOW"
+    },
+    {
+      "tag": "p",
+      "text": "Ages 8-12 (lead cast)"
+    },
+    {
+      "tag": "p",
+      "text": "Copyright © EPmusic"
+    }
+  ],
+  "inputs": [
+    {
+      "tag": "button",
+      "type": "",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "",
+      "label": "",
+      "text": "Skip to Main Content",
+      "visible": true
+    },
+    {
+      "tag": "button",
+      "type": "",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "",
+      "label": "",
+      "text": "Log In",
+      "visible": true
+    },
+    {
+      "tag": "input",
+      "type": "search",
+      "name": "q",
+      "placeholder": "Search...",
+      "ariaLabel": "Search...",
+      "label": "",
+      "text": "",
+      "visible": true
+    },
+    {
+      "tag": "button",
+      "type": "submit",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "Search...",
+      "label": "",
+      "text": "",
+      "visible": false
+    },
+    {
+      "tag": "input",
+      "type": "submit",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "",
+      "label": "",
+      "text": "Search...",
+      "visible": false
+    }
+  ],
+  "images": [
+    {
+      "src": "https://static.wixstatic.com/media/04d64a_27ab0e618c094fad8c2a1e39bd1d4571~mv2_d_5184_2556_s_4_2.jpg",
+      "alt": ""
+    },
+    {
+      "src": "https://static.wixstatic.com/media/8d6893330740455c96d218258a458aa4.png",
+      "alt": "Instagram"
+    },
+    {
+      "src": "https://static.wixstatic.com/media/11062b_2381e8a6e7444f4f902e7b649aa3f0ac~mv2.png",
+      "alt": "Facebook"
+    },
+    {
+      "src": "https://static.wixstatic.com/media/11062b_8dcadfa428954b1d919f8499f75aa27a~mv2.png",
+      "alt": "Youtube "
+    },
+    {
+      "src": "https://static.wixstatic.com/media/5c772afc3bb54074a3751b4bee1f0df9.jpg",
+      "alt": "Empty Stage"
+    },
+    {
+      "src": "https://static.wixstatic.com/media/04d64a_11484e3cf569419d843a1f51c9868d99~mv2.jpg",
+      "alt": ""
+    },
+    {
+      "src": "https://static.wixstatic.com/media/04d64a_11484e3cf569419d843a1f51c9868d99~mv2.jpg",
+      "alt": ""
+    },
+    {
+      "src": "https://static.wixstatic.com/media/04d64a_11484e3cf569419d843a1f51c9868d99~mv2.jpg",
+      "alt": ""
+    },
+    {
+      "src": "https://static.wixstatic.com/media/04d64a_e76c7d7d127b4cf88fc1609db0edb8a9~mv2.jpeg",
+      "alt": "It's A Jungle Out There Primary School Musical Cover"
+    },
+    {
+      "src": "https://static.wixstatic.com/media/04d64a_11ca7989036b42c691f09655314931bd~mv2.png",
+      "alt": "When I grow up Primary School Musical Cover"
+    },
+    {
+      "src": "https://static.wixstatic.com/media/04d64a_191707e21069473984763f7164e20d51~mv2.png",
+      "alt": "The Prize Primary School Musical Cover"
+    },
+    {
+      "src": "https://static.wixstatic.com/media/04d64a_b9631e9559d24b4d8b972590ea583987~mv2.png",
+      "alt": "The Christmas Story Cover.png"
+    }
+  ],
+  "iframes": [],
+  "links": [
+    {
+      "text": "",
+      "href": "https://www.epmusic.com.au/"
+    },
+    {
+      "text": "0",
+      "href": "https://www.epmusic.com.au/cart"
+    },
+    {
+      "text": "",
+      "href": "https://www.instagram.com/epmusicmusicals/"
+    },
+    {
+      "text": "",
+      "href": "https://www.facebook.com/profile.php?id=61555543258840"
+    },
+    {
+      "text": "",
+      "href": "https://www.youtube.com/channel/UCwZsu4S_US6ceOp1tmmuMlQ?app=desktop"
+    },
+    {
+      "text": "about",
+      "href": "https://www.epmusic.com.au/"
+    },
+    {
+      "text": "musicals",
+      "href": "https://www.epmusic.com.au/musicals"
+    },
+    {
+      "text": "our team",
+      "href": "https://www.epmusic.com.au/ourteam"
+    },
+    {
+      "text": "reviews",
+      "href": "https://www.epmusic.com.au/reviews"
+    },
+    {
+      "text": "buy",
+      "href": "https://www.epmusic.com.au/shopprimaryschoolmusicals"
+    },
+    {
+      "text": "workshops",
+      "href": "https://www.epmusic.com.au/workshops"
+    },
+    {
+      "text": "",
+      "href": "https://www.epmusic.com.au/contact-8"
+    },
+    {
+      "text": "",
+      "href": "https://www.epmusic.com.au/blog"
+    },
+    {
+      "text": "",
+      "href": "https://www.epmusic.com.au/ourclients"
+    },
+    {
+      "text": "",
+      "href": "https://www.epmusic.com.au/submissions"
+    },
+    {
+      "text": "",
+      "href": "https://www.epmusic.com.au/videos"
+    },
+    {
+      "text": "",
+      "href": "https://www.epmusic.com.au/credits"
+    },
+    {
+      "text": "",
+      "href": "https://www.epmusic.com.au/the-talent-show"
+    },
+    {
+      "text": "",
+      "href": "https://www.epmusic.com.au/itsajungleoutthere"
+    },
+    {
+      "text": "",
+      "href": "https://www.epmusic.com.au/whenigrowup"
+    },
+    {
+      "text": "",
+      "href": "https://www.epmusic.com.au/the-prize"
+    },
+    {
+      "text": "",
+      "href": "https://www.epmusic.com.au/christmasmusical"
+    },
+    {
+      "text": "Back to home",
+      "href": "https://www.epmusic.com.au/"
+    }
+  ],
+  "crawledAt": "2026-11-23T20:21:41.437Z"
+}

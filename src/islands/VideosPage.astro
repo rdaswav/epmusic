@@ -1,0 +1,30 @@
+---
+import PageBand from '../components/PageBand.astro';
+// Videos page: heading and each video (title and YouTube ID) from the page document.
+import VideoFacade from '../components/VideoFacade.astro';
+import { tf } from './field';
+const { page } = Astro.props as { page: Record<string, any> };
+const videos = ((page.videos ?? []) as Array<{ title?: string | null; youtubeId?: string | null } | null>).filter(
+  (v): v is { title?: string | null; youtubeId?: string | null } => !!v?.title,
+);
+---
+<PageBand heading={page.heading} headingField={tf(page, 'heading')} />
+<section class="section">
+  <div class="container">
+    <ul class="videos__list">
+      {videos.map((v) => (
+        <li class="videos__item">
+          <VideoFacade youtubeId={v.youtubeId} title={v.title ?? ''} />
+          <h2 class="videos__title" data-tina-field={tf(v, 'title')}>{v.title}</h2>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+<style>
+  .videos__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .videos__item { display: grid; gap: 12px; align-content: start; }
+  .videos__title { font-size: 22px; line-height: 1.25; }
+  @media (min-width: 48rem) { .videos__list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 64rem) { .videos__list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+</style>

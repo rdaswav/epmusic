@@ -1,0 +1,15 @@
+---
+import PageBand from '../components/PageBand.astro';
+// Invoice request page body: heading and intro from Site settings > invoice request wording; the form lists the available products.
+import InvoiceRequestForm from '../components/InvoiceRequestForm.astro';
+import { invoiceWording } from '../lib/invoice-request';
+import { tf } from './field';
+const { settings, heading, products } = Astro.props as { settings: any; heading: string; products: Array<{ sku: string; name: string; kind: string }> };
+const iw = (settings.invoiceRequest ?? undefined) as Record<string, string | number | boolean | null> | undefined;
+---
+<PageBand heading={heading} lead={invoiceWording(iw, 'intro')} headingField={tf(iw, 'heading')} leadField={tf(iw, 'intro')} />
+<section class="section section--mint">
+  <div class="container invoice-page">
+    <InvoiceRequestForm products={products} settings={settings} siteKey={import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? ''} />
+  </div>
+</section>

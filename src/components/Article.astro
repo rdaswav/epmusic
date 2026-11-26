@@ -1,0 +1,56 @@
+---
+import Picture from './Picture.astro';
+import TinaMarkdown from '@tinacms/astro/TinaMarkdown.astro';
+import type { Post } from '../lib/data';
+import { formatDate } from '../lib/format';
+import { tf } from '../islands/field';
+interface Props {
+  post: Pick<Post, 'title' | 'date' | 'heroImage' | 'heroImageAlt' | 'heroCaption' | 'downloads' | 'body'>;
+}
+const { post } = Astro.props;
+const date = formatDate(post.date);
+const downloads = (post.downloads ?? []).filter((d): d is NonNullable<typeof d> => !!d && !!d.label);
+---
+<article class="article" data-component="article">
+  <header class="article__head">
+    <h1 class="article__title" data-tina-field={tf(post, 'title')}>{post.title}</h1>
+    {date && <p class="article__date" data-tina-field={tf(post, 'date')}><time datetime={String(post.date).slice(0, 10)}>{date}</time></p>}
+  </header>
+  {post.heroImage && (
+    <figure class="article__hero">
+      <Picture tinaField={tf(post, 'heroImage')} src={post.heroImage} alt={post.heroImageAlt} sizes="(min-width: 48rem) 720px, 100vw" loading="eager" />
+      {post.heroCaption && <figcaption class="article__caption" data-tina-field={tf(post, 'heroCaption')}>{post.heroCaption}</figcaption>}
+    </figure>
+  )}
+  <div class="article__body" data-tina-field={tf(post, 'body')}><TinaMarkdown content={post.body} /></div>
+  {downloads.length > 0 && (
+    <ul class="article__downloads">
+      {downloads.map((d) => (
+        <li>
+          {d.file
+            ? <a class="article__download" href={d.file}>{d.label}</a>
+            : <span class="article__download" data-missing-file>{d.label}</span>}
+        </li>
+      ))}
+    </ul>
+  )}
+</article>
+<style>
+  .article { display: grid; gap: 32px; max-width: 760px; margin-inline: auto; }
+  .article__head { display: grid; gap: 12px; }
+  .article__title { font-size: clamp(34px, 5.2vw, 56px); line-height: 1.05; color: var(--color-accent); overflow-wrap: anywhere; }
+  .article__date { margin: 0; font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-label); font-weight: 600; }
+  .article__hero { margin: 0; display: grid; gap: 10px; }
+  .article__hero :global(img) { width: 100%; height: auto; border-radius: var(--radius-card); background: var(--color-surface-alt); }
+  .article__caption { font-size: 15px; color: var(--color-text-muted); }
+  .article__body { display: grid; gap: 16px; font-size: 18px; }
+  .article__body :global(h2) { font-size: var(--step-3); }
+  .article__body :global(h3) { font-size: var(--step-2); }
+  .article__body :global(h4), .article__body :global(h5), .article__body :global(h6) { font-size: var(--step-1); }
+  .article__body :global(ul), .article__body :global(ol) { margin: 0; padding-inline-start: 24px; display: grid; gap: 6px; }
+  .article__body :global(img) { max-width: 100%; height: auto; border-radius: 8px; }
+  .article__downloads { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 12px; }
+  .article__download { display: inline-flex; align-items: center; min-height: var(--tap-target); padding: 0 18px; border: 1.5px solid var(--color-accent); border-radius: var(--radius-pill); color: var(--color-accent); font-weight: 500; text-decoration: none; }
+  a.article__download:hover { background: var(--color-surface); }
+  span.article__download { border-color: var(--color-border); color: var(--color-text-muted); }
+</style>

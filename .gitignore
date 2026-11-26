@@ -1,0 +1,21 @@
+node_modules/
+dist/
+.astro/
+.wrangler/
+.dev.vars
+.env
+.env.*
+!.env.example
+tina/__generated__/
+# Build output of scripts/build-catalogue.mjs
+src/generated/
+public/admin/
+# Responsive WebP derivatives of public/uploads, written by scripts/build-images.mjs
+public/uploads/_img/
+test-results/
+playwright-report/
+*.log
+# Human-provided exports (product files, CSVs): never committed
+private/
+# Sub-agent worktrees (temporary working copies)
+.claude/worktrees/

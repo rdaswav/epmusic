@@ -1,0 +1,22 @@
+---
+import PageBand from '../components/PageBand.astro';
+// Blog index: heading from the page document; one card per post document, newest first.
+import BlogCard from '../components/BlogCard.astro';
+import { tf } from './field';
+const { page, posts } = Astro.props as { page: any; posts: any[] };
+---
+<PageBand heading={page.heading} headingField={tf(page, 'heading')} />
+<section class="section">
+  <div class="container">
+    <ul class="blog-index__list">
+      {posts.map((p) => (
+        <li><BlogCard post={p} level={2} /></li>
+      ))}
+    </ul>
+  </div>
+</section>
+<style>
+  .blog-index__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  @media (min-width: 40rem) { .blog-index__list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; } }
+  @media (min-width: 64rem) { .blog-index__list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+</style>

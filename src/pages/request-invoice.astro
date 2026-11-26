@@ -1,0 +1,14 @@
+---
+// C-08: invoice request page. Static: the product preselection and the "sent" message are applied by a small script from the query string.
+// A-14: the page body is the "invoice-request" island (the page document is primary).
+import Site from '../layouts/Site.astro';
+import Island from '../islands/Island.astro';
+import InvoicePage from '../islands/InvoicePage.astro';
+import { loadIsland } from '../islands/loaders';
+
+const data = await loadIsland('invoice-request');
+const meta = (data as any).meta;
+---
+<Site {...meta} noindex>
+  <Island name="invoice-request" component={InvoicePage} data={data} primary />
+</Site>

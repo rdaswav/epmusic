@@ -1,0 +1,14 @@
+---
+// A-13 contact (/contact-8). Contact template: content/pages/contact-8.json.
+// A-14: the page body is the "contact" island (the page document is primary).
+import Site from '../layouts/Site.astro';
+import Island from '../islands/Island.astro';
+import ContactPage from '../islands/ContactPage.astro';
+import { loadIsland } from '../islands/loaders';
+
+const data = await loadIsland('contact');
+const meta = (data as any).meta;
+---
+<Site {...meta}>
+  <Island name="contact" component={ContactPage} data={data} primary />
+</Site>

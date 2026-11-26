@@ -1,0 +1,45 @@
+{
+  "crawledAt": "2026-11-23T20:22:39.553Z",
+  "urls": {
+    "https://www.epmusic.com.au/post/how-to-prepare-for-your-primary-school-production": "pages/post__how-to-prepare-for-your-primary-school-production.json",
+    "https://www.epmusic.com.au/post/st-joey-s-in-the-christmas-story": "pages/post__st-joey-s-in-the-christmas-story.json",
+    "https://www.epmusic.com.au/post/a-guide-to-running-auditions-and-casting-your-primary-school-musical": "pages/post__a-guide-to-running-auditions-and-casting-your-primary-school-musical.json",
+    "https://www.epmusic.com.au/post/horsham-primary-in-when-i-grow-up": "pages/post__horsham-primary-in-when-i-grow-up.json",
+    "https://www.epmusic.com.au/post/it-s-a-jungle-out-there-makes-headlines-in-horsham": "pages/post__it-s-a-jungle-out-there-makes-headlines-in-horsham.json",
+    "https://www.epmusic.com.au/blog": "pages/blog.json",
+    "https://www.epmusic.com.au/product-page/the-prize-complete-musical-package": "pages/product-page__the-prize-complete-musical-package.json",
+    "https://www.epmusic.com.au/product-page/perusal-scripts-1": "pages/product-page__perusal-scripts-1.json",
+    "https://www.epmusic.com.au/product-page/it-s-a-jungle-out-there-choreography-video": "pages/product-page__it-s-a-jungle-out-there-choreography-video.json",
+    "https://www.epmusic.com.au/product-page/the-christmas-story": "pages/product-page__the-christmas-story.json",
+    "https://www.epmusic.com.au/product-page/it-s-a-jungle-out-there-complete-script-rehearsal-tracks-performance-tracks": "pages/product-page__it-s-a-jungle-out-there-complete-script-rehearsal-tracks-performance-tracks.json",
+    "https://www.epmusic.com.au/product-page/additional-performing-rights-licence": "pages/product-page__additional-performing-rights-licence.json",
+    "https://www.epmusic.com.au/product-page/when-i-grow-up-choreography-video": "pages/product-page__when-i-grow-up-choreography-video.json",
+    "https://www.epmusic.com.au/product-page/the-talent-show-choreography-videos": "pages/product-page__the-talent-show-choreography-videos.json",
+    "https://www.epmusic.com.au/product-page/when-i-grow-up-complete-musical-pack": "pages/product-page__when-i-grow-up-complete-musical-pack.json",
+    "https://www.epmusic.com.au/product-page/the-prize-choreography-video": "pages/product-page__the-prize-choreography-video.json",
+    "https://www.epmusic.com.au/product-page/the-talent-show-musical-package": "pages/product-page__the-talent-show-musical-package.json",
+    "https://www.epmusic.com.au/shopprimaryschoolmusicals": "pages/shopprimaryschoolmusicals.json",
+    "https://www.epmusic.com.au/videos": "pages/videos.json",
+    "https://www.epmusic.com.au/ourteam": "pages/ourteam.json",
+    "https://www.epmusic.com.au/the-talent-show": "pages/the-talent-show.json",
+    "https://www.epmusic.com.au/the-prize": "pages/the-prize.json",
+    "https://www.epmusic.com.au/christmasmusical": "pages/christmasmusical.json",
+    "https://www.epmusic.com.au/whenigrowup": "pages/whenigrowup.json",
+    "https://www.epmusic.com.au/reviews": "pages/reviews.json",
+    "https://www.epmusic.com.au": "pages/home.json",
+    "https://www.epmusic.com.au/itsajungleoutthere": "pages/itsajungleoutthere.json",
+    "https://www.epmusic.com.au/musicals": "pages/musicals.json",
+    "https://www.epmusic.com.au/contact-8": "pages/contact-8.json",
+    "https://www.epmusic.com.au/workshops": "pages/workshops.json",
+    "https://www.epmusic.com.au/ourclients": "pages/ourclients.json",
+    "https://www.epmusic.com.au/submissions": "pages/submissions.json",
+    "https://www.epmusic.com.au/credits": "pages/credits.json"
+  },
+  "failed": [],
+  "excluded": [
+    {
+      "url": "https://www.epmusic.com.au/members-area/epmusicmail/profile",
+      "reason": "member profile (private account page), not in Phase 1 inventory"
+    }
+  ]
+}

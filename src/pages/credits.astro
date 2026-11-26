@@ -1,0 +1,14 @@
+---
+// A-13 credits (/credits). Simple template: content/pages/credits.json.
+// A-14: the page body is the "simple" island (the page document is primary).
+import Site from '../layouts/Site.astro';
+import Island from '../islands/Island.astro';
+import SimplePage from '../islands/SimplePage.astro';
+import { loadIsland } from '../islands/loaders';
+
+const data = await loadIsland('simple', { name: 'credits' });
+const meta = (data as any).meta;
+---
+<Site {...meta}>
+  <Island name="simple" component={SimplePage} params={{ name: 'credits' }} data={data} primary />
+</Site>

@@ -1,0 +1,19 @@
+---
+import PageBand from '../components/PageBand.astro';
+// Draft legal pages (privacy, terms): heading and text from the page document.
+import TinaMarkdown from '@tinacms/astro/TinaMarkdown.astro';
+import { tf } from './field';
+const { page } = Astro.props as { page: Record<string, any> };
+---
+<PageBand heading={page.heading} headingField={tf(page, 'heading')} />
+<section class="section">
+  <div class="container">
+    {page.body && <div class="legal__text" data-tina-field={tf(page, 'body')}><TinaMarkdown content={page.body} /></div>}
+  </div>
+</section>
+<style>
+  .legal__text { display: grid; gap: 16px; max-width: 760px; font-size: 18px; }
+  .legal__text :global(h2) { font-size: var(--step-3); margin-top: 16px; }
+  .legal__text :global(h3), .legal__text :global(h4) { font-size: var(--step-2); margin-top: 8px; }
+  .legal__text :global(ul), .legal__text :global(ol) { margin: 0; padding-inline-start: 24px; display: grid; gap: 6px; }
+</style>

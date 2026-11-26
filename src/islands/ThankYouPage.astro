@@ -1,0 +1,22 @@
+---
+import PageBand from '../components/PageBand.astro';
+// Thank-you page body: Site settings > Thank-you page (after payment); the defaults are the fallbacks the page used before.
+import { tf } from './field';
+const { settings, text } = Astro.props as { settings: any; text: { heading: string; body: string; helpLine: string } };
+const ty = settings.thankYou ?? {};
+---
+<PageBand heading={text.heading} headingField={tf(ty, 'heading')} />
+<section class="section section--mint">
+  <div class="container">
+    <div class="thanks card">
+      <p class="thanks__body" data-tina-field={tf(ty, 'body')}>{text.body}</p>
+      <p class="thanks__help" data-tina-field={tf(ty, 'helpLine')}>{text.helpLine}</p>
+    </div>
+  </div>
+</section>
+<style>
+  .thanks { display: grid; gap: 16px; max-width: 760px; padding: 28px 24px; }
+  .thanks__body, .thanks__help { margin: 0; max-width: none; }
+  .thanks__body { font-size: var(--step-1); }
+  .thanks__help { color: var(--color-text-muted); }
+</style>

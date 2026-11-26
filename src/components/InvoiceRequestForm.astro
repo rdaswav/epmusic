@@ -1,0 +1,114 @@
+---
+// C-08: "Request an invoice" form. Posts to /api/invoice-request (Turnstile-checked
+// there). Wording comes from the optional settings.invoiceRequest object, with
+// defaults in src/lib/invoice-request.ts. Wireframe tokens only.
+import type { Settings } from '../lib/data';
+import { invoiceWording } from '../lib/invoice-request';
+interface ProductOption { sku: string; name: string; kind: string }
+interface Props {
+  products: ProductOption[];
+  settings: Pick<Settings, 'licence' | 'invoiceRequest'>;
+  siteKey?: string;
+}
+const { products, settings, siteKey = '' } = Astro.props;
+const iw = settings.invoiceRequest ?? undefined;
+const t = (k: Parameters<typeof invoiceWording>[1]) => invoiceWording(iw as Record<string, string | number | boolean | null> | undefined, k);
+const lic = settings.licence ?? {};
+const included = Math.max(1, lic.includedPerformances ?? 1);
+const max = Math.max(included, lic.maxPerformances ?? included);
+---
+<section class="invoice" data-component="invoice-request" data-included={included}>
+  <p class="invoice__success" role="status" data-zone="success" hidden>{t('successMessage')}</p>
+  <form class="invoice__form" method="post" action="/api/invoice-request">
+    <p class="invoice__field">
+      <label for="inv-sku">{t('productLabel')}</label>
+      <select id="inv-sku" name="sku" required>
+        {products.map((p) => <option value={p.sku} data-kind={p.kind}>{p.name}</option>)}
+      </select>
+    </p>
+    {lic.performanceCount && (
+      <p class="invoice__field" data-for="package licence">
+        <label for="inv-performances">{t('performancesLabel')}</label>
+        <input id="inv-performances" name="performances" type="number" inputmode="numeric" min="1" max={max} value={included} />
+      </p>
+    )}
+    <p class="invoice__field">
+      <label for="inv-school">{t('schoolLabel')}</label>
+      <input id="inv-school" name="school" type="text" required maxlength="120" autocomplete="organization" />
+    </p>
+    <p class="invoice__field">
+      <label for="inv-contact">{t('contactNameLabel')}</label>
+      <input id="inv-contact" name="contactName" type="text" required maxlength="120" autocomplete="name" />
+    </p>
+    <p class="invoice__field">
+      <label for="inv-email">{t('emailLabel')}</label>
+      <input id="inv-email" name="email" type="email" required maxlength="254" autocomplete="email" />
+    </p>
+    <fieldset class="invoice__field invoice__payment">
+      <legend>{t('paymentLabel')}</legend>
+      <label><input type="radio" name="payment" value="card" required /> {t('paymentCardLabel')}</label>
+      <label><input type="radio" name="payment" value="bank" required /> {t('paymentBankLabel')}</label>
+    </fieldset>
+    <p class="invoice__field" data-for="licence">
+      <label for="inv-licence">{t('licenceNumberLabel')}</label>
+      <input id="inv-licence" name="licenceNumber" type="text" maxlength="32" placeholder="EP-2026-0001" />
+    </p>
+    {lic.datesAndVenue && (
+      <p class="invoice__field" data-for="package licence">
+        <label for="inv-dates">{t('datesAndVenueLabel')}</label>
+        <textarea id="inv-dates" name="datesAndVenue" rows="3" maxlength="500"></textarea>
+      </p>
+    )}
+    <p class="invoice__field">
+      <label for="inv-message">{t('messageLabel')}</label>
+      <textarea id="inv-message" name="message" rows="4" maxlength="2000"></textarea>
+    </p>
+    <div class="cf-turnstile" data-sitekey={siteKey}></div>
+    <button class="btn btn--accent invoice__submit" type="submit">{t('submitLabel')}</button>
+  </form>
+  <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+</section>
+<script>
+  const root = document.querySelector<HTMLElement>('[data-component="invoice-request"]');
+  if (root) {
+    const params = new URLSearchParams(location.search);
+    const form = root.querySelector<HTMLFormElement>('form')!;
+    if (params.get('sent') === '1') {
+      root.querySelector<HTMLElement>('[data-zone="success"]')!.hidden = false;
+      form.hidden = true;
+    }
+    const select = form.querySelector<HTMLSelectElement>('select[name="sku"]')!;
+    const sku = params.get('sku');
+    if (sku && [...select.options].some((o) => o.value === sku)) select.value = sku;
+    const included = Number(root.dataset.included) || 1;
+    const perf = form.querySelector<HTMLInputElement>('input[name="performances"]');
+    const apply = (reset: boolean) => {
+      const kind = select.selectedOptions[0]?.dataset.kind ?? '';
+      form.querySelectorAll<HTMLElement>('[data-for]').forEach((el) => {
+        const show = (el.dataset.for ?? '').split(' ').includes(kind);
+        el.hidden = !show;
+        el.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input, textarea').forEach((i) => { i.disabled = !show; });
+      });
+      if (perf && reset) perf.value = String(kind === 'package' ? included : 1);
+    };
+    select.addEventListener('change', () => apply(true));
+    apply(true);
+  }
+</script>
+<style>
+  .invoice [hidden] { display: none; }
+  .invoice { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; max-width: 40rem; padding: 24px 20px; background: var(--color-bg); border: 1px solid var(--color-line); border-radius: var(--radius-card); }
+  .invoice__success { margin: 0; max-width: none; padding: 16px 20px; border-radius: var(--radius-card); background: var(--color-surface); color: var(--color-text); font-weight: 600; }
+  .invoice__form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-width: 0; }
+  .invoice__field { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; margin: 0; padding: 0; border: 0; min-width: 0; max-width: none; }
+  .invoice__field select { width: 100%; max-width: 100%; }
+  .invoice__field label, .invoice__field legend { font-size: 14px; font-weight: 500; padding: 0; }
+  .invoice__payment label { display: flex; align-items: center; gap: 10px; min-height: var(--tap-target); font-size: 16px; font-weight: 400; }
+  .invoice__payment input { width: 20px; height: 20px; accent-color: var(--color-accent); }
+  .invoice__field input[type='text'], .invoice__field input[type='email'], .invoice__field input[type='number'], .invoice__field select, .invoice__field textarea {
+    min-height: var(--tap-target); padding: 12px 14px; background: var(--color-bg); color: var(--color-text);
+    border: 1px solid var(--color-border); border-radius: var(--radius-button); font: inherit; font-size: 16px;
+  }
+  .invoice__submit { justify-self: start; min-height: 48px; padding-inline: 28px; font-size: 16px; }
+  @media (min-width: 48rem) { .invoice { padding: 32px; } }
+</style>

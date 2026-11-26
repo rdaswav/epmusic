@@ -1,0 +1,66 @@
+/* Option A, "Familiar, refined" (chosen by the client, H2-01). Teal chrome, deep-teal title band,
+   mint section ground, Fraunces headings and nav, Jost body, Oswald wordmark. Values come from
+   mockups/chosen/; the contrast adjustments (marked "AA") are logged in DECISIONS.md under [S-01]. */
+@import '../styles/fonts.css';
+
+:root {
+  color-scheme: light;
+
+  /* ground and text */
+  --color-bg: #ffffff;
+  --color-surface: #eef5f1;            /* mint section ground */
+  --color-surface-alt: #d9e6df;
+  --color-text: #1b2422;               /* ink */
+  --color-text-muted: #4c5a57;
+  --color-border: #6f8b80;             /* AA: form-field edges, 3.7:1 on white (the mockup's #c5d8ce is 1.5:1) */
+  --color-line: #d9e6df;               /* decorative dividers and card edges (not a UI boundary) */
+
+  /* actions */
+  --color-accent: #0f4a49;             /* deep teal: .btn--accent, soft-button text, prices */
+  --color-accent-contrast: #ffffff;
+  --color-primary: #1b2422;            /* ink: .btn--primary */
+  --color-primary-contrast: #ffffff;
+  --color-mint: #a3cdb3;               /* mint accent: footer button, band full stop */
+  --color-mint-contrast: #1b2422;
+  --color-link: #297a72;               /* AA: the mockup's #2b7c74 is 4.48:1 on mint, this is 4.6:1 */
+  --color-label: #297a72;              /* small uppercase labels on white or mint */
+  --color-focus: #0f4a49;              /* 10:1 on white, 9:1 on mint */
+  --color-focus-on-dark: #ffffff;      /* on the teal header, the deep-teal band and the footer */
+  --color-success: #1a7f37;
+  --color-error: #c62828;
+
+  /* site chrome */
+  --color-header: #2b7c74;
+  --color-header-text: #ffffff;
+  --color-header-rule: #609d97;        /* the mockup's 25% white rule, as the solid colour it gives on the header */
+  --color-band: #0f4a49;
+  --color-band-text: #ffffff;
+  --color-band-accent: #a3cdb3;        /* mint full stop, 5.7:1 on the band */
+  --color-footer: #111111;
+  --color-footer-text: #cfd6d4;
+  --color-footer-strong: #ffffff;
+  --color-wordmark-bg: #111111;
+  --color-wordmark-bg-footer: #000000;
+  --color-wordmark-text: #ffffff;
+  --color-chip-bg: #fbf0d9;            /* the "Optional extra!" chip */
+  --color-chip-text: #7a5300;
+
+  /* type */
+  --font-body: 'Jost', 'Jost Fallback', 'Century Gothic', 'Segoe UI', Arial, sans-serif;
+  --font-heading: 'Fraunces', 'Fraunces Fallback', Georgia, serif;
+  --font-display: 'Fraunces', 'Fraunces Fallback', Georgia, serif;
+  --font-wordmark: 'Oswald', 'Oswald Fallback', 'Arial Narrow', Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --step--1: 0.875rem;
+  --step-0: 1.0625rem;
+  --step-1: 1.1875rem;
+  --step-2: clamp(1.5rem, 1.35rem + 0.6vw, 1.75rem);
+  --step-3: clamp(1.75rem, 1.5rem + 1vw, 2.25rem);
+  --step-4: clamp(2.125rem, 1.7rem + 1.8vw, 3rem);
+  --step-5: clamp(2.75rem, 2rem + 3vw, 4rem);
+  --leading-heading: 1.1;
+
+  --radius-card: 12px;
+  --radius-button: 6px;
+}

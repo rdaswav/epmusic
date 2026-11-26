@@ -1,0 +1,14 @@
+---
+// A-13 buy page (/shopprimaryschoolmusicals). Listing template: content/pages/shopprimaryschoolmusicals.json. Every available product, in order, each price read from its product document.
+// A-14: the page body is the "shop" island (the page document is primary).
+import Site from '../layouts/Site.astro';
+import Island from '../islands/Island.astro';
+import ShopPage from '../islands/ShopPage.astro';
+import { loadIsland } from '../islands/loaders';
+
+const data = await loadIsland('shop');
+const meta = (data as any).meta;
+---
+<Site {...meta}>
+  <Island name="shop" component={ShopPage} data={data} primary />
+</Site>

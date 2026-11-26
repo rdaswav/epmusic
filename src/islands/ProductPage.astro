@@ -1,0 +1,61 @@
+---
+import Picture from '../components/Picture.astro';
+// Product page: name, image, price and body from the product document (the primary form); the buy panel and the
+// sticky bar show that same price. The licence product supplies the extra-performance hint.
+import TinaMarkdown from '@tinacms/astro/TinaMarkdown.astro';
+import BuyPanel from '../components/BuyPanel.astro';
+import StickyCta from '../components/StickyCta.astro';
+import { formatPrice } from '../lib/format';
+import { tf } from './field';
+const { product, settings, licence, buyLabel } = Astro.props as { product: any; settings: any; licence: any; buyLabel?: string | null };
+const price = formatPrice(product.price);
+const available = product.available !== false;
+---
+<section class="section section--mint product-section">
+<div class="container product">
+  <div class="product__main card">
+    <header class="product__head">
+      <h1 class="product__name" data-tina-field={tf(product, 'name')}>{product.name}</h1>
+      <p class="product__price" data-zone="price" data-tina-field={tf(product, 'price')}>{price}</p>
+    </header>
+
+    {product.image && (
+      <figure class="product__figure">
+        <Picture tinaField={tf(product, 'image')} src={product.image} alt={product.imageAlt} sizes="(min-width: 64rem) 560px, calc(100vw - 2 * var(--gutter))" loading="eager" />
+      </figure>
+    )}
+
+    {product.body && (
+      <div class="product__text" data-tina-field={tf(product, 'body')}><TinaMarkdown content={product.body} /></div>
+    )}
+  </div>
+
+  {/* The panel lists the licence conditions and the purchase note (as a list and as notes). */}
+  <BuyPanel product={product} settings={settings} extraLicencePrice={licence?.price} buyLabel={buyLabel}
+    showName={false} showPrice={false} />
+</div>
+</section>
+
+{available && (
+  <StickyCta price={price} label={buyLabel || settings.ui?.buyLabel || ''} href="#buy" name={null} />
+)}
+<style>
+  .product-section { padding-block: clamp(32px, 5vw, 56px) clamp(48px, 7vw, 80px); }
+  .product { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: start; }
+  .product__main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 24px 20px; }
+  .product__head { display: grid; gap: 6px; }
+  .product__name { font-size: clamp(32px, 5vw, 44px); line-height: 1.08; overflow-wrap: anywhere; }
+  .product__price { margin: 0; max-width: none; font-family: var(--font-display); font-size: 36px; line-height: 1.1; color: var(--color-accent); }
+  .product__figure { margin: 0; }
+  .product__figure :global(img) { width: 100%; height: auto; border-radius: 8px; background: var(--color-surface-alt); }
+  .product__text { display: grid; gap: 12px; font-size: 17px; }
+  .product__text :global(h2), .product__text :global(h3), .product__text :global(h4) { font-size: 24px; margin-block-start: 8px; }
+  .product__text :global(ul), .product__text :global(ol) { margin: 0; padding-inline-start: 22px; display: grid; gap: 6px; }
+  .product__text :global(pre) { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; }
+  @media (min-width: 48rem) {
+    .product__main { padding: 32px; }
+  }
+  @media (min-width: 64rem) {
+    .product { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 28px; }
+  }
+</style>

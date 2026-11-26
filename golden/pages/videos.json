@@ -1,0 +1,274 @@
+{
+  "url": "https://www.epmusic.com.au/videos",
+  "finalUrl": "https://www.epmusic.com.au/videos",
+  "status": 200,
+  "title": "Primary School Musicals EPmusic Videos",
+  "metaDescription": "EPmusic Primary School Musicals create high-quality and memborable productions. See for yourself in these videos!",
+  "blocks": [
+    {
+      "tag": "button",
+      "text": "Skip to Main Content"
+    },
+    {
+      "tag": "h1",
+      "text": "EPmusic"
+    },
+    {
+      "tag": "a",
+      "text": "0",
+      "href": "https://www.epmusic.com.au/cart"
+    },
+    {
+      "tag": "button",
+      "text": "Log In"
+    },
+    {
+      "tag": "h1",
+      "text": "Primary School Musicals"
+    },
+    {
+      "tag": "li",
+      "text": "about"
+    },
+    {
+      "tag": "li",
+      "text": "musicals"
+    },
+    {
+      "tag": "li",
+      "text": "our team"
+    },
+    {
+      "tag": "li",
+      "text": "reviews"
+    },
+    {
+      "tag": "li",
+      "text": "buy"
+    },
+    {
+      "tag": "li",
+      "text": "workshops"
+    },
+    {
+      "tag": "li",
+      "text": "More..."
+    },
+    {
+      "tag": "h1",
+      "text": "videos."
+    },
+    {
+      "tag": "h2",
+      "text": "When I Grow Up - Trailer"
+    },
+    {
+      "tag": "h2",
+      "text": "It's A Jungle Out There - Trailer"
+    },
+    {
+      "tag": "h2",
+      "text": "Clip from the 'IT Scene' in When I Grow Up"
+    },
+    {
+      "tag": "h2",
+      "text": "'Now or Never' from It's A Jungle Out There"
+    },
+    {
+      "tag": "h2",
+      "text": "The Prize - Trailer"
+    },
+    {
+      "tag": "h2",
+      "text": "When I Grow Up Choreography Preview"
+    },
+    {
+      "tag": "h2",
+      "text": "It's A Jungle Out There Choreography Preview"
+    },
+    {
+      "tag": "a",
+      "text": "Back to home",
+      "href": "https://www.epmusic.com.au/"
+    },
+    {
+      "tag": "p",
+      "text": "Copyright © EPmusic"
+    }
+  ],
+  "inputs": [
+    {
+      "tag": "button",
+      "type": "",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "",
+      "label": "",
+      "text": "Skip to Main Content",
+      "visible": true
+    },
+    {
+      "tag": "button",
+      "type": "",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "",
+      "label": "",
+      "text": "Log In",
+      "visible": true
+    },
+    {
+      "tag": "input",
+      "type": "search",
+      "name": "q",
+      "placeholder": "Search...",
+      "ariaLabel": "Search...",
+      "label": "",
+      "text": "",
+      "visible": true
+    },
+    {
+      "tag": "button",
+      "type": "submit",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "Search...",
+      "label": "",
+      "text": "",
+      "visible": false
+    },
+    {
+      "tag": "input",
+      "type": "submit",
+      "name": "",
+      "placeholder": "",
+      "ariaLabel": "",
+      "label": "",
+      "text": "Search...",
+      "visible": false
+    }
+  ],
+  "images": [
+    {
+      "src": "https://static.wixstatic.com/media/04d64a_27ab0e618c094fad8c2a1e39bd1d4571~mv2_d_5184_2556_s_4_2.jpg",
+      "alt": ""
+    },
+    {
+      "src": "https://static.wixstatic.com/media/8d6893330740455c96d218258a458aa4.png",
+      "alt": "Instagram"
+    },
+    {
+      "src": "https://static.wixstatic.com/media/11062b_2381e8a6e7444f4f902e7b649aa3f0ac~mv2.png",
+      "alt": "Facebook"
+    },
+    {
+      "src": "https://static.wixstatic.com/media/11062b_8dcadfa428954b1d919f8499f75aa27a~mv2.png",
+      "alt": "Youtube "
+    }
+  ],
+  "iframes": [
+    {
+      "src": "https://www.youtube.com/embed/LfQOkOwtEy8?wmode=transparent&autoplay=0&mute=0&theme=dark&controls=1&autohide=1&loop=0&showinfo=0&rel=0&enablejsapi=0",
+      "youtubeId": "LfQOkOwtEy8"
+    },
+    {
+      "src": "https://www.youtube.com/embed/PrJhxq82N2g?autoplay=0&mute=0&controls=1&loop=0&origin=https%3A%2F%2Fwww.epmusic.com.au&playsinline=1&enablejsapi=1&widgetid=1&forigin=https%3A%2F%2Fwww.epmusic.com.au%2Fvideos&aoriginsup=1&vf=6",
+      "youtubeId": "PrJhxq82N2g"
+    },
+    {
+      "src": "https://www.youtube.com/embed/PDRdRy0yKnQ?wmode=transparent&autoplay=0&mute=0&theme=dark&controls=1&autohide=0&loop=0&showinfo=0&rel=0&enablejsapi=0",
+      "youtubeId": "PDRdRy0yKnQ"
+    },
+    {
+      "src": "https://www.youtube.com/embed/IrDC8x8iDCQ?autoplay=0&mute=0&controls=1&loop=0&origin=https%3A%2F%2Fwww.epmusic.com.au&playsinline=1&enablejsapi=1&widgetid=3&forigin=https%3A%2F%2Fwww.epmusic.com.au%2Fvideos&aoriginsup=1&vf=6",
+      "youtubeId": "IrDC8x8iDCQ"
+    },
+    {
+      "src": "https://www.youtube.com/embed/xDxx-8CAUl0?autoplay=0&mute=0&controls=1&loop=0&origin=https%3A%2F%2Fwww.epmusic.com.au&playsinline=1&enablejsapi=1&widgetid=5&forigin=https%3A%2F%2Fwww.epmusic.com.au%2Fvideos&aoriginsup=1&vf=6",
+      "youtubeId": "xDxx-8CAUl0"
+    },
+    {
+      "src": "https://www.youtube.com/embed/FjncbCnqhW0?autoplay=0&mute=0&controls=1&loop=0&origin=https%3A%2F%2Fwww.epmusic.com.au&playsinline=1&enablejsapi=1&widgetid=7&forigin=https%3A%2F%2Fwww.epmusic.com.au%2Fvideos&aoriginsup=1&vf=6",
+      "youtubeId": "FjncbCnqhW0"
+    },
+    {
+      "src": "https://www.youtube.com/embed/-8m2Jo1R5_4?autoplay=0&mute=0&controls=1&loop=0&origin=https%3A%2F%2Fwww.epmusic.com.au&playsinline=1&enablejsapi=1&widgetid=9&forigin=https%3A%2F%2Fwww.epmusic.com.au%2Fvideos&aoriginsup=1&vf=2",
+      "youtubeId": "-8m2Jo1R5_4"
+    }
+  ],
+  "links": [
+    {
+      "text": "",
+      "href": "https://www.epmusic.com.au/"
+    },
+    {
+      "text": "0",
+      "href": "https://www.epmusic.com.au/cart"
+    },
+    {
+      "text": "",
+      "href": "https://www.instagram.com/epmusicmusicals/"
+    },
+    {
+      "text": "",
+      "href": "https://www.facebook.com/profile.php?id=61555543258840"
+    },
+    {
+      "text": "",
+      "href": "https://www.youtube.com/channel/UCwZsu4S_US6ceOp1tmmuMlQ?app=desktop"
+    },
+    {
+      "text": "about",
+      "href": "https://www.epmusic.com.au/"
+    },
+    {
+      "text": "musicals",
+      "href": "https://www.epmusic.com.au/musicals"
+    },
+    {
+      "text": "our team",
+      "href": "https://www.epmusic.com.au/ourteam"
+    },
+    {
+      "text": "reviews",
+      "href": "https://www.epmusic.com.au/reviews"
+    },
+    {
+      "text": "buy",
+      "href": "https://www.epmusic.com.au/shopprimaryschoolmusicals"
+    },
+    {
+      "text": "workshops",
+      "href": "https://www.epmusic.com.au/workshops"
+    },
+    {
+      "text": "",
+      "href": "https://www.epmusic.com.au/contact-8"
+    },
+    {
+      "text": "",
+      "href": "https://www.epmusic.com.au/blog"
+    },
+    {
+      "text": "",
+      "href": "https://www.epmusic.com.au/ourclients"
+    },
+    {
+      "text": "",
+      "href": "https://www.epmusic.com.au/submissions"
+    },
+    {
+      "text": "",
+      "href": "https://www.epmusic.com.au/videos"
+    },
+    {
+      "text": "",
+      "href": "https://www.epmusic.com.au/credits"
+    },
+    {
+      "text": "Back to home",
+      "href": "https://www.epmusic.com.au/"
+    }
+  ],
+  "crawledAt": "2026-11-23T20:20:15.496Z"
+}
