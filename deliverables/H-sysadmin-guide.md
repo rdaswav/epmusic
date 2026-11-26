@@ -55,7 +55,7 @@ These are build-time only. Missing ones silently produce a wrong build, so check
 
 Set as **Secrets** (Worker > Settings > Variables and Secrets), not plain text. A deploy deletes plain-text dashboard variables that are not in `wrangler.jsonc`; secrets survive.
 
-`STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `RESEND_API_KEY`, `TURNSTILE_SECRET_KEY`, `DOWNLOAD_SIGNING_KEY`, `SITE_URL`, `OWNER_EMAIL`, `EMAIL_FROM`. Optional: `DOWNLOAD_LINK_DAYS` (1 to 366, default 30), `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD`.
+`STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `RESEND_API_KEY`, `TURNSTILE_SECRET_KEY`, `DOWNLOAD_SIGNING_KEY`, `SITE_URL`, `OWNER_EMAIL`, `EMAIL_FROM`. Optional: `GITHUB_ISSUES_TOKEN` (fine-grained, Issues write on `rdaswav/epmusic` only; without it reports are emailed but not filed as issues), `DOWNLOAD_LINK_DAYS` (1 to 366, default 30), `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD`.
 
 Rules that cost real time before:
 
@@ -165,6 +165,8 @@ Agents in Claude sessions cannot push tags (only the session branch), so make ta
 2. Is it the site code? Revert the pull request on GitHub (the Revert button) so `main` is correct again, then let the build run. If the site is badly broken and a build would take too long, `wrangler rollback` first, then revert.
 3. Is it data? Stripe is the record for payments; restore D1 only as a last resort and reconcile against Stripe afterwards.
 4. After any rollback, check the live site and place one test order in test mode.
+
+D1 migrations are forward-only and are not undone by a code rollback; migrations 0001 to 0005 are additive, so older code keeps working with the newer schema. See G section 7.
 
 ### Backups worth adding later (not built)
 

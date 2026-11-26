@@ -35,3 +35,10 @@ export interface R2Bucket {
 
 export const hasBody = (o: R2Object | R2ObjectBody): o is R2ObjectBody =>
   'body' in o && (o as R2ObjectBody).body != null;
+
+/** The write side of the binding, used by /api/report (C-13) to store screenshots. The bucket stays private. */
+export interface R2PutOptions { httpMetadata?: R2HTTPMetadata }
+export interface R2WritableBucket extends R2Bucket {
+  put(key: string, value: ArrayBuffer | Uint8Array, options?: R2PutOptions): Promise<unknown>;
+  delete(key: string): Promise<void>;
+}

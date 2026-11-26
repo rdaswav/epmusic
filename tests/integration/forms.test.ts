@@ -9,7 +9,7 @@ import { handleResend, type ResendEnv } from '../../src/lib/resend-handler';
 import { checkDownloads } from './support/downloads';
 import { FIXTURE_FILES } from './support/constants';
 import {
-  buy, downloadLinks, emailsTo, freshIp, isMock, json, licenceFor, makeEvent, mockGet, mockStripe, mockStripeRequests, postWebhook,
+  buy, downloadLinks, emailsTo, freshIp, isMock, json, licenceFor, makeEvent, mockGet, mockIssues, mockPost, mockStripe, mockStripeRequests, postWebhook,
   skuOf, sql, stack, uniq, worker,
 } from './support/helpers';
 
@@ -170,6 +170,100 @@ describe('contact form', () => {
     for (let i = 0; i < 4; i++) statuses.push((await post(stack().main.url, '/api/contact', message({ email }), { accept: 'application/json' })).status);
     expect(statuses).toEqual([200, 200, 200, 429]);
     expect((await post(stack().main.url, '/api/contact', message({ message: '' }), { accept: 'application/json' })).status).toBe(400);
+  });
+});
+
+// ---------------------------------------------------------------- site report (C-13)
+
+describe('site report', () => {
+  const PNG = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.from('fake png body for the integration test')]);
+  const fields = (over: Record<string, string> = {}) => ({
+    type: 'design', message: uniq('Spacing looks off '), page: '/musicals', name: 'Elisa', viewport: '390x844', 'cf-turnstile-response': 'XXXX.DUMMY.TOKEN.XXXX', ...over,
+  });
+  const report = (base: string, f: Record<string, string>, shot?: { bytes: Buffer; name: string; type: string }, ip = freshIp()) => {
+    const fd = new FormData();
+    for (const [k, v] of Object.entries(f)) fd.set(k, v);
+    if (shot) fd.set('screenshot', new Blob([new Uint8Array(shot.bytes)], { type: shot.type }), shot.name);
+    return fetch(`${base}/api/report`, { method: 'POST', redirect: 'manual', headers: { 'cf-connecting-ip': ip, origin: base }, body: fd }); // browsers send Origin; Astro's checkOrigin refuses a form post without it (403)
+  };
+  const issueFor = async (needle: string) => (await mockIssues()).find((i) => i.body.includes(needle));
+
+  it('files an issue with a private screenshot link, emails the owner and stores a row', async () => {
+    if (!isMock()) return;
+    const f = fields();
+    const res = await report(stack().main.url, f, { bytes: PNG, name: 'Home page (mobile).png', type: 'image/png' });
+    expect(res.status).toBe(200);
+    expect(res.headers.get('x-robots-tag')).toBe('noindex');
+    const j = await res.json() as { ok: boolean; filed: boolean; emailed: boolean; id: string };
+    expect(j).toMatchObject({ ok: true, filed: true, emailed: true });
+
+    const issue = await issueFor(f.message);
+    expect(issue).toMatchObject({ owner: 'rdaswav', repo: 'epmusic', title: `[design] ${f.message.slice(0, 70)}`.trim(), labels: ['from-elisa', 'design'] });
+    expect(issue.authorization).toBe('Bearer gh_test_integration');
+    for (const v of ['`/musicals`', '`390x844`', '`Elisa`', j.id]) expect(issue.body).toContain(v);
+    expect(issue.body).not.toContain(stack().secrets.ownerEmail);
+    expect(issue.body).not.toContain('gh_test_integration');
+    expect(issue.body).not.toContain(`reports/${j.id}`);
+
+    const mail = (await emailsTo(stack().secrets.ownerEmail, f.message))[0];
+    expect(mail.subject).toBe('Site report: design');
+    expect(mail.text).toContain(`https://github.com/rdaswav/epmusic/issues/${issue.number}`);
+
+    const row = sql('SELECT * FROM reports WHERE id = ?', j.id)[0];
+    expect(row).toMatchObject({ type: 'design', page: '/musicals', viewport: '390x844', name: 'Elisa', screenshot_key: `reports/${j.id}/Home_page_mobile.png`, issue_url: `https://github.com/rdaswav/epmusic/issues/${issue.number}` });
+
+    // The signed link in the issue serves the private object; a changed token does not.
+    const link = /\]\((http[^)]+\/dl\/[^)]+)\)/.exec(issue.body)![1];
+    expect(mail.text).toContain(link);
+    const dl = await fetch(link);
+    expect(dl.status).toBe(200);
+    expect(dl.headers.get('content-type')).toBe('image/png');
+    expect(Buffer.from(await dl.arrayBuffer())).toEqual(PNG);
+    expect((await fetch(`${link.slice(0, -2)}${link.endsWith('AA') ? 'BB' : 'AA'}`)).status).toBe(403);
+  });
+
+  it('a disguised file is refused (400): nothing is stored, filed or emailed', async () => {
+    const f = fields();
+    const res = await report(stack().main.url, f, { bytes: Buffer.from('<html><script>alert(1)</script></html>'), name: 'x.png', type: 'image/png' });
+    expect(res.status).toBe(400);
+    expect(await res.json()).toMatchObject({ ok: false });
+    if (!isMock()) return;
+    expect(await issueFor(f.message)).toBeUndefined();
+    expect(await emailsTo(stack().secrets.ownerEmail, f.message)).toHaveLength(0);
+    expect(sql('SELECT COUNT(*) n FROM reports WHERE message = ?', f.message)[0].n).toBe(0);
+  });
+
+  it('a GitHub error still stores and emails, and the answer says it was not filed', async () => {
+    if (!isMock()) return;
+    await mockPost('/__mock/github-fail', { status: 500, times: 1 });
+    const f = fields({ type: 'broken' });
+    const res = await report(stack().main.url, f);
+    expect(res.status).toBe(200);
+    const j = await res.json() as { filed: boolean; emailed: boolean; message: string; id: string };
+    expect(j).toMatchObject({ ok: true, filed: false, emailed: true });
+    expect(j.message).toMatch(/not filed as an issue/);
+    expect(await issueFor(f.message)).toBeUndefined();
+    expect((await emailsTo(stack().secrets.ownerEmail, f.message))[0].subject).toBe('Site report: broken');
+    expect(sql('SELECT issue_url FROM reports WHERE id = ?', j.id)[0].issue_url).toBeNull();
+  });
+
+  it('a Turnstile failure is refused (400) with nothing filed', async () => {
+    const f = fields();
+    const res = await report(stack().restricted.url, f);
+    expect(res.status).toBe(400);
+    if (isMock()) expect(await issueFor(f.message)).toBeUndefined();
+  });
+
+  it('invalid fields give 400; the sixth report from one address in an hour gives 429', async () => {
+    if (!isMock()) return;
+    expect((await report(stack().main.url, fields({ type: 'nope' }))).status).toBe(400);
+    expect((await report(stack().main.url, fields({ message: '' }))).status).toBe(400);
+    expect((await fetch(`${stack().main.url}/api/report`)).status).toBe(405);
+    expect((await fetch(`${stack().main.url}/api/report`, { method: 'POST', body: new FormData() })).status).toBe(403); // no Origin: refused by Astro before the handler
+    const ip = freshIp();
+    const statuses: number[] = [];
+    for (let i = 0; i < 6; i++) statuses.push((await report(stack().main.url, fields(), undefined, ip)).status);
+    expect(statuses).toEqual([200, 200, 200, 200, 200, 429]);
   });
 });
 

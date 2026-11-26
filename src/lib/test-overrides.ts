@@ -7,6 +7,8 @@
 //                        resendUrl in email.ts, which must stay import-free)
 //   TURNSTILE_VERIFY_URL only when the secret is one of Cloudflare's three
 //                        documented dummy secrets (1x/2x/3x + zeros + AA)
+//   GITHUB_API_BASE      only when GITHUB_ISSUES_TOKEN starts with "gh_test_" (C-13; real GitHub
+//                        tokens start ghp_, gho_, ghu_, ghs_, ghr_ or github_pat_)
 // A real key never matches, so setting these in production is a no-op.
 import Stripe from 'stripe';
 
@@ -55,4 +57,14 @@ export function turnstileUrl(env: { TURNSTILE_SECRET_KEY?: unknown; TURNSTILE_VE
   if (typeof env.TURNSTILE_SECRET_KEY !== 'string' || !TURNSTILE_DUMMY_SECRETS.includes(env.TURNSTILE_SECRET_KEY)) return fallback;
   const u = parseBase(env.TURNSTILE_VERIFY_URL);
   return u ? u.toString() : fallback;
+}
+
+export const GITHUB_API = 'https://api.github.com';
+export const GITHUB_TEST_TOKEN_PREFIX = 'gh_test_';
+
+/** GitHub API origin: GITHUB_API_BASE only with a "gh_test_" token, else api.github.com (no trailing slash). */
+export function githubApiBase(env: { GITHUB_ISSUES_TOKEN?: unknown; GITHUB_API_BASE?: unknown }, fallback: string = GITHUB_API): string {
+  if (typeof env.GITHUB_ISSUES_TOKEN !== 'string' || !env.GITHUB_ISSUES_TOKEN.trim().startsWith(GITHUB_TEST_TOKEN_PREFIX)) return fallback;
+  const u = parseBase(env.GITHUB_API_BASE);
+  return u ? (u.origin + u.pathname).replace(/\/+$/, '') : fallback;
 }

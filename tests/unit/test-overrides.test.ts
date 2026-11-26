@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { RESEND_URL, resendUrl, sendEmail } from '../../src/lib/email';
-import { createStripe, stripeBaseConfig, turnstileUrl, TURNSTILE_DUMMY_SECRETS } from '../../src/lib/test-overrides';
+import { createStripe, githubApiBase, GITHUB_API, stripeBaseConfig, turnstileUrl, TURNSTILE_DUMMY_SECRETS } from '../../src/lib/test-overrides';
 import { TURNSTILE_VERIFY_URL, verifyTurnstile } from '../../src/lib/turnstile';
 
 const BASE = 'http://127.0.0.1:4555';
@@ -71,5 +71,21 @@ describe('TURNSTILE_VERIFY_URL guard', () => {
     expect(await verifyTurnstile('s', 'tok', null, f)).toBe('ok');
     expect(await verifyTurnstile('s', 'tok', null, f, URL_)).toBe('ok');
     expect(urls).toEqual([TURNSTILE_VERIFY_URL, URL_]);
+  });
+});
+
+describe('GITHUB_API_BASE guard', () => {
+  it('is honoured only for gh_test_ tokens', () => {
+    expect(githubApiBase({ GITHUB_ISSUES_TOKEN: 'gh_test_x', GITHUB_API_BASE: `${BASE}/github/` })).toBe(`${BASE}/github`);
+    expect(githubApiBase({ GITHUB_ISSUES_TOKEN: ' gh_test_x', GITHUB_API_BASE: BASE })).toBe(BASE);
+  });
+  it.each(['ghp_abcdefghijklmnopqrstuvwxyz0123456789', 'github_pat_11ABC_xyz', 'gho_x', 'GH_TEST_x', 'gh_testx', '', undefined])(
+    'is ignored for token %j',
+    (token) => {
+      expect(githubApiBase({ GITHUB_ISSUES_TOKEN: token, GITHUB_API_BASE: BASE })).toBe(GITHUB_API);
+    },
+  );
+  it.each([undefined, '', 'junk', 'ftp://x.test', 'http://user:pw@x.test'])('ignores unusable base %j', (v) => {
+    expect(githubApiBase({ GITHUB_ISSUES_TOKEN: 'gh_test_x', GITHUB_API_BASE: v })).toBe(GITHUB_API);
   });
 });
