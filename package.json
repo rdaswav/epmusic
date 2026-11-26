@@ -19,9 +19,9 @@
     "test:integration": "vitest run -c vitest.integration.config.ts",
     "test:e2e": "playwright test",
     "detect": "node scripts/detect.mjs",
-    "setup:cloudflare": "node scripts/cf-setup.mjs",
-    "setup:stripe": "node scripts/stripe-setup.mjs",
-    "deploy:preview": "node scripts/deploy-preview.mjs",
+    "setup:cloudflare": "node --use-env-proxy --disable-warning=UNDICI-EHPA scripts/cf-setup.mjs",
+    "setup:stripe": "node --use-env-proxy --disable-warning=UNDICI-EHPA scripts/stripe-setup.mjs",
+    "deploy:preview": "node --use-env-proxy --disable-warning=UNDICI-EHPA scripts/deploy-preview.mjs",
     "samples:licence": "node scripts/sample-licence.mjs",
     "samples:email": "node scripts/sample-email.mjs"
   },
