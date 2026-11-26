@@ -133,15 +133,43 @@ Upload to R2 (bucket `epmusic-deliverables`) at `products/<product>/<file name>`
 | Checkout shows prices in another currency | Stripe Adaptive Pricing. Turn it off in Stripe settings if AUD only is wanted |
 | Headless browsers cannot complete Stripe Checkout | hCaptcha. Pay by hand with a test card for end-to-end checks |
 
-## 7. Rollback
+## 7. Backups and rollback
+
+### What protects what
+
+| Layer | Protection | How to go back | Gap |
+|---|---|---|---|
+| Content and code | Git history on `main`. Every editor Save is a commit | `git revert <commit>` (or revert in the GitHub pull request page) and push to `main`; the build redeploys | Elisa cannot undo a save herself |
+| The live site | Workers keeps the last 10 versions | `npx wrangler rollback --name epmusic` (previous) or `... rollback <version-id>`; check with `deployments status` | A rollback changes code and static files only. A later push to `main` deploys again, so revert the bad commit too |
+| Orders and licences (D1) | D1 Time Travel (point-in-time restore); the current bookmark is readable with `wrangler d1 time-travel info epmusic` | `wrangler d1 time-travel restore epmusic --bookmark=<id>` or `--timestamp=<time>`. It restores the whole database, so a restore after a real sale loses orders made since: use it only with the Stripe dashboard open to re-check | Confirm the retention period on your Cloudflare plan in the D1 docs and note it here |
+| Licence PDFs (R2 `licences/`) | Regenerable from D1 | Re-issue through the admin resend route once Access is on | |
+| Product files (R2 `products/`) | **None.** R2 has no version history; a deleted or overwritten file is gone | Keep the master copies of every product file outside R2 (the Wix export, a shared drive) | The one real backup gap |
+| Payments | Stripe holds every payment, invoice and refund | n/a | |
+| Mailing list | Kit | Export a CSV from Kit now and then | |
+| Secrets | Not recoverable from the dashboard | Keep keys in your password manager; rotation steps are in G section 10 | |
+
+### Known-good marks
+
+Before a batch of changes that could go wrong (a design change, a content import, a go-live), mark the current `main` so you can name the thing to go back to:
 
 ```bash
-npx wrangler deployments list --name epmusic
-npx wrangler rollback --name epmusic          # previous version
-npx wrangler rollback <version-id> --name epmusic
+git tag -a preview-2 -m "what was true at this point" <commit>
+git push origin preview-2
 ```
 
-Rolling back changes code and static files only. D1 migrations are forward-only (0001 to 0004 are additive). If the problem is content, revert the commit on `main` and let the build run. See G section 7.
+Agents in Claude sessions cannot push tags (only the session branch), so make tags yourself, or create a GitHub Release from `main` in the GitHub page. Tags so far: none (`b278b73`, PR #10, is the first good mark: purchase path and refund proven, images fixed).
+
+### Going back after a bad change: the order
+
+1. Is it content? Revert the commit on `main`. Everything about content, including Elisa's last Save, is in that history.
+2. Is it the site code? Revert the pull request on GitHub (the Revert button) so `main` is correct again, then let the build run. If the site is badly broken and a build would take too long, `wrangler rollback` first, then revert.
+3. Is it data? Stripe is the record for payments; restore D1 only as a last resort and reconcile against Stripe afterwards.
+4. After any rollback, check the live site and place one test order in test mode.
+
+### Backups worth adding later (not built)
+
+- A weekly D1 export to a private R2 bucket or a GitHub artifact, for history beyond Time Travel.
+- A copy of `products/` in a second storage place, if the Wix export is not kept.
 
 ## 8. Known gaps (as of this writing)
 
@@ -171,3 +199,11 @@ From [`../CLAUDE.md`](../CLAUDE.md): copy is verbatim from `golden/` and `conten
 Elisa's day-to-day guide is a Claude Doc titled "EPmusic website: day-to-day guide". It covers the editor, pages, prices, orders, emails, refunds and when to call you. Before H3-04, add your name and number to its last section, and re-read it against the live site, because it describes behaviour that is only proven in test mode until launch.
 
 It includes ten acceptance tests for Elisa to run on the preview in test mode (browse, editor, buy, licence PDF, extra performances, perusal credit, invoice request and contact form, refund). Tests 5 to 10 need you to check results she cannot see: the order status in D1 after the refund, and that the owner email and the draft invoice arrived. The download-link test waits for H1-05 (product files in R2).
+
+## 12. Reports from Elisa (design changes and problems)
+
+Elisa sends reports from an unlisted page, `/report` (tasks C-13 and A-19). Each report becomes a GitHub issue on `rdaswav/epmusic` labelled `from-elisa` plus a type label (`design`, `wording`, `order`, `broken`), and also reaches you by email. If the GitHub token is not set, the report is still stored and emailed and the page says it was received but not filed.
+
+Setup: create a fine-grained GitHub token with Issues read and write on this repo only (H1-08), give it to Claude through the secret prompt, and it is stored as the Worker secret `GITHUB_ISSUES_TOKEN`. Create the five labels on the repo.
+
+Triage is manual: start a Claude session on the repo and run `/triage`. It reads the open `from-elisa` issues, reproduces each, fixes the small ones on a branch and opens a pull request for you to review, and flags anything that changes the design beyond the chosen tokens and mockup or the copy for your decision. A merge deploys. Wording changes are never invented by the agent: copy comes from Elisa or the golden files.
