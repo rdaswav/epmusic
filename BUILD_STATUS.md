@@ -54,7 +54,7 @@ How the loop reads this file (`/build`, see `deliverables/F-build-plan.md` §5):
 - [x] A-14 AUTO (component-builder) needs: A-12, A-13: Tina islands wrapping every editable region, `primary` island per page; verify in `tinacms dev` local mode (edit a price and a review: island preview updates and the content file changes)
 - [x] A-15 AUTO (seo-auditor) needs: A-12, A-13: titles and meta, JSON-LD, sitemap, `_redirects` for every old URL, alt-text audit
 - [x] A-17 AUTO (component-builder) needs: A-13: responsive images: resized WebP/AVIF variants of every upload at build, `srcset`/`sizes` on every image (several posters are 7–9 MB PNGs)
-- [ ] A-18 AUTO (component-builder) needs: A-17: images that Elisa uploads in the editor (not in `public/uploads/manifest.json`) must get the same treatment as the migrated ones: WebP variants and width/height at build time, scanned from `public/uploads/`
+- [x] A-18 AUTO (component-builder) needs: A-17: images that Elisa uploads in the editor (not in `public/uploads/manifest.json`) must get the same treatment as the migrated ones: WebP variants and width/height at build time, scanned from `public/uploads/`
 - [x] A-16 AUTO (qa-verifier) needs: A-08, A-14, A-15, A-17: wireframe QA: 390/768/1280px with no horizontal scroll or console errors, axe, persona rules (price on every musical card; Elisa, phone and email in first viewport), links, old-URL sweep, Lighthouse 90+ on four routes
 
 ## Track C: Commerce (built and tested against local emulation; real services at C-11)
