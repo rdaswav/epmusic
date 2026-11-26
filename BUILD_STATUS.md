@@ -85,14 +85,46 @@ Emulation used until keys exist: wrangler/miniflare for D1, R2 and KV; Stripe SD
 
 ---
 
+## Your checklist (human steps, in the order that gets the build moving fastest)
+
+Tick the matching `H` line below when each is done. `detect:` checks tick H1 items on their own once the keys exist. Tell Claude "run /build" after each step and it picks up whatever is newly unblocked.
+
+**Step 1: let the build be deployed (5 minutes)**
+- [ ] **H1-00** Ask Claude to open a pull request from the build branch into `main` and merge it. Cloudflare and TinaCloud both build from `main`, so nothing below works until the site is on it. Also set GitHub's default branch to `main` if it isn't.
+
+**Step 2: accounts, in the client's name (one sitting, about an hour)** Do them in this order: each later one needs the one before.
+- [ ] **H1-01** Cloudflare: create the account (client's email), add yourself as a member, create an API token (Workers, R2, D1, KV, DNS edit) and give Claude `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` through the session's secret prompt, never in chat or the repo. *Unlocks: the preview link (S-04), C-11. Claude then creates the database, the file bucket and the Access rule for the resend page.*
+- [ ] **H1-03** TinaCloud (Free plan): create the project, connect the GitHub repo and the `main` branch, add yourself as a second user, give Claude `PUBLIC_TINA_CLIENT_ID` and `TINA_TOKEN`. *Unlocks: the editor on the live site (S-04).*
+- [ ] **H1-02** Stripe: create the account (client's name), stay in TEST mode, give Claude the test secret key and, after Claude creates the webhook endpoint on the preview, its signing secret. *Unlocks: C-11 real-payment test.*
+- [ ] **H1-04** Resend (email) account and API key, Kit (mailing list) account and its form ID, and a Cloudflare Turnstile widget (site key and secret). *Unlocks: real emails, the mailing-list signup, the contact form.*
+- [ ] **H1-05** Product files from Wix: the real package files for all 11 products (scripts, tracks, backdrops, videos). Easiest route: once H1-01 is done, drag them into the R2 bucket in the Cloudflare dashboard under `products/<product name>/` and tell Claude the file names, so it can fill each product's file list. (The orders and contacts CSVs are optional; they only help a later import.) *Unlocks: buyers receive their real files.*
+- [ ] **H1-06** Move the repo to the client's GitHub organisation. Optional; the default is to stay where it is until launch.
+
+**Step 3: Elisa's reviews (can happen any time, not blocked by the accounts)**
+- [ ] **H2-06** Review the sample licence PDFs and emails in `samples/`. Packages have no licence conditions of their own, so they print the 16 conditions from the "Additional Performing Rights Licence" product: confirm those are the right terms.
+- [ ] **H2-02** Confirm the licence options (two performances included, up to 6, $35 each extra, school name must match to amend a licence, $50 perusal credit).
+- [ ] **H2-04** Read and approve (or rewrite) the draft privacy and terms pages. Needed before launch, not before the preview.
+- [ ] **H2-03** Approve the new wording listed in `DECISIONS.md`: checkout labels, emails, request-an-invoice form, thank-you page, 404 page, enquiry-form error. All editable in the editor afterwards.
+- [ ] **H2-07** Decide on the two design leftovers: a shopping cart (default: none) and the mockup-only wording such as "Buy a musical" and the Clients statistics (default: not used).
+
+**Step 4: content gaps (Elisa, or you in the editor)**
+- [ ] **H4-01** Match the 6 home-gallery captions and 2 workshop captions to photos.
+- [ ] **H4-02** Supply the two blog-post PDFs: the audition form and the rehearsal schedule example.
+- [ ] **H4-03** Supply the song-sample audio (MP3) for the show pages; today they show titles only.
+- [ ] **H4-04** Confirm the founding year (2017) and supply a logo file if she has one, for search-engine data; check the redrafted blog photo descriptions.
+
+**Step 5: launch (after Claude reports the preview and the real-service test pass)**
+- [ ] **H3-01 to H3-07** as listed below. The client approving the preview (S-05) comes first.
+
 ## H. Human packs (done in parallel; none of these block Tracks A or C)
 
 ### H1: Accounts (one sitting; unlocks real-service checks and previews)
+- [ ] H1-00 HUMAN: approve Claude opening a pull request and merging the build branch into `main` (Cloudflare and TinaCloud build from `main`). detect: `main` contains `astro.config.mjs`
 - [ ] H1-01 HUMAN: Cloudflare account in the client's name, you added as member, API token for Workers, R2, D1, KV and DNS set as `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. detect: `npx wrangler whoami` succeeds
 - [ ] H1-02 HUMAN: Stripe account in the client's name. Test mode only for now: `STRIPE_TEST_SECRET_KEY`, `STRIPE_TEST_WEBHOOK_SECRET`. detect: authenticated call to `/v1/balance` returns 200
 - [ ] H1-03 HUMAN: TinaCloud Free account in the client's name, project connected to the repo, you as the second user: `PUBLIC_TINA_CLIENT_ID`, `TINA_TOKEN`. detect: both set and a cloud `tinacms build` passes
 - [ ] H1-04 HUMAN: Resend account (sending domain verified later) and Kit account: `RESEND_API_KEY`, Kit form ID. detect: both set
-- [ ] H1-05 HUMAN: Wix exports into `private/wix-export/` (git-ignored): product files for all 11 products, orders CSV, contacts CSV. detect: directory holds the product files
+- [ ] H1-05 HUMAN: Wix exports: product files for all 11 products (recommended: upload into the R2 bucket under `products/<product>/` after H1-01 and send Claude the file names; alternative: `private/wix-export/`, git-ignored), orders CSV and contacts CSV (optional). detect: directory holds the product files, or R2 lists them
 - [ ] H1-06 HUMAN: move the repo to the client's GitHub organisation with you as admin. default: stay where it is until launch. detect: `origin` is under the client's organisation
 
 ### H2: Decisions (the build runs on the defaults meanwhile)
@@ -101,7 +133,14 @@ Emulation used until keys exist: wrangler/miniflare for D1, R2 and KV; Stripe SD
 - [ ] H2-03 DECISION: wording fixes (out-of-date "four musicals", "coming soon", "(INSERT NUMBER)"). default: none; all copy stays verbatim and the client edits afterwards in the editor
 - [ ] H2-04 DECISION: privacy policy and terms-of-sale text (new copy). default: DRAFT pages exist but are not linked. Must be approved before L-01
 - [ ] H2-05 DECISION: launch window. Needed only at launch
+- [ ] H2-07 DECISION: design leftovers from the chosen mockup: a shopping cart (default none) and mockup-only wording (default not used). See DECISIONS.md `[S]`
 - [ ] H2-06 DECISION: client approves the sample licence PDF and invoice layout. default: the standard layout in `samples/`. needs: C-05
+
+### H4: Content gaps (client or you; none block the build)
+- [ ] H4-01 HUMAN: pair 6 home-gallery captions and 2 workshop captions with photos
+- [ ] H4-02 HUMAN: supply the audition-form and rehearsal-schedule PDFs for the two blog posts
+- [ ] H4-03 HUMAN: supply song-sample MP3s (titles show today, no audio)
+- [ ] H4-04 HUMAN: confirm founding year 2017, supply a logo if one exists, check the redrafted blog photo descriptions
 
 ### H3: Launch (only after Tracks A, C and S are done)
 - [ ] H3-01 HUMAN: Stripe identity, bank and ABN completed; live keys set
