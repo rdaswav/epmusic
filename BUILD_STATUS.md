@@ -76,7 +76,7 @@ Emulation used until keys exist: wrangler/miniflare for D1, R2 and KV; Stripe SD
 - [x] S-01 AUTO (skin-builder) needs: A-16, H2-01: `src/themes/familiar.css` and tokens (teal palette, Fraunces / Jost / Oswald self-hosted), switch `theme.css` to it, site chrome (header with wordmark block, utility row, nav, footer) and the page title band
 - [x] S-02 AUTO (skin-builder, two agents on separate files) needs: S-01: page by page structure to match `mockups/chosen/` (home, musicals, show pages, buy, product, team, reviews, workshops, contact, blog and the rest) using existing verbatim content only; no cart, no new copy. Old note: (Show Finder: filter on the existing `data-*` attributes; Front Office: comparison table; Storybook: chapter layout; others: none)
 - [x] S-03 AUTO (qa-verifier) needs: S-02: screenshot comparison against the chosen mockup, contrast, responsive, persona rules
-- [ ] S-04 AUTO (orchestrator) needs: S-03, H1-01, H1-03: deploy preview URL; `/admin` loads on it
+- [ ] S-04 AUTO (orchestrator) needs: S-03, H1-01, H1-03, H1-07 (done so far: Cloudflare D1, R2, KV, Turnstile and secrets created, ids pinned): deploy preview URL; `/admin` loads on it
 - [ ] S-05 DECISION needs: S-04: client approves the preview. No default
 
 ## Track L: Launch
@@ -90,10 +90,11 @@ Emulation used until keys exist: wrangler/miniflare for D1, R2 and KV; Stripe SD
 Tick the matching `H` line below when each is done. `detect:` checks tick H1 items on their own once the keys exist. Tell Claude "run /build" after each step and it picks up whatever is newly unblocked.
 
 **Step 1: let the build be deployed (5 minutes)**
-- [ ] **H1-00** Ask Claude to open a pull request from the build branch into `main` and merge it. Cloudflare and TinaCloud both build from `main`, so nothing below works until the site is on it. Also set GitHub's default branch to `main` if it isn't.
+- [x] **H1-00** Ask Claude to open a pull request from the build branch into `main` and merge it. Cloudflare and TinaCloud both build from `main`, so nothing below works until the site is on it. Also set GitHub's default branch to `main` if it isn't.
 
 **Step 2: accounts, in the client's name (one sitting, about an hour)** Do them in this order: each later one needs the one before.
-- [ ] **H1-01** Cloudflare: create the account (client's email), add yourself as a member, create an API token (Workers, R2, D1, KV, DNS edit) and give Claude `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` through the session's secret prompt, never in chat or the repo. *Unlocks: the preview link (S-04), C-11. Claude then creates the database, the file bucket and the Access rule for the resend page.*
+- [x] **H1-01** Cloudflare: create the account (client's email), add yourself as a member, create an API token (Workers, R2, D1, KV, DNS edit) and give Claude `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` through the session's secret prompt, never in chat or the repo. *Unlocks: the preview link (S-04), C-11. Claude then creates the database, the file bucket and the Access rule for the resend page.*
+- [ ] **H1-07** Connect the Worker to GitHub so Cloudflare builds and deploys the site itself (Claude's session cannot upload the site files: see DECISIONS.md `[S-04]`). Dashboard → Workers & Pages → `epmusic` → Settings → Builds → Connect → GitHub repo `rdaswav/epmusic`, production branch `main`. Build command `pnpm install --frozen-lockfile && pnpm build`, deploy command `npx wrangler deploy`, root `/`. Build variables: `SITE_URL=https://epmusic.rahouldas.workers.dev`, `PUBLIC_TURNSTILE_SITE_KEY=0x4AAAAAAGT-VlKCpWWY0hmd`, `NODE_VERSION=22`; later also `PUBLIC_TINA_CLIENT_ID` and `TINA_TOKEN`. Then push a commit to `main` (Claude does this) to start the first build. *Unlocks: the preview link (S-04), and Elisa's saved edits going live on their own.*
 - [ ] **H1-03** TinaCloud (Free plan): create the project, connect the GitHub repo and the `main` branch, add yourself as a second user, give Claude `PUBLIC_TINA_CLIENT_ID` and `TINA_TOKEN`. *Unlocks: the editor on the live site (S-04).*
 - [ ] **H1-02** Stripe: create the account (client's name), stay in TEST mode, give Claude the test secret key and, after Claude creates the webhook endpoint on the preview, its signing secret. *Unlocks: C-11 real-payment test.*
 - [ ] **H1-04** Resend (email) account and API key, Kit (mailing list) account and its form ID, and a Cloudflare Turnstile widget (site key and secret). *Unlocks: real emails, the mailing-list signup, the contact form.*
@@ -119,8 +120,9 @@ Tick the matching `H` line below when each is done. `detect:` checks tick H1 ite
 ## H. Human packs (done in parallel; none of these block Tracks A or C)
 
 ### H1: Accounts (one sitting; unlocks real-service checks and previews)
-- [ ] H1-00 HUMAN: approve Claude opening a pull request and merging the build branch into `main` (Cloudflare and TinaCloud build from `main`). detect: `main` contains `astro.config.mjs`
-- [ ] H1-01 HUMAN: Cloudflare account in the client's name, you added as member, API token for Workers, R2, D1, KV and DNS set as `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. detect: `npx wrangler whoami` succeeds
+- [x] H1-00 HUMAN: approve Claude opening a pull request and merging the build branch into `main` (Cloudflare and TinaCloud build from `main`). detect: `main` contains `astro.config.mjs`
+- [x] H1-01 HUMAN: Cloudflare account in the client's name, you added as member, API token for Workers, R2, D1, KV and DNS set as `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. detect: `npx wrangler whoami` succeeds
+- [ ] H1-07 HUMAN: Workers Builds: connect the `epmusic` Worker to the GitHub repo (production branch `main`; build `pnpm install --frozen-lockfile && pnpm build`; deploy `npx wrangler deploy`; variables `SITE_URL`, `PUBLIC_TURNSTILE_SITE_KEY`, `NODE_VERSION=22`, later `PUBLIC_TINA_CLIENT_ID`, `TINA_TOKEN`). Needed because `wrangler deploy` cannot run from the Claude session. detect: the Worker has a Git build trigger
 - [ ] H1-02 HUMAN: Stripe account in the client's name. Test mode only for now: `STRIPE_TEST_SECRET_KEY`, `STRIPE_TEST_WEBHOOK_SECRET`. detect: authenticated call to `/v1/balance` returns 200
 - [ ] H1-03 HUMAN: TinaCloud Free account in the client's name, project connected to the repo, you as the second user: `PUBLIC_TINA_CLIENT_ID`, `TINA_TOKEN`. detect: both set and a cloud `tinacms build` passes
 - [ ] H1-04 HUMAN: Resend account (sending domain verified later) and Kit account: `RESEND_API_KEY`, Kit form ID. detect: both set
