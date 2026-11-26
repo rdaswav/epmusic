@@ -1,9 +1,10 @@
 # Build status
 
 <!-- HAND-OFF REPORT: /build writes the latest report here, replacing the previous one. -->
-**State:** the whole site is built in the client's chosen design (Option A, "Familiar, refined") and verified locally. Commerce is built and tested on emulation. Nothing more can run without a human: S-04 (preview link) needs the Cloudflare and TinaCloud accounts, C-11 needs the Stripe, Resend, Kit and Wix items.
-**Last report:** 2026-11-25, `/build` run 2
-
+**State:** the site is built and verified locally in the chosen design; the Cloudflare account is set up (D1, R2, KV, Turnstile, secrets, migrations) and the build is on `main`. The preview is NOT live yet: it needs the Worker connected to GitHub (H1-07) and TinaCloud (H1-03). Commerce still needs Stripe, Resend and Kit before C-11.
+**Last report:** 2026-11-26, `/build` run 3. Done this run: H1-01 (Cloudflare) ticked by detect; S-04p setup/deploy scripts merged; real Cloudflare setup run (ids pinned in `wrangler.jsonc`, PR #5 merged to `main`); H1-07 added. A direct `wrangler deploy` from the Claude session fails on the static-asset upload (the session proxy overwrites wrangler's one-off upload key), so Cloudflare must build from GitHub. S-04 is partly done: everything except the deploy and `/admin`.
+**Cloudflare notes:** the account is under the user's own email, not the client's; Access (Zero Trust) is not enabled yet so `/api/admin/*` stays closed; R2 is enabled; preview address will be `https://epmusic.rahouldas.workers.dev` (noindex).
+**Previous report (run 2):** 2026-11-25. 
 **Done this run:** H2-01 recorded (client chose Option A; source in `mockups/chosen/`), S-01 theme, fonts, header, footer and page title band; S-02 every page restyled (home, musicals, five show pages, buy, product, team, reviews, workshops, contact, blog and post, clients, submissions, videos, credits, request-invoice, thank-you, 404, draft legal pages); S-03 verification.
 - Unit 420, purchase-path integration 47, browser 658 (10 phone/desktop-only skips), copy check 930 strings / 0 off-golden, coverage 0 missing, 39 pages / 0 broken links, type check clean.
 - 38 pages × 390/768/1280: no sideways scroll, no console errors, no axe violations, phone and email in the first viewport everywhere, Elisa in the first viewport on home and show pages. Lighthouse mobile: performance 96–100, accessibility 100, best practices 100, SEO 100 on `/`, `/musicals/`, `/the-prize/`, `/shopprimaryschoolmusicals/`.
