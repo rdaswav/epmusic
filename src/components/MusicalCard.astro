@@ -45,11 +45,11 @@ const c = musical.compare;
   </div>
 </article>
 <style>
-  /* White card, soft teal shadow, 4:3 poster, price under the title, fact pills below. The whole card is the title link. */
+  /* White card, soft teal shadow, full-height poster, price under the title, fact pills below. The whole card is the title link. */
   .card { position: relative; display: flex; flex-direction: column; background: var(--color-bg); border: 0; border-radius: var(--radius-card); overflow: hidden; box-shadow: 0 1px 2px rgb(15 74 73 / 0.08), 0 8px 24px rgb(15 74 73 / 0.06); transition: box-shadow var(--duration-base); }
   .card:hover { box-shadow: 0 1px 2px rgb(15 74 73 / 0.1), 0 12px 32px rgb(15 74 73 / 0.14); }
   .card:has(.card__link:focus-visible) { outline: 3px solid var(--color-focus); outline-offset: 2px; }
-  .card :global(.card__poster) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: var(--color-surface-alt); }
+  .card :global(.card__poster) { width: 100%; height: auto; object-fit: contain; background: var(--color-surface-alt); }
   .card__body { display: flex; flex-direction: column; gap: 12px; padding: 20px 24px 26px; }
   .card__title { font-size: 25px; line-height: 1.15; }
   .card__link { display: inline-flex; align-items: center; min-height: var(--tap-target); color: var(--color-text); text-decoration: none; }

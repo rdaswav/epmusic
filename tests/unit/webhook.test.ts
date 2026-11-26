@@ -401,6 +401,92 @@ describe('checkout events', () => {
     expect((await order()).status).toBe('fulfilled');
   });
 
+  describe('checkout.session.expired (C-12)', () => {
+    const expired = (over: Obj = {}, md: Obj = {}) => session({ status: 'expired', payment_status: 'unpaid', payment_intent: null, invoice: null, ...over }, md);
+    const EXPIRED = 'checkout.session.expired';
+
+    it('marks a pending order failed, with one structured log line and no Stripe call', async () => {
+      await pendingOrder();
+      expect((await deliver(event(EXPIRED, expired()))).status).toBe(200);
+      const o = await order();
+      expect(o.status).toBe('failed');
+      expect(o.customer_email).toBe('');
+      expect(await licences()).toHaveLength(0);
+      expect(logs.find((l) => l.outcome === 'failed')).toMatchObject({ orderId: ORDER_ID, type: EXPIRED });
+      expect(fetchCalls).toBe(0);
+    });
+
+    it('finds the order by the session id when the metadata is missing', async () => {
+      await pendingOrder();
+      expect((await deliver(event(EXPIRED, { ...expired(), metadata: {} }))).status).toBe(200);
+      expect((await order()).status).toBe('failed');
+    });
+
+    it('finds the order by metadata.orderId only when that order belongs to this session', async () => {
+      await pendingOrder({ sessionId: 'cs_test_other' });
+      expect((await deliver(event(EXPIRED, expired({ id: 'cs_test_1' })))).status).toBe(200);
+      expect((await order()).status).toBe('pending');
+      expect(logs.some((l) => l.outcome === 'order_not_found')).toBe(true);
+    });
+
+    it.each(['paid', 'fulfilled', 'refunded'] as const)('changes nothing for a %s order', async (status) => {
+      await pendingOrder();
+      await deliver(event('checkout.session.completed', session()));
+      if (status === 'paid') {
+        await db.prepare(`UPDATE orders SET status = 'paid' WHERE id = ?`).bind(ORDER_ID).run();
+      } else if (status === 'refunded') {
+        await db.prepare(`UPDATE orders SET status = 'refunded' WHERE id = ?`).bind(ORDER_ID).run();
+      }
+      const before = await order();
+      expect(before.status).toBe(status);
+      expect((await deliver(event(EXPIRED, expired(), 'evt_test_exp'))).status).toBe(200);
+      expect(await order()).toEqual(before);
+      expect(logs.some((l) => l.outcome === 'unchanged')).toBe(true);
+    });
+
+    it('a replay is a no-op: duplicate event 200, nothing runs twice', async () => {
+      await pendingOrder();
+      const evt = event(EXPIRED, expired());
+      expect((await deliver(evt)).status).toBe(200);
+      const first = await order();
+      const again = await deliver(evt);
+      expect(again.status).toBe(200);
+      expect(await again.json()).toMatchObject({ received: true, duplicate: true });
+      expect(await order()).toEqual(first);
+      // A second event id for the same session is also harmless.
+      expect((await deliver(event(EXPIRED, expired(), 'evt_test_exp2'))).status).toBe(200);
+      expect((await order()).status).toBe('failed');
+      expect((await order()).updated_at).toBe(first.updated_at);
+    });
+
+    it('an unknown session, or one without our metadata, gets 200 and writes nothing', async () => {
+      expect((await deliver(event(EXPIRED, expired({ id: 'cs_test_unknown' }, { orderId: 'ord_nope' })))).status).toBe(200);
+      expect((await deliver(event(EXPIRED, { ...expired({ id: 'cs_test_link' }), metadata: {} }, 'evt_test_2'))).status).toBe(200);
+      expect((await deliver(event(EXPIRED, { ...expired({ id: 'cs_test_null' }), metadata: null }, 'evt_test_3'))).status).toBe(200);
+      expect(await getOrderById(db, 'ord_nope')).toBeNull();
+      const n = await db.prepare('SELECT COUNT(*) n FROM orders').first<{ n: number }>();
+      expect(n?.n).toBe(0);
+      const done = await db.prepare(`SELECT COUNT(*) n FROM processed_events WHERE state = 'done'`).first<{ n: number }>();
+      expect(done?.n).toBe(3);
+    });
+
+    it('does not rebuild a missing order (unlike completed events)', async () => {
+      expect((await deliver(event(EXPIRED, expired()))).status).toBe(200);
+      expect(await getOrderById(db, ORDER_ID)).toBeNull();
+    });
+
+    it('a completed event after an expiry still fulfils the order (same as invoice.voided then paid)', async () => {
+      await pendingOrder();
+      await deliver(event(EXPIRED, expired()));
+      expect((await order()).status).toBe('failed');
+      expect((await deliver(event('checkout.session.completed', session(), 'evt_test_2'))).status).toBe(200);
+      const o = await order();
+      expect(o.status).toBe('fulfilled');
+      expect(o.customer_email).toBe('buyer@example.com');
+      expect(await licences()).toHaveLength(1);
+    });
+  });
+
   it('perusal and choreography skus get no licence, but steps still run', async () => {
     for (const p of [perusal, choreo]) {
       await resetDb(db);

@@ -1,17 +1,18 @@
 # Build status
 
 <!-- HAND-OFF REPORT: /build writes the latest report here, replacing the previous one. -->
-**State:** the preview is LIVE at https://epmusic.rahouldas.workers.dev (noindex), built from GitHub `main` by Cloudflare Workers Builds, with TinaCloud connected. Every task that can run without a human is done. What is left needs a person: Stripe, Resend, Kit and the Wix product files (C-11), the client's review of the preview (S-05), and Elisa's approvals (H2-02/03/04/06/07).
-**Last report:** 2026-11-26, `/build` run 4. Done this run: A-18 (images uploaded in the editor get WebP variants and sizes), merged to `main` as PR #7 so the preview picks it up. Earlier today: H1-00, H1-01, H1-03, H1-07, S-04 ticked; Cloudflare D1, R2, KV, Turnstile and secrets created; TinaCloud image URL fix (PR #6).
-**Blocked:** none failed. Nothing is runnable: C-11 needs H1-02, H1-04 and H1-05; S-05 is a DECISION with no default (the client approves the preview); L-01 needs S-05, C-11 and H2-04.
+**State:** the preview is LIVE at https://epmusic.rahouldas.workers.dev (noindex), built from GitHub `main` by Cloudflare Workers Builds, with TinaCloud, Stripe test mode, Resend and Kit connected. The full purchase path (pay, licence PDF, buyer and owner emails, invoice, refund) has been proven by hand on the preview in test mode. Every task that can run without a human is done.
+**Last report:** 2026-11-26, `/build` run 5. Done this run: C-12 (the webhook marks abandoned checkouts failed on `checkout.session.expired`; unit, integration and e2e green); posters, the lead staff photo and the clients photo now keep their own proportions and round staff photos anchor to the top (A-18 follow-up); the footer mailing-list e2e test updated for the live Kit form; sysadmin guide `deliverables/H-sysadmin-guide.md`; the client's day-to-day guide written as a Claude Doc ("EPmusic website: day-to-day guide"). Earlier today: H1-02 and H1-04 ticked, first paid test and refund test passed (C-11 partly done).
+**Blocked:** none failed. Nothing is runnable: C-11 still needs H1-05 (product files) for the download tests; S-05 is a DECISION with no default (the client approves the preview); L-01 needs S-05, C-11 and H2-04.
+**Needs doing once this lands on `main`:** run `pnpm setup:stripe` so the real test webhook subscribes to `checkout.session.expired` (updates the endpoint in place, no secret needed).
 **Human packs still needed (and what each unlocks):**
-- **H1-04 Resend + Kit** → real emails and the mailing-list signup (the contact form already has a real Turnstile key). Resend API key through the secure form; Kit form ID in chat.
-- **H1-05 Wix product files** → buyers receive the real files. Upload to the R2 bucket `epmusic-deliverables` under `products/<product>/`, send Claude the file names.
-- **S-05 client review of the preview** → L-01 launch checks. Send Elisa the preview link.
+- **H1-05 Wix product files** -> buyers receive the real files and C-11 can test downloads. Upload to R2 bucket `epmusic-deliverables` under `products/<product>/`, then send Claude the file names.
+- **S-05 client review of the preview** -> L-01 launch checks. Send Elisa the preview link and her guide.
 - **H2-02, H2-03, H2-04, H2-06, H2-07 (Elisa)**: licence options, new wording, privacy and terms drafts, sample licence PDF and emails, cart and mockup wording. Defaults are in use meanwhile.
 - **H4-01 to H4-04**: caption pairing, two PDFs, song-sample audio, logo.
-- Optional: enable Cloudflare Zero Trust (Access) so the admin "resend download links" page can be opened; add Elisa as a Cloudflare member.
-**Cloudflare notes:** the account is under the user's own email, not the client's; `wrangler deploy` cannot run from the Claude session (the session proxy overwrites its upload key), so all deploys come from Workers Builds on pushes to `main`. The Cloudflare token was saved on the Default environment; a personal "epmusic" environment exists for future sessions.
+- **Before launch**: a verified Resend sending domain (the test sender only reaches the account owner), Cloudflare Access for the admin resend endpoint, decide who owns the Cloudflare account, add Elisa as a TinaCloud user, fill your contact line into her guide.
+- Optional: turn Stripe Adaptive Pricing off if checkout should show AUD only.
+**Cloudflare notes:** the account is under the user's own email, not the client's; `wrangler deploy` cannot run from the Claude session (the session proxy overwrites its upload key), so all deploys come from Workers Builds on pushes to `main`.
 **Previous report (run 2):** 2026-11-25. 
 **Done this run:** H2-01 recorded (client chose Option A; source in `mockups/chosen/`), S-01 theme, fonts, header, footer and page title band; S-02 every page restyled (home, musicals, five show pages, buy, product, team, reviews, workshops, contact, blog and post, clients, submissions, videos, credits, request-invoice, thank-you, 404, draft legal pages); S-03 verification.
 - Unit 420, purchase-path integration 47, browser 658 (10 phone/desktop-only skips), copy check 930 strings / 0 off-golden, coverage 0 missing, 39 pages / 0 broken links, type check clean.
@@ -23,7 +24,7 @@
 **Human packs still needed (and what each unlocks):**
 - **H1-01 Cloudflare** → S-04 preview deploy, C-11; also the real D1 database id, R2 bucket, Access for `/api/admin/*` (checklist in F-build-plan §6).
 - **H1-03 TinaCloud** → S-04 (`/admin` on the preview) and editing on the live site (verified in local mode only).
-- **H1-02 Stripe (test mode)** → C-11. Webhook events: `checkout.session.completed`, `.async_payment_succeeded`, `.async_payment_failed`, `charge.refunded`, `invoice.paid`, `invoice.voided`, `invoice.marked_uncollectible`.
+- **H1-02 Stripe (test mode)** → C-11. Webhook events: `checkout.session.completed`, `.async_payment_succeeded`, `.async_payment_failed`, `.expired`, `charge.refunded`, `invoice.paid`, `invoice.voided`, `invoice.marked_uncollectible`.
 - **H1-04 Resend + Kit + Turnstile** → C-11, real emails, mailing-list signup (footer form is disabled until the Kit form ID is set), contact form.
 - **H1-05 Wix export** → C-11 with the real package files (every product's `files` list is empty today).
 - **H1-06 repo move** → nothing blocked.
@@ -80,6 +81,7 @@ Emulation used until keys exist: wrangler/miniflare for D1, R2 and KV; Stripe SD
 - [x] C-09 AUTO (worker-engineer) needs: A-11: contact form with Turnstile; Kit embed (placeholder form ID until H1-04)
 - [x] C-10 AUTO (qa-verifier) needs: C-02, C-03, C-04, C-05, C-06, C-07, C-08, C-09: integration and e2e tests for every SKU on emulation; webhook replay; link expiry
 - [ ] C-11 AUTO (worker-engineer, qa-verifier) needs: C-10, H1-01, H1-02, H1-04, H1-05: the same e2e against real Stripe test mode, Resend and R2 with the real package files; Stripe account in test mode only
+- [x] C-12 AUTO (worker-engineer) needs: C-03: abandoned checkouts leave `pending` orders forever; subscribe the webhook to `checkout.session.expired` and mark them failed (found in the first paid test)
 
 ## Track S: Skin (the only track that needs the design decision)
 
@@ -107,7 +109,7 @@ Tick the matching `H` line below when each is done. `detect:` checks tick H1 ite
 - [x] **H1-07** Connect the Worker to GitHub so Cloudflare builds and deploys the site itself (Claude's session cannot upload the site files: see DECISIONS.md `[S-04]`). Dashboard → Workers & Pages → `epmusic` → Settings → Builds → Connect → GitHub repo `rdaswav/epmusic`, production branch `main`. Build command `pnpm install --frozen-lockfile && pnpm build`, deploy command `npx wrangler deploy`, root `/`. Build variables: `SITE_URL=https://epmusic.rahouldas.workers.dev`, `PUBLIC_TURNSTILE_SITE_KEY=0x4AAAAAAGT-VlKCpWWY0hmd`, `NODE_VERSION=22`; later also `PUBLIC_TINA_CLIENT_ID` and `TINA_TOKEN`. Then push a commit to `main` (Claude does this) to start the first build. *Unlocks: the preview link (S-04), and Elisa's saved edits going live on their own.*
 - [x] **H1-03** TinaCloud (Free plan): create the project, connect the GitHub repo and the `main` branch, add yourself as a second user, give Claude `PUBLIC_TINA_CLIENT_ID` and `TINA_TOKEN`. *Unlocks: the editor on the live site (S-04).*
 - [x] **H1-02** (DONE 2026-11-26: test key rolled, `STRIPE_SECRET_KEY` is a Worker Secret, webhook created, real test checkout verified) Stripe: create the account (client's name), stay in TEST mode, give Claude the test secret key and, after Claude creates the webhook endpoint on the preview, its signing secret. *Unlocks: C-11 real-payment test.*
-- [ ] **H1-04** Resend (email) account and API key, Kit (mailing list) account and its form ID, and a Cloudflare Turnstile widget (site key and secret). *Unlocks: real emails, the mailing-list signup, the contact form.*
+- [x] **H1-04** (DONE 2026-11-26) Resend (email) account and API key, Kit (mailing list) account and its form ID, and a Cloudflare Turnstile widget (site key and secret). *Unlocks: real emails, the mailing-list signup, the contact form.*
 - [ ] **H1-05** Product files from Wix: the real package files for all 11 products (scripts, tracks, backdrops, videos). Easiest route: once H1-01 is done, drag them into the R2 bucket in the Cloudflare dashboard under `products/<product name>/` and tell Claude the file names, so it can fill each product's file list. (The orders and contacts CSVs are optional; they only help a later import.) *Unlocks: buyers receive their real files.*
 - [ ] **H1-06** Move the repo to the client's GitHub organisation. Optional; the default is to stay where it is until launch.
 
@@ -135,7 +137,7 @@ Tick the matching `H` line below when each is done. `detect:` checks tick H1 ite
 - [x] H1-07 HUMAN: Workers Builds: connect the `epmusic` Worker to the GitHub repo (production branch `main`; build `pnpm install --frozen-lockfile && pnpm build`; deploy `npx wrangler deploy`; variables `SITE_URL`, `PUBLIC_TURNSTILE_SITE_KEY`, `NODE_VERSION=22`, later `PUBLIC_TINA_CLIENT_ID`, `TINA_TOKEN`). Needed because `wrangler deploy` cannot run from the Claude session. detect: the Worker has a Git build trigger
 - [x] H1-02 HUMAN: Stripe account in the client's name. Test mode only for now: `STRIPE_TEST_SECRET_KEY`, `STRIPE_TEST_WEBHOOK_SECRET`. detect: authenticated call to `/v1/balance` returns 200
 - [x] H1-03 HUMAN: TinaCloud Free account in the client's name, project connected to the repo, you as the second user: `PUBLIC_TINA_CLIENT_ID`, `TINA_TOKEN`. detect: both set and a cloud `tinacms build` passes
-- [ ] H1-04 HUMAN (Kit DONE: free plan, form 10248205; Resend account made, key still to be added to the Worker as a Secret + EMAIL_FROM and OWNER_EMAIL): Resend account (sending domain verified later) and Kit account: `RESEND_API_KEY`, Kit form ID. detect: both set
+- [x] H1-04 HUMAN (DONE 2026-11-26: Kit free plan, form 10248205, signup tested; Resend key, EMAIL_FROM and OWNER_EMAIL set as Worker secrets; Turnstile widget created): Resend account (sending domain verified later) and Kit account: `RESEND_API_KEY`, Kit form ID. detect: both set
 - [ ] H1-05 HUMAN: Wix exports: product files for all 11 products (recommended: upload into the R2 bucket under `products/<product>/` after H1-01 and send Claude the file names; alternative: `private/wix-export/`, git-ignored), orders CSV and contacts CSV (optional). detect: directory holds the product files, or R2 lists them
 - [ ] H1-06 HUMAN: move the repo to the client's GitHub organisation with you as admin. default: stay where it is until launch. detect: `origin` is under the client's organisation
 
