@@ -23,7 +23,7 @@
 **Human packs still needed (and what each unlocks):**
 - **H1-01 Cloudflare** → S-04 preview deploy, C-11; also the real D1 database id, R2 bucket, Access for `/api/admin/*` (checklist in F-build-plan §6).
 - **H1-03 TinaCloud** → S-04 (`/admin` on the preview) and editing on the live site (verified in local mode only).
-- **H1-02 Stripe (test mode)** → C-11. Webhook events: `checkout.session.completed`, `.async_payment_succeeded`, `.async_payment_failed`, `charge.refunded`, `invoice.paid`, `invoice.voided`, `invoice.marked_uncollectible`.
+- **H1-02 Stripe (test mode)** → C-11. Webhook events: `checkout.session.completed`, `.async_payment_succeeded`, `.async_payment_failed`, `.expired`, `charge.refunded`, `invoice.paid`, `invoice.voided`, `invoice.marked_uncollectible`.
 - **H1-04 Resend + Kit + Turnstile** → C-11, real emails, mailing-list signup (footer form is disabled until the Kit form ID is set), contact form.
 - **H1-05 Wix export** → C-11 with the real package files (every product's `files` list is empty today).
 - **H1-06 repo move** → nothing blocked.

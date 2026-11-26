@@ -385,7 +385,7 @@ describe('stripe-setup', () => {
     expect([...e.enabled_events].sort()).toEqual([...WEBHOOK_EVENTS].sort());
     expect(WEBHOOK_EVENTS).toEqual([
       'checkout.session.completed', 'checkout.session.async_payment_succeeded', 'checkout.session.async_payment_failed',
-      'charge.refunded', 'invoice.paid', 'invoice.voided', 'invoice.marked_uncollectible',
+      'checkout.session.expired', 'charge.refunded', 'invoice.paid', 'invoice.voided', 'invoice.marked_uncollectible',
     ]);
     const put = world.wrangler.find((w) => w.args[2] === 'STRIPE_WEBHOOK_SECRET')!;
     expect(put.input).toBe(e.secret);
@@ -440,6 +440,19 @@ describe('stripe-setup', () => {
     expect(r.exitCode).toBe(0);
     expect(r.outcome).toBe('updated');
     expect([...world.stripeEndpoints[0].enabled_events].sort()).toEqual([...WEBHOOK_EVENTS].sort());
+    expect(world.wrangler).toEqual([]);
+  });
+
+  it('adds checkout.session.expired to an existing endpoint made before C-12, without the secret or a rotation', async () => {
+    const before = WEBHOOK_EVENTS.filter((e) => e !== 'checkout.session.expired');
+    expect(before).toHaveLength(7);
+    const world = newWorld({ stripeEndpoints: [{ id: 'we_1', url: 'https://epmusic.fake-sub.workers.dev/api/webhook', enabled_events: before, status: 'enabled' }], worker: { STRIPE_WEBHOOK_SECRET: 'x' } });
+    const r = await stripeRun(sEnv(), [], world);
+    expect(r.exitCode).toBe(0);
+    expect(r.outcome).toBe('updated');
+    expect(world.stripeEndpoints).toHaveLength(1);
+    expect(world.stripeEndpoints[0].id).toBe('we_1');
+    expect(world.stripeEndpoints[0].enabled_events).toContain('checkout.session.expired');
     expect(world.wrangler).toEqual([]);
   });
 
