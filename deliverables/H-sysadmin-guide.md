@@ -169,3 +169,5 @@ From [`../CLAUDE.md`](../CLAUDE.md): copy is verbatim from `golden/` and `conten
 ## 11. The client guide
 
 Elisa's day-to-day guide is a Claude Doc titled "EPmusic website: day-to-day guide". It covers the editor, pages, prices, orders, emails, refunds and when to call you. Before H3-04, add your name and number to its last section, and re-read it against the live site, because it describes behaviour that is only proven in test mode until launch.
+
+It includes ten acceptance tests for Elisa to run on the preview in test mode (browse, editor, buy, licence PDF, extra performances, perusal credit, invoice request and contact form, refund). Tests 5 to 10 need you to check results she cannot see: the order status in D1 after the refund, and that the owner email and the draft invoice arrived. The download-link test waits for H1-05 (product files in R2).
