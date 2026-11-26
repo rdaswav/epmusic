@@ -1,9 +1,18 @@
 # Build status
 
 <!-- HAND-OFF REPORT: /build writes the latest report here, replacing the previous one. -->
-**State:** the preview is LIVE at https://epmusic.rahouldas.workers.dev (noindex) on Cloudflare, built from GitHub `main` by Workers Builds, with TinaCloud connected (editor at `/admin` works). Commerce still needs Stripe, Resend and Kit before the real-service test (C-11). The client can now review the preview (S-05).
-**Last report:** 2026-11-26, `/build` run 3. Done: H1-00, H1-01, H1-03, H1-07 ticked; S-04 done (preview deployed, `/admin` loads, Tina works per the user); Cloudflare D1, R2, KV, Turnstile and secrets created; fix for TinaCloud's image URLs (PR #6). Live checks: text of all 37 pages identical to the local build; images served from the site as WebP; Lighthouse mobile performance 93-100, accessibility 100, best practices 100; SEO shows 69 only because the preview is deliberately noindex.
-**Cloudflare notes:** the account is under the user's own email, not the client's; Access (Zero Trust) is not enabled so `/api/admin/*` stays closed (401/403); R2 enabled; `wrangler deploy` cannot run from the Claude session (see DECISIONS.md), deploys come from Workers Builds on pushes to `main`.
+**State:** the preview is LIVE at https://epmusic.rahouldas.workers.dev (noindex), built from GitHub `main` by Cloudflare Workers Builds, with TinaCloud connected. Every task that can run without a human is done. What is left needs a person: Stripe, Resend, Kit and the Wix product files (C-11), the client's review of the preview (S-05), and Elisa's approvals (H2-02/03/04/06/07).
+**Last report:** 2026-11-26, `/build` run 4. Done this run: A-18 (images uploaded in the editor get WebP variants and sizes), merged to `main` as PR #7 so the preview picks it up. Earlier today: H1-00, H1-01, H1-03, H1-07, S-04 ticked; Cloudflare D1, R2, KV, Turnstile and secrets created; TinaCloud image URL fix (PR #6).
+**Blocked:** none failed. Nothing is runnable: C-11 needs H1-02, H1-04 and H1-05; S-05 is a DECISION with no default (the client approves the preview); L-01 needs S-05, C-11 and H2-04.
+**Human packs still needed (and what each unlocks):**
+- **H1-02 Stripe (test mode)** → C-11, working checkout on the preview. Give the test secret key through the secure form; Claude then runs `pnpm setup:stripe` (creates the webhook on the preview address with the 7 events).
+- **H1-04 Resend + Kit** → real emails and the mailing-list signup (the contact form already has a real Turnstile key). Resend API key through the secure form; Kit form ID in chat.
+- **H1-05 Wix product files** → buyers receive the real files. Upload to the R2 bucket `epmusic-deliverables` under `products/<product>/`, send Claude the file names.
+- **S-05 client review of the preview** → L-01 launch checks. Send Elisa the preview link.
+- **H2-02, H2-03, H2-04, H2-06, H2-07 (Elisa)**: licence options, new wording, privacy and terms drafts, sample licence PDF and emails, cart and mockup wording. Defaults are in use meanwhile.
+- **H4-01 to H4-04**: caption pairing, two PDFs, song-sample audio, logo.
+- Optional: enable Cloudflare Zero Trust (Access) so the admin "resend download links" page can be opened; add Elisa as a Cloudflare member.
+**Cloudflare notes:** the account is under the user's own email, not the client's; `wrangler deploy` cannot run from the Claude session (the session proxy overwrites its upload key), so all deploys come from Workers Builds on pushes to `main`. The Cloudflare token was saved on the Default environment; a personal "epmusic" environment exists for future sessions.
 **Previous report (run 2):** 2026-11-25. 
 **Done this run:** H2-01 recorded (client chose Option A; source in `mockups/chosen/`), S-01 theme, fonts, header, footer and page title band; S-02 every page restyled (home, musicals, five show pages, buy, product, team, reviews, workshops, contact, blog and post, clients, submissions, videos, credits, request-invoice, thank-you, 404, draft legal pages); S-03 verification.
 - Unit 420, purchase-path integration 47, browser 658 (10 phone/desktop-only skips), copy check 930 strings / 0 off-golden, coverage 0 missing, 39 pages / 0 broken links, type check clean.
