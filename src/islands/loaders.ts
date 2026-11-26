@@ -270,6 +270,15 @@ export const defs = {
       return { settings, text, meta: pageMeta({ name: text.heading, description: text.body, brand: settings.siteName }) };
     },
   },
+  // A-19: unlisted /report page (content/pages/report.json). Noindex; the title and description come from the page document.
+  report: {
+    wrapper: block,
+    load: async () => {
+      const page = await pageDoc('report');
+      const settings = await settingsDoc();
+      return { page, meta: pageMeta({ seo: page.seo, name: page.heading, description: page.intro, brand: settings.siteName }) };
+    },
+  },
   'invoice-request': {
     wrapper: block,
     load: async () => {

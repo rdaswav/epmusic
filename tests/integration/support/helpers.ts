@@ -25,6 +25,7 @@ export const mockEmails = async (): Promise<RecordedEmail[]> => (await mockGet('
 export const mockFailedEmailAttempts = async (): Promise<{ to: string; status: number }[]> => (await mockGet('/__mock/emails')).failedAttempts;
 export const mockStripeRequests = () => mockGet<any[]>('/__mock/requests?service=stripe');
 export const mockStripe = () => mockGet<any>('/__mock/stripe');
+export const mockIssues = async (): Promise<any[]> => (await mockGet('/__mock/github')).issues;
 
 /** Emails sent to one address, optionally only those whose subject or text contains `needle`. */
 export async function emailsTo(to: string, needle?: string): Promise<RecordedEmail[]> {

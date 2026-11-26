@@ -7,7 +7,7 @@ import type { FulfilmentContext, FulfilmentJob } from '../../src/lib/fulfilment'
 import { downloadLinksStep, fulfilmentSteps } from '../../src/lib/fulfilment-steps';
 import {
   b64urlDecode, b64urlEncode, DEFAULT_LINK_DAYS, licencePdfKey, LinkConfigError, linkLifetimeDays,
-  normaliseFileKey, orderObjectKeys, productObjectKeys, signDownloadLinks, signToken, siteOrigin, verifyToken,
+  isReportClaim, normaliseFileKey, orderObjectKeys, REPORT_LINK_DAYS, reportKey, signReportLink, productObjectKeys, signDownloadLinks, signToken, siteOrigin, verifyToken,
   type LinkEnv,
 } from '../../src/lib/links';
 import type { R2Bucket } from '../../src/lib/r2';
@@ -307,5 +307,24 @@ describe('download-links fulfilment step', () => {
   it('throws on missing config so the webhook retries', async () => {
     await expect(downloadLinksStep.run(job({}, env({ DOWNLOAD_SIGNING_KEY: undefined }))))
       .rejects.toBeInstanceOf(LinkConfigError);
+  });
+});
+
+describe('report screenshot links (C-13)', () => {
+  const env = { DOWNLOAD_SIGNING_KEY: SECRET, SITE_URL: 'https://shop.example.test/' };
+  it('signs a 90-day link, independent of DOWNLOAD_LINK_DAYS, for a reports/ key', async () => {
+    const key = reportKey('rpt_1', 'a.png');
+    expect(key).toBe('reports/rpt_1/a.png');
+    const { url, exp } = await signReportLink('rpt_1', key, { ...env, DOWNLOAD_LINK_DAYS: '3' } as never, new Date(NOW * 1000));
+    expect(REPORT_LINK_DAYS).toBe(90);
+    expect(exp).toBe(NOW + 90 * 86400);
+    expect(url.startsWith('https://shop.example.test/dl/')).toBe(true);
+    const v = await verifyToken(url.slice(url.lastIndexOf('/dl/') + 4), SECRET, NOW);
+    expect(v).toMatchObject({ ok: true, claims: { orderId: 'rpt_1', key, exp } });
+    expect(isReportClaim('rpt_1', key)).toBe(true);
+  });
+  it('throws LinkConfigError for a missing key or SITE_URL', async () => {
+    await expect(signReportLink('rpt_1', 'reports/rpt_1/a.png', { ...env, DOWNLOAD_SIGNING_KEY: '' })).rejects.toBeInstanceOf(LinkConfigError);
+    await expect(signReportLink('rpt_1', 'reports/rpt_1/a.png', { ...env, SITE_URL: '' })).rejects.toBeInstanceOf(LinkConfigError);
   });
 });

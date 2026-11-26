@@ -71,13 +71,40 @@ const contact: Template = {
   ],
 };
 
+// A-19: the unlisted /report page (not in menus, the sitemap or search). Wording only; the handler's own texts are in the messages below.
+const report: Template = {
+  name: 'report', label: 'Report page (unlisted)',
+  fields: [
+    seo, text('heading', 'Heading'), longText('intro', 'Intro'),
+    {
+      type: 'object', name: 'labels', label: 'Form labels',
+      fields: [
+        text('typeQuestion', 'Question above the choices'), text('design', 'Choice: design or layout'), text('wording', 'Choice: wording or text'),
+        text('order', 'Choice: an order or download'), text('broken', 'Choice: something is broken'),
+        text('page', 'Page address label'), longText('pageHelp', 'Page address help'), text('message', 'Report label'),
+        text('name', 'Name label'), text('screenshot', 'Screenshot label'), longText('screenshotHelp', 'Screenshot help'),
+        text('submit', 'Send button'),
+      ],
+    },
+    {
+      type: 'object', name: 'messages', label: 'Messages (shown after sending or when a field is wrong)',
+      fields: [
+        longText('verification', 'Verification failed'), longText('verificationDown', 'Verification not available'),
+        longText('tooMany', 'Too many reports'), longText('notSent', 'Report not sent'),
+        longText('screenshotFailed', 'Screenshot not saved'), longText('unavailable', 'Reports not available'),
+        longText('invalid', 'Form not valid'), longText('tooLarge', 'Screenshot too large'), longText('notImage', 'Screenshot not an image'),
+      ],
+    },
+  ],
+};
+
 export const pages: Collection = {
   name: 'pages',
   label: 'Pages',
   path: 'content/pages',
   format: 'json',
   ui: { router: ({ document }) => route(document._sys.filename) },
-  templates: [home, listing, simple, workshops, videos, contact],
+  templates: [home, listing, simple, workshops, videos, contact, report],
 };
 
 export { textList };

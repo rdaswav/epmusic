@@ -7,13 +7,14 @@
 //   4. order exists and is paid or fulfilled    -> missing/pending: the same 403;
 //                                                  refunded/failed: 410
 //   5. key belongs to the order                 -> the same 403
+//      (a `rpt_` token for `reports/<id>/<file>` is checked against the reports table instead, C-13)
 //   6. object exists in R2                      -> 404 (logged)
 //   7. stream it (Range -> 206)
 // A request can only learn anything about an order after presenting a token
 // this Worker signed for that order.
 import { getCatalogue, type Catalogue } from './catalogue';
 import { getOrderById, type D1Database } from './db';
-import { basename, LinkConfigError, orderObjectKeys, verifyToken, type LinkEnv } from './links';
+import { basename, isReportClaim, LinkConfigError, orderObjectKeys, verifyToken, type LinkEnv } from './links';
 import { hasBody, type R2Bucket, type R2Object } from './r2';
 
 /**
@@ -75,6 +76,7 @@ const MIME: Record<string, string> = {
   jpg: 'image/jpeg',
   jpeg: 'image/jpeg',
   png: 'image/png',
+  webp: 'image/webp',
 };
 
 /** The type stored on the object at upload, else from the file extension, else octet-stream. */
@@ -149,21 +151,30 @@ export async function handleDownload(
     return text(DOWNLOAD_TEXT.unavailable, 500);
   }
 
-  const order = await getOrderById(env.DB, orderId);
-  if (!order || (order.status !== 'paid' && order.status !== 'fulfilled')) {
-    if (order && (order.status === 'refunded' || order.status === 'failed')) {
-      logLine({ orderId, outcome: 'order_not_payable', status: order.status });
-      return text(DOWNLOAD_TEXT.gone, 410);
+  if (isReportClaim(orderId, key)) {
+    // A report screenshot (C-13): the report row must exist and name exactly this key. No order is involved.
+    const row = await env.DB.prepare('SELECT screenshot_key FROM reports WHERE id = ?').bind(orderId).first<{ screenshot_key: string | null }>();
+    if (!row || row.screenshot_key !== key) {
+      logLine({ orderId, outcome: 'report_not_found' });
+      return text(DOWNLOAD_TEXT.invalid, 403);
     }
-    // No order, or a pending one: indistinguishable from a bad token.
-    logLine({ orderId, outcome: order ? 'order_pending' : 'order_not_found' });
-    return text(DOWNLOAD_TEXT.invalid, 403);
-  }
+  } else {
+    const order = await getOrderById(env.DB, orderId);
+    if (!order || (order.status !== 'paid' && order.status !== 'fulfilled')) {
+      if (order && (order.status === 'refunded' || order.status === 'failed')) {
+        logLine({ orderId, outcome: 'order_not_payable', status: order.status });
+        return text(DOWNLOAD_TEXT.gone, 410);
+      }
+      // No order, or a pending one: indistinguishable from a bad token.
+      logLine({ orderId, outcome: order ? 'order_pending' : 'order_not_found' });
+      return text(DOWNLOAD_TEXT.invalid, 403);
+    }
 
-  const catalogue = deps.catalogue ?? getCatalogue();
-  if (!orderObjectKeys(order, catalogue).has(key)) {
-    logLine({ orderId, outcome: 'key_not_allowed', key });
-    return text(DOWNLOAD_TEXT.invalid, 403);
+    const catalogue = deps.catalogue ?? getCatalogue();
+    if (!orderObjectKeys(order, catalogue).has(key)) {
+      logLine({ orderId, outcome: 'key_not_allowed', key });
+      return text(DOWNLOAD_TEXT.invalid, 403);
+    }
   }
 
   const head = await bucket.head(key);

@@ -1,0 +1,169 @@
+---
+// A-19: the /report form. Posts multipart/form-data to /api/report (C-13) with fetch from the same origin.
+// The fields and their names are the handler's (src/lib/report-handler.ts). Wording comes from the report
+// page document (content/pages/report.json) through the island; the handler's own texts are mapped in
+// src/lib/report-page.ts. Without JavaScript the fields still show and can be filled in; the post itself
+// needs the script and Turnstile.
+import { tf } from '../islands/field';
+interface Labels { [k: string]: string | null | undefined }
+interface Props {
+  labels?: Labels | null;
+  messages?: Labels | null;
+  siteKey?: string | null;
+}
+const { labels: l = {}, messages: m = {}, siteKey } = Astro.props;
+const L = (l ?? {}) as Labels;
+const M = (m ?? {}) as Labels;
+const TYPES = [
+  { value: 'design', key: 'design' },
+  { value: 'wording', key: 'wording' },
+  { value: 'order', key: 'order' },
+  { value: 'broken', key: 'broken' },
+] as const;
+// Unset (local builds, before H1-04): Cloudflare's documented always-pass test key, as in EnquiryForm. The Worker still verifies with its own secret.
+const sitekey = siteKey || import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '1x00000000000000000000AA';
+// The messages the script shows, passed as data (escaped by Astro).
+const messages = JSON.stringify(M);
+---
+<section class="report" data-component="report-form" data-messages={messages}>
+  <form class="report__form" method="post" action="/api/report" enctype="multipart/form-data">
+    <fieldset class="report__field report__types">
+      <legend data-tina-field={tf(L, 'typeQuestion')}>{L.typeQuestion}</legend>
+      {TYPES.map((t) => (
+        <label class="report__choice">
+          <input type="radio" name="type" value={t.value} required />
+          <span data-tina-field={tf(L, t.key)}>{L[t.key]}</span>
+        </label>
+      ))}
+    </fieldset>
+
+    <p class="report__field">
+      <label for="rep-page" data-tina-field={tf(L, 'page')}>{L.page}</label>
+      <input id="rep-page" name="page" type="text" required maxlength="300" autocomplete="off" spellcheck="false" aria-describedby="rep-page-help" />
+      <span class="report__help" id="rep-page-help" data-tina-field={tf(L, 'pageHelp')}>{L.pageHelp}</span>
+    </p>
+
+    <p class="report__field">
+      <label for="rep-message" data-tina-field={tf(L, 'message')}>{L.message}</label>
+      <textarea id="rep-message" name="message" rows="6" required maxlength="4000"></textarea>
+    </p>
+
+    <p class="report__field">
+      <label for="rep-name" data-tina-field={tf(L, 'name')}>{L.name}</label>
+      <input id="rep-name" name="name" type="text" maxlength="100" autocomplete="name" />
+    </p>
+
+    <p class="report__field">
+      <label for="rep-screenshot" data-tina-field={tf(L, 'screenshot')}>{L.screenshot}</label>
+      <input id="rep-screenshot" name="screenshot" type="file" accept="image/png,image/jpeg,image/webp" aria-describedby="rep-screenshot-help rep-screenshot-error" />
+      <span class="report__help" id="rep-screenshot-help" data-tina-field={tf(L, 'screenshotHelp')}>{L.screenshotHelp}</span>
+      <span class="report__error" id="rep-screenshot-error" data-zone="screenshot-error"></span>
+    </p>
+
+    {/* Filled by the script with the window size, for example 390x844. */}
+    <input type="hidden" name="viewport" value="" />
+
+    <div class="cf-turnstile" data-sitekey={sitekey}></div>
+    {/* Loaded once per page, as in EnquiryForm. */}
+    <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+
+    <button class="btn btn--accent report__submit" type="submit" data-tina-field={tf(L, 'submit')}>{L.submit}</button>
+
+    <p class="report__status report__status--ok" role="status" aria-live="polite" data-zone="success"></p>
+    <p class="report__status report__status--error" role="alert" aria-live="assertive" data-zone="error"></p>
+  </form>
+</section>
+<script>
+  import { messageKeyFor, prefillPage, screenshotProblem, viewportOf } from '../lib/report-page';
+
+  const root = document.querySelector<HTMLElement>('[data-component="report-form"]');
+  if (root) {
+    const form = root.querySelector<HTMLFormElement>('form')!;
+    const msgs = JSON.parse(root.dataset.messages || '{}') as Record<string, string>;
+    const ok = root.querySelector<HTMLElement>('[data-zone="success"]')!;
+    const bad = root.querySelector<HTMLElement>('[data-zone="error"]')!;
+    const shotErr = root.querySelector<HTMLElement>('[data-zone="screenshot-error"]')!;
+    const page = form.elements.namedItem('page') as HTMLInputElement;
+    const vp = form.elements.namedItem('viewport') as HTMLInputElement;
+    const shot = form.elements.namedItem('screenshot') as HTMLInputElement;
+    const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+
+    // Pre-fill the page from ?page= or the same-site referrer; the visitor can change it.
+    if (!page.value) page.value = prefillPage(location.search, document.referrer, location.origin);
+
+    const setViewport = () => { vp.value = viewportOf(window.innerWidth, window.innerHeight); };
+    setViewport();
+
+    /** Shows the screenshot problem (if any) next to the field. Returns true when the file may be sent. */
+    const checkShot = (): boolean => {
+      const f = shot.files?.[0];
+      const problem = screenshotProblem(f ? { size: f.size, type: f.type } : null);
+      if (problem) {
+        shotErr.textContent = msgs[problem] ?? '';
+        shot.setAttribute('aria-invalid', 'true');
+        return false;
+      }
+      shotErr.textContent = '';
+      shot.removeAttribute('aria-invalid');
+      return true;
+    };
+    shot.addEventListener('change', () => { checkShot(); });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      ok.textContent = '';
+      bad.textContent = '';
+      if (!checkShot()) {
+        shot.focus();
+        return;
+      }
+      setViewport();
+      button.disabled = true;
+      form.setAttribute('aria-busy', 'true');
+      try {
+        // The Turnstile widget adds cf-turnstile-response to the form, so FormData carries it.
+        const res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
+        const body = (await res.json().catch(() => null)) as { ok?: boolean; message?: string; error?: string } | null;
+        if (res.ok && body?.ok) {
+          form.reset();
+          ok.textContent = body.message || '';
+        } else {
+          bad.textContent = msgs[messageKeyFor(res.status, body?.error)] || msgs.notSent || '';
+        }
+      } catch {
+        bad.textContent = msgs.notSent || '';
+      } finally {
+        button.disabled = false;
+        form.removeAttribute('aria-busy');
+        // A Turnstile token works once: get a fresh one for the next report.
+        (window as unknown as { turnstile?: { reset: (el?: Element | null) => void } }).turnstile?.reset(form.querySelector('.cf-turnstile'));
+      }
+    });
+  }
+</script>
+<style>
+  .report { max-width: 40rem; padding: 24px 20px; background: var(--color-bg); border: 1px solid var(--color-line); border-radius: var(--radius-card); }
+  .report__form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-width: 0; }
+  .report__field { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; margin: 0; padding: 0; border: 0; min-width: 0; max-width: none; }
+  .report__field label, .report__types legend { font-size: 14px; font-weight: 500; padding: 0; }
+  .report__help { font-size: 14px; color: var(--color-text-muted); }
+  .report__error:empty, .report__status:empty { display: none; }
+  .report__error { font-size: 14px; font-weight: 600; color: var(--color-error); }
+  .report__types { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; margin: 0; padding: 0; border: 0; min-width: 0; }
+  .report__choice { display: flex; align-items: center; gap: 10px; min-height: var(--tap-target); font-size: 16px; }
+  .report__choice input { width: 20px; height: 20px; accent-color: var(--color-accent); }
+  .report input[type='text'], .report textarea, .report input[type='file'] {
+    max-width: 100%; min-height: var(--tap-target); padding: 12px 14px; background: var(--color-bg); color: var(--color-text);
+    border: 1px solid var(--color-border); border-radius: var(--radius-button); font: inherit; font-size: 16px;
+  }
+  .report input[type='file'] { padding: 10px 12px; }
+  .report textarea { resize: vertical; width: 100%; }
+  .report input[type='text'] { width: 100%; }
+  .report input[aria-invalid='true'] { border-color: var(--color-error); }
+  .report__submit { justify-self: start; min-height: 48px; padding-inline: 28px; font-size: 16px; }
+  .report__submit[disabled] { opacity: 0.6; cursor: progress; }
+  .report__status { margin: 0; max-width: none; padding: 16px 20px; border-radius: var(--radius-card); font-weight: 600; }
+  .report__status--ok { background: var(--color-surface); color: var(--color-text); }
+  .report__status--error { color: var(--color-error); }
+  @media (min-width: 48rem) { .report { padding: 32px; } }
+</style>

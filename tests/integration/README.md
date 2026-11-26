@@ -1,7 +1,7 @@
 # Commerce integration suite (C-10) and how C-11 reuses it
 
 The suite drives the **built** Worker (`dist/server`) over HTTP: `/api/checkout`, `/api/webhook`, `/api/invoice-request`,
-`/api/contact`, `/api/admin/resend` and `/dl/<token>`.
+`/api/contact`, `/api/report`, `/api/admin/resend` and `/dl/<token>`.
 
 ```
 pnpm test:integration                         # builds the site, then runs everything on emulation (~1 minute)
@@ -17,13 +17,14 @@ INTEGRATION_REUSE_BUILD=1 pnpm test:integration   # reuse the existing dist/ (CI
 | Stripe | `tests/integration/support/mock-server.ts`, reached through `STRIPE_API_BASE` (only with an `sk_test_` key) |
 | Resend | same server, `RESEND_API_BASE` (only with an `re_test_` key). Records every email, can inject failures |
 | Turnstile | same server, `TURNSTILE_VERIFY_URL` (only with Cloudflare's dummy secrets) |
+| GitHub issues | same server (`/github/repos/<owner>/<repo>/issues`), `GITHUB_API_BASE` (only with a `gh_test_` token). Records issues, can inject failures |
 | Webhooks | built from the mock's stored sessions, signed with `stripe.webhooks.generateTestHeaderString` |
 
 No network beyond localhost is needed. Product `files` are empty in content, so the harness patches a **copy** of the built
 catalogue chunk to give each product two files (see `support/stack.ts`); nothing in `src/`, `content/` or `dist/` changes.
 
 Files: `purchase` (every SKU, 4 performances), `webhook` (signature, replay, concurrency, retry), `links` (expiry, tamper,
-refund), `licences` (perusal redemption, extra licences), `forms` (invoice request, contact, admin resend, live-key refusal).
+refund), `licences` (perusal redemption, extra licences), `forms` (invoice request, contact, site report, admin resend, live-key refusal).
 
 ## C-11: the same scenarios against real Stripe test mode and Resend
 
@@ -56,6 +57,7 @@ Which scenarios need what:
 | Refund, link 410 | `stripe refunds create --payment-intent pi_...` (or the dashboard), which sends the real `charge.refunded` |
 | Invoice request | automatic POST needs a real Turnstile token, so submit the form on the page by hand; pay the invoice from its hosted page (or "Mark as paid" for a bank-transfer case) to send `invoice.paid`; void it to send `invoice.voided` |
 | Contact form | by hand with the real Turnstile widget; check the owner's inbox |
+| Site report | by hand on the page with the real Turnstile widget. With `GITHUB_ISSUES_TOKEN` set, check the new issue on `rdaswav/epmusic` (labels `from-elisa` and the type) and the owner's inbox; without it, the page says the report was not filed. Open the screenshot link and check the bucket is still private |
 | Link expiry, tampering | automatic on emulation; identical code path in real mode, no extra service involved |
 | Admin resend | needs a real Cloudflare Access login on the deployed Worker (H1-01); the handler path is covered on emulation |
 

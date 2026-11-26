@@ -115,6 +115,102 @@
     {
       "text": "If choreography is not your strong suit or if you'd just like to save some time, 'The Talent Show Choreography Video' is now available for purchase. In these instructional videos, Elisa will take you through each step for the following numbers in 'The Talent Show':",
       "reason": "Client-approved copy change (2026-11-25, H2-03): the live Talent Show page says the choreography videos 'will soon be available', but they are on sale in the shop at AU$100. 'will soon be available for purchase' became 'is now available for purchase'."
+    },
+    {
+      "text": "Report a problem or change",
+      "reason": "A-19: NEW WORDING NEEDING CLIENT APPROVAL. Heading and title of the unlisted /report page. Not on the live site. Editable in the Report page document (content/pages/report.json)."
+    },
+    {
+      "text": "Tell us what needs changing on the site, or what is not working. We read every report.",
+      "reason": "A-19: NEW WORDING NEEDING CLIENT APPROVAL. Intro of the unlisted /report page. Not on the live site. Editable in the Report page document."
+    },
+    {
+      "text": "Tell us what needs changing on the site, or what is not working.",
+      "reason": "A-19: NEW WORDING NEEDING CLIENT APPROVAL. Meta description of the unlisted /report page. Not on the live site. Editable in the Report page document."
+    },
+    {
+      "text": "What is it about?",
+      "reason": "A-19: NEW WORDING NEEDING CLIENT APPROVAL. Question above the report type choices. Not on the live site. Editable in the Report page document."
+    },
+    {
+      "text": "Design or layout",
+      "reason": "A-19: NEW WORDING NEEDING CLIENT APPROVAL. Report type choice. Not on the live site. Editable in the Report page document."
+    },
+    {
+      "text": "Wording or text",
+      "reason": "A-19: NEW WORDING NEEDING CLIENT APPROVAL. Report type choice. Not on the live site. Editable in the Report page document."
+    },
+    {
+      "text": "An order or download",
+      "reason": "A-19: NEW WORDING NEEDING CLIENT APPROVAL. Report type choice. Not on the live site. Editable in the Report page document."
+    },
+    {
+      "text": "Something is broken",
+      "reason": "A-19: NEW WORDING NEEDING CLIENT APPROVAL. Report type choice. Not on the live site. Editable in the Report page document."
+    },
+    {
+      "text": "Page address",
+      "reason": "A-19: NEW WORDING NEEDING CLIENT APPROVAL. Label of the page field on the report form. Not on the live site. Editable in the Report page document."
+    },
+    {
+      "text": "For example /musicals/. Change it if it is not the right page.",
+      "reason": "A-19: NEW WORDING NEEDING CLIENT APPROVAL. Help text of the page field. Not on the live site. Editable in the Report page document."
+    },
+    {
+      "text": "Your report",
+      "reason": "A-19: NEW WORDING NEEDING CLIENT APPROVAL. Label of the message field on the report form. Not on the live site. Editable in the Report page document."
+    },
+    {
+      "text": "Your name (optional)",
+      "reason": "A-19: NEW WORDING NEEDING CLIENT APPROVAL. Label of the name field on the report form. Not on the live site. Editable in the Report page document."
+    },
+    {
+      "text": "Screenshot (optional)",
+      "reason": "A-19: NEW WORDING NEEDING CLIENT APPROVAL. Label of the screenshot field on the report form. Not on the live site. Editable in the Report page document."
+    },
+    {
+      "text": "A PNG, JPEG or WebP image, up to 3 MB.",
+      "reason": "A-19: NEW WORDING NEEDING CLIENT APPROVAL. Help text of the screenshot field. Not on the live site. Editable in the Report page document."
+    },
+    {
+      "text": "Send report",
+      "reason": "A-19: NEW WORDING NEEDING CLIENT APPROVAL. Send button of the report form. Not on the live site. Editable in the Report page document."
+    },
+    {
+      "text": "Verification failed. Please try again.",
+      "reason": "A-19: report page message, the same text as the report endpoint's (C-13 REPORT_TEXT, needs client approval). Not on the live site. Editable in the Report page document."
+    },
+    {
+      "text": "Verification is not available right now. Please try again.",
+      "reason": "A-19: report page message, the same text as the report endpoint's (C-13 REPORT_TEXT, needs client approval). Not on the live site. Editable in the Report page document."
+    },
+    {
+      "text": "Too many reports. Please try again later.",
+      "reason": "A-19: report page message, the same text as the report endpoint's (C-13 REPORT_TEXT, needs client approval). Not on the live site. Editable in the Report page document."
+    },
+    {
+      "text": "Your report could not be sent. Please try again.",
+      "reason": "A-19: report page message, the same text as the report endpoint's (C-13 REPORT_TEXT, needs client approval). Not on the live site. Editable in the Report page document."
+    },
+    {
+      "text": "The screenshot could not be saved. Please try again without it.",
+      "reason": "A-19: report page message, the same text as the report endpoint's (C-13 REPORT_TEXT, needs client approval). Not on the live site. Editable in the Report page document."
+    },
+    {
+      "text": "Reports are not available right now.",
+      "reason": "A-19: report page message, the same text as the report endpoint's (C-13 REPORT_TEXT, needs client approval). Not on the live site. Editable in the Report page document."
+    },
+    {
+      "text": "Please check the form. Something is missing or not valid.",
+      "reason": "A-19: NEW WORDING NEEDING CLIENT APPROVAL. Shown when the report form is rejected. Not on the live site. Editable in the Report page document."
+    },
+    {
+      "text": "That screenshot is larger than 3 MB. Choose a smaller image or send the report without it.",
+      "reason": "A-19: NEW WORDING NEEDING CLIENT APPROVAL. Shown when a screenshot is over 3 MB (checked in the browser). Not on the live site. Editable in the Report page document."
+    },
+    {
+      "text": "Choose a PNG, JPEG or WebP image.",
+      "reason": "A-19: NEW WORDING NEEDING CLIENT APPROVAL. Shown when a screenshot is not a PNG, JPEG or WebP image. Not on the live site. Editable in the Report page document."
     }
   ]
 }

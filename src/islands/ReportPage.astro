@@ -1,0 +1,13 @@
+---
+import PageBand from '../components/PageBand.astro';
+// A-19 report page body: heading and intro from the page document (content/pages/report.json); the form is ReportForm.
+import ReportForm from '../components/ReportForm.astro';
+import { tf } from './field';
+const { page } = Astro.props as { page: Record<string, any> };
+---
+<PageBand heading={page.heading} headingField={tf(page, 'heading')} lead={page.intro} leadField={tf(page, 'intro')} />
+<section class="section section--mint">
+  <div class="container report-page">
+    <ReportForm labels={page.labels} messages={page.messages} siteKey={import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? ''} />
+  </div>
+</section>

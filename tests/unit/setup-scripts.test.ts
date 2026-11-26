@@ -241,6 +241,7 @@ describe('cf-setup --dry-run', () => {
     const text = lines.join('\n');
     for (const step of ['verify', 'd1', 'r2', 'kv', 'patch', 'migrate', 'turnstile', 'access', 'secrets']) expect(text).toContain(`[${step}]`);
     expect(text).toContain('0004_rate_limits.sql');
+    expect(text).toContain('0005_reports.sql');
     expect(text).toContain('local placeholder');
     for (const v of Object.values(SECRETS)) expect(text).not.toContain(v);
   });
