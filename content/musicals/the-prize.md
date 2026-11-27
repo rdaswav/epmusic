@@ -42,7 +42,7 @@ musicSamples:
   - title: "Eyes On the Prize"
     file: ""
   - title: "Daisy Chain"
-    file: ""
+    file: "https://pub-16b9d50d6d1043efb84af75044c791e2.r2.dev/the-prize/daisy-chain.mp3"
   - title: "Go With the Flow"
     file: ""
   - title: "Love Is"

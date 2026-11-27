@@ -110,13 +110,18 @@ test('video facade loads no iframe until clicked, then uses the nocookie host', 
   await expect(frame).toHaveAttribute('loading', 'lazy');
 });
 
-test('audio list shows no audio element for empty files', async ({ page }) => {
+test('audio list plays only samples that have a file', async ({ page }) => {
   await page.goto(SHOW);
   const list = page.locator('[data-component="audio-list"]');
   const items = list.locator('li[data-missing-audio]');
   expect(await items.count()).toBeGreaterThan(0);
-  await expect(list.locator('audio')).toHaveCount(0);
+  await expect(items.locator('audio')).toHaveCount(0);
   await expect(items.first()).not.toBeEmpty();
+  // A sample with a file gets a player that loads only when pressed, from the public samples bucket.
+  const players = list.locator('audio');
+  expect(await players.count()).toBeGreaterThan(0);
+  await expect(players.first()).toHaveAttribute('preload', 'none');
+  await expect(players.first()).toHaveAttribute('src', /^https:\/\/[^/]+\/[\w-]+\/[\w-]+\.mp3$/);
 });
 
 test('script samples link to the PDFs', async ({ page }) => {

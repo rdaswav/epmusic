@@ -43,7 +43,7 @@ musicSamples:
   - title: "Up on the Housetop"
     file: ""
   - title: "Away in a Manger"
-    file: ""
+    file: "https://pub-16b9d50d6d1043efb84af75044c791e2.r2.dev/the-christmas-story/away-in-a-manger.mp3"
   - title: "We Three Kings"
     file: ""
   - title: "Deck the Halls"

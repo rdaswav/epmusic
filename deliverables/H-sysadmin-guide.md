@@ -14,6 +14,7 @@ This guide is the map. It says what runs where, who owns each account, how a cha
 | Orders | D1 database `epmusic` (orders, licences, processed webhook events, fulfilment steps, invoice requests, rate limits) | Cloudflare D1 |
 | Files | R2 bucket `epmusic-deliverables`, private. Files leave only through signed `/dl/<token>` links (30 days by default) | Cloudflare R2 |
 | Sessions | KV namespace bound as `SESSION` | Cloudflare KV |
+| Song samples | Public R2 bucket `epmusic-samples` (r2.dev address for now; custom domain at launch). Short MP3 clips only, never product files. A sample's URL goes in the musical's "Song samples" `file` field | Cloudflare R2 |
 | Email | Resend (order emails, enquiries) | Resend |
 | Mailing list | Kit form sign-up (`kitFormId` in Site settings) | Kit |
 | Spam | Turnstile on the forms | Cloudflare |
