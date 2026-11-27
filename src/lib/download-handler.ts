@@ -7,6 +7,7 @@
 //   4. order exists and is paid or fulfilled    -> missing/pending: the same 403;
 //                                                  refunded/failed: 410
 //   5. key belongs to the order                 -> the same 403
+//      (its product's files, or for a product with no list the bucket listing now, C-16)
 //      (a `rpt_` token for `reports/<id>/<file>` is checked against the reports table instead, C-13)
 //   6. object exists in R2                      -> 404 (logged)
 //   7. stream it (Range -> 206)
@@ -14,7 +15,7 @@
 // this Worker signed for that order.
 import { getCatalogue, type Catalogue } from './catalogue';
 import { getOrderById, type D1Database } from './db';
-import { basename, isReportClaim, LinkConfigError, orderObjectKeys, verifyToken, type LinkEnv } from './links';
+import { basename, isReportClaim, LinkConfigError, listingSourceOf, orderObjectKeys, verifyToken, type LinkEnv } from './links';
 import { hasBody, type R2Bucket, type R2Object } from './r2';
 
 /**
@@ -171,7 +172,15 @@ export async function handleDownload(
     }
 
     const catalogue = deps.catalogue ?? getCatalogue();
-    if (!orderObjectKeys(order, catalogue).has(key)) {
+    let allowed: Set<string>;
+    try {
+      allowed = await orderObjectKeys(order, catalogue, listingSourceOf(env));
+    } catch (e) {
+      if (!(e instanceof LinkConfigError)) throw e;
+      logLine({ orderId, outcome: 'config_error', error: e.message });
+      return text(DOWNLOAD_TEXT.unavailable, 500);
+    }
+    if (!allowed.has(key)) {
       logLine({ orderId, outcome: 'key_not_allowed', key });
       return text(DOWNLOAD_TEXT.invalid, 403);
     }

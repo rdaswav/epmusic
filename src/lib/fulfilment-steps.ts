@@ -219,6 +219,8 @@ export const ownerEmailStep: FulfilmentStep = {
     const paymentUrl = pi && /^pi_[A-Za-z0-9_]+$/.test(pi)
       ? `https://dashboard.stripe.com/${live ? '' : 'test/'}payments/${pi}` : null;
     const credit = await issuedCredit(job);
+    const licenceLabel = job.licence ? `${job.licence.licence_number}.pdf` : null;
+    const linked = (job.outputs.downloadLinks as DownloadLink[] | undefined)?.map((l) => l.label).filter((l) => l !== licenceLabel);
     const mail = renderOwnerEmail({
       orderId: order.id, musical: subjectOf(job), productName: job.product.name, school: order.school_name,
       buyerEmail: order.customer_email, performances: order.performances,
@@ -232,6 +234,8 @@ export const ownerEmailStep: FulfilmentStep = {
         ? `This extra licence quoted ${job.licenceCheck.licenceNumber}, which is on file for "${job.licenceCheck.onFileSchool}", not "${order.school_name}". `
           + 'A standalone licence was issued (it does not amend that licence). Please follow up with the buyer.'
         : null,
+      // C-16: what the buyer was actually sent, so an empty product folder is noticed.
+      files: job.product.kind === 'licence' ? null : linked ?? null,
     }, emails);
     await sendEmail(env, { to, subject: mail.subject, html: mail.html, text: mail.text },
       { idempotencyKey: `${order.id}:owner-email` });

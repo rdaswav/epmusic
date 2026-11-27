@@ -13,8 +13,9 @@
 // that the key belongs to the order, so a refund revokes every link at once.
 import type { Catalogue, CatalogueProduct } from './catalogue';
 import type { OrderItem, OrderRow } from './db';
-import type { R2Bucket } from './r2';
+import type { R2Bucket, R2ListableBucket } from './r2';
 import { MAX_KEY_BYTES, normaliseFileKey, PRODUCT_PREFIX } from './file-key.mjs';
+import { listedProductKeys, listingCacheSeconds, ListingUnavailableError, usesListing, type ListingSource } from './product-files';
 
 export const TOKEN_VERSION = 1;
 export const MIN_SIGNING_KEY_BYTES = 32;
@@ -46,6 +47,8 @@ export interface LinkEnv {
   DOWNLOAD_LINK_DAYS?: string;
   SITE_URL?: string;
   DELIVERABLES?: R2Bucket;
+  /** C-16: seconds (0 to 30) an isolate may reuse a product folder listing. Unset: 30. */
+  PRODUCT_LISTING_CACHE_SECONDS?: string;
   [binding: string]: unknown;
 }
 
@@ -219,18 +222,36 @@ export function perusalObjectKey(product: CatalogueProduct, musical: string | nu
   return e ? normaliseFileKey(product.sku, e.file) : null;
 }
 
+/** The listing source for an env: its DELIVERABLES binding and the cache lifetime (C-16). */
+export function listingSourceOf(env: Pick<LinkEnv, 'DELIVERABLES' | 'PRODUCT_LISTING_CACHE_SECONDS'>): ListingSource {
+  return { bucket: env.DELIVERABLES as R2ListableBucket | undefined, cacheSeconds: listingCacheSeconds(env) };
+}
+
 /**
- * What an order may download from one of its products. A perusal order that
- * recorded a musical gets that musical's perusal PDF ONLY (C-14), never every
- * mapped file and never the product's `files`. Any other order gets the
- * product's catalogue files.
+ * What an order may download from one of its products. The one rule used by
+ * download-links, the /dl/ allowlist (orderObjectKeys) and every resend:
+ *   - a perusal order that recorded a musical: that musical's perusal PDF ONLY
+ *     (C-14), never every mapped file and never the product's `files`;
+ *   - a product with a non-empty `files` list: those files (explicit override);
+ *   - a package or choreography with an empty list: the files in the bucket
+ *     under products/<sku>/ right now (C-16, product-files.ts);
+ *   - anything else (licence, an older perusal order): its `files`, usually none.
+ * Throws LinkConfigError when a listing is needed and the bucket cannot be listed.
  */
-export function deliverableKeys(order: Pick<OrderRow, 'perusal_musical'>, product: CatalogueProduct): string[] {
+export async function deliverableKeys(
+  order: Pick<OrderRow, 'perusal_musical'>, product: CatalogueProduct, source: ListingSource = {},
+): Promise<string[]> {
   if (product.kind === 'perusal' && order.perusal_musical) {
     const k = perusalObjectKey(product, order.perusal_musical);
     return k ? [k] : [];
   }
-  return productObjectKeys(product);
+  if (!usesListing(product)) return productObjectKeys(product);
+  try {
+    return await listedProductKeys(product.sku, source);
+  } catch (e) {
+    if (e instanceof ListingUnavailableError) throw new LinkConfigError(e.message);
+    throw e;
+  }
 }
 
 /** Catalogue entries that do not map to a key (logged by callers; never served). */
@@ -252,11 +273,12 @@ export function licencePdfKey(order: Pick<OrderRow, 'id' | 'licence_number'>): s
 }
 
 /**
- * Every key an order may download: the catalogue files of each product in its
- * stored items, plus its licence PDF. Read from the current catalogue, so a
- * file the editor removes stops being served.
+ * Every key an order may download: the deliverable files of each product in its
+ * stored items (deliverableKeys), plus its licence PDF. Read from the current
+ * catalogue and bucket, so a file the editor removes (or the admin deletes from
+ * a listing product) stops being served.
  */
-export function orderObjectKeys(order: OrderRow, catalogue: Catalogue): Set<string> {
+export async function orderObjectKeys(order: OrderRow, catalogue: Catalogue, source: ListingSource = {}): Promise<Set<string>> {
   const keys = new Set<string>();
   let items: OrderItem[] = [];
   try {
@@ -266,7 +288,7 @@ export function orderObjectKeys(order: OrderRow, catalogue: Catalogue): Set<stri
   for (const it of items) {
     const sku = it && typeof it.sku === 'string' ? it.sku : '';
     if (!sku || !Object.hasOwn(catalogue.products, sku)) continue;
-    for (const k of deliverableKeys(order, catalogue.products[sku])) keys.add(k);
+    for (const k of await deliverableKeys(order, catalogue.products[sku], source)) keys.add(k);
   }
   const lic = licencePdfKey(order);
   if (lic) keys.add(lic);
@@ -317,11 +339,14 @@ export interface SignLinksOptions {
    */
   licencePdf?: boolean;
   log?: (fields: Record<string, unknown>) => void;
+  /** Listing source for listing products (C-16). Default: env.DELIVERABLES. */
+  listing?: ListingSource;
 }
 
 /**
- * One link per file in the product's catalogue `files` (label = file name),
- * or, for a perusal order, the one perusal PDF of the chosen musical (C-14),
+ * One link per deliverable file (deliverableKeys: the product's `files`, the
+ * bucket listing for a package or choreography with no list (C-16), or for a
+ * perusal order the one PDF of the chosen musical (C-14); label = file name),
  * then the licence PDF when stored. Throws LinkConfigError when the signing
  * key, lifetime or SITE_URL is unusable.
  */
@@ -336,11 +361,12 @@ export async function signDownloadLinks(
   const bad = invalidFileEntries(product);
   if (bad.length) opts.log?.({ outcome: 'invalid_file_entries', sku: product.sku, count: bad.length });
 
-  const keys = deliverableKeys(order, product);
+  const keys = await deliverableKeys(order, product, opts.listing ?? listingSourceOf(env));
   if (product.kind === 'perusal' && order.perusal_musical && keys.length === 0) {
     // Paid for a musical whose perusal file has since been unmapped: fail (and retry) rather than deliver nothing.
     throw new LinkConfigError(`order ${order.id}: no perusal file is mapped for the chosen musical`);
   }
+  if (keys.length === 0 && usesListing(product)) opts.log?.({ outcome: 'no_product_files', sku: product.sku });
   const lic = licencePdfKey(order);
   if (lic && opts.licencePdf !== false) {
     const stored = opts.licencePdf === true || (env.DELIVERABLES ? (await env.DELIVERABLES.head(lic)) !== null : false);

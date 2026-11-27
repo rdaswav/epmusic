@@ -102,6 +102,9 @@ None of these may be committed. The scripts also read a git-ignored `.env.previe
 | `ACCESS_APP_HOSTNAMES` | optional | | | default: the preview hostname |
 | `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD` | written; the Access step fills them in if unset | | | `.env.example` placeholders are rejected |
 | `OWNER_EMAIL`, `EMAIL_FROM`, `DOWNLOAD_LINK_DAYS` | written when set | | | |
+| `ADMIN_EMAILS` | not written by the script: set by hand with `wrangler secret put ADMIN_EMAILS` (H1-09) | | | C-16. Comma-separated, case-insensitive: the addresses that may sign in to `/api/manage/` (the owner and Elisa). Unset: every `/api/manage/` route answers 503 |
+| `ADMIN_SESSION_SECRET` | not written by the script: set by hand, e.g. `openssl rand -base64 48 \| npx wrangler secret put ADMIN_SESSION_SECRET` | | | C-16. At least 32 bytes. Signs the `/api/manage/` session cookie and keys the stored HMAC of each sign-in code. Unset or short: every `/api/manage/` route answers 503 |
+| `PRODUCT_LISTING_CACHE_SECONDS` | not written | | | C-16, optional. Seconds (0 to 30, default 30) an isolate may reuse a product folder listing. Normally leave unset |
 | `PUBLIC_TINA_CLIENT_ID`, `TINA_TOKEN` | | | TinaCloud build when both set, else Tina local mode | `/admin` needs them |
 | `PREVIEW_NOINDEX` | | | `deploy:preview` always sets 1 for its builds | |
 | `STRIPE_LIVE_ALLOWED` | never set | refuses if set | refuses if set | a live key anywhere in the environment is refused too |
@@ -116,7 +119,7 @@ None of these may be committed. The scripts also read a git-ignored `.env.previe
 2. `d1`: get-or-create database `epmusic`. `r2`: get-or-create bucket `epmusic-deliverables`, then check that the `r2.dev` URL and custom domains are off; if either is on it warns and exits non-zero, and never changes it. The bucket stays private; files leave only through signed `/dl/` links. `kv`: get-or-create namespace `epmusic-session`.
 3. `subdomain`: reads the account's `workers.dev` subdomain (registers one only if `WORKERS_SUBDOMAIN` is set). This gives the preview URL `https://epmusic.<subdomain>.workers.dev` before the first deploy.
 4. `patch`: edits `wrangler.jsonc` as text, so every comment stays: the D1 `database_id` replaces `local-placeholder-replace-at-H1-01`, and a `kv_namespaces` entry pins the `SESSION` id. The Astro adapter adds an unpinned `SESSION` KV binding when the config has none, and wrangler then provisions a new namespace on a fresh deploy, which breaks the editor-triggered second deploy. **Commit the patched file**: ids are not secrets.
-5. `migrate`: `wrangler d1 migrations apply DB --remote` (migrations 0001 to 0006; already-applied ones are skipped; 0006 adds `orders.perusal_musical` for C-14 and must be applied before the C-14 code is deployed).
+5. `migrate`: `wrangler d1 migrations apply DB --remote` (migrations 0001 to 0007; already-applied ones are skipped; 0006 adds `orders.perusal_musical` for C-14 and must be applied before the C-14 code is deployed; 0007 adds the C-16 tables `admin_audit`, `admin_login_codes`, `admin_sessions`, `admin_uploads` and `admin_upload_parts` and must be applied before the C-16 code is deployed).
 6. `turnstile` (optional): widget "EPmusic site forms" for the preview hostname. Site key to `.env.preview`; secret straight to the Worker.
 7. `access` (optional): Access application "EPmusic admin" for `<host>/api/admin/` with an Allow policy for `ACCESS_ALLOWED_EMAILS`; captures the AUD tag and team domain.
 8. `secrets`: `wrangler secret put` for each value that is provided. A value that is not provided is left alone (never deleted). `DOWNLOAD_SIGNING_KEY` is generated only when the Worker has none.
@@ -153,7 +156,7 @@ Webhook events:
 1. Open the URL. `curl -s https://<preview>/robots.txt` must show `Disallow: /`; `curl -sI https://<preview>/` must show `x-robots-tag: noindex, nofollow`.
 2. `/admin` (needs the TinaCloud variables at build): sign in, edit, save.
 3. Zero Trust for `/api/admin/*`: `workers.dev` hostnames may not be allowed as an Access application's hostname (believed, unverified). If the `access` step is skipped or fails, either protect the Worker's `workers.dev` route with Access from the Worker's settings (Domains & Routes > Enable Cloudflare Access) or wait for the production hostname at L-01. The Worker verifies the Access JWT itself, so `/api/admin/resend` answers 401/403 until Access is in place; nothing else depends on it. Then follow F-build-plan §6 steps 6 and 8.
-4. Upload the real package files to R2 under `products/<sku>/<file name>` (H1-05). Leave the bucket private. For perusal scripts, upload `products/perusal-scripts-1/<Musical title> - Perusal Script.pdf` and add a row in the Perusal Scripts product (musical + file name); only listed musicals can be bought, and each buyer receives only their chosen musical's PDF (C-14).
+4. Upload the real package files to R2 under `products/<sku>/<file name>` (H1-05), or let Elisa upload them through `/manage/` (C-16): a package or choreography product with `files: []` delivers whatever is directly in its folder, so check each folder holds only the files a buyer should get. Leave the bucket private. For perusal scripts, upload `products/perusal-scripts-1/<Musical title> - Perusal Script.pdf` and add a row in the Perusal Scripts product (musical + file name); only listed musicals can be bought, and each buyer receives only their chosen musical's PDF (C-14).
 5. Kit form ID in Site settings (H1-04).
 
 ## 7. Rollback
@@ -165,7 +168,7 @@ npx wrangler rollback <version-id> --name epmusic   # a specific version
 npx wrangler deployments status --name epmusic      # check what is live now
 ```
 
-A rollback changes the Worker code and static files only. D1 migrations are forward-only and are not undone; the 0001 to 0006 migrations are additive, so older code keeps working with the newer schema. Secret changes create their own versions, so check `deployments status` after a rollback and re-run `pnpm setup:cloudflare --only secrets` if a value is not what you expect. If the problem is content, revert the commit in Git and let TinaCloud or the next deploy rebuild.
+A rollback changes the Worker code and static files only. D1 migrations are forward-only and are not undone; the 0001 to 0007 migrations are additive, so older code keeps working with the newer schema. Secret changes create their own versions, so check `deployments status` after a rollback and re-run `pnpm setup:cloudflare --only secrets` if a value is not what you expect. If the problem is content, revert the commit in Git and let TinaCloud or the next deploy rebuild.
 
 ## 8. C-11: the real-service tests
 
@@ -197,8 +200,18 @@ Rotation is: change the value at the provider, then `VAR=new pnpm setup:cloudfla
 | `GITHUB_ISSUES_TOKEN` | GitHub > Settings > Developer settings > fine-grained tokens > regenerate (repository `rdaswav/epmusic` only, permission Issues: read and write, nothing else); then `wrangler secret put GITHUB_ISSUES_TOKEN` | reports are not filed as issues between expiry and update; they are still emailed |
 | `TURNSTILE_SECRET_KEY` | Turnstile dashboard > widget > rotate secret; then `TURNSTILE_SECRET_KEY=... pnpm setup:cloudflare --only secrets` | forms fail in between |
 | `ACCESS_AUD`, `ACCESS_TEAM_DOMAIN` | change only if the Access application is recreated; re-run `--only access,secrets` | admin resend 403s until updated |
+| `ADMIN_SESSION_SECRET` | `openssl rand -base64 48 \| npx wrangler secret put ADMIN_SESSION_SECRET` | everyone signed in to `/manage/` is signed out and any sign-in code already emailed stops working; they sign in again. Nothing rotates it automatically |
+| `ADMIN_EMAILS` | `npx wrangler secret put ADMIN_EMAILS` with the new comma-separated list | takes effect on the next request: a removed address is refused at once, even mid-session, and its session is ended |
 | `CLOUDFLARE_API_TOKEN` | dashboard > token > Roll; give the new value through the session prompt | the Worker does not hold it |
 | `TINA_TOKEN` | TinaCloud dashboard; update the build variable | editor sign-in |
+
+### The song-sample bucket binding (C-16)
+
+`wrangler.jsonc` binds `SAMPLES` to the existing public bucket `epmusic-samples` (served at `https://pub-16b9d50d6d1043efb84af75044c791e2.r2.dev/`). The bucket must exist in the account before a deploy with this binding (it does; `pnpm setup:cloudflare` does not create it). The Worker writes to it only from the signed-in `/api/manage/files` routes.
+
+### Abandoned uploads
+
+`/api/manage/files/upload/abort` aborts an upload the page cancels, and the Worker aborts uploads left open for more than a day when the next upload starts. As a backstop add an R2 lifecycle rule to both buckets: R2 > bucket > Settings > Object lifecycle rules > "Abort incomplete multipart uploads" after 1 day (or `npx wrangler r2 bucket lifecycle add epmusic-deliverables` and the same for `epmusic-samples`, choosing the abort-multipart option). Do not add an expiry rule for `trash/` without asking the client: the trash is the only undo for a delete.
 
 ## 11. What a real run may trip over
 

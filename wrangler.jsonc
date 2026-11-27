@@ -17,8 +17,11 @@
   ],
   // Private bucket for paid downloads. Never make it public: files are served
   // only through signed /dl/ links.
+  // SAMPLES (C-16) is the PUBLIC song-sample bucket (served by R2 at its r2.dev address); the
+  // Worker only writes to it from the signed-in /api/manage/ files routes.
   "r2_buckets": [
-    { "binding": "DELIVERABLES", "bucket_name": "epmusic-deliverables" }
+    { "binding": "DELIVERABLES", "bucket_name": "epmusic-deliverables" },
+    { "binding": "SAMPLES", "bucket_name": "epmusic-samples" }
   ],
   // Pinned so the Astro adapter does not add an unpinned SESSION binding, which wrangler would
   // auto-provision anew on every fresh deploy. Created by scripts/cf-setup.mjs (id is not a secret).

@@ -42,3 +42,33 @@ export interface R2WritableBucket extends R2Bucket {
   put(key: string, value: ArrayBuffer | Uint8Array, options?: R2PutOptions): Promise<unknown>;
   delete(key: string): Promise<void>;
 }
+
+// ---------------------------------------------------------------- C-16: listing and multipart
+
+export interface R2ListOptions { prefix?: string; delimiter?: string; cursor?: string; limit?: number }
+export interface R2Objects {
+  objects: R2Object[];
+  delimitedPrefixes: string[];
+  truncated: boolean;
+  cursor?: string;
+}
+/** The read side plus list(), for delivering product files from a bucket listing. */
+export interface R2ListableBucket extends R2Bucket {
+  list(options?: R2ListOptions): Promise<R2Objects>;
+}
+
+export interface R2UploadedPart { partNumber: number; etag: string }
+export interface R2MultipartUpload {
+  key: string;
+  uploadId: string;
+  uploadPart(partNumber: number, value: ArrayBuffer | Uint8Array): Promise<R2UploadedPart>;
+  abort(): Promise<void>;
+  complete(parts: R2UploadedPart[]): Promise<R2Object>;
+}
+/** Everything /api/manage/files needs: list, read, write, delete, multipart upload. */
+export interface R2AdminBucket extends R2ListableBucket {
+  put(key: string, value: ArrayBuffer | Uint8Array | ReadableStream, options?: R2PutOptions): Promise<R2Object | null>;
+  delete(key: string | string[]): Promise<void>;
+  createMultipartUpload(key: string, options?: R2PutOptions): Promise<R2MultipartUpload>;
+  resumeMultipartUpload(key: string, uploadId: string): R2MultipartUpload;
+}

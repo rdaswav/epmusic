@@ -261,13 +261,13 @@ describe('signDownloadLinks', () => {
     await expect(signDownloadLinks(order(), pkg, env({ SITE_URL: undefined }), at)).rejects.toBeInstanceOf(LinkConfigError);
   });
 
-  it('orderObjectKeys covers every item product plus the licence', () => {
-    const keys = orderObjectKeys(order(), catalogue);
+  it('orderObjectKeys covers every item product plus the licence', async () => {
+    const keys = await orderObjectKeys(order(), catalogue);
     expect([...keys].sort()).toEqual([
       `licences/${ORDER_ID}/EP-2026-0001.pdf`, `products/${pkg.sku}/Script.pdf`,
       `products/${pkg.sku}/tracks/01 Overture.mp3`,
     ].sort());
-    expect(orderObjectKeys(order({ items_json: 'not json', licence_number: null }), catalogue).size).toBe(0);
+    expect((await orderObjectKeys(order({ items_json: 'not json', licence_number: null }), catalogue)).size).toBe(0);
   });
 });
 

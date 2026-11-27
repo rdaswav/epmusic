@@ -47,6 +47,7 @@ export const EMAIL_TEXT = {
     order: 'Order', buyer: 'Buyer email', performances: 'Performances', datesAndVenue: 'Dates and venue',
     amount: 'Amount paid', discount: 'Promotion code discount', payment: 'Stripe payment', noPayment: 'not recorded yet',
     promoIssued: 'Perusal credit code issued', perusalMusical: 'Perusal script for', promoRedeemed: 'Perusal credit code redeemed', licenceCheck: 'LICENCE CHECK',
+    files: 'Files sent', noFiles: 'none',
   },
 } as const;
 
@@ -273,6 +274,8 @@ export interface OwnerEmailData {
   promoRedeemed?: { code: string; discountCents: number } | null;
   /** Warning for Elisa, shown first (e.g. an extra licence quoted another school's number). */
   licenceWarning?: string | null;
+  /** C-16: names of the product files linked in the buyer email (the bucket listing at that moment). Omitted: no row. */
+  files?: string[] | null;
 }
 
 export function renderOwnerEmail(d: OwnerEmailData, s?: EmailSettings): Rendered {
@@ -290,6 +293,7 @@ export function renderOwnerEmail(d: OwnerEmailData, s?: EmailSettings): Rendered
   if (d.licence) rows.push([L.licenceNumber, d.licence.number]);
   if (d.promoIssued) rows.push([L.promoIssued, d.promoIssued]);
   if (d.promoRedeemed) rows.push([L.promoRedeemed, `${d.promoRedeemed.code} (${formatAud(d.promoRedeemed.discountCents)} off)`]);
+  if (d.files) rows.push([L.files, d.files.length ? d.files.join(', ') : L.noFiles]);
   const blocks: Block[] = [];
   if (d.licenceWarning) blocks.push({ t: 'p', text: `${L.licenceCheck}: ${d.licenceWarning}` });
   blocks.push({ t: 'kv', rows });
