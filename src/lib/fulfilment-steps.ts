@@ -12,7 +12,7 @@ import { renderLicencePdf, type LicencePdfInput } from './licence-pdf';
 import type { R2Bucket } from './r2';
 import { issuedCredit, perusalCreditStep } from './perusal';
 import { emailSettingsOf, renderBuyerEmail, renderOwnerEmail, sendEmail, type EmailEnv } from './email';
-import { licencePdfKey, linkExpiry, signDownloadLinks, type DownloadLink, type LinkEnv } from './links';
+import { licencePdfKey, linkExpiry, perusalEntry, signDownloadLinks, type DownloadLink, type LinkEnv } from './links';
 
 /** What download-links puts in job.outputs (read by C-06). */
 export interface DownloadLinkOutputs {
@@ -22,8 +22,8 @@ export interface DownloadLinkOutputs {
 }
 
 /**
- * Signs one link per catalogue file of the order's main product, plus the
- * licence PDF. Repeatable: no side effect, so every run (including a retry
+ * Signs one link per catalogue file of the order's main product (for a perusal
+ * order: the one PDF of the chosen musical, C-14), plus the licence PDF. Repeatable: no side effect, so every run (including a retry
  * after a later step failed) hands C-06 freshly signed links. Throws when the
  * signing key, lifetime or SITE_URL is missing, so the webhook returns 500 and
  * Stripe retries instead of the order being marked fulfilled without links.
@@ -151,6 +151,10 @@ export const licencePdfStep: FulfilmentStep = {
 /** The product's musical title, else its name: what the emails call the purchase. */
 const subjectOf = (job: FulfilmentJob) => job.product.musicalTitle || job.product.name;
 
+/** Perusal order: the title of the musical the buyer chose (from the catalogue mapping), else null. */
+const perusalTitleOf = (job: FulfilmentJob): string | null =>
+  perusalEntry(job.product, job.order.perusal_musical)?.musicalTitle ?? null;
+
 const licenceOf = (job: FulfilmentJob) =>
   job.licence ? { number: job.licence.licence_number, expiresAt: job.licence.expires_at } : null;
 
@@ -192,6 +196,7 @@ export const buyerEmailStep: FulfilmentStep = {
       orderId: order.id, musical: subjectOf(job), school: order.school_name, licence, links,
       linksExpireAt: expireAt, invoiceUrl: await hostedInvoiceUrl(job),
       promoCode: credit?.code ?? null, promoAmountCents: credit?.amount ?? null,
+      perusalMusical: perusalTitleOf(job),
     }, emails);
     await sendEmail(env, {
       to: order.customer_email, subject: mail.subject, html: mail.html, text: mail.text,
@@ -221,7 +226,7 @@ export const ownerEmailStep: FulfilmentStep = {
       datesAndVenue: order.performance_details?.trim() || null,
       amountCents: order.amount_total,
       catalogueTotalCents: job.items.reduce((n, i) => n + i.unitAmount * i.quantity, 0),
-      licence: licenceOf(job), paymentUrl,
+      licence: licenceOf(job), paymentUrl, perusalMusical: perusalTitleOf(job),
       promoIssued: credit?.code ?? null,
       promoRedeemed: ctx.redeemedPromo ?? null,
       licenceWarning: job.licenceCheck?.result === 'school-mismatch'

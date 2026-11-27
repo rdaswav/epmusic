@@ -159,7 +159,7 @@ Tick the matching `H` line below when each is done. `detect:` checks tick H1 ite
 ### H4: Content gaps (client or you; none block the build)
 - [ ] H4-01 HUMAN: pair 6 home-gallery captions and 2 workshop captions with photos
 - [ ] H4-02 HUMAN: supply the audition-form and rehearsal-schedule PDFs for the two blog posts
-- [ ] H4-03 HUMAN: supply song-sample MP3s (titles show today, no audio)
+- [ ] H4-03 HUMAN: supply song-sample MP3s. In progress 2026-11-27: 7 of the listed songs now play (Talent Show x3, Prize, Christmas, When I Grow Up x1 each) from the public bucket `epmusic-samples`; 'What If...' failed to copy (file name contains '...', rename without the dots and re-upload); the two 'Believe In Yourself' clips match no listed song title for It's A Jungle Out There
 - [ ] H4-04 HUMAN: confirm founding year 2017, supply a logo if one exists, check the redrafted blog photo descriptions
 
 ### H3: Launch (only after Tracks A, C and S are done)

@@ -2,8 +2,9 @@
 import type { Product, Settings } from '../lib/data';
 import { formatPrice } from '../lib/format';
 import { tf } from '../islands/field';
+import { perusalOptions, PERUSAL_MUSICAL_LABEL_DEFAULT } from '../lib/perusal-options';
 interface Props {
-  product: Pick<Product, 'name' | 'price' | 'kind' | 'available' | 'conditions' | 'purchaseNote'> & { _sys: { filename: string } };
+  product: Pick<Product, 'name' | 'price' | 'kind' | 'available' | 'conditions' | 'purchaseNote' | 'perusalScripts'> & { _sys: { filename: string } };
   settings: Pick<Settings, 'ui' | 'licence'>;
   /** Price of the additional performing rights licence product (content), for the per-extra-performance hint. */
   extraLicencePrice?: number | null;
@@ -26,6 +27,10 @@ const showPerformances = product.kind === 'package' && !!lic.performanceCount;
 const included = Math.max(1, lic.includedPerformances ?? 1);
 const max = Math.max(included, lic.maxPerformances ?? included);
 const counts = Array.from({ length: max - included + 1 }, (_, i) => included + i);
+// C-14: a perusal script is bought for one musical; only musicals with a mapped file are offered.
+const perusal = perusalOptions(product);
+const perusalLabel = (ui as { perusalMusicalLabel?: string | null }).perusalMusicalLabel || PERUSAL_MUSICAL_LABEL_DEFAULT;
+const buyable = product.available !== false && (product.kind !== 'perusal' || perusal.length > 0);
 const notes = (product.purchaseNote ?? '').split(/\n\s*\n/).map((s) => s.trim()).filter(Boolean);
 const conditions = (product.conditions ?? []).filter(Boolean) as string[];
 const extra = extraLicencePrice != null ? formatPrice(extraLicencePrice) : '';
@@ -33,7 +38,7 @@ const extra = extraLicencePrice != null ? formatPrice(extraLicencePrice) : '';
 <section class="buy" id={id} data-component="buy-panel" data-sku={product._sys.filename} aria-labelledby={showName ? `${id}-name` : undefined}>
   {showName && <h2 class="buy__name" id={`${id}-name`} data-tina-field={tf(product, 'name')}>{product.name}</h2>}
   {showPrice && <p class="buy__price" data-zone="price" data-tina-field={tf(product, 'price')}>{formatPrice(product.price)}</p>}
-  {product.available !== false && (
+  {buyable && (
     <form class="buy__form" method="post" action="/api/checkout">
       <input type="hidden" name="sku" value={product._sys.filename} />
       {showPerformances && (
@@ -43,6 +48,15 @@ const extra = extraLicencePrice != null ? formatPrice(extraLicencePrice) : '';
             {counts.map((n) => <option value={n} selected={n === included}>{n}</option>)}
           </select>
           {extra && <span class="buy__hint" data-zone="extra-price">{extra} {ui.extraPerformanceLabel}</span>}
+        </p>
+      )}
+      {product.kind === 'perusal' && (
+        <p class="buy__field">
+          <label for={`${id}-musical`}>{perusalLabel}</label>
+          <select id={`${id}-musical`} name="musical" required data-field="perusal-musical">
+            <option value="" selected></option>
+            {perusal.map((o) => <option value={o.slug}>{o.title}</option>)}
+          </select>
         </p>
       )}
       {label && <button class="btn btn--accent buy__submit" type="submit">{label}</button>}

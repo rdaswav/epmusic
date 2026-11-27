@@ -52,6 +52,30 @@ test('buy form posts sku and performances; selector range matches settings', asy
   expect(body).toContain(`performances=${inc + 1}`);
 });
 
+test('C-14: the perusal buy panel offers only mapped musicals and posts the choice', async ({ page }) => {
+  await page.goto('/product-page/perusal-scripts-1/');
+  const form = page.locator('[data-component="buy-panel"] form');
+  const select = form.locator('select[name="musical"]');
+  await expect(select).toHaveAttribute('required', '');
+  await expect(form.locator('select[name="performances"]')).toHaveCount(0);
+  await expect(form.locator('label[for="buy-musical"]')).toHaveText('Choose a musical');
+  const options = await select.locator('option').evaluateAll((os) => os.map((o) => [(o as HTMLOptionElement).value, o.textContent]));
+  expect(options).toEqual([['', ''], ['the-talent-show', 'The Talent Show'], ['whenigrowup', 'When I Grow Up']]);
+
+  let body = '';
+  await page.route('**/api/checkout', (route) => {
+    body = route.request().postData() ?? '';
+    return route.fulfill({ status: 200, body: 'ok' });
+  });
+  // Nothing is posted until a musical is chosen (the browser's own required check).
+  await form.locator('button[type="submit"]').click();
+  expect(body).toBe('');
+  await select.selectOption('the-talent-show');
+  await form.locator('button[type="submit"]').click();
+  await expect.poll(() => body).toContain('musical=the-talent-show');
+  expect(body).toContain('sku=perusal-scripts-1');
+});
+
 test('sticky CTA shows on phones and is hidden on desktop', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 800 });
   await page.goto(SHOW);
@@ -110,13 +134,18 @@ test('video facade loads no iframe until clicked, then uses the nocookie host', 
   await expect(frame).toHaveAttribute('loading', 'lazy');
 });
 
-test('audio list shows no audio element for empty files', async ({ page }) => {
+test('audio list plays only samples that have a file', async ({ page }) => {
   await page.goto(SHOW);
   const list = page.locator('[data-component="audio-list"]');
   const items = list.locator('li[data-missing-audio]');
   expect(await items.count()).toBeGreaterThan(0);
-  await expect(list.locator('audio')).toHaveCount(0);
+  await expect(items.locator('audio')).toHaveCount(0);
   await expect(items.first()).not.toBeEmpty();
+  // A sample with a file gets a player that loads only when pressed, from the public samples bucket.
+  const players = list.locator('audio');
+  expect(await players.count()).toBeGreaterThan(0);
+  await expect(players.first()).toHaveAttribute('preload', 'none');
+  await expect(players.first()).toHaveAttribute('src', /^https:\/\/[^/]+\/[\w-]+\/[\w-]+\.mp3$/);
 });
 
 test('script samples link to the PDFs', async ({ page }) => {

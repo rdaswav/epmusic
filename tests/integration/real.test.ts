@@ -17,7 +17,7 @@ describe.skipIf(process.env.INTEGRATION_TARGET !== 'real')('real Stripe test mod
   it('every SKU: /api/checkout creates a real Checkout Session with catalogue prices', async () => {
     const stripe = new Stripe(key);
     for (const sku of stack().skus) {
-      const co = await startCheckout({ sku: sku.sku });
+      const co = await startCheckout({ sku: sku.sku, ...(sku.perusalScripts ? { musical: sku.perusalScripts[0].musical } : {}) });
       expect(co.res.status, sku.sku).toBe(200);
       expect(co.url).toMatch(/^https:\/\/checkout\.stripe\.com\//);
       const s = await stripe.checkout.sessions.retrieve(co.session.id, { expand: ['line_items'] });

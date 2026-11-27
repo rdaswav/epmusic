@@ -14,8 +14,13 @@ purchaseNote: "If you would prefer to pay directly via credit card or bank trans
 
   *If you would like to order a physical, ring-bound copy of the script, please let us know!"
 files: []
+perusalScripts:
+  - musical: "content/musicals/the-talent-show.md"
+    file: "The Talent Show - Perusal Script.pdf"
+  - musical: "content/musicals/whenigrowup.md"
+    file: "When I Grow Up - Perusal Script.pdf"
 seo:
   title: "Perusal Scripts | EPmusic"
 ---
 
-Perusal copies of scripts are available for all of our musicals. The cost of the perusal copy will be subtracted from your total should you choose to go ahead with purchasing the musical. Once EPmusic has received the payment, a PDF file of the full script will be sent to you within 24 hours.
+Perusal copies of scripts are available for all of our musicals. The cost of the perusal copy will be subtracted from your total should you choose to go ahead with purchasing the musical. Once your payment is received, a link to download the PDF file of the full script will be emailed to you straight away.

@@ -14,6 +14,7 @@
 import type { Catalogue, CatalogueProduct } from './catalogue';
 import type { OrderItem, OrderRow } from './db';
 import type { R2Bucket } from './r2';
+import { MAX_KEY_BYTES, normaliseFileKey, PRODUCT_PREFIX } from './file-key.mjs';
 
 export const TOKEN_VERSION = 1;
 export const MIN_SIGNING_KEY_BYTES = 32;
@@ -23,12 +24,10 @@ export const MAX_LINK_DAYS = 366;
 /** Longest token accepted before any decoding (a 1024-byte key is ~1.8 KB). */
 export const MAX_TOKEN_LENGTH = 2048;
 const MAX_ORDER_ID_BYTES = 255;
-const MAX_KEY_BYTES = 1024;
 const SIG_BYTES = 32;
 const SIGNING_CONTEXT = 'epmusic-dl.';
 
-/** Prefix for product files in the DELIVERABLES bucket: products/<sku>/<file>. */
-export const PRODUCT_PREFIX = 'products/';
+export { PRODUCT_PREFIX };
 /** Prefix for per-order licence PDFs (stored by C-05): licences/<order id>/<licence number>.pdf. */
 export const LICENCE_PREFIX = 'licences/';
 
@@ -196,30 +195,7 @@ export async function verifyToken(token: string, secret: string | undefined, now
 
 // ---------------------------------------------------------------- R2 keys
 
-const SAFE_SEGMENT = /^[^\u0000-\u001f\u007f\\]+$/;
-
-/**
- * The one place catalogue `files` entries become R2 keys. An entry is either a
- * full key `products/<sku>/<path>` or a path relative to `products/<sku>/`
- * (e.g. "Script.pdf" or "tracks/01 Overture.mp3"); a leading "/" is ignored.
- * Anything that would leave the sku's folder (another sku's prefix, "." or
- * ".." segments, empty segments, backslashes, control characters) gives null.
- */
-export function normaliseFileKey(sku: string, entry: unknown): string | null {
-  if (typeof entry !== 'string' || !sku || sku.includes('/')) return null;
-  let s = entry.trim().replace(/^\/+/, '');
-  if (!s) return null;
-  const own = `${PRODUCT_PREFIX}${sku}/`;
-  if (s.startsWith(PRODUCT_PREFIX)) {
-    if (!s.startsWith(own)) return null;
-  } else {
-    s = own + s;
-  }
-  const rest = s.slice(own.length).split('/');
-  if (!rest.length || rest.some((seg) => !seg || seg === '.' || seg === '..' || !SAFE_SEGMENT.test(seg))) return null;
-  if (enc.encode(s).length > MAX_KEY_BYTES) return null;
-  return s;
-}
+export { normaliseFileKey };
 
 /** R2 keys for a product's catalogue files, in catalogue order, invalid entries dropped. */
 export function productObjectKeys(product: CatalogueProduct): string[] {
@@ -229,6 +205,32 @@ export function productObjectKeys(product: CatalogueProduct): string[] {
     if (k && !out.includes(k)) out.push(k);
   }
   return out;
+}
+
+/** One perusal mapping entry of a perusal product for a musical slug, or undefined. */
+export function perusalEntry(product: CatalogueProduct, musical: string | null | undefined) {
+  if (product.kind !== 'perusal' || !musical) return undefined;
+  return (product.perusalScripts ?? []).find((e) => e.musical === musical);
+}
+
+/** R2 key of the perusal PDF for a musical slug (C-14), or null when the musical is not mapped or the entry is not a safe key. */
+export function perusalObjectKey(product: CatalogueProduct, musical: string | null | undefined): string | null {
+  const e = perusalEntry(product, musical);
+  return e ? normaliseFileKey(product.sku, e.file) : null;
+}
+
+/**
+ * What an order may download from one of its products. A perusal order that
+ * recorded a musical gets that musical's perusal PDF ONLY (C-14), never every
+ * mapped file and never the product's `files`. Any other order gets the
+ * product's catalogue files.
+ */
+export function deliverableKeys(order: Pick<OrderRow, 'perusal_musical'>, product: CatalogueProduct): string[] {
+  if (product.kind === 'perusal' && order.perusal_musical) {
+    const k = perusalObjectKey(product, order.perusal_musical);
+    return k ? [k] : [];
+  }
+  return productObjectKeys(product);
 }
 
 /** Catalogue entries that do not map to a key (logged by callers; never served). */
@@ -264,7 +266,7 @@ export function orderObjectKeys(order: OrderRow, catalogue: Catalogue): Set<stri
   for (const it of items) {
     const sku = it && typeof it.sku === 'string' ? it.sku : '';
     if (!sku || !Object.hasOwn(catalogue.products, sku)) continue;
-    for (const k of productObjectKeys(catalogue.products[sku])) keys.add(k);
+    for (const k of deliverableKeys(order, catalogue.products[sku])) keys.add(k);
   }
   const lic = licencePdfKey(order);
   if (lic) keys.add(lic);
@@ -319,6 +321,7 @@ export interface SignLinksOptions {
 
 /**
  * One link per file in the product's catalogue `files` (label = file name),
+ * or, for a perusal order, the one perusal PDF of the chosen musical (C-14),
  * then the licence PDF when stored. Throws LinkConfigError when the signing
  * key, lifetime or SITE_URL is unusable.
  */
@@ -333,7 +336,11 @@ export async function signDownloadLinks(
   const bad = invalidFileEntries(product);
   if (bad.length) opts.log?.({ outcome: 'invalid_file_entries', sku: product.sku, count: bad.length });
 
-  const keys = productObjectKeys(product);
+  const keys = deliverableKeys(order, product);
+  if (product.kind === 'perusal' && order.perusal_musical && keys.length === 0) {
+    // Paid for a musical whose perusal file has since been unmapped: fail (and retry) rather than deliver nothing.
+    throw new LinkConfigError(`order ${order.id}: no perusal file is mapped for the chosen musical`);
+  }
   const lic = licencePdfKey(order);
   if (lic && opts.licencePdf !== false) {
     const stored = opts.licencePdf === true || (env.DELIVERABLES ? (await env.DELIVERABLES.head(lic)) !== null : false);

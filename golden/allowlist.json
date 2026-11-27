@@ -109,6 +109,10 @@
       "reason": "A-13: NEW WORDING NEEDING CLIENT APPROVAL. Default text of the 404 page. Not on the live site. Editable in Site settings > Page not found (404)."
     },
     {
+      "text": "Perusal copies of scripts are available for all of our musicals. The cost of the perusal copy will be subtracted from your total should you choose to go ahead with purchasing the musical. Once your payment is received, a link to download the PDF file of the full script will be emailed to you straight away.",
+      "reason": "Client-approved copy change (2026-11-27, C-14): perusal scripts are now delivered automatically by email, so the live closing sentence (the PDF is sent within 24 hours of payment) no longer matched. Wording by Claude from the client's instruction to change it; the client approves the exact words at H2-03."
+    },
+    {
       "text": "We currently have five exciting primary school musicals available for purchase. Check them out here. Listen to the songs, read excerpts from the scripts and drop us an email if you are interested in purchasing one for your next production!",
       "reason": "Client-approved copy change (2026-11-25, H2-03): the live home page says there are four musicals with a fifth coming soon, but all five are on sale. Same sentence with \"four\" changed to \"five\" and \", with a fifth one coming soon\" removed."
     },
@@ -211,6 +215,10 @@
     {
       "text": "Choose a PNG, JPEG or WebP image.",
       "reason": "A-19: NEW WORDING NEEDING CLIENT APPROVAL. Shown when a screenshot is not a PNG, JPEG or WebP image. Not on the live site. Editable in the Report page document."
+    },
+    {
+      "text": "Choose a musical",
+      "reason": "C-14: NEW WORDING NEEDING CLIENT APPROVAL. Label above the musical choice on the Perusal Scripts buy panel (each perusal script is for one musical). Not on the live site. Editable in Site settings > Menu and link labels (Buy panel: label above the musical choice on a perusal script)."
     }
   ]
 }

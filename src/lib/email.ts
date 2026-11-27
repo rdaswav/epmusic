@@ -46,7 +46,7 @@ export const EMAIL_TEXT = {
     musical: 'Musical', product: 'Product', school: 'School', licenceNumber: 'Licence number', validUntil: 'Valid until',
     order: 'Order', buyer: 'Buyer email', performances: 'Performances', datesAndVenue: 'Dates and venue',
     amount: 'Amount paid', discount: 'Promotion code discount', payment: 'Stripe payment', noPayment: 'not recorded yet',
-    promoIssued: 'Perusal credit code issued', promoRedeemed: 'Perusal credit code redeemed', licenceCheck: 'LICENCE CHECK',
+    promoIssued: 'Perusal credit code issued', perusalMusical: 'Perusal script for', promoRedeemed: 'Perusal credit code redeemed', licenceCheck: 'LICENCE CHECK',
   },
 } as const;
 
@@ -205,6 +205,8 @@ export interface BuyerEmailData {
   /** Perusal credit code issued by this order (C-07), with its value in cents. */
   promoCode?: string | null;
   promoAmountCents?: number | null;
+  /** Perusal order (C-14): title of the musical whose perusal script was chosen. */
+  perusalMusical?: string | null;
 }
 
 interface VarSource {
@@ -227,6 +229,7 @@ export function renderBuyerEmail(d: BuyerEmailData, s?: EmailSettings): Rendered
   const L = EMAIL_TEXT.labels;
   const blocks: Block[] = [{ t: 'p', text: w('buyerIntro') }];
   const rows: [string, string][] = [[L.musical, d.musical], [L.school, d.school]];
+  if (d.perusalMusical) rows.push([L.perusalMusical, d.perusalMusical]);
   if (d.licence) rows.push([L.licenceNumber, d.licence.number], [L.validUntil, formatDate(d.licence.expiresAt)]);
   blocks.push({ t: 'kv', rows });
   if (d.links.length) blocks.push({ t: 'p', text: w('buyerLinksNote') }, { t: 'links', items: d.links });
@@ -262,6 +265,8 @@ export interface OwnerEmailData {
   catalogueTotalCents: number;
   licence: { number: string; expiresAt: string } | null;
   paymentUrl: string | null;
+  /** Perusal order (C-14): title of the musical the buyer chose. */
+  perusalMusical?: string | null;
   /** Perusal credit code this order earned (C-07). */
   promoIssued?: string | null;
   /** Perusal credit code this order used, with the discount it gave. */
@@ -281,6 +286,7 @@ export function renderOwnerEmail(d: OwnerEmailData, s?: EmailSettings): Rendered
   if (d.amountCents < d.catalogueTotalCents) {
     rows.push([L.discount, `${formatAud(d.catalogueTotalCents - d.amountCents)} (catalogue total ${formatAud(d.catalogueTotalCents)})`]);
   }
+  if (d.perusalMusical) rows.push([L.perusalMusical, d.perusalMusical]);
   if (d.licence) rows.push([L.licenceNumber, d.licence.number]);
   if (d.promoIssued) rows.push([L.promoIssued, d.promoIssued]);
   if (d.promoRedeemed) rows.push([L.promoRedeemed, `${d.promoRedeemed.code} (${formatAud(d.promoRedeemed.discountCents)} off)`]);

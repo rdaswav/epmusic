@@ -75,6 +75,7 @@ export async function handleCheckout(request: Request, env: CheckoutEnv, deps: C
         items: built.items,
         amountTotal: built.amountTotal,
         currency: catalogue.currency,
+        perusalMusical: built.perusalMusical ?? null,
       });
     } catch (e) {
       // The session exists; the webhook can rebuild the order from its metadata.

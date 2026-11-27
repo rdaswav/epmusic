@@ -21,7 +21,7 @@ export interface StackInfo {
   main: InstanceInfo;
   restricted: InstanceInfo;
   secrets: { stripeWebhook: string; downloadKey: string; downloadDays: number; ownerEmail: string };
-  skus: { sku: string; kind: string; unitAmount: number; name: string; musicalTitle: string | null }[];
+  skus: { sku: string; kind: string; unitAmount: number; name: string; musicalTitle: string | null; perusalScripts?: { musical: string; musicalTitle: string; file: string }[] }[];
   /** Fixture bytes by R2 key. */
   fixtures: Record<string, string>;
 }
@@ -52,10 +52,10 @@ function patchedCatalogueChunk(serverDir: string): { skus: StackInfo['skus'] } {
     const src = readFileSync(p, 'utf8');
     const m = /^const products = (\{.*\});$/m.exec(src);
     if (!m) continue;
-    const products = JSON.parse(m[1]) as Record<string, { sku: string; kind: string; unitAmount: number; name: string; musicalTitle: string | null; files: string[] }>;
+    const products = JSON.parse(m[1]) as Record<string, StackInfo['skus'][number] & { files: string[] }>;
     for (const prod of Object.values(products)) prod.files = [...FIXTURE_FILES];
     writeFileSync(p, src.replace(m[0], () => `const products = ${JSON.stringify(products)};`));
-    return { skus: Object.values(products).map(({ sku, kind, unitAmount, name, musicalTitle }) => ({ sku, kind, unitAmount, name, musicalTitle })) };
+    return { skus: Object.values(products).map(({ sku, kind, unitAmount, name, musicalTitle, perusalScripts }) => ({ sku, kind, unitAmount, name, musicalTitle, ...(perusalScripts ? { perusalScripts } : {}) })) };
   }
   throw new Error('catalogue chunk not found in dist/server/chunks (did the build change?)');
 }
@@ -110,7 +110,11 @@ export async function startStack(mockOrigin: string): Promise<Running> {
   const downloadKey = 'integration-signing-key-0123456789-abcdefghijklmnop';
   const secrets = { stripeWebhook: process.env.STRIPE_WEBHOOK_SECRET || 'whsec_integration_test_secret', downloadKey, downloadDays: 7, ownerEmail: 'owner@epmusic.test' };
   const fixtures: Record<string, string> = {};
-  for (const { sku } of skus) for (const f of FIXTURE_FILES) fixtures[`products/${sku}/${f}`] = fixtureBytes(`products/${sku}/${f}`).toString('base64');
+  for (const { sku, perusalScripts } of skus) {
+    for (const f of FIXTURE_FILES) fixtures[`products/${sku}/${f}`] = fixtureBytes(`products/${sku}/${f}`).toString('base64');
+    // C-14: the perusal PDFs from the real catalogue mapping, one distinct fixture per musical.
+    for (const e of perusalScripts ?? []) fixtures[`products/${sku}/${e.file}`] = fixtureBytes(`products/${sku}/${e.file}`).toString('base64');
+  }
 
   const procs: ChildProcess[] = [];
   const mkInstance = async (name: string, vars: Record<string, string>, seed: boolean): Promise<InstanceInfo> => {
