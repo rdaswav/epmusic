@@ -14,7 +14,13 @@ purchaseNote: "If you would prefer to pay directly via credit card or bank trans
 
 
   *If you would like to order a physical, ring-bound copy of the script, please let us know!"
-files: []
+files:
+  - "When I Grow Up - Script and Sheet Music.pdf"
+  - "When I Grow Up - Script (Word).docx"
+  - "When I Grow Up - Rehearsal Tracks.zip"
+  - "When I Grow Up - Performance Tracks.zip"
+  - "When I Grow Up - Backdrops.zip"
+  - "When I Grow Up - Cover Artwork.zip"
 seo:
   title: "When I Grow Up - Musical Package | EPmusic"
 ---

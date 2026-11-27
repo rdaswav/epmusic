@@ -14,7 +14,13 @@ purchaseNote: "If you would prefer to pay directly via credit card or bank trans
 
 
   *If you would like to order a physical, ring-bound copy of the script, please let us know!"
-files: []
+files:
+  - "The Prize - Script and Sheet Music.pdf"
+  - "The Prize - Script (Word).docx"
+  - "The Prize - Rehearsal Tracks.zip"
+  - "The Prize - Performance Tracks.zip"
+  - "The Prize - Backdrops.zip"
+  - "The Prize - Cover Artwork.zip"
 seo:
   title: "The Prize - Musical Package | EPmusic"
 ---

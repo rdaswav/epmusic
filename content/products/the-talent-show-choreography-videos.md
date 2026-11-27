@@ -15,7 +15,8 @@ purchaseNote: "If you would prefer to pay directly via credit card or bank trans
 
 
   *If you would like to order a physical, ring-bound copy of the script, please let us know!"
-files: []
+files:
+  - "The Talent Show - Choreography Video Instructions.pdf"
 seo:
   title: "The Talent Show - Choreography Videos | EPmusic"
 ---
