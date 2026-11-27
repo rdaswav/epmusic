@@ -57,7 +57,7 @@ function logLine(fields: Record<string, unknown>) {
 
 const MAX_BODY_BYTES = 4096;
 const ID_RE = /^[A-Za-z0-9_-]{1,255}$/;
-const EMAIL_RE = /^[^\s@<>()[\]\\,;:"]+@[^\s@<>()[\]\\,;:"]+\.[A-Za-z]{2,}$/;
+export const EMAIL_RE = /^[^\s@<>()[\]\\,;:"]+@[^\s@<>()[\]\\,;:"]+\.[A-Za-z]{2,}$/;
 
 function sameOrigin(request: Request, env: ResendEnv): boolean {
   const site = request.headers.get('sec-fetch-site');
@@ -90,7 +90,7 @@ async function readInput(request: Request): Promise<ResendInput | string> {
   return { orderId: orderId || undefined, sessionId: sessionId || undefined, newEmail: newEmail || undefined };
 }
 
-function mainProduct(order: OrderRow, catalogue: Catalogue): CatalogueProduct | undefined {
+export function mainProduct(order: OrderRow, catalogue: Catalogue): CatalogueProduct | undefined {
   try {
     const items = JSON.parse(order.items_json) as OrderItem[];
     return Array.isArray(items) && items[0] ? findProduct(catalogue, items[0].sku) : undefined;
@@ -137,43 +137,70 @@ export async function handleResend(request: Request, env: ResendEnv, deps: Resen
     logLine({ requestedBy: who.subject, outcome: 'order_not_found' });
     return err('Order not found.', 404);
   }
+  const r = await resendOrderLinks(order, env, {
+    catalogue: deps.catalogue, now: deps.now, sendLinks: deps.sendLinks, newEmail: input.newEmail, requestedBy: who.subject, log: logLine,
+  });
+  return json(r.body, r.status);
+}
+
+export interface ResendCoreOptions {
+  catalogue?: Catalogue;
+  now?: () => Date;
+  sendLinks?: (args: SendLinksArgs) => Promise<void>;
+  /** A corrected address (already validated), else the order's own. Not saved on the order. */
+  newEmail?: string;
+  /** Who asked: the Access identity, or the signed-in admin's email (C-16). */
+  requestedBy: string;
+  log: (fields: Record<string, unknown>) => void;
+}
+export interface ResendResult { status: number; body: Record<string, unknown> }
+
+/**
+ * Re-issues an order's links: the shared core of POST /api/admin/resend and
+ * POST /api/manage/orders/<id>/resend (C-16). Only paid or fulfilled orders
+ * (else 409); fresh links from the same deliverableKeys rule as fulfilment
+ * (perusal one-file rule, bucket listing); 500 when links are not configured;
+ * 502 with the links when sending failed.
+ */
+export async function resendOrderLinks(order: OrderRow, env: ResendEnv, o: ResendCoreOptions): Promise<ResendResult> {
+  const logLine = o.log;
   if (order.status !== 'paid' && order.status !== 'fulfilled') {
-    logLine({ requestedBy: who.subject, orderId: order.id, outcome: 'order_not_payable', status: order.status });
-    return json({ error: 'Order is not paid.', status: order.status }, 409);
+    logLine({ requestedBy: o.requestedBy, orderId: order.id, outcome: 'order_not_payable', status: order.status });
+    return { status: 409, body: { error: 'Order is not paid.', status: order.status } };
   }
-  const catalogue = deps.catalogue ?? getCatalogue();
+  const catalogue = o.catalogue ?? getCatalogue();
   const product = mainProduct(order, catalogue);
   if (!product) {
-    logLine({ requestedBy: who.subject, orderId: order.id, outcome: 'sku_not_in_catalogue' });
-    return err('Order product is not in the catalogue.', 409);
+    logLine({ requestedBy: o.requestedBy, orderId: order.id, outcome: 'sku_not_in_catalogue' });
+    return { status: 409, body: { error: 'Order product is not in the catalogue.' } };
   }
 
-  const now = deps.now?.() ?? new Date();
+  const now = o.now?.() ?? new Date();
   let links: DownloadLink[];
   let expiresAt: string;
   try {
     expiresAt = new Date(linkExpiry(env, now) * 1000).toISOString();
     links = await signDownloadLinks(order, product, env, now, {
-      log: (f) => logLine({ requestedBy: who.subject, orderId: order.id, ...f }),
+      log: (f) => logLine({ requestedBy: o.requestedBy, orderId: order.id, ...f }),
     });
   } catch (e) {
     if (!(e instanceof LinkConfigError)) throw e;
-    logLine({ requestedBy: who.subject, orderId: order.id, outcome: 'config_error', error: e.message });
-    return err('Download links are not configured.', 500);
+    logLine({ requestedBy: o.requestedBy, orderId: order.id, outcome: 'config_error', error: e.message });
+    return { status: 500, body: { error: 'Download links are not configured.' } };
   }
 
-  const to = input.newEmail ?? order.customer_email;
-  const base = { requestedBy: who.subject, orderId: order.id, emailChanged: !!input.newEmail, links: links.length };
+  const to = o.newEmail ?? order.customer_email;
+  const base = { requestedBy: o.requestedBy, orderId: order.id, emailChanged: !!o.newEmail, links: links.length };
   let sent = false;
-  if (deps.sendLinks && to) {
+  if (o.sendLinks && to) {
     try {
-      await deps.sendLinks({ order, product, to, links, expiresAt, requestedBy: who.subject, env });
+      await o.sendLinks({ order, product, to, links, expiresAt, requestedBy: o.requestedBy, env });
       sent = true;
     } catch (e) {
       logLine({ ...base, outcome: 'send_failed', error: (e as Error).message });
-      return json({ error: 'Sending failed; the links are below.', orderId: order.id, links, expiresAt, sent, to }, 502);
+      return { status: 502, body: { error: 'Sending failed; the links are below.', orderId: order.id, links, expiresAt, sent, to } };
     }
   }
   logLine({ ...base, outcome: sent ? 'resent' : 'links_issued' });
-  return json({ orderId: order.id, links, expiresAt, sent, to: to || null });
+  return { status: 200, body: { orderId: order.id, links, expiresAt, sent, to: to || null } };
 }

@@ -14,13 +14,7 @@ purchaseNote: "If you would prefer to pay directly via credit card or bank trans
 
 
   *If you would like to order a physical, ring-bound copy of the script, please let us know!"
-files:
-  - "It's A Jungle Out There - Script and Sheet Music.pdf"
-  - "It's A Jungle Out There - Script (Word).docx"
-  - "It's A Jungle Out There - Rehearsal Tracks.zip"
-  - "It's A Jungle Out There - Performance Tracks.zip"
-  - "It's A Jungle Out There - Backdrops.zip"
-  - "It's A Jungle Out There - Cover Artwork.zip"
+files: []
 seo:
   title: "It's A Jungle Out There - Musical Package | EPmusic"
 ---

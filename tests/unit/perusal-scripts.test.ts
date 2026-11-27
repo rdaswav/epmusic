@@ -229,18 +229,18 @@ describe('links: only the chosen perusal file', () => {
     expect(perusalObjectKey(pkg, 'the-talent-show')).toBeNull();
   });
 
-  it('orderObjectKeys allows the chosen file only, never the other mapped file or the product files', () => {
+  it('orderObjectKeys allows the chosen file only, never the other mapped file or the product files', async () => {
     const c = withProduct({ files: ['Extra.pdf'] });
-    expect([...orderObjectKeys(order(), c)]).toEqual([`products/${SKU}/${TALENT}`]);
-    expect([...orderObjectKeys(order({ perusal_musical: 'whenigrowup' }), c)]).toEqual([`products/${SKU}/${GROW}`]);
-    expect(orderObjectKeys(order(), c).has(`products/${SKU}/${GROW}`)).toBe(false);
-    expect(orderObjectKeys(order(), c).has(`products/${SKU}/Extra.pdf`)).toBe(false);
+    expect([...(await orderObjectKeys(order(), c))]).toEqual([`products/${SKU}/${TALENT}`]);
+    expect([...(await orderObjectKeys(order({ perusal_musical: 'whenigrowup' }), c))]).toEqual([`products/${SKU}/${GROW}`]);
+    expect((await orderObjectKeys(order(), c)).has(`products/${SKU}/${GROW}`)).toBe(false);
+    expect((await orderObjectKeys(order(), c)).has(`products/${SKU}/Extra.pdf`)).toBe(false);
   });
 
-  it('a recorded musical that is no longer mapped allows nothing; an old order without one keeps the product files', () => {
-    expect(orderObjectKeys(order({ perusal_musical: 'the-prize' }), catalogue).size).toBe(0);
-    expect(deliverableKeys(order({ perusal_musical: null }), withProduct({ files: ['Extra.pdf'] }).products[SKU])).toEqual([`products/${SKU}/Extra.pdf`]);
-    expect(orderObjectKeys(order({ perusal_musical: null }), catalogue).size).toBe(0);
+  it('a recorded musical that is no longer mapped allows nothing; an old order without one keeps the product files', async () => {
+    expect((await orderObjectKeys(order({ perusal_musical: 'the-prize' }), catalogue)).size).toBe(0);
+    expect(await deliverableKeys(order({ perusal_musical: null }), withProduct({ files: ['Extra.pdf'] }).products[SKU])).toEqual([`products/${SKU}/Extra.pdf`]);
+    expect((await orderObjectKeys(order({ perusal_musical: null }), catalogue)).size).toBe(0);
   });
 
   it('signs one link, for the chosen file, with the file name as label', async () => {

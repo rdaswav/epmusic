@@ -14,14 +14,7 @@ purchaseNote: "If you would prefer to pay directly via credit card or bank trans
 
 
   *If you would like to order a physical, ring-bound copy of the script, please let us know!"
-files:
-  - "The Christmas Story - Script.pdf"
-  - "The Christmas Story - Script (Word).docx"
-  - "The Christmas Story - Sheet Music.pdf"
-  - "The Christmas Story - Rehearsal Tracks.zip"
-  - "The Christmas Story - Performance Tracks.zip"
-  - "The Christmas Story - Backdrops.zip"
-  - "The Christmas Story - Cover Artwork.zip"
+files: []
 seo:
   title: "The Christmas Story - Musical Package | EPmusic"
 ---

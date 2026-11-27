@@ -1,7 +1,7 @@
 # Commerce integration suite (C-10) and how C-11 reuses it
 
 The suite drives the **built** Worker (`dist/server`) over HTTP: `/api/checkout`, `/api/webhook`, `/api/invoice-request`,
-`/api/contact`, `/api/report`, `/api/admin/resend` and `/dl/<token>`.
+`/api/contact`, `/api/report`, `/api/admin/resend`, `/api/manage/*` (C-16) and `/dl/<token>`.
 
 ```
 pnpm test:integration                         # builds the site, then runs everything on emulation (~1 minute)
@@ -13,18 +13,23 @@ INTEGRATION_REUSE_BUILD=1 pnpm test:integration   # reuse the existing dist/ (CI
 | Piece | Emulation |
 | --- | --- |
 | Worker | `wrangler dev` on a copy of `dist/server`, local persistence in a temp dir, repo migrations applied |
-| D1, R2 | local (Miniflare). Fixture files are uploaded to `products/<sku>/...` |
+| D1, R2 | local (Miniflare), buckets `DELIVERABLES` and `SAMPLES`. Fixture files are uploaded to `products/<sku>/...` |
 | Stripe | `tests/integration/support/mock-server.ts`, reached through `STRIPE_API_BASE` (only with an `sk_test_` key) |
 | Resend | same server, `RESEND_API_BASE` (only with an `re_test_` key). Records every email, can inject failures |
 | Turnstile | same server, `TURNSTILE_VERIFY_URL` (only with Cloudflare's dummy secrets) |
 | GitHub issues | same server (`/github/repos/<owner>/<repo>/issues`), `GITHUB_API_BASE` (only with a `gh_test_` token). Records issues, can inject failures |
 | Webhooks | built from the mock's stored sessions, signed with `stripe.webhooks.generateTestHeaderString` |
 
-No network beyond localhost is needed. Product `files` are empty in content, so the harness patches a **copy** of the built
-catalogue chunk to give each product two files (see `support/stack.ts`); nothing in `src/`, `content/` or `dist/` changes.
+No network beyond localhost is needed. The harness patches a **copy** of the built catalogue chunk (see `support/stack.ts`);
+nothing in `src/`, `content/` or `dist/` changes. The first package and the first choreography product, the licence and the
+perusal product get two explicit files (`Script.pdf`, `Tracks/01 Overture.mp3`): the old explicit-list behaviour. Every other
+package and choreography product keeps `files: []` as in content and delivers from the bucket listing (C-16); its folder
+holds `Script.pdf` and `01 Overture.mp3` (the nested `Tracks/` file is ignored by the listing). `stack().listingSkus` lists
+them. The Worker gets test-only `ADMIN_EMAILS` (`elisa@epmusic.test` and the owner address), `ADMIN_SESSION_SECRET` and
+`PRODUCT_LISTING_CACHE_SECONDS=0`; sign-in codes are read from the mock Resend inbox.
 
 Files: `purchase` (every SKU, 4 performances), `webhook` (signature, replay, concurrency, retry), `links` (expiry, tamper,
-refund), `licences` (perusal redemption, extra licences), `perusal` (C-14: a perusal script for the chosen musical, its link, resend), `forms` (invoice request, contact, site report, admin resend, live-key refusal).
+refund), `licences` (perusal redemption, extra licences), `perusal` (C-14: a perusal script for the chosen musical, its link, resend), `forms` (invoice request, contact, site report, admin resend, live-key refusal), `manage` (C-16: code sign-in, a 12 MiB upload in three parts delivered to the next buyer, explicit lists unchanged, delete to the trash, order resend, samples, every route refused without a session).
 
 ## C-11: the same scenarios against real Stripe test mode and Resend
 
@@ -60,6 +65,7 @@ Which scenarios need what:
 | Site report | by hand on the page with the real Turnstile widget. With `GITHUB_ISSUES_TOKEN` set, check the new issue on `rdaswav/epmusic` (labels `from-elisa` and the type) and the owner's inbox; without it, the page says the report was not filed. Open the screenshot link and check the bucket is still private |
 | Link expiry, tampering | automatic on emulation; identical code path in real mode, no extra service involved |
 | Admin resend | needs a real Cloudflare Access login on the deployed Worker (H1-01); the handler path is covered on emulation |
+| Client administration (`/api/manage/`) | by hand on the deployed preview once `ADMIN_EMAILS` and `ADMIN_SESSION_SECRET` are set (H1-09): sign in with the code Resend delivers (only to the Resend account owner until the sending domain is verified), upload a file, buy, delete. Real R2 multipart limits and the r2.dev public URL of a sample are not proven on emulation |
 
 Never put live keys in this suite. Real sessions and invoices created in test mode are harmless but are not cleaned up.
 

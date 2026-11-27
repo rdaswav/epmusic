@@ -56,7 +56,7 @@ These are build-time only. Missing ones silently produce a wrong build, so check
 
 Set as **Secrets** (Worker > Settings > Variables and Secrets), not plain text. A deploy deletes plain-text dashboard variables that are not in `wrangler.jsonc`; secrets survive.
 
-`STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `RESEND_API_KEY`, `TURNSTILE_SECRET_KEY`, `DOWNLOAD_SIGNING_KEY`, `SITE_URL`, `OWNER_EMAIL`, `EMAIL_FROM`. Optional: `GITHUB_ISSUES_TOKEN` (fine-grained, Issues write on `rdaswav/epmusic` only; without it reports are emailed but not filed as issues), `DOWNLOAD_LINK_DAYS` (1 to 366, default 30), `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD`.
+`STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `RESEND_API_KEY`, `TURNSTILE_SECRET_KEY`, `DOWNLOAD_SIGNING_KEY`, `SITE_URL`, `OWNER_EMAIL`, `EMAIL_FROM`. For the client administration (section 13): `ADMIN_EMAILS` and `ADMIN_SESSION_SECRET`. Optional: `GITHUB_ISSUES_TOKEN` (fine-grained, Issues write on `rdaswav/epmusic` only; without it reports are emailed but not filed as issues), `DOWNLOAD_LINK_DAYS` (1 to 366, default 30), `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD`.
 
 Rules that cost real time before:
 
@@ -85,7 +85,7 @@ Order status values: `pending` (checkout started), `paid`, `fulfilled`, `refunde
 
 ### Resend download links
 
-`POST /api/admin/resend` re-issues links for an order. It needs a Cloudflare Access login and the handler checks the Access JWT itself, so it answers 401/403 until Access is set up (not yet: see section 8). There is no user interface for it. Until Access exists, a link problem is fixed by querying the order, then signing a new link through the Worker once Access is in place.
+The simplest way is the Orders API of the client administration (section 13): `POST /api/manage/orders/<id>/resend`, after signing in with an emailed code (no Cloudflare account needed); the `/manage/` Orders page (task A-20) puts a button on it. The older route: `POST /api/admin/resend` re-issues links for an order. It needs a Cloudflare Access login and the handler checks the Access JWT itself, so it answers 401/403 until Access is set up (not yet: see section 8). There is no user interface for it. Until Access exists, a link problem is fixed by querying the order, then signing a new link through the Worker once Access is in place.
 
 ### Refunds
 
@@ -120,7 +120,7 @@ Needs a developer: a `content/musicals/<slug>.md`, a matching product in `conten
 
 ### Product files
 
-Upload to R2 (bucket `epmusic-deliverables`) at `products/<product>/<file name>`, then list the names in the product's `files` field. All current products have `files: []`, so downloads cannot work until H1-05 is done and the lists are filled. Keep the bucket private: `r2.dev` and custom domains must stay off, and `pnpm setup:cloudflare` warns if they are on.
+Product files live in R2 (bucket `epmusic-deliverables`, private) at `products/<product>/<file name>`. Since C-16 a package or choreography product whose `files` list is empty (all nine today) delivers **whatever is directly in its folder at that moment**: an upload is live for the next buyer, a delete stops being served at once, with no content edit. Sub-folders, `trash/`, hidden names (starting `.` or `_`, `.DS_Store`, `Thumbs.db`, `desktop.ini`, names ending `~`) are never delivered. Buyers see the files in this order: names containing "script", then "sheet music", "rehearsal", "performance", "backdrop", "artwork", then the rest, each group in natural name order. A non-empty `files` list still overrides the folder (the old behaviour). Elisa uploads and deletes through the client administration (section 13); you can still use the dashboard, but then check the folder holds only buyer files. Keep the bucket private: `r2.dev` and custom domains must stay off, and `pnpm setup:cloudflare` warns if they are on.
 
 **Perusal scripts (C-14).** The Perusal Scripts product is delivered automatically, one PDF per musical. Upload each PDF to R2 at `products/perusal-scripts-1/<Musical title> - Perusal Script.pdf`, then add a row to the product's "Perusal scripts" list (Products and prices > Perusal Scripts): the musical, and the file name exactly as uploaded. Upload first, then list it: a listed file that is not in R2 gives the buyer a link that answers 404. Only listed musicals appear in the buy panel's dropdown; a musical with no row cannot be bought, and if no row exists the product shows as unavailable. The build stops with a clear message for a musical that does not exist, an unsafe file name, or a musical or file listed twice. The buyer pays the perusal price (from the product, never from the page), gets that one PDF as a signed link (30 days, like other downloads) plus the credit code in the same email, and the owner email says which musical was chosen. The choice is stored on the order (`orders.perusal_musical`); `/api/admin/resend` re-issues the same link. Removing a row stops the link of older orders for that musical from working, and a new payment webhook for an order whose musical was un-listed fails (Stripe retries) until the row is restored. The product page still says the script is "sent to you within 24 hours": that is the client's existing wording and no longer matches (see DECISIONS.md, Copy flags); Elisa decides the new text.
 
@@ -184,7 +184,7 @@ Agents in Claude sessions cannot push tags (only the session branch), so make ta
 3. Is it data? Stripe is the record for payments; restore D1 only as a last resort and reconcile against Stripe afterwards.
 4. After any rollback, check the live site and place one test order in test mode.
 
-D1 migrations are forward-only and are not undone by a code rollback; migrations 0001 to 0005 are additive, so older code keeps working with the newer schema. See G section 7.
+D1 migrations are forward-only and are not undone by a code rollback; migrations 0001 to 0007 are additive, so older code keeps working with the newer schema. See G section 7.
 
 ### Backups worth adding later (not built)
 
@@ -195,7 +195,7 @@ D1 migrations are forward-only and are not undone by a code rollback; migrations
 
 - **Cloudflare Access is not enabled**, so `/api/admin/resend` cannot be used. Needs a Zero Trust organisation and an Access application for `/api/admin/*`, or the Worker's own Access route; then set `ACCESS_TEAM_DOMAIN` and `ACCESS_AUD`.
 - **Resend sends from the test address.** A verified domain (SPF/DKIM records at the registrar, through Cloudflare DNS after H3-02) is needed before real customers.
-- **Product files in R2** (H1-05): only the two perusal scripts (The Talent Show, When I Grow Up) are uploaded and mapped; every other product still has `files: []`.
+- **Product files in R2** (H1-05): uploaded to `products/<sku>/`; the nine package and choreography products deliver from their folders (C-16). The originals the client uploaded to the bucket root are still there for you to delete.
 - **Cloudflare account ownership** is with you personally, not the client.
 - Webhook replay and expired or tampered link tests on the live Worker still to do (C-11).
 
@@ -227,3 +227,26 @@ Elisa sends reports from an unlisted page, `/report` (tasks C-13 and A-19). Each
 Setup: create a fine-grained GitHub token with Issues read and write on this repo only (H1-08), add it yourself as the Worker secret `GITHUB_ISSUES_TOKEN` in the Cloudflare dashboard (a Claude session cannot store it). Create the five labels on the repo.
 
 Triage is manual: start a Claude session on the repo and run `/triage`. It reads the open `from-elisa` issues, reproduces each, fixes the small ones on a branch and opens a pull request for you to review, and flags anything that changes the design beyond the chosen tokens and mockup or the copy for your decision. A merge deploys. Wording changes are never invented by the agent: copy comes from Elisa or the golden files.
+
+## 13. Client administration (Files and Orders)
+
+Task C-16 gives Elisa (and you) an administration area without a Cloudflare account: the API under `/api/manage/` (shapes in `deliverables/H-manage-api.md`), and the unlisted `/manage/` pages that use it (task A-20). `POST /api/admin/resend` (Cloudflare Access) is unchanged.
+
+**Sign-in.** She types her email address; if it is in `ADMIN_EMAILS` the Worker emails a six-digit code (Resend), valid 10 minutes, single use, dead after 5 wrong tries. Every address gets the same answer, so the page never reveals who is allowed. The code is stored only as an HMAC; rate limits are 5 codes an hour and 10 a day per address, 20 an hour per IP, 30 code checks an hour per IP and 20 wrong codes a day per address; the form has Turnstile like the others. A correct code sets a 12-hour session cookie (`__Host-epm_manage`, HttpOnly, Secure, SameSite=Strict) signed with `ADMIN_SESSION_SECRET`, backed by a row in `admin_sessions` so signing out ends it on the server. Every request re-checks that the address is still in `ADMIN_EMAILS`, so removing her address locks her out at once. Changes need the same origin and a JSON (or, for upload parts, raw bytes) body, so another site cannot make her browser act.
+
+**Elisa's code only reaches her once the Resend sending domain is verified** (H3 launch step). Until then Resend's test sender delivers only to the Resend account owner, so **you** sign in (your address must be in `ADMIN_EMAILS`).
+
+**Secrets** (Worker secrets, set by hand, never in the repo; H1-09):
+
+| Secret | Value | Missing |
+|---|---|---|
+| `ADMIN_EMAILS` | comma-separated, case-insensitive: your address and Elisa's | every `/api/manage/` route answers 503 |
+| `ADMIN_SESSION_SECRET` | at least 32 bytes, e.g. `openssl rand -base64 48` | 503. Rotating it signs everyone out (G section 10) |
+
+`RESEND_API_KEY` and `TURNSTILE_SECRET_KEY` are needed for sign-in too. Apply migration `0007_admin_audit.sql` before deploying C-16, and keep the `SAMPLES` binding (bucket `epmusic-samples`) in `wrangler.jsonc`.
+
+**Files.** Product files (private bucket) for the package and choreography products, the perusal PDFs (shown with the musical each is mapped to, read-only; the mapping itself is still edited in the editor), and the song samples (public bucket `epmusic-samples`, `<folder>/<name>.mp3|m4a|wav`, with their public addresses). Uploads go in parts of 5 to 50 MB (the page uses 10 MB), up to 500 MB a file; allowed types are pdf, docx, doc, zip, mp3, m4a, mp4, mov, png, jpg, jpeg, webp, txt (samples: mp3, m4a, wav, checked by their first bytes). A file with an existing name is only replaced when she confirms, and the old version goes to the trash. **Delete never erases**: the file is moved to `trash/<date and time>/<original key>` in the same bucket, which the lists and delivery ignore. To restore one, copy it back in the dashboard. Note that a deleted *sample* is still public at its trash address (the samples bucket is public); delete it from the trash in the dashboard if it must disappear.
+
+**Orders.** The latest orders (filter by status; search by email, school, licence number or order id), each with its fulfilment steps and a Stripe dashboard link (test or live by the key). Resend emails fresh links (paid or fulfilled orders only; refunded and failed ones are refused), optionally to a corrected address that is not saved on the order. There is no refund button: refunds stay in Stripe.
+
+**Audit.** The D1 table `admin_audit` (id, at, email, action, detail) records sign-in codes sent, sign-ins, failed sign-ins (and why), refused addresses, sign-outs, sessions ended because an address was removed, and every upload, replace, cancelled upload, delete, file download and order resend, with the admin's address. It never holds a code, a token, a secret or a buyer's address. The latest 100 are at `GET /api/manage/audit`. To read more: `npx wrangler d1 execute epmusic --remote --command "select * from admin_audit order by id desc limit 200"`.

@@ -8,7 +8,9 @@ const fixture = (key: string) => Buffer.from(stack().fixtures[key], 'base64');
 export async function checkDownloads(sku: string, links: { label: string; url: string }[], licencePdf?: Buffer, extraFiles: string[] = []) {
   for (const link of links) {
     const pdfLicence = licencePdf && /^EP-\d{4}-\d{4}\.pdf$/.test(link.label);
-    const rel = extraFiles.find((f) => f === link.label) ?? FIXTURE_FILES.find((f) => f.endsWith(link.label));
+    // C-16: a listing sku delivers the flat files in its folder; other skus the explicit fixture list.
+    const listing = stack().listingSkus.includes(sku);
+    const rel = extraFiles.find((f) => f === link.label) ?? (listing ? link.label : FIXTURE_FILES.find((f) => f.endsWith(link.label)));
     const expected = pdfLicence ? licencePdf! : fixture(`products/${sku}/${rel}`);
     expect(pdfLicence || rel, `link ${link.label} maps to a known file`).toBeTruthy();
 
