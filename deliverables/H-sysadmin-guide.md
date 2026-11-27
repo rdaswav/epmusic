@@ -206,6 +206,6 @@ It includes ten acceptance tests for Elisa to run on the preview in test mode (b
 
 Elisa sends reports from an unlisted page, `/report` (tasks C-13 and A-19). Each report becomes a GitHub issue on `rdaswav/epmusic` labelled `from-elisa` plus a type label (`design`, `wording`, `order`, `broken`), and also reaches you by email. If the GitHub token is not set, the report is still stored and emailed and the page says it was received but not filed.
 
-Setup: create a fine-grained GitHub token with Issues read and write on this repo only (H1-08), give it to Claude through the secret prompt, and it is stored as the Worker secret `GITHUB_ISSUES_TOKEN`. Create the five labels on the repo.
+Setup: create a fine-grained GitHub token with Issues read and write on this repo only (H1-08), add it yourself as the Worker secret `GITHUB_ISSUES_TOKEN` in the Cloudflare dashboard (a Claude session cannot store it). Create the five labels on the repo.
 
 Triage is manual: start a Claude session on the repo and run `/triage`. It reads the open `from-elisa` issues, reproduces each, fixes the small ones on a branch and opens a pull request for you to review, and flags anything that changes the design beyond the chosen tokens and mockup or the copy for your decision. A merge deploys. Wording changes are never invented by the agent: copy comes from Elisa or the golden files.
