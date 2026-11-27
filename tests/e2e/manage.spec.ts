@@ -238,7 +238,8 @@ test('the files list shows each product, the perusal mapping, and song samples g
   await expect(perusal.getByText('The buy page expects The Prize - Perusal.pdf for The Prize. It is not in this folder yet.')).toBeVisible();
 
   const samples = page.locator('[data-zone="samples"]');
-  await expect(samples.getByRole('heading', { name: 'the-prize', level: 4 })).toBeVisible();
+  // The folder shows the musical's title (from the perusal mapping), not the folder slug.
+  await expect(samples.getByRole('heading', { name: 'The Prize', level: 4 })).toBeVisible();
   await expect(samples.locator('audio[src="https://pub-example.r2.dev/the-prize/Song%201.mp3"]')).toHaveCount(1);
   await expect(samples.locator('audio')).toHaveAttribute('controls', '');
 });

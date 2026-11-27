@@ -57,7 +57,7 @@ const copyJson = JSON.stringify(c);
       </form>
     </div>
 
-    <div data-zone="app" hidden>
+    <div class="manage__app" data-zone="app" hidden>
       <nav class="manage__nav card" aria-label={n.label}>
         <p class="manage__who">{n.signedInAs} <strong data-zone="email"></strong></p>
         <ul class="manage__tabs">
@@ -71,9 +71,6 @@ const copyJson = JSON.stringify(c);
 
       <section id="files" class="manage__view" data-view="files" aria-labelledby="mg-files-heading">
         <h2 id="mg-files-heading" data-tina-field={tf(f, 'heading')}>{f.heading}</h2>
-        <div>
-          <button class="btn btn--accent" type="button" data-action="add-file" data-tina-field={tf(f, 'add')}>{f.add}</button>
-        </div>
 
         <div class="card manage__panel" data-zone="upload" hidden>
           <form class="manage__form" data-form="upload">
@@ -113,15 +110,15 @@ const copyJson = JSON.stringify(c);
           </form>
         </div>
 
-        <div data-zone="products"></div>
-        <div data-zone="perusal"></div>
+        <div class="manage__stack" data-zone="products"></div>
+        <div class="manage__stack" data-zone="perusal"></div>
 
         <section class="card manage__section" aria-labelledby="mg-songs-heading">
           <h3 id="mg-songs-heading" data-tina-field={tf(f, 'songs')}>{f.songs}</h3>
           <div data-zone="samples"></div>
         </section>
 
-        <details class="manage__recent" data-zone="recent">
+        <details class="card manage__recent" data-zone="recent">
           <summary data-tina-field={tf(f, 'recent')}>{f.recent}</summary>
           <ul class="manage__changes" data-zone="recent-list"></ul>
           <p class="manage__help" data-zone="recent-none" hidden data-tina-field={tf(f, 'noChanges')}>{f.noChanges}</p>
@@ -158,7 +155,7 @@ const copyJson = JSON.stringify(c);
 </section>
 <script>
   import {
-    auditLine, formatMelbourne, formatMoney, formatSize, isRetryableStatus, isSafeHttpUrl, isSongFolder, looksLikeEmail,
+    auditLine, formatMelbourne, formatMoney, formatSize, isRetryableStatus, isSafeHttpUrl, isSongFolder, looksLikeEmail, titleFromSlug,
     MANAGE_PART_BYTES, MANAGE_PART_RETRIES, messageFrom, needsSignIn, ordersQuery, planParts, stepKey, uploadProblem, type PartPlan,
   } from '../lib/manage-page';
 
@@ -245,6 +242,7 @@ const copyJson = JSON.stringify(c);
       z('checking').hidden = true;
       z('app').hidden = true;
       z('signin').hidden = false;
+      setIntro(true);
       z('step-code').hidden = true;
       z('step-email').hidden = false;
       z('signin-message').textContent = isError ? '' : message;
@@ -270,6 +268,12 @@ const copyJson = JSON.stringify(c);
       z('app-message').textContent = '';
       z('app-error').textContent = '';
       showSignIn(message, isError);
+    }
+
+    /** The page's intro line (the band's lead) is for people who are signed out: hidden once signed in. */
+    function setIntro(show: boolean) {
+      const lead = document.querySelector<HTMLElement>('[data-component="page-band"] .band__lead');
+      if (lead) lead.hidden = !show;
     }
 
     function resetTurnstile() {
@@ -355,6 +359,7 @@ const copyJson = JSON.stringify(c);
       z('checking').hidden = true;
       z('signin').hidden = true;
       z('app').hidden = false;
+      setIntro(false);
       z('email').textContent = address;
       z('app-error').textContent = '';
       showView();
@@ -401,9 +406,15 @@ const copyJson = JSON.stringify(c);
       const perusal = z('perusal');
       perusal.replaceChildren();
       for (const p of perusalList) perusal.append(perusalSection(p));
+      const titles = new Map<string, string>();
+      for (const p of perusalList) {
+        for (const file of p.files ?? []) {
+          if (file.musical?.slug && file.musical.title) titles.set(String(file.musical.slug), String(file.musical.title));
+        }
+      }
       const samples = z('samples');
       samples.replaceChildren();
-      for (const folder of d.samples?.folders ?? []) samples.append(folderSection(folder));
+      for (const folder of d.samples?.folders ?? []) samples.append(folderSection(folder, titles));
       buildTargets(d);
     }
 
@@ -411,32 +422,32 @@ const copyJson = JSON.stringify(c);
     function fileRow(file: any, bucket: 'deliverables' | 'samples', extra?: string | null, listen?: boolean): HTMLLIElement {
       const li = el('li', { class: 'manage__file' });
       const meta = `${formatSize(Number(file.size))} · ${formatMelbourne(file.uploaded)}`;
-      const actions = el('div', { class: 'manage__actions' });
+      const actions = el('div', { class: 'manage__file-actions' });
       if (bucket === 'deliverables') {
         const href = `/api/manage/files/download?bucket=deliverables&key=${encodeURIComponent(String(file.key))}`;
         actions.append(el('a', { class: 'btn btn--soft', href, download: String(file.name), text: C.files.download }));
       }
-      const del = el('button', { class: 'btn btn--soft', type: 'button', text: C.files.delete });
+      const del = el('button', { class: 'btn btn--light manage__danger', type: 'button', text: C.files.delete });
       del.addEventListener('click', () => askDelete(li, bucket, file));
       actions.append(del);
-      li.append(
+      const info = el('div', { class: 'manage__file-info' },
         el('p', { class: 'manage__file-name', text: String(file.name) }),
         el('p', { class: 'manage__meta', text: meta }),
         ...(extra ? [el('p', { class: 'manage__note', text: extra })] : []),
       );
+      li.append(info, actions);
       if (listen && isSafeHttpUrl(file.url)) {
         li.append(el('audio', { controls: true, preload: 'none', src: file.url, 'aria-label': String(file.name) }));
       }
-      li.append(actions);
       return li;
     }
 
     function productSection(p: any): HTMLElement {
-      const box = el('section', { class: 'manage__section', 'aria-label': String(p.name) });
+      const box = el('section', { class: 'card manage__section', 'aria-label': String(p.name) });
       box.append(el('h3', { text: String(p.name) }));
       const takes = p.takesFiles === true;
       if (takes) {
-        const add = el('button', { class: 'btn btn--soft', type: 'button', text: C.files.add });
+        const add = el('button', { class: 'btn btn--accent', type: 'button', text: C.files.add });
         const target = `deliverables|products/${p.sku}/`;
         add.addEventListener('click', () => openUpload(target));
         box.append(el('p', {}, add));
@@ -457,10 +468,10 @@ const copyJson = JSON.stringify(c);
     }
 
     function perusalSection(p: any): HTMLElement {
-      const box = el('section', { class: 'manage__section', 'aria-label': C.files.perusalHeading });
+      const box = el('section', { class: 'card manage__section', 'aria-label': C.files.perusalHeading });
       box.append(el('h3', { text: C.files.perusalHeading }));
       const target = `deliverables|products/${p.sku}/`;
-      const add = el('button', { class: 'btn btn--soft', type: 'button', text: C.files.add });
+      const add = el('button', { class: 'btn btn--accent', type: 'button', text: C.files.add });
       add.addEventListener('click', () => openUpload(target));
       box.append(el('p', {}, add));
       const files: any[] = p.files ?? [];
@@ -473,10 +484,11 @@ const copyJson = JSON.stringify(c);
       return box;
     }
 
-    function folderSection(folder: any): HTMLElement {
+    function folderSection(folder: any, titles: Map<string, string>): HTMLElement {
       const name = String(folder.folder ?? '');
       const box = el('div', { class: 'manage__folder' });
-      box.append(el('h4', { text: name === '' ? C.files.topLevel : name }));
+      // The musical's title when the perusal data names it, else the folder name written as words.
+      box.append(el('h4', { text: name === '' ? C.files.topLevel : (titles.get(name) ?? titleFromSlug(name)) }));
       const files: any[] = folder.files ?? [];
       box.append(el('ul', { class: 'manage__files' }, ...files.map((x) => fileRow(x, 'samples', null, true))));
       return box;
@@ -627,7 +639,6 @@ const copyJson = JSON.stringify(c);
       z('progress-wrap').hidden = true;
     }
 
-    root!.querySelector<HTMLButtonElement>('[data-action="add-file"]')!.addEventListener('click', () => openUpload(folderSelect.value || ''));
     root!.querySelector<HTMLButtonElement>('[data-action="cancel-upload"]')!.addEventListener('click', () => {
       if (activeUpload) {
         resolveReplace?.(false);
@@ -817,17 +828,20 @@ const copyJson = JSON.stringify(c);
       const id = `mg-order-${String(order.id).replace(/[^A-Za-z0-9_-]/g, '')}`;
       const toggle = el('button', { class: 'btn btn--soft', type: 'button', 'aria-expanded': 'false', 'aria-controls': `${id}-detail`, text: C.orders.details });
       const detail = el('div', { class: 'manage__detail', id: `${id}-detail`, hidden: true });
-      const fact = (label: string, value: string) => el('div', {}, el('dt', { text: label }), el('dd', { text: value }));
+      const fact = (label: string, value: Child) => el('div', { class: 'manage__fact' }, el('dt', { text: label }), el('dd', {}, value));
       const card = el('li', { class: 'card manage__order', id },
+        el('div', { class: 'manage__order-head' },
+          el('p', { class: 'manage__order-title', text: String(order.customerEmail || order.school || '') }),
+          toggle,
+        ),
         el('dl', { class: 'manage__facts' },
           fact(C.orders.date, formatMelbourne(order.created)),
           fact(C.orders.school, String(order.school || C.orders.noSchool)),
           fact(C.orders.product, (order.productNames ?? []).join(', ')),
           fact(C.orders.amount, formatMoney(order.amount, order.currency)),
-          fact(C.orders.status, statusName(String(order.status))),
+          fact(C.orders.status, el('span', { class: 'chip manage__pill', text: statusName(String(order.status)) })),
           fact(C.orders.licence, String(order.licenceNumber || C.orders.noLicence)),
         ),
-        el('div', {}, toggle),
         detail,
       );
       let loaded = false;
@@ -872,20 +886,24 @@ const copyJson = JSON.stringify(c);
           text: `${C.orders.steps?.[stepKey(String(st.step))] ?? C.orders.steps?.other} · ${t(C.orders.doneOn, { date: formatMelbourne(st.completedAt) })}`,
         })))
         : el('p', { class: 'manage__note', text: C.orders.noSteps }));
+      // The two actions share one row: the Stripe link and the resend toggle; the resend panel opens below it.
+      const { toggle, panel } = resendBlock(full);
+      const row = el('div', { class: 'manage__actions' });
       if (isSafeHttpUrl(full.stripeDashboardUrl)) {
-        nodes.push(el('p', {}, el('a', {
+        row.append(el('a', {
           class: 'btn btn--soft', href: full.stripeDashboardUrl, target: '_blank', rel: 'noopener noreferrer',
           text: `${C.orders.stripe} ${C.orders.newTab}`,
-        })));
+        }));
       } else {
         nodes.push(el('p', { class: 'manage__note', text: C.orders.noStripe }));
       }
-      nodes.push(resendBlock(full));
+      row.append(toggle);
+      nodes.push(row, panel);
       box.replaceChildren(...nodes.filter((x): x is Node | string => x !== null && x !== undefined && x !== false));
     }
 
     /** "Send the download links again": confirm, optional corrected address, then the API's answer (or its refusal). */
-    function resendBlock(order: any): HTMLElement {
+    function resendBlock(order: any): { toggle: HTMLButtonElement; panel: HTMLElement } {
       const toggle = el('button', { class: 'btn btn--soft', type: 'button', text: C.orders.resend });
       const address = el('input', { id: `mg-to-${String(order.id).replace(/[^A-Za-z0-9_-]/g, '')}`, type: 'email', name: 'to', autocomplete: 'off', maxlength: 254 });
       const result = el('p', { class: 'manage__ok', role: 'status' });
@@ -932,7 +950,7 @@ const copyJson = JSON.stringify(c);
             : el('span', { text: String(l.label ?? '') }))));
         }
       });
-      return el('div', { class: 'manage__resend' }, el('div', {}, toggle), panel);
+      return { toggle, panel };
     }
 
     // Initial state: is the person already signed in? Only a 401 means "show sign-in".
@@ -949,15 +967,21 @@ const copyJson = JSON.stringify(c);
     })();
   }
 </script>
-<style>
-  /* The .btn and .card classes set their own display, which would keep a hidden button or panel on screen. */
+<style is:global>
+  /* Global on purpose: the script builds the cards, rows and lists at run time, which Astro's scoped styles do not reach.
+     Every selector is under .manage or a manage__ class, and only existing tokens are used. */
   .manage [hidden] { display: none !important; }
+  .manage .btn { min-height: var(--tap-target); }
   .manage__wrap { display: grid; gap: var(--space-5); min-width: 0; }
+  .manage__app { display: grid; gap: var(--space-6); min-width: 0; }
   .manage__checking { margin: 0; }
-  .manage__panel, .manage__nav, .manage__section, .manage__order { padding: var(--space-5); min-width: 0; }
-  .manage__panel, .manage__section, .manage__order, .manage__nav { display: grid; gap: var(--space-4); }
+  .manage__panel, .manage__nav { display: grid; gap: var(--space-4); padding: var(--space-5); min-width: 0; }
   .manage__view { display: grid; gap: var(--space-5); min-width: 0; }
-  .manage__view[hidden], .manage__form[hidden], .manage__panel[hidden] { display: none; }
+  .manage__view > h2 { font-size: var(--step-2); margin: 0; }
+  .manage__stack { display: grid; gap: var(--space-5); min-width: 0; }
+  .manage__section, .manage__order, .manage__recent { display: grid; gap: var(--space-4); padding: var(--space-5); min-width: 0; }
+  .manage__section > h3 { font-size: var(--step-1); margin: 0; overflow-wrap: anywhere; }
+  .manage h4 { font-size: var(--step-0); font-weight: 600; margin: 0; }
   .manage__form, .manage__search { display: grid; gap: var(--space-4); min-width: 0; }
   .manage__field { display: grid; gap: var(--space-2); margin: 0; min-width: 0; }
   .manage__field label { font-size: var(--step--1); font-weight: 600; }
@@ -972,7 +996,6 @@ const copyJson = JSON.stringify(c);
   .manage__error { margin: 0; font-weight: 600; color: var(--color-error); }
   .manage__ok:empty, .manage__error:empty, .manage__note:empty { display: none; }
   .manage__actions { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; min-width: 0; }
-  .manage__actions .btn, .manage__tabs .btn { min-height: 48px; }
   .manage__tabs { display: flex; flex-wrap: wrap; gap: var(--space-3); list-style: none; margin: 0; padding: 0; }
   .manage__who { margin: 0; overflow-wrap: anywhere; }
   .manage__drop {
@@ -984,32 +1007,56 @@ const copyJson = JSON.stringify(c);
   .manage__question p { margin: 0; }
   .manage__progress { display: grid; gap: var(--space-2); min-width: 0; }
   .manage__progress progress { width: 100%; height: 16px; accent-color: var(--color-accent); }
-  .manage__files, .manage__list, .manage__changes, .manage__orders { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); min-width: 0; }
-  .manage__file { display: grid; gap: var(--space-2); padding: var(--space-3) 0; border-top: 1px solid var(--color-line); min-width: 0; }
+  .manage__files, .manage__list, .manage__changes, .manage__orders { list-style: none; margin: 0; padding: 0; display: grid; min-width: 0; }
+  .manage__files { gap: 0; }
+  .manage__list, .manage__changes { gap: var(--space-2); }
+  .manage__orders { gap: var(--space-4); }
+  .manage__changes li, .manage__list li { overflow-wrap: anywhere; }
+  .manage__file {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3);
+    padding: var(--space-4) 0; border-top: 1px solid var(--color-line); min-width: 0;
+  }
+  .manage__files > li:first-child { border-top: 0; }
+  .manage__file-info { flex: 1 1 14rem; display: grid; gap: var(--space-1); min-width: 0; }
   .manage__file-name { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
   .manage__meta { margin: 0; font-size: var(--step--1); color: var(--color-text-muted); }
-  .manage__file audio { width: 100%; max-width: 100%; min-height: 44px; }
+  .manage__file-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .manage__danger { color: var(--color-error); }
+  .manage__file audio { flex: 1 1 100%; width: 100%; max-width: 100%; min-height: var(--tap-target); }
+  .manage__file .manage__question { flex: 1 1 100%; }
   .manage__folder { display: grid; gap: var(--space-2); }
-  .manage__recent { padding: var(--space-3) 0; }
-  .manage__recent summary { min-height: var(--tap-target); display: flex; align-items: center; font-weight: 600; cursor: pointer; }
-  .manage__changes li { overflow-wrap: anywhere; }
-  .manage__order { gap: var(--space-3); }
-  .manage__facts { display: grid; gap: var(--space-2); margin: 0; min-width: 0; }
-  .manage__facts > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; }
-  .manage__facts dt { font-size: var(--step--1); color: var(--color-text-muted); }
-  .manage__facts dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
-  .manage__detail, .manage__resend { display: grid; gap: var(--space-3); min-width: 0; }
+  .manage__recent > summary {
+    list-style: none; display: flex; align-items: center; gap: var(--space-3);
+    min-height: var(--tap-target); font-weight: 600; cursor: pointer;
+  }
+  .manage__recent > summary::-webkit-details-marker { display: none; }
+  .manage__recent > summary::before {
+    content: ''; flex: 0 0 auto; width: 0.5rem; height: 0.5rem;
+    border-right: 2px solid currentColor; border-bottom: 2px solid currentColor;
+    transform: rotate(-45deg); transition: transform var(--duration-fast);
+  }
+  .manage__recent[open] > summary::before { transform: rotate(45deg); }
+  .manage__order-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); min-width: 0; }
+  .manage__order-title { margin: 0; font-weight: 600; overflow-wrap: anywhere; min-width: 0; }
+  .manage__facts { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); margin: 0; min-width: 0; }
+  .manage__fact { display: grid; gap: var(--space-1); min-width: 0; }
+  .manage__fact dt { font-size: var(--step--1); color: var(--color-text-muted); }
+  .manage__fact dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+  .manage__pill { font-weight: 600; justify-self: start; }
+  .manage__detail {
+    display: grid; gap: var(--space-3); margin-inline-start: var(--space-3); padding-inline-start: var(--space-4);
+    border-inline-start: 2px solid var(--color-line); min-width: 0;
+  }
   .manage__detail[hidden] { display: none; }
-  .manage__detail h4 { font-size: var(--step-0); margin-block-start: var(--space-2); }
-  .manage__resend .manage__field input { min-height: var(--tap-target); }
-  .manage__resend .manage__question[hidden] { display: none; }
-  .manage__resend ul { overflow-wrap: anywhere; }
-  .manage__resend .manage__question a { font-weight: 600; overflow-wrap: anywhere; }
+  .manage__detail h4 { margin-block-start: var(--space-2); }
+  .manage__question a, .manage__list a { font-weight: 600; overflow-wrap: anywhere; }
+  @media (min-width: 40rem) {
+    .manage__facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
   @media (min-width: 48rem) {
-    .manage__facts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .manage__search { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto; align-items: end; }
-    .manage__file { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
-    .manage__file audio { grid-column: 1 / -1; }
-    .manage__file .manage__actions { justify-content: flex-end; }
+  }
+  @media (min-width: 64rem) {
+    .manage__facts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
 </style>

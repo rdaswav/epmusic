@@ -187,5 +187,17 @@ export function isSixDigitCode(v: string): boolean {
   return /^\d{6}$/.test(v.replace(/\s+/g, ''));
 }
 
+/**
+ * A folder slug written as words for a heading: "the-prize" becomes "The Prize". Used only when the perusal
+ * data gives no title for the folder (the listing carries no titles for song folders).
+ */
+export function titleFromSlug(slug: string): string {
+  return slug
+    .split('-')
+    .filter(Boolean)
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+    .join(' ');
+}
+
 /** Order statuses the filter offers (the API's names). */
 export const ORDER_STATUSES = ['pending', 'paid', 'fulfilled', 'refunded', 'failed'] as const;

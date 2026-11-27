@@ -2,8 +2,18 @@ import { describe, expect, it } from 'vitest';
 import {
   auditLine, changeKey, extensionOf, formatMelbourne, formatMoney, formatSize, isAllowedExtension, isRetryableStatus,
   isSafeHttpUrl, isSixDigitCode, isSongFolder, isValidFileName, looksLikeEmail, MANAGE_MAX_FILE_BYTES, MANAGE_MB,
-  MANAGE_PART_BYTES, messageFrom, needsSignIn, ordersQuery, planParts, stepKey, uploadProblem,
+  MANAGE_PART_BYTES, messageFrom, needsSignIn, ordersQuery, planParts, stepKey, titleFromSlug, uploadProblem,
 } from '../../src/lib/manage-page';
+
+describe('manage page: song folder titles', () => {
+  it('writes a folder slug as words for the heading', () => {
+    expect(titleFromSlug('the-prize')).toBe('The Prize');
+    expect(titleFromSlug('when-i-grow-up')).toBe('When I Grow Up');
+    expect(titleFromSlug('single')).toBe('Single');
+    expect(titleFromSlug('')).toBe('');
+    expect(titleFromSlug('double--hyphen')).toBe('Double Hyphen');
+  });
+});
 import { MANAGE_TEXT } from '../../src/lib/admin-auth';
 import { FILES_TEXT } from '../../src/lib/manage-files';
 import { ORDERS_TEXT } from '../../src/lib/manage-orders';
