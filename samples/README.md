@@ -1,21 +1,26 @@
 # Sample Performing Rights Licence PDFs
 
-For client review (task H2-06). Both use made-up order data (school "Sample Primary School", fake licence numbers) and the real licence wording from `content/products/`, printed exactly as the editor holds it.
+For client review (tasks H2-06 and C-15). All use made-up order data (school "Sample Primary School", fake licence numbers) and the real licence wording from `content/products/`.
 
-- `licence-package.pdf`: the licence issued with a musical package (The Prize, 4 performances).
-- `licence-extra.pdf`: an Additional Performing Rights Licence that amends licence EP-2026-0001.
+- `licence-package.pdf`: the licence issued with a musical package (The Prize), the standard two performances: the conditions say TWO and TWICE.
+- `licence-package-4.pdf`: the same package bought for four performances: the conditions say FOUR and FOUR TIMES.
+- `licence-extra.pdf`: an Additional Performing Rights Licence for one extra performance that amends licence EP-2026-0001, with no dates entered, so the dates and venue lines are blank.
+- `renders/`: PNG pictures of each page, for a quick look.
 
 What to check:
 
-- The conditions are the client's wording, unchanged. "(INSERT NUMBER)" is printed as it appears in the content (H2-03 default: copy stays verbatim). Turning on "Fill in (INSERT NUMBER)" in Site settings replaces it with the number of included performances.
-- The labels (Licence number, Musical, Licensee, Performances licensed, Date of issue, Expiry date, Amends licence, Conditions, Signature) are new wording, kept in `LICENCE_TEXT` in `src/lib/licence-pdf.ts`.
-- Which fields appear follows Site settings > Performing Rights Licence options (performance count, dates and venue). The ABN line appears once an ABN is entered in Business details.
-- The signature is a line here. When an image is chosen in Site settings it is printed above the line.
-- The layout is deliberately plain. Package licences currently print the conditions held on the Additional Performing Rights Licence product, because the package products carry only a short summary.
+- The layout follows the client's template (`deliverables/licence-template/`): title, school, dates, venue, date of issue, the note about missing information, title of the musical, "Licence issued by" with the email and website, then the numbered conditions. The conditions are the client's template wording, printed exactly as the licence product holds them in the editor; only the number words change with the number of performances paid for.
+- The look follows the site: teal header with the EPmusic wordmark block, deep-teal title band, mint field panels. The PDF uses the built-in Times (the site's Fraunces headings) and Helvetica (the site's Jost text), because the site's font files cannot be embedded in a PDF.
+- Labels not in the template (Licence number, Date of expiry, Performances licensed, Amends licence, Signature) are kept in `LICENCE_TEXT` in `src/lib/licence-pdf.ts`.
+- Which extra lines appear follows Site settings > Performing Rights Licence options (performance count, signature). The ABN line appears once an ABN is entered in Business details.
+- The signature image (Site settings) is printed above a signature line when chosen; otherwise there is no signature area, as in the template.
+- Package licences print the conditions held on the Additional Performing Rights Licence product, because the package products carry only a short summary.
 
 To regenerate (needs Node 22 or newer):
 
     pnpm samples:licence
+
+The PNG renders were made with `pdftoppm -r 90 -png <file>.pdf renders/<file>`.
 
 ## Sample order emails
 

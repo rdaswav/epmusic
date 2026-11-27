@@ -103,7 +103,7 @@ describe('content entries', () => {
 
   it('licence product carries its conditions; perusal has no musical', () => {
     const licence = productBySlug.get('additional-performing-rights-licence')!;
-    expect(licence.fm.conditions).toHaveLength(16);
+    expect(licence.fm.conditions).toHaveLength(17);
     expect(productBySlug.get('perusal-scripts-1')!.fm.musical).toBeUndefined();
   });
 

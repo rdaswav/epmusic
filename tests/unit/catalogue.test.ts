@@ -32,9 +32,12 @@ describe('catalogue from real content', () => {
 
   it('carries the licence conditions verbatim on the additional licence', () => {
     const lic = products.find((p) => p.kind === 'licence');
-    expect(lic.conditions).toHaveLength(16);
-    expect(lic.conditions[3]).toContain('(INSERT NUMBER)');
-    expect(lic.conditions[10]).toContain('“An EPmusic Musical”');
+    expect(lic.conditions).toHaveLength(17);
+    // C-15: the performance-count conditions hold tokens the licence fills in; the old placeholder is gone.
+    expect(lic.conditions[3]).toContain('{TIMES}');
+    expect(lic.conditions[2]).toContain('{PERFORMANCES}');
+    expect(lic.conditions.join(' ')).not.toContain('INSERT NUMBER');
+    expect(lic.conditions[11]).toContain('“An EPmusic Musical”');
     // Only the additional licence carries a conditions field today; every other product has [].
     for (const p of products.filter((p) => p.kind !== 'licence')) expect(p.conditions).toEqual([]);
   });

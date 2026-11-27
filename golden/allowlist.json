@@ -219,6 +219,34 @@
     {
       "text": "Choose a musical",
       "reason": "C-14: NEW WORDING NEEDING CLIENT APPROVAL. Label above the musical choice on the Perusal Scripts buy panel (each perusal script is for one musical). Not on the live site. Editable in Site settings > Menu and link labels (Buy panel: label above the musical choice on a perusal script)."
+    },
+    {
+      "text": "This licence permits a single class, group or school to give {PERFORMANCES} of the above-named musical;",
+      "reason": "From the client's licence template, owner approved 2026-11-27 (C-15): template says 'give TWO performances'. Stored with the token {PERFORMANCES}; the licence and the buy panel print TWO performances for the standard licence (ONE performance, THREE performances and so on for other counts)."
+    },
+    {
+      "text": "This licence permits a single class, group or school to perform the above-named musical {TIMES} to a non-paying or paying audience of up to 800 people;",
+      "reason": "From the client's licence template, owner approved 2026-11-27 (C-15): template says TWICE where the live text had (INSERT NUMBER). Stored with the token {TIMES}; prints TWICE for the standard licence (ONCE, THREE TIMES and so on for other counts)."
+    },
+    {
+      "text": "If you are planning to give more than {PERFORMANCES} of this musical you will require an additional performing rights licence per extra performance at AU$35.00 each.",
+      "reason": "From the client's licence template, owner approved 2026-11-27 (C-15): template says 'more than TWO performances' where the live text had (INSERT NUMBER) performances. Stored with the token {PERFORMANCES}; prints TWO performances for the standard licence."
+    },
+    {
+      "text": "If you decide to perform this show again with the same school/theatre group but more than 12 months later than the date the PRL was issued, you will be required to pay $70.00 per performance.",
+      "reason": "From the client's licence template, owner approved 2026-11-27 (C-15): template wording (brackets removed, 'but' added)."
+    },
+    {
+      "text": "Licences are issued to the school, not to individual teachers, and may not be transferred to another school, even if staff move between schools.",
+      "reason": "From the client's licence template, owner approved 2026-11-27 (C-15): new condition in the template."
+    },
+    {
+      "text": "The endorsement “Produced in association with EPmusic” OR “An EPmusic Musical” must be displayed on all forms of advertising and promotional material including posters, programmes, leaflets, websites, and in reviews;",
+      "reason": "From the client's licence template, owner approved 2026-11-27 (C-15): template adds the endorsement 'Produced in association with EPmusic'."
+    },
+    {
+      "text": "This licence entitles you to record the performance and sell copies without royalty payments applying;",
+      "reason": "From the client's licence template, owner approved 2026-11-27 (C-15): template says 'sell copies' where the live text said 'sell the DVDs'."
     }
   ]
 }

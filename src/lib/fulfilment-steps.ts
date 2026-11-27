@@ -134,10 +134,9 @@ export const licencePdfStep: FulfilmentStep = {
         ?? (job.licenceCheck?.result === 'unknown-number' ? job.existingLicenceNumber : null),
       conditions: conditionsFor(job.product, ctx.catalogue),
       business: { legalName: ctx.catalogue.business.legalName, abn: ctx.catalogue.business.abn },
-      options: {
-        performanceCount: cfg.performanceCount, datesAndVenue: cfg.datesAndVenue,
-        fillInsertNumber: cfg.fillInsertNumber === true, includedPerformances: cfg.includedPerformances,
-      },
+      // The footer's source (settings.contact.email); the website is the template's own.
+      contact: { email: ctx.catalogue.contactEmail },
+      options: { performanceCount: cfg.performanceCount, includedPerformances: cfg.includedPerformances },
       signature: await loadSignature(cfg.signature, ctx.env),
     });
     await bucket.put(key, bytes, { httpMetadata: { contentType: 'application/pdf' } });

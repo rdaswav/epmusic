@@ -13,6 +13,7 @@ import {
 } from '../../src/lib/perusal';
 import { handleWebhook } from '../../src/lib/webhook-handler';
 import { pdfText } from './helpers/pdf-text';
+import { LICENCE_TEXT } from '../../src/lib/licence-pdf';
 import { resetDb } from './helpers/d1';
 
 vi.mock('../../src/lib/catalogue', () => ({ getCatalogue: () => { throw new Error('use deps.catalogue'); } }));
@@ -380,7 +381,7 @@ describe('amended licences and the school check', () => {
     expect(l.performances).toBe(3);
     const pdf = Buffer.from(emails[0].body.attachments[0].content, 'base64');
     const text = pdfText(new Uint8Array(pdf));
-    expect(text).toContain(`Amends licence ${first}`);
+    expect(text).toContain(`${LICENCE_TEXT.amends} ${first}`);
     expect(emails.at(-1)!.body.text).not.toContain('LICENCE CHECK');
   });
 
@@ -393,7 +394,7 @@ describe('amended licences and the school check', () => {
     expect(l.amends_licence_number).toBeNull();
     expect(l.musical_slug).toBe('');
     const pdf = pdfText(new Uint8Array(Buffer.from(emails[0].body.attachments[0].content, 'base64')));
-    expect(pdf).not.toContain('Amends licence');
+    expect(pdf).not.toContain(LICENCE_TEXT.amends);
     const owner = emails.at(-1)!.body.text as string;
     expect(owner.startsWith('LICENCE CHECK:')).toBe(true);
     expect(owner).toContain(first);
@@ -417,7 +418,7 @@ describe('amended licences and the school check', () => {
     const l = await licenceOf('ord_x');
     expect(l.amends_licence_number).toBeNull();
     const pdf = pdfText(new Uint8Array(Buffer.from(emails[0].body.attachments[0].content, 'base64')));
-    expect(pdf).toContain('Amends licence EP-2024-0042');
+    expect(pdf).toContain(`${LICENCE_TEXT.amends} EP-2024-0042`);
     expect(emails.at(-1)!.body.text).not.toContain('LICENCE CHECK');
   });
 });
