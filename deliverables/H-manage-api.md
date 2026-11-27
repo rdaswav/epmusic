@@ -184,3 +184,33 @@ Errors: 400 `bad_request` with "Unknown order status." / "The search is too long
 | 500 | `error: "not_configured"`, "Download links are not configured." |
 
 There is no refund action: link to `stripeDashboardUrl`.
+
+## Home and Sent reports (A-21)
+
+### `GET /api/manage/links`
+
+`200 { "ok": true, "stripeDashboardUrl": "https://dashboard.stripe.com/test/" }`. The Stripe dashboard root in the key's mode, the same rule as `stripeDashboardUrl` on orders (test for a test key or no key, live for `sk_live_`/`rk_live_`). Only the address: never the key. The Home tile for payments uses it and keeps its safe default if this call fails.
+
+### `GET /api/manage/reports?cursor=`
+
+Read-only. Sent reports from `POST /api/report` (the `reports` table), newest first by `created_at` then `id`, 25 a page.
+
+```jsonc
+{ "ok": true, "nextCursor": null,   // a string when there are more; pass it back as ?cursor=
+  "reports": [{
+    "created": "<ISO>",             // shown in Australia/Melbourne time by the page
+    "type": "design",               // design, wording, order or broken
+    "page": "/musicals/the-prize/",
+    "message": "...",               // trimmed, at most 400 characters (the page shows the first 160)
+    "hasScreenshot": true,          // a yes or no only: no key, no R2 path, no link
+    "issueUrl": "https://github.com/rdaswav/epmusic/issues/12"   // or null: then the report was received by email
+  }] }
+```
+
+The server never returns `screenshot_key`, any `reports/` path, the viewport or the name. `issueUrl` is passed on only when it is an `https://github.com/` address. Session and allowlist checks and the errors are the same as the other routes (401 `unauthenticated` when signed out or the address was removed from `ADMIN_EMAILS`; 405 for POST).
+
+| Status | `error` | `message` | When |
+|---|---|---|---|
+| 400 | `bad_request` | That page of results is not valid any more. Please start again. | a cursor that was not made by this API |
+
+Wording: new, needs the client's approval (DECISIONS.md `[A-21]`). Implemented in `src/lib/manage-reports.ts`; tests in `tests/unit/manage-reports.test.ts`.

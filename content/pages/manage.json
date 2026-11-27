@@ -20,8 +20,10 @@
   "nav": {
     "label": "Choose a section",
     "signedInAs": "Signed in as",
+    "home": "Home",
     "files": "Files",
     "orders": "Orders",
+    "reports": "Sent reports",
     "signOut": "Sign out"
   },
   "files": {
@@ -144,5 +146,68 @@
     "uploadStopped": "The upload stopped before it finished. Please try again.",
     "signedOut": "Please sign in again.",
     "cancelled": "Upload cancelled."
+  },
+  "helpUrl": "",
+  "home": {
+    "heading": "Home",
+    "newTab": "(opens in a new tab)",
+    "tiles": {
+      "edit": {
+        "title": "Edit the website",
+        "text": "Change the words and pictures on the website.",
+        "note": "The editor asks for a separate sign-in."
+      },
+      "files": {
+        "title": "Files",
+        "text": "Add or replace the files buyers download, and the song samples."
+      },
+      "orders": {
+        "title": "Orders",
+        "text": "Look up orders, and send download links again."
+      },
+      "reports": {
+        "title": "Sent reports",
+        "text": "Read the problems and changes sent from the report form."
+      },
+      "report": {
+        "title": "Report a problem or change",
+        "text": "Tell the owner about a problem, or a change you would like."
+      },
+      "payments": {
+        "title": "Payments and refunds",
+        "text": "Look up payments and give refunds in Stripe, the payment service."
+      },
+      "mailing": {
+        "title": "Mailing list",
+        "text": "See the people on the mailing list, in Kit.",
+        "note": "Kit asks for a separate sign-in."
+      },
+      "help": {
+        "title": "Help",
+        "text": "Read the help guide."
+      }
+    }
+  },
+  "reports": {
+    "heading": "Sent reports",
+    "intro": "Problems and changes sent from the report form, newest first.",
+    "none": "No reports yet.",
+    "loadMore": "Load more reports",
+    "newTab": "(opens in a new tab)",
+    "received": "Received",
+    "type": "Type",
+    "page": "Page",
+    "message": "Message",
+    "screenshot": "Screenshot",
+    "screenshotYes": "Screenshot attached",
+    "noScreenshot": "No screenshot",
+    "openIssue": "Open issue",
+    "receivedByEmail": "Received by email",
+    "types": {
+      "design": "Design",
+      "wording": "Wording",
+      "order": "Order",
+      "broken": "Broken"
+    }
   }
 }

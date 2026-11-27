@@ -143,10 +143,18 @@ function signedInHandlers(extra: Record<string, Handler> = {}): Record<string, H
   };
 }
 
-async function signIn(page: Page, handlers: Record<string, Handler> = {}) {
+/** Signed in and on the Home view (the page opens there after sign-in). */
+async function signInHome(page: Page, handlers: Record<string, Handler> = {}) {
   await mockApi(page, signedInHandlers(handlers));
   await page.goto('/manage/');
   await expect(page.getByRole('link', { name: 'Files', exact: true })).toBeVisible();
+}
+
+/** Signed in and on the Files view, where most of the file tests start. */
+async function signIn(page: Page, handlers: Record<string, Handler> = {}) {
+  await signInHome(page, handlers);
+  await page.getByRole('link', { name: 'Files', exact: true }).click();
+  await expect(page.locator('#files')).toBeVisible();
 }
 
 test('the page renders with one h1, noindex, and the sign-in step first', async ({ page }) => {
@@ -569,6 +577,10 @@ test('no axe violations, signed out and signed in, at 390 and 1280 px', async ({
     await mockApi(page, signedInHandlers());
     await page.goto('/manage/');
     await expect(page.getByRole('link', { name: 'Files', exact: true })).toBeVisible();
+    await expect(page.locator('#home')).toBeVisible();
+    const home = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+    expect(home.violations.map((v) => v.id), `signed in, Home ${width}px`).toEqual([]);
+    await page.getByRole('link', { name: 'Files', exact: true }).click();
     await expect(page.getByRole('region', { name: 'The Prize - Musical Package' })).toBeVisible();
     const inside = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
     expect(inside.violations.map((v) => v.id), `signed in ${width}px`).toEqual([]);
@@ -600,4 +612,175 @@ test('every control has a label, and the controls show a visible focus ring', as
   await page.keyboard.press('Tab');
   const outline = await page.evaluate(() => getComputedStyle(document.activeElement as Element).outlineStyle);
   expect(outline).not.toBe('none');
+});
+
+// ------------------------------------------------------------------ A-21: Home tiles and Sent reports
+
+const REPORTS_PAGE_1 = [
+  {
+    created: '2026-11-26T03:00:00Z', type: 'broken', page: '/musicals/the-prize/',
+    message: 'The buy button hides on my phone when I scroll down the page quickly, and it does not come back.',
+    hasScreenshot: true, issueUrl: 'https://github.com/rdaswav/epmusic/issues/12',
+  },
+  {
+    created: '2026-11-25T03:00:00Z', type: 'design', page: '/',
+    message: 'Spacing under the heading is much too big on a phone. '.repeat(5),
+    hasScreenshot: false, issueUrl: 'https://github.com/rdaswav/epmusic/issues/11',
+  },
+  {
+    created: '2026-11-24T03:00:00Z', type: 'wording', page: '/contact/',
+    message: 'Please check the wording of the price line.', hasScreenshot: false, issueUrl: null,
+  },
+];
+const REPORTS_PAGE_2 = [
+  { created: '2026-11-20T03:00:00Z', type: 'order', page: '/shop/', message: 'An order looks wrong.', hasScreenshot: false, issueUrl: null },
+];
+const LONG_REPORT = 'Spacing under the heading is much too big on a phone. '.repeat(5);
+const reportsHandler: Handler = (r, url) => {
+  if (url.searchParams.get('cursor') === 'rc1') return reply(r, 200, { ok: true, nextCursor: null, reports: REPORTS_PAGE_2 });
+  return reply(r, 200, { ok: true, nextCursor: 'rc1', reports: REPORTS_PAGE_1 });
+};
+const LINKS: Handler = (r) => reply(r, 200, { ok: true, stripeDashboardUrl: 'https://dashboard.stripe.com/test/' });
+
+test('after sign-in the page opens on Home, and Home is the first item in the menu', async ({ page }) => {
+  await signInHome(page, { 'GET links': LINKS });
+  await expect(page.locator('#home')).toBeVisible();
+  await expect(page.locator('#files')).toBeHidden();
+  await expect(page.locator('#orders')).toBeHidden();
+  await expect(page.locator('#reports')).toBeHidden();
+  await expect(page.getByRole('heading', { name: 'Home', level: 2 })).toBeVisible();
+  await expect(page.locator('.manage__tabs a').first()).toHaveText('Home');
+  await expect(page.locator('.manage__tabs a[data-tab="home"]')).toHaveAttribute('aria-current', 'page');
+  await expect(page.locator('.manage__tabs')).toContainText('Sent reports');
+});
+
+test('the Home tiles: each is a real link with the right target, and the external ones open in a new tab', async ({ page }) => {
+  await signInHome(page, { 'GET links': LINKS });
+  const tile = (key: string) => page.locator(`[data-tile="${key}"]`);
+  // Inside the site: the editor, the three views, and the report form. No new tab.
+  await expect(tile('edit')).toHaveAttribute('href', '/admin/index.html');
+  await expect(tile('edit')).toContainText('The editor asks for a separate sign-in.');
+  await expect(tile('files')).toHaveAttribute('href', '#files');
+  await expect(tile('orders')).toHaveAttribute('href', '#orders');
+  await expect(tile('reports')).toHaveAttribute('href', '#reports');
+  await expect(tile('report')).toHaveAttribute('href', '/report/');
+  for (const key of ['edit', 'files', 'orders', 'reports', 'report']) await expect(tile(key)).not.toHaveAttribute('target', '_blank');
+  // Outside the site: Stripe (test mode for a test key, from GET links) and Kit.
+  for (const key of ['payments', 'mailing']) {
+    await expect(tile(key)).toHaveAttribute('target', '_blank');
+    await expect(tile(key)).toHaveAttribute('rel', 'noopener noreferrer');
+    await expect(tile(key)).toHaveAccessibleName(/\(opens in a new tab\)/);
+  }
+  await expect(tile('payments')).toHaveAttribute('href', 'https://dashboard.stripe.com/test/');
+  await expect(tile('payments')).toHaveAccessibleName(/Payments and refunds/);
+  await expect(tile('mailing')).toHaveAttribute('href', 'https://app.kit.com/');
+  await expect(tile('mailing')).toContainText('Kit asks for a separate sign-in.');
+  // The content has no Help address, so the Help tile is not there at all.
+  await expect(tile('help')).toHaveCount(0);
+});
+
+test('the Stripe tile keeps its safe address when the links answer fails', async ({ page }) => {
+  await signInHome(page, { 'GET links': (r) => reply(r, 500, { ok: false, error: 'server', message: 'Something went wrong. Please try again.' }) });
+  await expect(page.locator('[data-tile="payments"]')).toHaveAttribute('href', 'https://dashboard.stripe.com/');
+});
+
+test('Home tiles sit in a grid: three across at 1280 px, one column at 390 px, with no sideways scroll', async ({ page }) => {
+  for (const width of WIDTHS) {
+    await page.setViewportSize({ width, height: 900 });
+    await signInHome(page, { 'GET links': LINKS });
+    const boxes = [];
+    for (let i = 0; i < 7; i++) boxes.push(await page.locator('[data-tile]').nth(i).boundingBox());
+    if (width === 1280) {
+      expect(boxes[0]!.y).toBeCloseTo(boxes[1]!.y, 0);
+      expect(boxes[1]!.y).toBeCloseTo(boxes[2]!.y, 0);
+      expect(boxes[3]!.y).toBeGreaterThan(boxes[0]!.y);
+    } else {
+      expect(boxes[0]!.x).toBeCloseTo(boxes[1]!.x, 0);
+      expect(boxes[1]!.y).toBeGreaterThan(boxes[0]!.y);
+    }
+    for (const box of boxes) expect(box!.height, `${width}px tile height`).toBeGreaterThanOrEqual(44);
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow, `${width}px: sideways scroll (home)`).toBeLessThanOrEqual(0);
+  }
+});
+
+test('Sent reports: the list, the message cut at 160 characters, issue links, the email-only wording and Load more', async ({ page }) => {
+  await signIn(page, { 'GET reports': reportsHandler, 'GET links': LINKS });
+  await page.getByRole('link', { name: 'Sent reports', exact: true }).click();
+  await expect(page.locator('#reports')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Sent reports', level: 2 })).toBeVisible();
+
+  const list = page.locator('[data-zone="reports-list"]');
+  await expect(list.locator(':scope > li')).toHaveCount(3);
+  const first = list.locator(':scope > li').nth(0);
+  await expect(first).toContainText('26 Nov 2026');
+  await expect(first).toContainText('Broken');
+  await expect(first).toContainText('/musicals/the-prize/');
+  await expect(first).toContainText('Screenshot attached');
+  const issue = first.getByRole('link', { name: /Open issue \(opens in a new tab\)/ });
+  await expect(issue).toHaveAttribute('href', 'https://github.com/rdaswav/epmusic/issues/12');
+  await expect(issue).toHaveAttribute('target', '_blank');
+  await expect(issue).toHaveAttribute('rel', 'noopener noreferrer');
+
+  const long = list.locator(':scope > li').nth(1);
+  await expect(long).toContainText(`${LONG_REPORT.slice(0, 160)}…`);
+  await expect(long).not.toContainText(LONG_REPORT.slice(0, 200));
+  await expect(long).toContainText('No screenshot');
+
+  const emailOnly = list.locator(':scope > li').nth(2);
+  await expect(emailOnly).toContainText('Received by email');
+  await expect(emailOnly.getByRole('link')).toHaveCount(0);
+  await expect(emailOnly).toContainText('Wording');
+
+  await expect(page.locator('[data-zone="reports-more"]')).toBeVisible();
+  await page.getByRole('button', { name: 'Load more reports' }).click();
+  await expect(list.locator(':scope > li')).toHaveCount(4);
+  await expect(list.locator(':scope > li').nth(3)).toContainText('An order looks wrong.');
+  await expect(page.locator('[data-zone="reports-more"]')).toBeHidden();
+});
+
+test('Sent reports: an empty list says so, with no Load more', async ({ page }) => {
+  await signIn(page, { 'GET reports': (r) => reply(r, 200, { ok: true, nextCursor: null, reports: [] }), 'GET links': LINKS });
+  await page.getByRole('link', { name: 'Sent reports', exact: true }).click();
+  await expect(page.locator('[data-zone="reports-none"]')).toHaveText('No reports yet.');
+  await expect(page.locator('[data-zone="reports-more"]')).toBeHidden();
+});
+
+test('Sent reports: a 401 sends the person back to sign-in with the message', async ({ page }) => {
+  await signIn(page, { 'GET reports': signedOut });
+  await page.getByRole('link', { name: 'Sent reports', exact: true }).click();
+  await expect(page.getByLabel('Email address', { exact: true })).toBeVisible();
+  await expect(page.locator('[data-zone="signin-error"]')).toHaveText(SIGNED_OUT_MSG);
+  await expect(page.getByRole('link', { name: 'Files', exact: true })).toBeHidden();
+});
+
+test('Back and forward move between the views', async ({ page }) => {
+  await signInHome(page, { 'GET links': LINKS, 'GET reports': reportsHandler });
+  await page.getByRole('link', { name: 'Files', exact: true }).click();
+  await expect(page.locator('#files')).toBeVisible();
+  await page.getByRole('link', { name: 'Orders', exact: true }).click();
+  await expect(page.locator('#orders')).toBeVisible();
+  await page.goBack();
+  await expect(page.locator('#files')).toBeVisible();
+  await expect(page.locator('#orders')).toBeHidden();
+  await page.goBack();
+  await expect(page.locator('#home')).toBeVisible();
+  await expect(page.locator('#files')).toBeHidden();
+  await page.goForward();
+  await expect(page.locator('#files')).toBeVisible();
+});
+
+test('no axe violations on Home and Sent reports at 390 and 1280 px', async ({ page }) => {
+  for (const width of WIDTHS) {
+    await page.setViewportSize({ width, height: 900 });
+    await signInHome(page, { 'GET links': LINKS, 'GET reports': reportsHandler });
+    const home = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+    expect(home.violations.map((v) => v.id), `Home ${width}px`).toEqual([]);
+    await page.getByRole('link', { name: 'Sent reports', exact: true }).click();
+    await expect(page.locator('[data-zone="reports-list"] > li').first()).toBeVisible();
+    const reports = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+    expect(reports.violations.map((v) => v.id), `Sent reports ${width}px`).toEqual([]);
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow, `${width}px: sideways scroll (reports)`).toBeLessThanOrEqual(0);
+  }
 });

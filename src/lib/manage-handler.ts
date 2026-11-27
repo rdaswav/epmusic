@@ -16,12 +16,13 @@ import {
   handleDeleteFile, handleDownloadFile, handleListFiles, handleUploadAbort, handleUploadComplete, handleUploadPart, handleUploadStart,
   type FilesEnv,
 } from './manage-files';
-import { handleListOrders, handleOrderDetail, handleOrderResend, type OrdersEnv } from './manage-orders';
+import { handleListOrders, handleOrderDetail, handleOrderResend, stripeDashboardHome, type OrdersEnv } from './manage-orders';
+import { handleListReports, type ReportsEnv } from './manage-reports';
 import type { SendLinksArgs } from './resend-handler';
 
 export const MANAGE_PREFIX = '/api/manage/';
 
-export type ManageEnv = FilesEnv & OrdersEnv;
+export type ManageEnv = FilesEnv & OrdersEnv & ReportsEnv;
 export interface ManageDeps extends AuthDeps {
   catalogue?: Catalogue;
   sendLinks?: (args: SendLinksArgs) => Promise<void>;
@@ -39,6 +40,8 @@ const ROUTES: { re: RegExp; route: Route }[] = [
   { re: /^files\/upload\/complete$/, route: { method: 'POST', run: (r, env, m, deps) => handleUploadComplete(r, env, m, deps) } },
   { re: /^files\/upload\/abort$/, route: { method: 'POST', run: (r, env, m, deps) => handleUploadAbort(r, env, m, deps) } },
   { re: /^files\/delete$/, route: { method: 'POST', run: (r, env, m, deps) => handleDeleteFile(r, env, m, deps) } },
+  { re: /^links$/, route: { method: 'GET', run: async (_r, env) => json({ ok: true, stripeDashboardUrl: stripeDashboardHome(env.STRIPE_SECRET_KEY) }) } },
+  { re: /^reports$/, route: { method: 'GET', run: (r, env) => handleListReports(r, env) } },
   { re: /^orders$/, route: { method: 'GET', run: (r, env, _m, deps) => handleListOrders(r, env, deps) } },
   { re: /^orders\/([A-Za-z0-9_-]{1,255})$/, route: { method: 'GET', run: (_r, env, _m, deps, id) => handleOrderDetail(id, env, deps) } },
   { re: /^orders\/([A-Za-z0-9_-]{1,255})\/resend$/, route: { method: 'POST', run: (r, env, m, deps, id) => handleOrderResend(r, id, env, m, deps) } },

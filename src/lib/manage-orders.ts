@@ -36,10 +36,15 @@ export interface OrdersDeps {
   sendLinks?: (args: SendLinksArgs) => Promise<void>;
 }
 
+/** Stripe dashboard root in the key's mode: live for a live key, test otherwise (the same rule as the owner emails). Only the address, never the key. */
+export function stripeDashboardHome(key: string | undefined): string {
+  const live = /^(sk|rk)_live_/.test(String(key ?? ''));
+  return `https://dashboard.stripe.com/${live ? '' : 'test/'}`;
+}
+
 /** Stripe dashboard page for an order: its payment, else its invoice. Test or live by the key's prefix (as the owner emails). */
 export function stripeDashboardUrl(order: Pick<OrderRow, 'stripe_payment_intent_id' | 'stripe_invoice_id'>, key: string | undefined): string | null {
-  const live = /^(sk|rk)_live_/.test(String(key ?? ''));
-  const base = `https://dashboard.stripe.com/${live ? '' : 'test/'}`;
+  const base = stripeDashboardHome(key);
   const pi = order.stripe_payment_intent_id;
   if (pi && /^pi_[A-Za-z0-9_]+$/.test(pi)) return `${base}payments/${pi}`;
   const inv = order.stripe_invoice_id;

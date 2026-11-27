@@ -201,3 +201,23 @@ export function titleFromSlug(slug: string): string {
 
 /** Order statuses the filter offers (the API's names). */
 export const ORDER_STATUSES = ['pending', 'paid', 'fulfilled', 'refunded', 'failed'] as const;
+
+/** The first 160 characters of a report's message for the list (code points, so no character is split), with "…" when cut. */
+export function reportPreview(message: unknown, max = 160): string {
+  const chars = Array.from(String(message ?? '').trim());
+  if (chars.length <= max) return chars.join('');
+  return `${chars.slice(0, max).join('')}…`;
+}
+
+/** Query string for `GET /api/manage/reports` (the cursor only when there is one). */
+export function reportsQuery(cursor: string | null | undefined): string {
+  return cursor ? `?cursor=${encodeURIComponent(cursor)}` : '';
+}
+
+/** The Help tile's address from the page content: shown only when it is a safe http or https link, else null (tile hidden). */
+export function helpLink(url: unknown): string | null {
+  return typeof url === 'string' && url.trim() !== '' && isSafeHttpUrl(url.trim()) ? url.trim() : null;
+}
+
+/** The report types the list names in words (the API's values). */
+export const REPORT_TYPES = ['design', 'wording', 'order', 'broken'] as const;
