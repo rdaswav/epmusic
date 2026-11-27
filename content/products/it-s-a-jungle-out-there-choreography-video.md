@@ -15,7 +15,9 @@ purchaseNote: "If you would prefer to pay directly via credit card or bank trans
 
 
   *If you would like to order a physical, ring-bound copy of the script, please let us know!"
-files: []
+files:
+  - "It's A Jungle Out There - Choreography Notes.pdf"
+  - "It's A Jungle Out There - Choreography Video Instructions.pdf"
 seo:
   title: "It's a Jungle Out There - Choreography Videos | EPmusic"
 ---

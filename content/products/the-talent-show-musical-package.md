@@ -14,7 +14,14 @@ purchaseNote: "If you would prefer to pay directly via credit card or bank trans
 
 
   *If you would like to order a physical, ring-bound copy of the script, please let us know!"
-files: []
+files:
+  - "The Talent Show - Script.pdf"
+  - "The Talent Show - Script (Word).docx"
+  - "The Talent Show - Sheet Music.zip"
+  - "The Talent Show - Rehearsal Tracks.zip"
+  - "The Talent Show - Performance Tracks.zip"
+  - "The Talent Show - Backdrops.zip"
+  - "The Talent Show - Cover Artwork.zip"
 seo:
   title: "The Talent Show - Musical Package | EPmusic"
 ---
