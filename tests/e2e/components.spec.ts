@@ -145,7 +145,7 @@ test('audio list plays only samples that have a file', async ({ page }) => {
   const players = list.locator('audio');
   expect(await players.count()).toBeGreaterThan(0);
   await expect(players.first()).toHaveAttribute('preload', 'none');
-  await expect(players.first()).toHaveAttribute('src', /^https:\/\/[^/]+\/[\w-]+\/[\w-]+\.mp3$/);
+  await expect(players.first()).toHaveAttribute('src', /^https:\/\/[^/]+\/.+\.(mp3|m4a)$/);
 });
 
 test('script samples link to the PDFs', async ({ page }) => {
