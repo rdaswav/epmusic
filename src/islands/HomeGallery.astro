@@ -36,7 +36,7 @@ const galleryItems = (home.gallery ?? []).filter((g: any) => g && (g.caption || 
   .home__gallery { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(17.5rem, 100%), 1fr)); gap: 28px; }
   .home__gallery > li { display: grid; align-self: start; }
   .home__figure { margin: 0; display: grid; align-content: start; gap: var(--space-2); }
-  .home__figure :global(img) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 10px; background: var(--color-surface-alt); }
+  .home__figure :global(img) { width: 100%; aspect-ratio: 4 / 3; object-fit: contain; border-radius: 10px; background: var(--color-band); }
   .home__figure figcaption { font-size: 15px; color: var(--color-text-muted); }
   .home__figure--text { padding: 20px 24px; background: var(--color-bg); border-radius: 10px; }
   .home__figure--text figcaption { font-family: var(--font-display); font-size: 20px; color: var(--color-accent); }

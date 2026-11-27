@@ -38,15 +38,36 @@
       "imageAlt": "Performer in a tiger costume seated on a throne of wooden swords on stage",
       "caption": "It's A Jungle Out There King Raja on Throne"
     },
-    { "caption": "When I Grow Up" },
+    {
+      "image": "/uploads/04d64a_84eeafb9e63b467d98749b5e2e3a4fab~mv2.png",
+      "imageAlt": "Two students in yellow hard hats on stage, one with both hands held to their mouth.",
+      "caption": "When I Grow Up"
+    },
+    {
+      "image": "/uploads/04d64a_31cbaacdea6f4c1182f84495ffd6447d~mv2.jpg",
+      "imageAlt": "Student in a police uniform and cap on stage, holding a whistle to their mouth.",
+      "caption": "When I Grow Up"
+    },
     {
       "image": "/uploads/04d64a_85f8c826faf04859880fc2ab4daa43f0~mv2_d_4976_3106_s_4_2.jpg",
       "imageAlt": "Frog character in It's A Jungle Out There.",
       "caption": "It's A Jungle Out There Frog Jai"
     },
-    { "caption": "When I Grow Up Rachel Character" },
-    { "caption": "When I Grow Up Ashley character" },
-    { "caption": "When I Grow Up Sheldon Character" }
+    {
+      "image": "/uploads/04d64a_06d6783c996e487ea300860dbacc2e9d~mv2.jpeg",
+      "imageAlt": "Student in a black top speaking into a microphone and pointing, with students in sailor outfits behind.",
+      "caption": "When I Grow Up Rachel Character"
+    },
+    {
+      "image": "/uploads/04d64a_6c92dac390744b378bfc8d9b3666aa5e~mv2.jpeg",
+      "imageAlt": "Student in a green patterned top shading their eyes with one hand on a stage lit in blue.",
+      "caption": "When I Grow Up Ashley character"
+    },
+    {
+      "image": "/uploads/04d64a_aff3090b326749318c13686adb99dad5~mv2.jpeg",
+      "imageAlt": "Student in round glasses and a grey jumper holding a telephone and a microphone at a table.",
+      "caption": "When I Grow Up Sheldon Character"
+    }
   ],
   "signOff": "Warmest wishes,\nFrom the team at EPmusic.",
   "contactHeading": "contact."
