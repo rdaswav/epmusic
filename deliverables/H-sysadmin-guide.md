@@ -99,6 +99,21 @@ Refund in the Stripe Dashboard (Payments > the payment > Refund). Stripe sends `
 
 All through the editor, never in code. Prices are on **Products and prices**; the Worker reads them from `catalogue.json`, generated at build from `content/products`. Licence options (performances included, maximum, validity) are in Site settings > Performing Rights Licence options.
 
+### Where the licence wording lives
+
+The automatic Performing Rights Licence PDF follows the client's template (`deliverables/licence-template/`). Its **conditions** are the client's wording and live in the editor, on the **Additional Performing Rights Licence** product (Products and prices > the licence product > Licence conditions), one row per condition, in the printed order. Every licence (package or extra) prints those rows, numbered. Never edit them in code. The same rows show on the licence product page.
+
+Where the number of performances belongs, the rows hold two markers: `{PERFORMANCES}` (printed as "TWO performances" on a standard licence) and `{TIMES}` (printed as "TWICE"). Each licence prints the number of performances the buyer paid for: two gives TWO and TWICE, three gives THREE and THREE TIMES, and so on up to the maximum in Site settings. Leave the markers as they are when editing the wording around them. The product page shows the standard (included) count.
+
+What the licence needs from Site settings:
+
+- **Phone, email and social links > email**: printed as "Email address:" under "Licence issued by" (the same email the footer shows). The website line is the template's `www.epmusic.com.au`.
+- **Business details > business name** (printed after "Licence issued by") and **ABN** (printed when filled in).
+- **Performing Rights Licence options**: validity in months (the expiry date), performances included and the most selectable (the number words), "Let schools choose how many performances" (the "Performances licensed" line) and the signature image (printed above a signature line when chosen). "Fill in (INSERT NUMBER)" is obsolete and ignored.
+- Dates and venue are what the buyer typed at checkout (when the option asks for them); otherwise the licence has two blank lines to write on. The labels that are not in the template (licence number, date of expiry, performances licensed, amends licence) are in `LICENCE_TEXT` in `src/lib/licence-pdf.ts`.
+
+To see the result: `pnpm samples:licence` writes `samples/licence-*.pdf`.
+
 ### Add a musical or a product
 
 Needs a developer: a `content/musicals/<slug>.md`, a matching product in `content/products`, a `musical` and `package` reference in each, images, and files uploaded to R2 under `products/<product>/`. Then `pnpm build` and the checks in section 7. Copy is verbatim: new wording comes from the client, never from Claude.

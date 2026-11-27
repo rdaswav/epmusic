@@ -46,7 +46,7 @@ export interface Catalogue {
     validityMonths: number;
     /** Image path (e.g. /uploads/signature.png); empty or absent: a signature line. */
     signature?: string;
-    /** Replace "(INSERT NUMBER)" in the conditions with the included count. Default false (H2-03). */
+    /** Obsolete since C-15 (the conditions now always carry the licence's own performance count); kept so old settings still load. Ignored. */
     fillInsertNumber?: boolean;
   };
   business: { legalName: string; abn: string; gstRegistered: boolean; /** Bank transfer details printed on invoice-request invoices (C-08). Empty: omitted. */ bankDetails?: string };

@@ -120,7 +120,7 @@ Tick the matching `H` line below when each is done. `detect:` checks tick H1 ite
 - [ ] **H1-06** Move the repo to the client's GitHub organisation. Optional; the default is to stay where it is until launch.
 
 **Step 3: Elisa's reviews (can happen any time, not blocked by the accounts)**
-- [ ] **H2-06** Review the sample licence PDFs and emails in `samples/`. Packages have no licence conditions of their own, so they print the 16 conditions from the "Additional Performing Rights Licence" product: confirm those are the right terms.
+- [ ] **H2-06** Review the sample licence PDFs and emails in `samples/`. Packages have no licence conditions of their own, so they print the 17 conditions from the "Additional Performing Rights Licence" product: confirm those are the right terms.
 - [ ] **H2-02** Confirm the licence options (two performances included, up to 6, $35 each extra, school name must match to amend a licence, $50 perusal credit).
 - [ ] **H2-04** Read and approve (or rewrite) the draft privacy and terms pages. Needed before launch, not before the preview.
 - [ ] **H2-03** Approve the new wording listed in `DECISIONS.md`: checkout labels, emails, request-an-invoice form, thank-you page, 404 page, enquiry-form error. All editable in the editor afterwards.
