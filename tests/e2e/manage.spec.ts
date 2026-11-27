@@ -1,0 +1,603 @@
+import { test, expect, type APIRequestContext, type Page, type Route } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+
+// A-20: the unlisted /manage/ page. Every /api/manage/* call is answered by a mock installed with Playwright
+// route interception, so no request reaches the Worker, Resend, GitHub, Stripe or R2. Turnstile's script is stubbed,
+// as in report.spec.ts. Shapes and messages follow deliverables/H-manage-api.md.
+const EMAIL = 'elisa@example.com';
+const MB = 1024 * 1024;
+const WIDTHS = [390, 1280];
+const CODE_SENT = 'If this address is allowed to sign in, a six-digit code is on its way. It works for 10 minutes.';
+const SIGNED_IN = 'You are signed in.';
+const TOO_MANY = 'Too many attempts. Please wait a while and try again.';
+const NOT_AVAILABLE = 'Sign-in is not available right now.';
+const SIGNED_OUT_MSG = 'Please sign in again.';
+const UPLOADED = 'Uploaded.';
+const REPLACED = 'Replaced. The old version is in the trash.';
+const EXISTS = 'A file with this name already exists. Choose Replace to overwrite it.';
+const TRASHED = 'Moved to the trash.';
+const RESENT = 'New download links were emailed.';
+const NOT_PAID = 'Links can only be sent for a paid order. This order is refunded, failed or not paid yet.';
+const SEND_FAILED = 'The email could not be sent. The links are below so you can send them yourself.';
+
+type Handler = (route: Route, url: URL) => Promise<void> | void;
+
+test.beforeEach(async ({ page }) => {
+  await page.route('https://challenges.cloudflare.com/**', (r) => r.fulfill({ status: 200, contentType: 'application/javascript', body: '' }));
+});
+
+function reply(route: Route, status: number, body: unknown, headers: Record<string, string> = {}) {
+  return route.fulfill({ status, contentType: 'application/json', headers: { 'cache-control': 'no-store', ...headers }, body: JSON.stringify(body) });
+}
+
+/** Routes every /api/manage/* request by "METHOD path" (path without the prefix). Unknown routes answer 404. */
+async function mockApi(page: Page, handlers: Record<string, Handler>) {
+  await page.route('**/api/manage/**', async (route) => {
+    const req = route.request();
+    const url = new URL(req.url());
+    const key = `${req.method()} ${url.pathname.replace('/api/manage/', '')}`;
+    const handler = handlers[key];
+    if (!handler) return reply(route, 404, { ok: false, error: 'not_found', message: 'Not found.' });
+    await handler(route, url);
+  });
+}
+
+const session = (email = EMAIL): Handler => (r) => reply(r, 200, { ok: true, email });
+const signedOut: Handler = (r) => reply(r, 401, { ok: false, error: 'unauthenticated', message: SIGNED_OUT_MSG });
+
+const LIMITS = {
+  minPartSize: 5 * MB, maxPartSize: 50 * MB, recommendedPartSize: 10 * MB, maxFileSize: 500 * MB, maxParts: 100, maxNameLength: 200,
+  extensions: {
+    deliverables: ['pdf', 'docx', 'doc', 'zip', 'mp3', 'm4a', 'mp4', 'mov', 'png', 'jpg', 'jpeg', 'webp', 'txt'],
+    perusal: ['pdf'],
+    samples: ['mp3', 'm4a', 'wav'],
+  },
+};
+const THE_PRIZE = 'the-prize-complete-musical-package';
+const LONG_NAME = 'The Prize - Rehearsal Notes with a Very Long Name That Keeps Going For A While.pdf';
+const LISTING = {
+  ok: true,
+  limits: LIMITS,
+  deliverables: {
+    products: [
+      {
+        sku: THE_PRIZE, name: 'The Prize - Musical Package', kind: 'package', takesFiles: true, deliveredFrom: 'bucket', contentFiles: [],
+        files: [
+          { key: `products/${THE_PRIZE}/The Prize - Script.pdf`, name: 'The Prize - Script.pdf', size: 1.2 * MB, uploaded: '2026-11-20T01:00:00Z' },
+          { key: `products/${THE_PRIZE}/${LONG_NAME}`, name: LONG_NAME, size: 3 * MB, uploaded: '2026-11-21T01:00:00Z' },
+        ],
+      },
+      {
+        sku: 'additional-performing-rights-licence', name: 'Additional Performing Rights Licence', kind: 'licence', takesFiles: false,
+        deliveredFrom: 'none', contentFiles: [], files: [],
+      },
+    ],
+    perusal: [{
+      sku: 'perusal-scripts-1', name: 'Perusal Scripts',
+      files: [
+        { key: 'products/perusal-scripts-1/The Talent Show - Perusal Script.pdf', name: 'The Talent Show - Perusal Script.pdf', size: 900000, uploaded: '2026-11-19T01:00:00Z', musical: { slug: 'the-talent-show', title: 'The Talent Show' } },
+        { key: 'products/perusal-scripts-1/Spare.pdf', name: 'Spare.pdf', size: 1000, uploaded: '2026-11-19T01:00:00Z', musical: null },
+      ],
+      unmapped: ['Spare.pdf'],
+      missing: [{ musical: 'the-prize', title: 'The Prize', file: 'The Prize - Perusal.pdf' }],
+    }],
+    trash: [],
+  },
+  samples: {
+    publicBase: 'https://pub-example.r2.dev/',
+    folders: [{
+      folder: 'the-prize',
+      files: [{ key: 'the-prize/Song 1.mp3', name: 'Song 1.mp3', size: 3 * MB, uploaded: '2026-11-18T01:00:00Z', url: 'https://pub-example.r2.dev/the-prize/Song%201.mp3' }],
+    }],
+    trash: [],
+  },
+};
+
+const AUDIT = {
+  ok: true,
+  entries: [
+    { id: 2, at: '2026-11-21T01:00:00Z', email: EMAIL, action: 'upload', detail: 'deliverables:products/x (1 bytes)' },
+    { id: 1, at: '2026-11-20T01:00:00Z', email: EMAIL, action: 'sign-in', detail: '' },
+  ],
+};
+
+const STEPS = [
+  { step: 'licence-pdf', completedAt: '2026-11-26T03:01:00Z' },
+  { step: 'download-links', completedAt: '2026-11-26T03:01:01Z' },
+  { step: 'buyer-email', completedAt: '2026-11-26T03:01:02Z' },
+];
+interface OrderFixture {
+  id: string; created: string; status: string; customerEmail: string; school: string; productNames: string[]; amount: number; currency: string;
+  licenceNumber: string | null; perusalMusical: { slug: string; title: string } | null; steps: { step: string; completedAt: string }[];
+  stripeDashboardUrl: string | null; canResend: boolean;
+}
+const ORDER_A: OrderFixture = {
+  id: 'ord_1', created: '2026-11-26T03:00:00Z', status: 'fulfilled', customerEmail: 'buyer@riverside.example', school: 'Riverside Primary',
+  productNames: ['The Prize - Musical Package', 'Additional Performing Rights Licence'], amount: 28500, currency: 'aud',
+  licenceNumber: 'EP-2026-0001', perusalMusical: null, steps: STEPS, stripeDashboardUrl: 'https://dashboard.stripe.com/test/payments/pi_1', canResend: true,
+};
+const ORDER_B: OrderFixture = {
+  id: 'ord_2', created: '2026-11-25T03:00:00Z', status: 'refunded', customerEmail: 'refund@example.com', school: '',
+  productNames: ['The Talent Show - Perusal Script'], amount: 2000, currency: 'aud', licenceNumber: null, perusalMusical: { slug: 'the-talent-show', title: 'The Talent Show' },
+  steps: [], stripeDashboardUrl: null, canResend: true,
+};
+const ORDER_DETAIL = (o: OrderFixture) => ({
+  ...o, updated: o.created, performances: 2, performanceDetails: null, existingLicenceNumber: null,
+  items: [{ sku: THE_PRIZE, name: 'The Prize - Musical Package', kind: 'package', quantity: 1, unitAmount: 28500 }],
+  licences: o.licenceNumber ? [{ licenceNumber: o.licenceNumber, musical: 'The Prize', school: 'Riverside Primary', performances: 2, issuedAt: o.created, expiresAt: null, amends: null }] : [],
+});
+
+/** The signed-in views need these; each test may replace one. */
+function signedInHandlers(extra: Record<string, Handler> = {}): Record<string, Handler> {
+  return {
+    'GET session': session(),
+    'GET files': (r) => reply(r, 200, LISTING),
+    'GET audit': (r) => reply(r, 200, AUDIT),
+    'GET orders': (r, url) => {
+      if (url.searchParams.get('cursor') === 'cur1') return reply(r, 200, { ok: true, nextCursor: null, orders: [ORDER_B] });
+      return reply(r, 200, { ok: true, nextCursor: 'cur1', orders: [ORDER_A] });
+    },
+    'GET orders/ord_1': (r) => reply(r, 200, { ok: true, order: ORDER_DETAIL(ORDER_A) }),
+    'GET orders/ord_2': (r) => reply(r, 200, { ok: true, order: ORDER_DETAIL(ORDER_B) }),
+    ...extra,
+  };
+}
+
+async function signIn(page: Page, handlers: Record<string, Handler> = {}) {
+  await mockApi(page, signedInHandlers(handlers));
+  await page.goto('/manage/');
+  await expect(page.getByRole('link', { name: 'Files', exact: true })).toBeVisible();
+}
+
+test('the page renders with one h1, noindex, and the sign-in step first', async ({ page }) => {
+  await mockApi(page, { 'GET session': signedOut });
+  for (const width of WIDTHS) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto('/manage/');
+    await expect(page.locator('h1')).toHaveText('Manage files and orders');
+    await expect(page.locator('h1')).toHaveCount(1);
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+    await expect(page.getByLabel('Email address', { exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Send me a code' })).toBeVisible();
+    await expect(page.locator('[data-zone="checking"]')).toBeHidden();
+  }
+});
+
+test('sign-in: email, then the emailed six-digit code, then Files', async ({ page }) => {
+  const logins: unknown[] = [];
+  const verifies: unknown[] = [];
+  await mockApi(page, {
+    'GET session': signedOut,
+    'POST login': async (r) => { logins.push(r.request().postDataJSON()); await reply(r, 200, { ok: true, message: CODE_SENT }); },
+    'POST verify': async (r) => { verifies.push(r.request().postDataJSON()); await reply(r, 200, { ok: true, message: SIGNED_IN, email: EMAIL, expiresAt: '2026-11-27T12:00:00Z' }); },
+    ...signedInHandlers({ 'GET session': signedOut }),
+  });
+  await page.goto('/manage/');
+  await page.getByLabel('Email address', { exact: true }).fill(EMAIL);
+  await page.getByRole('button', { name: 'Send me a code' }).click();
+  await expect(page.getByText(CODE_SENT)).toBeVisible();
+  await expect(page.getByLabel('Six-digit code')).toBeFocused();
+  expect(logins).toEqual([{ email: EMAIL, 'cf-turnstile-response': '' }]);
+
+  await page.getByLabel('Six-digit code').fill('123 456');
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await expect(page.getByRole('link', { name: 'Files', exact: true })).toBeVisible();
+  await expect(page.getByText(EMAIL).first()).toBeVisible();
+  expect(verifies).toEqual([{ email: EMAIL, code: '123 456' }]);
+  // Nothing is kept in the browser: no code, no session value in storage.
+  const stored = await page.evaluate(() => JSON.stringify({ ...localStorage }) + JSON.stringify({ ...sessionStorage }));
+  expect(stored).not.toContain('123 456');
+});
+
+test('a wrong code shows the API message and the new-code choice; a new code keeps the address', async ({ page }) => {
+  await mockApi(page, {
+    'GET session': signedOut,
+    'POST login': (r) => reply(r, 200, { ok: true, message: CODE_SENT }),
+    'POST verify': (r) => reply(r, 401, { ok: false, error: 'invalid_code', message: 'That code is not right or has expired. Please check it, or ask for a new code.' }),
+  });
+  await page.goto('/manage/');
+  await page.getByLabel('Email address', { exact: true }).fill(EMAIL);
+  await page.getByRole('button', { name: 'Send me a code' }).click();
+  await page.getByLabel('Six-digit code').fill('000000');
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await expect(page.getByText('That code is not right or has expired. Please check it, or ask for a new code.')).toBeVisible();
+  await page.getByRole('button', { name: 'Send me a new code' }).click();
+  await expect(page.getByLabel('Email address', { exact: true })).toHaveValue(EMAIL);
+});
+
+test('a 429 and a 503 on sign-in show the API messages', async ({ page }) => {
+  await mockApi(page, {
+    'GET session': signedOut,
+    'POST login': (r) => reply(r, 429, { ok: false, error: 'rate_limited', message: TOO_MANY }, { 'retry-after': '3600' }),
+  });
+  await page.goto('/manage/');
+  await page.getByLabel('Email address', { exact: true }).fill(EMAIL);
+  await page.getByRole('button', { name: 'Send me a code' }).click();
+  await expect(page.locator('[data-zone="signin-error"]')).toHaveText(TOO_MANY);
+
+  await mockApi(page, {
+    'GET session': signedOut,
+    'POST login': (r) => reply(r, 503, { ok: false, error: 'not_configured', message: NOT_AVAILABLE }),
+  });
+  await page.goto('/manage/');
+  await page.getByLabel('Email address', { exact: true }).fill(EMAIL);
+  await page.getByRole('button', { name: 'Send me a code' }).click();
+  await expect(page.locator('[data-zone="signin-error"]')).toHaveText(NOT_AVAILABLE);
+});
+
+test('the files list shows each product, the perusal mapping, and song samples grouped by musical with a player', async ({ page }) => {
+  await signIn(page);
+  const product = page.getByRole('region', { name: 'The Prize - Musical Package' });
+  await expect(product.getByText('The Prize - Script.pdf')).toBeVisible();
+  await expect(product.getByText('1.2 MB')).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Additional Performing Rights Licence' }).getByText('Files for this product are not added here.')).toBeVisible();
+
+  const perusal = page.getByRole('region', { name: 'Perusal scripts' });
+  await expect(perusal.getByText('Shown on the buy page for The Talent Show')).toBeVisible();
+  await expect(perusal.getByText('Not shown yet: pick a musical in the editor')).toBeVisible();
+  await expect(perusal.getByText('The buy page expects The Prize - Perusal.pdf for The Prize. It is not in this folder yet.')).toBeVisible();
+
+  const samples = page.locator('[data-zone="samples"]');
+  // The folder shows the musical's title (from the perusal mapping), not the folder slug.
+  await expect(samples.getByRole('heading', { name: 'The Prize', level: 4 })).toBeVisible();
+  await expect(samples.locator('audio[src="https://pub-example.r2.dev/the-prize/Song%201.mp3"]')).toHaveCount(1);
+  await expect(samples.locator('audio')).toHaveAttribute('controls', '');
+});
+
+test('a 25 MB file goes up in 10 MiB parts, one at a time, in order, then completes', async ({ page }) => {
+  const starts: any[] = [];
+  const parts: { partNumber: string | null; size: number }[] = [];
+  let inFlight = 0;
+  let maxInFlight = 0;
+  let completed: any = null;
+  await signIn(page, {
+    'POST files/upload/start': async (r) => {
+      starts.push(r.request().postDataJSON());
+      await reply(r, 200, { ok: true, uploadId: 'up_1', bucket: 'deliverables', key: starts[0].key, contentType: 'application/pdf', replacing: false, partSize: 10 * MB, ...LIMITS });
+    },
+    'POST files/upload/part': async (r, url) => {
+      inFlight++;
+      maxInFlight = Math.max(maxInFlight, inFlight);
+      const body = r.request().postDataBuffer() ?? Buffer.alloc(0);
+      parts.push({ partNumber: url.searchParams.get('partNumber'), size: body.length });
+      expect(url.searchParams.get('uploadId')).toBe('up_1');
+      expect(r.request().headers()['content-type']).toBe('application/octet-stream');
+      // Hold each part briefly so an overlapping second part would show up as a higher in-flight count.
+      await new Promise((resolve) => setTimeout(resolve, 120));
+      inFlight--;
+      const n = Number(url.searchParams.get('partNumber'));
+      await reply(r, 200, { ok: true, partNumber: n, etag: `etag-${n}`, size: body.length });
+    },
+    'POST files/upload/complete': async (r) => {
+      completed = r.request().postDataJSON();
+      await reply(r, 200, { ok: true, message: UPLOADED, replaced: false, trashKey: null, file: { bucket: 'deliverables', key: starts[0].key, name: 'Big.pdf', size: 25 * MB, uploaded: '2026-11-27T01:00:00Z' } });
+    },
+  });
+  await page.getByRole('region', { name: 'The Prize - Musical Package' }).getByRole('button', { name: 'Add a file' }).click();
+  await page.getByLabel('Choose a file').setInputFiles({ name: 'Big.pdf', mimeType: 'application/pdf', buffer: Buffer.alloc(25 * MB, 7) });
+  await expect(page.locator('[data-zone="chosen"]')).toContainText('Big.pdf');
+  await page.getByRole('button', { name: 'Upload file' }).click();
+  await expect(page.locator('[data-zone="app-message"]')).toHaveText(UPLOADED);
+
+  expect(starts).toHaveLength(1);
+  expect(starts[0]).toMatchObject({ bucket: 'deliverables', key: `products/${THE_PRIZE}/Big.pdf`, size: 25 * MB, replace: false });
+  expect(parts.map((p) => p.partNumber)).toEqual(['1', '2', '3']);
+  expect(parts.map((p) => p.size)).toEqual([10 * MB, 10 * MB, 5 * MB]);
+  expect(maxInFlight).toBe(1);
+  expect(completed.uploadId).toBe('up_1');
+  expect(completed.parts).toEqual([{ partNumber: 1, etag: 'etag-1' }, { partNumber: 2, etag: 'etag-2' }, { partNumber: 3, etag: 'etag-3' }]);
+});
+
+test('a failed part is sent again with the same number, up to three times', async ({ page }) => {
+  const attempts: string[] = [];
+  let failures = 2;
+  await signIn(page, {
+    'POST files/upload/start': (r) => reply(r, 200, { ok: true, uploadId: 'up_r', bucket: 'deliverables', key: 'k', contentType: 'application/pdf', replacing: false, partSize: 10 * MB }),
+    'POST files/upload/part': async (r, url) => {
+      attempts.push(url.searchParams.get('partNumber') ?? '');
+      if (url.searchParams.get('partNumber') === '1' && failures-- > 0) return reply(r, 500, { ok: false, error: 'server', message: 'Something went wrong. Please try again.' });
+      await reply(r, 200, { ok: true, partNumber: 1, etag: 'e1', size: 1 });
+    },
+    'POST files/upload/complete': (r) => reply(r, 200, { ok: true, message: UPLOADED, replaced: false, trashKey: null, file: {} }),
+    'POST files/upload/abort': (r) => reply(r, 200, { ok: true, message: 'Upload cancelled.' }),
+  });
+  await page.getByRole('region', { name: 'The Prize - Musical Package' }).getByRole('button', { name: 'Add a file' }).click();
+  await page.getByLabel('Choose a file').setInputFiles({ name: 'Small.pdf', mimeType: 'application/pdf', buffer: Buffer.alloc(1024, 1) });
+  await page.getByRole('button', { name: 'Upload file' }).click();
+  await expect(page.locator('[data-zone="app-message"]')).toHaveText(UPLOADED, { timeout: 15000 });
+  expect(attempts).toEqual(['1', '1', '1']);
+});
+
+test('a file that is the wrong type or too large is refused before anything is sent', async ({ page }) => {
+  let starts = 0;
+  await signIn(page, {
+    'POST files/upload/start': (r) => { starts++; return reply(r, 200, { ok: true }); },
+  });
+  await page.getByRole('region', { name: 'The Prize - Musical Package' }).getByRole('button', { name: 'Add a file' }).click();
+  await page.getByLabel('Choose a file').setInputFiles({ name: 'Program.exe', mimeType: 'application/octet-stream', buffer: Buffer.alloc(10) });
+  await expect(page.locator('[data-zone="upload-error"]')).toContainText('That type of file cannot go in this folder.');
+  await expect(page.getByRole('button', { name: 'Upload file' })).toBeDisabled();
+  await page.getByLabel('Choose a file').setInputFiles({ name: 'Empty.pdf', mimeType: 'application/pdf', buffer: Buffer.alloc(0) });
+  await expect(page.locator('[data-zone="upload-error"]')).toHaveText('That file is empty.');
+  expect(starts).toBe(0);
+});
+
+test('a file over 500 MB is refused in the browser, without sending any bytes', async ({ page }) => {
+  let starts = 0;
+  await signIn(page, { 'POST files/upload/start': (r) => { starts++; return reply(r, 200, { ok: true }); } });
+  await page.getByRole('region', { name: 'The Prize - Musical Package' }).getByRole('button', { name: 'Add a file' }).click();
+  // A sparse 501 MB object is enough: the check reads only the size.
+  await page.getByLabel('Choose a file').evaluate((input: HTMLInputElement) => {
+    const big = new File([new Uint8Array(0)], 'Huge.pdf', { type: 'application/pdf' });
+    Object.defineProperty(big, 'size', { value: 501 * 1024 * 1024 });
+    const dt = new DataTransfer();
+    dt.items.add(big);
+    input.files = dt.files;
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+  await expect(page.locator('[data-zone="upload-error"]')).toHaveText('That file is larger than 500 MB, so it cannot be uploaded.');
+  await expect(page.getByRole('button', { name: 'Upload file' })).toBeDisabled();
+  expect(starts).toBe(0);
+});
+
+test('a name that exists asks "Replace the existing file?" and only then sends replace: true', async ({ page }) => {
+  const starts: any[] = [];
+  await signIn(page, {
+    'POST files/upload/start': async (r) => {
+      starts.push(r.request().postDataJSON());
+      if (starts.length === 1) {
+        return reply(r, 409, { ok: false, error: 'exists', message: EXISTS, existing: { size: 1, uploaded: '2026-11-20T01:00:00Z' } });
+      }
+      await reply(r, 200, { ok: true, uploadId: 'up_x', bucket: 'deliverables', key: 'k', contentType: 'application/pdf', replacing: true, partSize: 10 * MB });
+    },
+    'POST files/upload/part': (r) => reply(r, 200, { ok: true, partNumber: 1, etag: 'e', size: 1 }),
+    'POST files/upload/complete': (r) => reply(r, 200, { ok: true, message: REPLACED, replaced: true, trashKey: 'trash/x', file: {} }),
+  });
+  await page.getByRole('region', { name: 'The Prize - Musical Package' }).getByRole('button', { name: 'Add a file' }).click();
+  await page.getByLabel('Choose a file').setInputFiles({ name: 'The Prize - Script.pdf', mimeType: 'application/pdf', buffer: Buffer.alloc(1000, 2) });
+  await page.getByRole('button', { name: 'Upload file' }).click();
+  await expect(page.getByText('Replace the existing file?')).toBeVisible();
+  expect(starts).toHaveLength(1);
+  expect(starts[0].replace).toBe(false);
+  await page.getByRole('button', { name: 'Replace it' }).click();
+  await expect(page.locator('[data-zone="app-message"]')).toHaveText(REPLACED);
+  expect(starts).toHaveLength(2);
+  expect(starts[1].replace).toBe(true);
+});
+
+test('choosing to keep the old file sends nothing more', async ({ page }) => {
+  const starts: any[] = [];
+  let parts = 0;
+  await signIn(page, {
+    'POST files/upload/start': (r) => {
+      starts.push(r.request().postDataJSON());
+      return reply(r, 409, { ok: false, error: 'exists', message: EXISTS, existing: { size: 1, uploaded: '2026-11-20T01:00:00Z' } });
+    },
+    'POST files/upload/part': (r) => { parts++; return reply(r, 200, { ok: true }); },
+  });
+  await page.getByRole('region', { name: 'The Prize - Musical Package' }).getByRole('button', { name: 'Add a file' }).click();
+  await page.getByLabel('Choose a file').setInputFiles({ name: 'The Prize - Script.pdf', mimeType: 'application/pdf', buffer: Buffer.alloc(1000, 2) });
+  await page.getByRole('button', { name: 'Upload file' }).click();
+  await page.getByRole('button', { name: 'Keep the old file' }).click();
+  await expect(page.getByText('Replace the existing file?')).toBeHidden();
+  expect(starts).toHaveLength(1);
+  expect(starts[0].replace).toBe(false);
+  expect(parts).toBe(0);
+});
+
+test('delete asks first, says it can be restored, and only then sends the delete', async ({ page }) => {
+  const deletes: any[] = [];
+  await signIn(page, {
+    'POST files/delete': (r) => { deletes.push(r.request().postDataJSON()); return reply(r, 200, { ok: true, message: TRASHED, trashKey: 'trash/x' }); },
+  });
+  const product = page.getByRole('region', { name: 'The Prize - Musical Package' });
+  await product.locator('li', { hasText: 'The Prize - Script.pdf' }).getByRole('button', { name: 'Delete', exact: true }).click();
+  await expect(page.getByText('Delete this file?')).toBeVisible();
+  await expect(page.getByText('the site administrator can restore it', { exact: false })).toBeVisible();
+  await page.getByRole('button', { name: 'Keep the file' }).click();
+  expect(deletes).toHaveLength(0);
+
+  await product.locator('li', { hasText: 'The Prize - Script.pdf' }).getByRole('button', { name: 'Delete', exact: true }).click();
+  await page.getByRole('button', { name: 'Delete the file' }).click();
+  await expect(page.locator('[data-zone="app-message"]')).toHaveText(TRASHED);
+  expect(deletes).toEqual([{ bucket: 'deliverables', key: `products/${THE_PRIZE}/The Prize - Script.pdf` }]);
+});
+
+test('recent changes is collapsed and lists who, what and when in plain words', async ({ page }) => {
+  await signIn(page);
+  const recent = page.locator('details[data-zone="recent"]');
+  await expect(recent).not.toHaveAttribute('open', '');
+  await recent.locator('summary').click();
+  await expect(recent.getByText('Added a file: elisa@example.com, 21 Nov 2026')).toBeVisible();
+  await expect(recent.getByText('Signed in: elisa@example.com, 20 Nov 2026')).toBeVisible();
+});
+
+test('orders: the list, a status filter, a search and load more', async ({ page }) => {
+  const queries: string[] = [];
+  await signIn(page, {
+    'GET orders': (r, url) => {
+      queries.push(url.search);
+      if (url.searchParams.get('cursor') === 'cur1') return reply(r, 200, { ok: true, nextCursor: null, orders: [ORDER_B] });
+      return reply(r, 200, { ok: true, nextCursor: 'cur1', orders: [ORDER_A] });
+    },
+  });
+  await page.getByRole('link', { name: 'Orders', exact: true }).click();
+  await expect(page.locator('#orders')).toBeVisible();
+  await expect(page.getByText('Riverside Primary')).toBeVisible();
+  await expect(page.getByText('$285.00')).toBeVisible();
+  await expect(page.getByText('EP-2026-0001')).toBeVisible();
+  await expect(page.locator('dd', { hasText: /^Completed$/ })).toBeVisible();
+
+  await page.getByLabel('Status').selectOption('paid');
+  await expect.poll(() => queries.at(-1)).toBe('?status=paid&limit=25');
+  await page.getByLabel('Search by email, school or licence number').fill('  riverside ');
+  await page.getByRole('button', { name: 'Search', exact: true }).click();
+  await expect.poll(() => queries.at(-1)).toBe('?status=paid&q=riverside&limit=25');
+
+  await page.getByRole('button', { name: 'Load more orders' }).click();
+  await expect(page.locator('dd', { hasText: /^Refunded$/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Load more orders' })).toBeHidden();
+  await expect(page.getByText('Riverside Primary')).toBeVisible();
+});
+
+test('an order opens its details: items, what was emailed, and a Stripe link in a new tab', async ({ page }) => {
+  await signIn(page);
+  await page.getByRole('link', { name: 'Orders', exact: true }).click();
+  const card = page.locator('#mg-order-ord_1');
+  await card.getByRole('button', { name: 'Show details' }).click();
+  await expect(card.getByText('Items')).toBeVisible();
+  await expect(card.getByText('Email with download links sent to the buyer · Done on 26 Nov 2026')).toBeVisible();
+  const stripe = card.getByRole('link', { name: /Open in Stripe/ });
+  await expect(stripe).toHaveAttribute('target', '_blank');
+  await expect(stripe).toHaveAttribute('rel', /noopener/);
+  await expect(card.getByRole('button', { name: 'Hide details' })).toBeVisible();
+});
+
+test('resend the links: confirm, optional corrected address, and the success message', async ({ page }) => {
+  const resends: unknown[] = [];
+  await signIn(page, {
+    'POST orders/ord_1/resend': (r) => {
+      resends.push(r.request().postDataJSON());
+      return reply(r, 200, { ok: true, message: RESENT, orderId: 'ord_1', links: [], expiresAt: '2026-12-27T00:00:00Z', sent: true, to: 'corrected@riverside.example' });
+    },
+  });
+  await page.getByRole('link', { name: 'Orders', exact: true }).click();
+  const card = page.locator('#mg-order-ord_1');
+  await card.getByRole('button', { name: 'Show details' }).click();
+  await card.getByRole('button', { name: 'Send the download links again' }).click();
+  await expect(card.getByText('Send the download links again to buyer@riverside.example?')).toBeVisible();
+  await card.getByLabel('Corrected email address (optional)').fill('corrected@riverside.example');
+  await card.getByRole('button', { name: 'Send the links' }).click();
+  await expect(card.getByRole('status')).toHaveText(RESENT);
+  expect(resends).toEqual([{ to: 'corrected@riverside.example' }]);
+});
+
+test('resend the links: a refused order shows the reason and nothing is emailed', async ({ page }) => {
+  await signIn(page, {
+    'GET orders': (r) => reply(r, 200, { ok: true, nextCursor: null, orders: [ORDER_B] }),
+    'POST orders/ord_2/resend': (r) => reply(r, 409, { ok: false, error: 'not_paid', status: 'refunded', message: NOT_PAID }),
+  });
+  await page.getByRole('link', { name: 'Orders', exact: true }).click();
+  const card = page.locator('#mg-order-ord_2');
+  await card.getByRole('button', { name: 'Show details' }).click();
+  await card.getByRole('button', { name: 'Send the download links again' }).click();
+  await card.getByRole('button', { name: 'Send the links' }).click();
+  await expect(card.getByRole('alert')).toHaveText(NOT_PAID);
+  await expect(card.getByText('There is no Stripe page for this order.')).toBeVisible();
+});
+
+test('resend the links: when the email fails, the links are shown so they can be sent by hand', async ({ page }) => {
+  await signIn(page, {
+    'POST orders/ord_1/resend': (r) => reply(r, 502, {
+      ok: false, error: 'send_failed', message: SEND_FAILED, to: 'buyer@riverside.example', expiresAt: '2026-12-27T00:00:00Z',
+      links: [{ label: 'The Prize - Script.pdf', url: 'https://files.example.com/a' }],
+    }),
+  });
+  await page.getByRole('link', { name: 'Orders', exact: true }).click();
+  const card = page.locator('#mg-order-ord_1');
+  await card.getByRole('button', { name: 'Show details' }).click();
+  await card.getByRole('button', { name: 'Send the download links again' }).click();
+  await card.getByRole('button', { name: 'Send the links' }).click();
+  await expect(card.getByRole('alert')).toHaveText(SEND_FAILED);
+  await expect(card.getByRole('link', { name: 'The Prize - Script.pdf' })).toHaveAttribute('href', 'https://files.example.com/a');
+});
+
+test('a 401 from any request sends the person back to sign-in with the message', async ({ page }) => {
+  await signIn(page, {
+    'GET orders': signedOut,
+  });
+  await page.getByRole('link', { name: 'Orders', exact: true }).click();
+  await expect(page.getByLabel('Email address', { exact: true })).toBeVisible();
+  await expect(page.locator('[data-zone="signin-error"]')).toHaveText(SIGNED_OUT_MSG);
+  await expect(page.getByRole('link', { name: 'Files', exact: true })).toBeHidden();
+});
+
+test('a 429 or a 503 on a data request shows the API message', async ({ page }) => {
+  await signIn(page, {
+    'GET orders': (r) => reply(r, 429, { ok: false, error: 'rate_limited', message: TOO_MANY }),
+  });
+  await page.getByRole('link', { name: 'Orders', exact: true }).click();
+  await expect(page.locator('[data-zone="orders-error"]')).toHaveText(TOO_MANY);
+});
+
+test('a 503 when storage is off shows the API message in the files view', async ({ page }) => {
+  await signIn(page, {
+    'GET files': (r) => reply(r, 503, { ok: false, error: 'unavailable', message: 'File storage is not available right now.' }),
+  });
+  await expect(page.locator('[data-zone="app-error"]')).toHaveText('File storage is not available right now.');
+});
+
+test('sign out returns to the sign-in step with the API message', async ({ page }) => {
+  await signIn(page, {
+    'POST logout': (r) => reply(r, 200, { ok: true, message: 'You are signed out.' }),
+  });
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await expect(page.getByLabel('Email address', { exact: true })).toBeVisible();
+  await expect(page.locator('[data-zone="signin-message"]')).toHaveText('You are signed out.');
+});
+
+test('the page is not in the sitemap, the menu or the footer, and other pages do not link to it', async ({ page, request }) => {
+  const urls = await sitemapUrls(request);
+  expect(urls.filter((u) => /\/manage\/?$/.test(new URL(u).pathname))).toEqual([]);
+  for (const path of ['/', '/musicals/', '/contact-8/', '/report']) {
+    await page.goto(path);
+    await expect(page.locator('a[href="/manage"], a[href="/manage/"], a[href^="/manage#"]')).toHaveCount(0);
+  }
+});
+
+/** Every <loc> of the sitemap index, then of each sitemap (as in report.spec.ts). */
+async function sitemapUrls(request: APIRequestContext): Promise<string[]> {
+  const index = await (await request.get('/sitemap-index.xml')).text();
+  const subs = [...index.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]!).pathname);
+  const urls: string[] = [];
+  for (const s of subs) {
+    const xml = await (await request.get(s)).text();
+    urls.push(...[...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]!));
+  }
+  return urls;
+}
+
+test('no axe violations, signed out and signed in, at 390 and 1280 px', async ({ page }) => {
+  for (const width of WIDTHS) {
+    await page.setViewportSize({ width, height: 900 });
+    await mockApi(page, { 'GET session': signedOut });
+    await page.goto('/manage/');
+    await expect(page.getByLabel('Email address', { exact: true })).toBeVisible();
+    const out = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+    expect(out.violations.map((v) => v.id), `signed out ${width}px`).toEqual([]);
+
+    await mockApi(page, signedInHandlers());
+    await page.goto('/manage/');
+    await expect(page.getByRole('link', { name: 'Files', exact: true })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'The Prize - Musical Package' })).toBeVisible();
+    const inside = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+    expect(inside.violations.map((v) => v.id), `signed in ${width}px`).toEqual([]);
+  }
+});
+
+test('no sideways scroll at 390 and 1280 px, with long file names and the upload panel open', async ({ page }) => {
+  for (const width of WIDTHS) {
+    await page.setViewportSize({ width, height: 844 });
+    await signIn(page);
+    await page.getByRole('region', { name: 'The Prize - Musical Package' }).getByRole('button', { name: 'Add a file' }).click();
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow, `${width}px: sideways scroll (files)`).toBeLessThanOrEqual(0);
+    await page.getByRole('link', { name: 'Orders', exact: true }).click();
+    await expect(page.locator('#mg-order-ord_1')).toBeVisible();
+    const orderOverflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(orderOverflow, `${width}px: sideways scroll (orders)`).toBeLessThanOrEqual(0);
+  }
+});
+
+test('every control has a label, and the controls show a visible focus ring', async ({ page }) => {
+  await signIn(page);
+  const unlabelled = await page.evaluate(() =>
+    [...document.querySelectorAll<HTMLElement>('[data-component="manage"] input, [data-component="manage"] select, [data-component="manage"] textarea')]
+      .filter((el) => !(el as HTMLInputElement).labels?.length && !el.getAttribute('aria-label'))
+      .map((el) => el.id || el.getAttribute('name') || el.tagName));
+  expect(unlabelled).toEqual([]);
+  await page.getByRole('link', { name: 'Files', exact: true }).focus();
+  await page.keyboard.press('Tab');
+  const outline = await page.evaluate(() => getComputedStyle(document.activeElement as Element).outlineStyle);
+  expect(outline).not.toBe('none');
+});

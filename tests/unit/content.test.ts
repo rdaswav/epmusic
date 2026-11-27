@@ -178,10 +178,10 @@ describe('A-06 content entries', () => {
     }
   });
 
-  it('pages: eleven live files, the two DRAFT pages (A-13) and the unlisted report page (A-19), each naming a known template with an SEO title', () => {
-    const templates = ['home', 'listing', 'simple', 'workshops', 'videos', 'contact', 'report'];
+  it('pages: eleven live files, the two DRAFT pages (A-13), the unlisted report page (A-19) and the unlisted manage page (A-20), each naming a known template with an SEO title', () => {
+    const templates = ['home', 'listing', 'simple', 'workshops', 'videos', 'contact', 'report', 'manage'];
     const files = jsonFiles('content/pages');
-    expect(files).toHaveLength(14);
+    expect(files).toHaveLength(15);
     for (const f of files) {
       const p = readJson(`content/pages/${f}`);
       expect(templates, `${f}._template`).toContain(p._template);

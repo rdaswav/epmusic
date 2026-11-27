@@ -1,0 +1,14 @@
+---
+// A-20: unlisted /manage/ (sign in, Files, Orders). Noindex; not in menus, footer, sitemap or search; no link from the site.
+// The console talks to /api/manage/* (C-16) from the browser; this page is static.
+import Site from '../../layouts/Site.astro';
+import Island from '../../islands/Island.astro';
+import ManagePage from '../../islands/ManagePage.astro';
+import { loadIsland } from '../../islands/loaders';
+
+const data = await loadIsland('manage');
+const meta = (data as any).meta;
+---
+<Site {...meta} noindex>
+  <Island name="manage" component={ManagePage} data={data} primary />
+</Site>

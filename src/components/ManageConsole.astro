@@ -1,0 +1,1062 @@
+---
+// A-20: the /manage/ console: sign-in by emailed code, Files and Orders. Talks only to the same-origin
+// administration API (C-16, deliverables/H-manage-api.md) with credentials 'same-origin'; the session is an
+// HttpOnly cookie that this script never reads or stores. Wording comes from content/pages/manage.json (passed in
+// as `copy`); the API's own messages are shown as the server sent them. Pure helpers: src/lib/manage-page.ts.
+// Without JavaScript the page shows only its heading and the checking line (the console needs the script).
+import { ORDER_STATUSES } from '../lib/manage-page';
+import { tf } from '../islands/field';
+
+interface Props {
+  copy: Record<string, any>;
+  sitekey?: string | null;
+}
+const { copy: c, sitekey } = Astro.props;
+const s = (c.signIn ?? {}) as Record<string, string>;
+const n = (c.nav ?? {}) as Record<string, string>;
+const f = (c.files ?? {}) as Record<string, any>;
+const r = (c.refused ?? {}) as Record<string, string>;
+const o = (c.orders ?? {}) as Record<string, any>;
+const m = (c.messages ?? {}) as Record<string, string>;
+// Unset (local builds): Cloudflare's always-pass test key, as the other forms do. The Worker verifies with its own secret.
+const turnstileKey = sitekey || import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '1x00000000000000000000AA';
+const copyJson = JSON.stringify(c);
+---
+<section class="section section--mint manage" data-component="manage" data-copy={copyJson}>
+  <div class="container manage__wrap">
+    <p class="manage__checking" data-zone="checking" role="status">{s.checking}</p>
+
+    <div class="card manage__panel" data-zone="signin" hidden>
+      <form class="manage__form" data-form="login" data-zone="step-email">
+        <p class="manage__field">
+          <label for="mg-email" data-tina-field={tf(s, 'emailLabel')}>{s.emailLabel}</label>
+          <input id="mg-email" name="email" type="email" autocomplete="email" inputmode="email" required maxlength="254" spellcheck="false" />
+        </p>
+        <div class="cf-turnstile" data-sitekey={turnstileKey}></div>
+        <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+        <p class="manage__ok" data-zone="signin-message" role="status"></p>
+        <p class="manage__error" data-zone="signin-error" role="alert"></p>
+        <div class="manage__actions">
+          <button class="btn btn--accent" type="submit" data-zone="send-code" data-tina-field={tf(s, 'sendCode')}>{s.sendCode}</button>
+        </div>
+      </form>
+
+      <form class="manage__form" data-form="verify" data-zone="step-code" hidden>
+        <p class="manage__field">
+          <label for="mg-code" data-tina-field={tf(s, 'codeLabel')}>{s.codeLabel}</label>
+          <input id="mg-code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" required maxlength="12" aria-describedby="mg-code-hint" />
+          <span class="manage__help" id="mg-code-hint" data-tina-field={tf(s, 'codeHint')}>{s.codeHint}</span>
+        </p>
+        <p class="manage__ok" data-zone="code-message" role="status"></p>
+        <p class="manage__error" data-zone="code-error" role="alert"></p>
+        <div class="manage__actions">
+          <button class="btn btn--accent" type="submit" data-zone="sign-in" data-tina-field={tf(s, 'signIn')}>{s.signIn}</button>
+          <button class="btn btn--soft" type="button" data-action="new-code" data-tina-field={tf(s, 'newCode')}>{s.newCode}</button>
+          <button class="btn btn--soft" type="button" data-action="change-email" data-tina-field={tf(s, 'changeEmail')}>{s.changeEmail}</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="manage__app" data-zone="app" hidden>
+      <nav class="manage__nav card" aria-label={n.label}>
+        <p class="manage__who">{n.signedInAs} <strong data-zone="email"></strong></p>
+        <ul class="manage__tabs">
+          <li><a class="btn btn--soft" href="#files" data-tab="files" data-tina-field={tf(n, 'files')}>{n.files}</a></li>
+          <li><a class="btn btn--soft" href="#orders" data-tab="orders" data-tina-field={tf(n, 'orders')}>{n.orders}</a></li>
+          <li><button class="btn btn--soft" type="button" data-action="sign-out" data-tina-field={tf(n, 'signOut')}>{n.signOut}</button></li>
+        </ul>
+      </nav>
+      <p class="manage__ok" data-zone="app-message" role="status"></p>
+      <p class="manage__error" data-zone="app-error" role="alert"></p>
+
+      <section id="files" class="manage__view" data-view="files" aria-labelledby="mg-files-heading">
+        <h2 id="mg-files-heading" data-tina-field={tf(f, 'heading')}>{f.heading}</h2>
+
+        <div class="card manage__panel" data-zone="upload" hidden>
+          <form class="manage__form" data-form="upload">
+            <p class="manage__help" data-tina-field={tf(f, 'addHint')}>{f.addHint}</p>
+            <p class="manage__field">
+              <label for="mg-file" data-tina-field={tf(f, 'chooseFile')}>{f.chooseFile}</label>
+              <input id="mg-file" name="file" type="file" data-zone="file-input" />
+            </p>
+            <p class="manage__drop" data-zone="drop">{f.addHint}</p>
+            <p class="manage__note" data-zone="chosen" aria-live="polite"></p>
+            <p class="manage__field">
+              <label for="mg-folder" data-tina-field={tf(f, 'folder')}>{f.folder}</label>
+              <select id="mg-folder" name="folder" data-zone="folder"></select>
+            </p>
+            <p class="manage__field" data-zone="new-folder" hidden>
+              <label for="mg-new-folder" data-tina-field={tf(f, 'newFolder')}>{f.newFolder}</label>
+              <input id="mg-new-folder" name="newFolder" type="text" maxlength="60" autocomplete="off" spellcheck="false" aria-describedby="mg-new-folder-help" />
+              <span class="manage__help" id="mg-new-folder-help" data-tina-field={tf(f, 'newFolderHelp')}>{f.newFolderHelp}</span>
+            </p>
+            <div class="manage__question" data-zone="replace" hidden>
+              <p><strong data-tina-field={tf(f, 'replaceQuestion')}>{f.replaceQuestion}</strong></p>
+              <p data-tina-field={tf(f, 'replaceHelp')}>{f.replaceHelp}</p>
+              <div class="manage__actions">
+                <button class="btn btn--accent" type="button" data-action="replace-yes" data-tina-field={tf(f, 'replace')}>{f.replace}</button>
+                <button class="btn btn--soft" type="button" data-action="replace-no" data-tina-field={tf(f, 'keepOld')}>{f.keepOld}</button>
+              </div>
+            </div>
+            <div class="manage__progress" data-zone="progress-wrap" hidden>
+              <progress data-zone="progress" max="1" value="0"></progress>
+              <p data-zone="progress-text" aria-live="polite"></p>
+            </div>
+            <p class="manage__error" data-zone="upload-error" role="alert"></p>
+            <div class="manage__actions">
+              <button class="btn btn--accent" type="submit" data-zone="upload-submit" data-tina-field={tf(f, 'upload')}>{f.upload}</button>
+              <button class="btn btn--soft" type="button" data-action="cancel-upload" data-tina-field={tf(f, 'cancel')}>{f.cancel}</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="manage__stack" data-zone="products"></div>
+        <div class="manage__stack" data-zone="perusal"></div>
+
+        <section class="card manage__section" aria-labelledby="mg-songs-heading">
+          <h3 id="mg-songs-heading" data-tina-field={tf(f, 'songs')}>{f.songs}</h3>
+          <div data-zone="samples"></div>
+        </section>
+
+        <details class="card manage__recent" data-zone="recent">
+          <summary data-tina-field={tf(f, 'recent')}>{f.recent}</summary>
+          <ul class="manage__changes" data-zone="recent-list"></ul>
+          <p class="manage__help" data-zone="recent-none" hidden data-tina-field={tf(f, 'noChanges')}>{f.noChanges}</p>
+        </details>
+      </section>
+
+      <section id="orders" class="manage__view" data-view="orders" aria-labelledby="mg-orders-heading" hidden>
+        <h2 id="mg-orders-heading" data-tina-field={tf(o, 'heading')}>{o.heading}</h2>
+        <form class="manage__form manage__search" data-form="search">
+          <p class="manage__field">
+            <label for="mg-search" data-tina-field={tf(o, 'search')}>{o.search}</label>
+            <input id="mg-search" name="q" type="search" maxlength="100" autocomplete="off" spellcheck="false" />
+          </p>
+          <p class="manage__field">
+            <label for="mg-status-filter" data-tina-field={tf(o, 'status')}>{o.status}</label>
+            <select id="mg-status-filter" name="status">
+              <option value="" selected>{o.allStatuses}</option>
+              {ORDER_STATUSES.map((st) => <option value={st}>{o.statuses?.[st]}</option>)}
+            </select>
+          </p>
+          <div class="manage__actions">
+            <button class="btn btn--accent" type="submit" data-zone="search-submit" data-tina-field={tf(o, 'searchButton')}>{o.searchButton}</button>
+          </div>
+        </form>
+        <p class="manage__error" data-zone="orders-error" role="alert"></p>
+        <ul class="manage__orders" data-zone="orders-list"></ul>
+        <p class="manage__help" data-zone="orders-none" hidden data-tina-field={tf(o, 'none')}>{o.none}</p>
+        <div class="manage__actions">
+          <button class="btn btn--soft" type="button" data-action="load-more" data-zone="load-more" hidden data-tina-field={tf(o, 'loadMore')}>{o.loadMore}</button>
+        </div>
+      </section>
+    </div>
+  </div>
+</section>
+<script>
+  import {
+    auditLine, formatMelbourne, formatMoney, formatSize, isRetryableStatus, isSafeHttpUrl, isSongFolder, looksLikeEmail, titleFromSlug,
+    MANAGE_PART_BYTES, MANAGE_PART_RETRIES, messageFrom, needsSignIn, ordersQuery, planParts, stepKey, uploadProblem, type PartPlan,
+  } from '../lib/manage-page';
+
+  // ------------------------------------------------------------------ setup
+  const root = document.querySelector<HTMLElement>('[data-component="manage"]');
+  if (root) {
+    const C = JSON.parse(root.dataset.copy || '{}') as Record<string, any>;
+    const z = (name: string) => root.querySelector<HTMLElement>(`[data-zone="${name}"]`)!;
+    const zi = <T extends HTMLElement = HTMLElement>(name: string) => root.querySelector<T>(`[data-zone="${name}"]`)!;
+    const sec = (id: string) => document.getElementById(id) as HTMLElement;
+    const RETRY_MS = 800;
+    const AUTH_FREE = new Set(['login', 'verify', 'logout', 'session']);
+
+    type Child = Node | string | null | undefined | false;
+    /** Builds an element with text nodes only (never innerHTML): `text` sets the text, other keys are attributes. */
+    function el<K extends keyof HTMLElementTagNameMap>(
+      tag: K,
+      attrs: Record<string, string | number | boolean | null | undefined> = {},
+      ...kids: Child[]
+    ): HTMLElementTagNameMap[K] {
+      const node = document.createElement(tag);
+      for (const [k, v] of Object.entries(attrs)) {
+        if (v === null || v === undefined || v === false) continue;
+        if (k === 'text') node.textContent = String(v);
+        else node.setAttribute(k, v === true ? '' : String(v));
+      }
+      for (const kid of kids) if (kid !== null && kid !== undefined && kid !== false) node.append(kid);
+      return node;
+    }
+    const t = (text: string, vars: Record<string, string | number>) =>
+      Object.entries(vars).reduce((acc, [k, v]) => acc.split(`{${k}}`).join(String(v)), text);
+    const setText = (node: HTMLElement, text: string) => { node.textContent = text; };
+    const setBusy = (btn: HTMLButtonElement, on: boolean, label?: string) => {
+      btn.disabled = on;
+      if (label !== undefined) btn.textContent = label;
+    };
+
+    interface Result { status: number | null; ok: boolean; body: any; error: string | null }
+    class ApiFailure extends Error {
+      constructor(public status: number | null, public body: any) { super('api'); }
+    }
+    const isAbort = (err: unknown) => (err as { name?: string })?.name === 'AbortError';
+
+    // ------------------------------------------------------------------ state
+    let email = '';
+    let signedIn = false;
+    let filesLoaded = false;
+    let ordersLoaded = false;
+    let ordersCursor: string | null = null;
+    let listing: any = null;
+    let chosenFile: File | null = null;
+    let activeUpload: AbortController | null = null;
+    let resolveReplace: ((yes: boolean) => void) | null = null;
+    const targets = new Map<string, { bucket: 'deliverables' | 'samples'; prefix: string; allowed: string[] }>();
+
+    // ------------------------------------------------------------------ the API
+    /** One request to /api/manage/<path>. A 401 (not from sign-in) sends the person back to sign-in. */
+    async function call(method: 'GET' | 'POST', path: string, opts: { json?: unknown; body?: Blob; query?: string; signal?: AbortSignal; expire?: boolean } = {}): Promise<Result> {
+      const headers: Record<string, string> = {};
+      let body: BodyInit | undefined;
+      if (opts.json !== undefined) { headers['Content-Type'] = 'application/json'; body = JSON.stringify(opts.json); }
+      if (opts.body) { headers['Content-Type'] = 'application/octet-stream'; body = opts.body; }
+      let res: Response;
+      try {
+        res = await fetch(`/api/manage/${path}${opts.query ?? ''}`, { method, credentials: 'same-origin', headers, body, signal: opts.signal });
+      } catch (err) {
+        if (isAbort(err)) throw err;
+        return { status: null, ok: false, body: null, error: 'network' };
+      }
+      const json = await res.json().catch(() => null);
+      const out: Result = { status: res.status, ok: res.ok && json?.ok === true, body: json, error: typeof json?.error === 'string' ? json.error : null };
+      if (needsSignIn(res.status) && opts.expire !== false && !AUTH_FREE.has(path.split('?')[0]!)) {
+        expireSession(messageFrom(json, C.messages.signedOut));
+      }
+      return out;
+    }
+    /** The text for a failed call: the server's message, or the network or generic wording. */
+    const failText = (r: Result, fallback = C.messages.generic as string) => (r.error === 'network' ? C.messages.network : messageFrom(r.body, fallback));
+
+    // ------------------------------------------------------------------ sign-in step
+    function showSignIn(message = '', isError = false) {
+      signedIn = false;
+      email = '';
+      z('checking').hidden = true;
+      z('app').hidden = true;
+      z('signin').hidden = false;
+      setIntro(true);
+      z('step-code').hidden = true;
+      z('step-email').hidden = false;
+      z('signin-message').textContent = isError ? '' : message;
+      z('signin-error').textContent = isError ? message : '';
+      (root!.querySelector('#mg-email') as HTMLInputElement).focus();
+    }
+
+    /** Clears everything the signed-in view showed, then shows sign-in with the message. Used on 401 and sign-out. */
+    function expireSession(message: string, isError = true) {
+      activeUpload?.abort();
+      resolveReplace?.(false);
+      filesLoaded = false;
+      ordersLoaded = false;
+      listing = null;
+      z('products').replaceChildren();
+      z('perusal').replaceChildren();
+      z('samples').replaceChildren();
+      z('recent-list').replaceChildren();
+      z('orders-list').replaceChildren();
+      z('upload').hidden = true;
+      (root!.querySelector('[data-form="verify"]') as HTMLFormElement).reset();
+      (root!.querySelector('[data-form="login"]') as HTMLFormElement).reset();
+      z('app-message').textContent = '';
+      z('app-error').textContent = '';
+      showSignIn(message, isError);
+    }
+
+    /** The page's intro line (the band's lead) is for people who are signed out: hidden once signed in. */
+    function setIntro(show: boolean) {
+      const lead = document.querySelector<HTMLElement>('[data-component="page-band"] .band__lead');
+      if (lead) lead.hidden = !show;
+    }
+
+    function resetTurnstile() {
+      (window as unknown as { turnstile?: { reset: (el?: Element | null) => void } }).turnstile?.reset(root!.querySelector('.cf-turnstile'));
+    }
+
+    const loginForm = root!.querySelector<HTMLFormElement>('[data-form="login"]')!;
+    const verifyForm = root!.querySelector<HTMLFormElement>('[data-form="verify"]')!;
+    const emailInput = root!.querySelector<HTMLInputElement>('#mg-email')!;
+    const codeInput = root!.querySelector<HTMLInputElement>('#mg-code')!;
+    const sendCodeBtn = z('send-code') as HTMLButtonElement;
+    const signInBtn = z('sign-in') as HTMLButtonElement;
+
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const address = emailInput.value.trim();
+      z('signin-error').textContent = '';
+      z('signin-message').textContent = '';
+      if (!looksLikeEmail(address)) {
+        z('signin-error').textContent = C.signIn.invalidEmail;
+        emailInput.focus();
+        return;
+      }
+      const token = String(new FormData(loginForm).get('cf-turnstile-response') ?? '');
+      setBusy(sendCodeBtn, true);
+      let r: Result;
+      try {
+        r = await call('POST', 'login', { json: { email: address, 'cf-turnstile-response': token }, expire: false });
+      } finally {
+        setBusy(sendCodeBtn, false);
+        resetTurnstile();
+      }
+      if (r.ok) {
+        email = address;
+        z('step-email').hidden = true;
+        z('step-code').hidden = false;
+        z('code-error').textContent = '';
+        z('code-message').textContent = messageFrom(r.body, '');
+        codeInput.focus();
+        return;
+      }
+      z('signin-error').textContent = failText(r);
+    });
+
+    verifyForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      z('code-error').textContent = '';
+      setBusy(signInBtn, true);
+      let r: Result;
+      try {
+        r = await call('POST', 'verify', { json: { email, code: codeInput.value }, expire: false });
+      } finally {
+        setBusy(signInBtn, false);
+      }
+      if (r.ok) {
+        codeInput.value = '';
+        z('code-message').textContent = '';
+        onSignedIn(String(r.body?.email ?? email));
+        return;
+      }
+      z('code-error').textContent = failText(r);
+    });
+
+    z('step-code').querySelectorAll<HTMLButtonElement>('[data-action]').forEach((b) => b.addEventListener('click', () => {
+      // "Send me a new code" keeps the address; "Use a different email address" clears it.
+      const keep = b.dataset.action === 'new-code' ? email : '';
+      email = '';
+      codeInput.value = '';
+      z('step-code').hidden = true;
+      z('step-email').hidden = false;
+      z('code-error').textContent = '';
+      z('code-message').textContent = '';
+      emailInput.value = keep;
+      z('signin-message').textContent = '';
+      z('signin-error').textContent = '';
+      emailInput.focus();
+    }));
+
+    // ------------------------------------------------------------------ signed-in shell
+    function onSignedIn(address: string) {
+      signedIn = true;
+      email = address;
+      z('checking').hidden = true;
+      z('signin').hidden = true;
+      z('app').hidden = false;
+      setIntro(false);
+      z('email').textContent = address;
+      z('app-error').textContent = '';
+      showView();
+    }
+
+    const tabs = Array.from(root!.querySelectorAll<HTMLAnchorElement>('[data-tab]'));
+    function showView() {
+      const view = location.hash === '#orders' ? 'orders' : 'files';
+      sec('files').hidden = view !== 'files';
+      sec('orders').hidden = view !== 'orders';
+      for (const a of tabs) {
+        if (a.dataset.tab === view) a.setAttribute('aria-current', 'page');
+        else a.removeAttribute('aria-current');
+      }
+      if (!signedIn) return;
+      if (view === 'files' && !filesLoaded) void loadFiles();
+      if (view === 'orders' && !ordersLoaded) void loadOrders(false);
+    }
+    window.addEventListener('hashchange', showView);
+
+    root!.querySelector<HTMLButtonElement>('[data-action="sign-out"]')!.addEventListener('click', async () => {
+      const r = await call('POST', 'logout', { json: {}, expire: false });
+      expireSession(messageFrom(r.body, C.messages.signedOut), false);
+    });
+
+    // ------------------------------------------------------------------ Files: listing
+    async function loadFiles() {
+      const r = await call('GET', 'files');
+      if (needsSignIn(r.status ?? 0)) return;
+      if (!r.ok) { z('app-error').textContent = failText(r); return; }
+      renderFiles(r.body);
+    }
+
+    function renderFiles(d: any) {
+      listing = d;
+      filesLoaded = true;
+      const perusalList: any[] = d.deliverables?.perusal ?? [];
+      const perusalSkus = new Set(perusalList.map((p) => p.sku));
+      const products = z('products');
+      products.replaceChildren();
+      for (const p of d.deliverables?.products ?? []) {
+        if (!perusalSkus.has(p.sku)) products.append(productSection(p));
+      }
+      const perusal = z('perusal');
+      perusal.replaceChildren();
+      for (const p of perusalList) perusal.append(perusalSection(p));
+      const titles = new Map<string, string>();
+      for (const p of perusalList) {
+        for (const file of p.files ?? []) {
+          if (file.musical?.slug && file.musical.title) titles.set(String(file.musical.slug), String(file.musical.title));
+        }
+      }
+      const samples = z('samples');
+      samples.replaceChildren();
+      for (const folder of d.samples?.folders ?? []) samples.append(folderSection(folder, titles));
+      buildTargets(d);
+    }
+
+    /** One file row: name, size and date; `extra` adds a line (perusal mapping); `actions` adds the links and buttons. */
+    function fileRow(file: any, bucket: 'deliverables' | 'samples', extra?: string | null, listen?: boolean): HTMLLIElement {
+      const li = el('li', { class: 'manage__file' });
+      const meta = `${formatSize(Number(file.size))} · ${formatMelbourne(file.uploaded)}`;
+      const actions = el('div', { class: 'manage__file-actions' });
+      if (bucket === 'deliverables') {
+        const href = `/api/manage/files/download?bucket=deliverables&key=${encodeURIComponent(String(file.key))}`;
+        actions.append(el('a', { class: 'btn btn--soft', href, download: String(file.name), text: C.files.download }));
+      }
+      const del = el('button', { class: 'btn btn--light manage__danger', type: 'button', text: C.files.delete });
+      del.addEventListener('click', () => askDelete(li, bucket, file));
+      actions.append(del);
+      const info = el('div', { class: 'manage__file-info' },
+        el('p', { class: 'manage__file-name', text: String(file.name) }),
+        el('p', { class: 'manage__meta', text: meta }),
+        ...(extra ? [el('p', { class: 'manage__note', text: extra })] : []),
+      );
+      li.append(info, actions);
+      if (listen && isSafeHttpUrl(file.url)) {
+        li.append(el('audio', { controls: true, preload: 'none', src: file.url, 'aria-label': String(file.name) }));
+      }
+      return li;
+    }
+
+    function productSection(p: any): HTMLElement {
+      const box = el('section', { class: 'card manage__section', 'aria-label': String(p.name) });
+      box.append(el('h3', { text: String(p.name) }));
+      const takes = p.takesFiles === true;
+      if (takes) {
+        const add = el('button', { class: 'btn btn--accent', type: 'button', text: C.files.add });
+        const target = `deliverables|products/${p.sku}/`;
+        add.addEventListener('click', () => openUpload(target));
+        box.append(el('p', {}, add));
+      } else {
+        box.append(el('p', { class: 'manage__note', text: C.files.noUploads }));
+      }
+      if (p.deliveredFrom === 'content-list' && Array.isArray(p.contentFiles) && p.contentFiles.length) {
+        box.append(el('p', { class: 'manage__note', text: C.files.editorList }));
+        box.append(el('ul', { class: 'manage__list' }, ...p.contentFiles.map((x: any) => el('li', { text: String(x?.name ?? x) }))));
+      }
+      const files: any[] = p.files ?? [];
+      if (files.length) {
+        box.append(el('ul', { class: 'manage__files' }, ...files.map((x) => fileRow(x, 'deliverables'))));
+      } else if (takes) {
+        box.append(el('p', { class: 'manage__note', text: C.files.none }));
+      }
+      return box;
+    }
+
+    function perusalSection(p: any): HTMLElement {
+      const box = el('section', { class: 'card manage__section', 'aria-label': C.files.perusalHeading });
+      box.append(el('h3', { text: C.files.perusalHeading }));
+      const target = `deliverables|products/${p.sku}/`;
+      const add = el('button', { class: 'btn btn--accent', type: 'button', text: C.files.add });
+      add.addEventListener('click', () => openUpload(target));
+      box.append(el('p', {}, add));
+      const files: any[] = p.files ?? [];
+      box.append(el('ul', { class: 'manage__files' }, ...files.map((x) => fileRow(
+        x, 'deliverables', x.musical ? t(C.files.shownFor, { title: x.musical.title }) : C.files.notShown,
+      ))));
+      for (const miss of p.missing ?? []) {
+        box.append(el('p', { class: 'manage__note', text: t(C.files.missing, { file: miss.file, title: miss.title }) }));
+      }
+      return box;
+    }
+
+    function folderSection(folder: any, titles: Map<string, string>): HTMLElement {
+      const name = String(folder.folder ?? '');
+      const box = el('div', { class: 'manage__folder' });
+      // The musical's title when the perusal data names it, else the folder name written as words.
+      box.append(el('h4', { text: name === '' ? C.files.topLevel : (titles.get(name) ?? titleFromSlug(name)) }));
+      const files: any[] = folder.files ?? [];
+      box.append(el('ul', { class: 'manage__files' }, ...files.map((x) => fileRow(x, 'samples', null, true))));
+      return box;
+    }
+
+    // ------------------------------------------------------------------ Files: delete
+    /** Confirm inside the row. Only one confirm is open at a time. */
+    function askDelete(li: HTMLElement, bucket: 'deliverables' | 'samples', file: any) {
+      if (li.querySelector('[data-confirm]')) return;
+      const yes = el('button', { class: 'btn btn--primary', type: 'button', text: C.files.confirmDelete });
+      const no = el('button', { class: 'btn btn--soft', type: 'button', text: C.files.keepFile });
+      const panel = el('div', { class: 'manage__question', 'data-confirm': true },
+        el('p', {}, el('strong', { text: C.files.deleteQuestion })),
+        el('p', { text: C.files.deleteHelp }),
+        el('div', { class: 'manage__actions' }, yes, no),
+        el('p', { class: 'manage__error', role: 'alert' }),
+      );
+      li.append(panel);
+      no.addEventListener('click', () => panel.remove());
+      yes.addEventListener('click', async () => {
+        setBusy(yes, true); no.disabled = true;
+        const r = await call('POST', 'files/delete', { json: { bucket, key: file.key } });
+        if (needsSignIn(r.status ?? 0)) return;
+        if (r.ok) {
+          z('app-message').textContent = messageFrom(r.body, '');
+          z('app-error').textContent = '';
+          await loadFiles();
+          void refreshRecent();
+          return;
+        }
+        setBusy(yes, false); no.disabled = false;
+        (panel.querySelector('.manage__error') as HTMLElement).textContent = failText(r);
+        if (r.status === 404 || r.status === 409) await loadFiles();
+      });
+    }
+
+    // ------------------------------------------------------------------ Files: upload
+    const fileInput = zi<HTMLInputElement>('file-input');
+    const folderSelect = zi<HTMLSelectElement>('folder');
+    const newFolderRow = z('new-folder');
+    const newFolderInput = root!.querySelector<HTMLInputElement>('#mg-new-folder')!;
+    const uploadPanel = z('upload');
+    const uploadSubmit = z('upload-submit') as HTMLButtonElement;
+
+    /** Folders the upload form can use, from the listing: product folders, the perusal folder and song folders. */
+    function buildTargets(d: any) {
+      const keep = folderSelect.value;
+      targets.clear();
+      folderSelect.replaceChildren();
+      const exts = d.limits?.extensions ?? {};
+      const add = (value: string, label: string, bucket: 'deliverables' | 'samples', prefix: string, allowed: string[]) => {
+        targets.set(value, { bucket, prefix, allowed });
+        folderSelect.append(el('option', { value, text: label }));
+      };
+      const perusal: any[] = d.deliverables?.perusal ?? [];
+      const perusalSkus = new Set(perusal.map((p) => p.sku));
+      for (const p of d.deliverables?.products ?? []) {
+        if (p.takesFiles === true && !perusalSkus.has(p.sku)) add(`deliverables|products/${p.sku}/`, String(p.name), 'deliverables', `products/${p.sku}/`, exts.deliverables ?? []);
+      }
+      for (const p of perusal) add(`deliverables|products/${p.sku}/`, String(p.name), 'deliverables', `products/${p.sku}/`, exts.perusal ?? []);
+      for (const folder of d.samples?.folders ?? []) {
+        const name = String(folder.folder ?? '');
+        if (name) add(`samples|${name}/`, t(C.files.songFolder, { folder: name }), 'samples', `${name}/`, exts.samples ?? []);
+      }
+      add('samples|new', C.files.newSongFolder, 'samples', '', exts.samples ?? []);
+      if (keep && [...targets.keys()].includes(keep)) folderSelect.value = keep;
+      syncFolder();
+    }
+
+    function currentTarget(): { bucket: 'deliverables' | 'samples'; prefix: string; allowed: string[] } | null {
+      const v = folderSelect.value;
+      if (v === 'samples|new') {
+        const folder = newFolderInput.value.trim();
+        if (!isSongFolder(folder)) return null;
+        return { bucket: 'samples', prefix: `${folder}/`, allowed: (listing?.limits?.extensions?.samples ?? []) as string[] };
+      }
+      return targets.get(v) ?? null;
+    }
+
+    function syncFolder() {
+      newFolderRow.hidden = folderSelect.value !== 'samples|new';
+      checkChosen();
+    }
+    folderSelect.addEventListener('change', syncFolder);
+    newFolderInput.addEventListener('input', checkChosen);
+
+    /** The refusal for the chosen file and folder, or '' when it can be sent. Shown before anything is posted. */
+    function refusal(): string {
+      if (!chosenFile) return C.refused.noFile;
+      if (folderSelect.value === 'samples|new' && !isSongFolder(newFolderInput.value.trim())) return C.refused.songFolder;
+      const target = currentTarget();
+      if (!target) return C.refused.songFolder;
+      const problem = uploadProblem({ name: chosenFile.name, size: chosenFile.size }, target.allowed);
+      if (problem === 'name') return C.refused.name;
+      if (problem === 'type') return t(C.refused.wrongType, { types: target.allowed.map((e) => e.toUpperCase()).join(', ') });
+      if (problem === 'empty') return C.refused.empty;
+      if (problem === 'tooLarge') return C.refused.tooLarge;
+      return '';
+    }
+
+    /** Shows the chosen file and any refusal next to it. */
+    function checkChosen() {
+      if (!chosenFile) {
+        z('chosen').textContent = '';
+        z('upload-error').textContent = '';
+        uploadSubmit.disabled = true;
+        return;
+      }
+      z('chosen').textContent = `${chosenFile.name} (${formatSize(chosenFile.size)})`;
+      const problem = refusal();
+      // A missing song folder name is only a problem once the person has tried to upload.
+      const waitingForFolder = folderSelect.value === 'samples|new' && !newFolderInput.value.trim();
+      z('upload-error').textContent = problem && !waitingForFolder ? problem : '';
+      // Refused files and folders cannot be sent: the button stays off until they are fixed.
+      uploadSubmit.disabled = Boolean(activeUpload) || Boolean(problem);
+    }
+
+    function pickFile(file: File | null | undefined) {
+      if (!file) return;
+      chosenFile = file;
+      checkChosen();
+    }
+    fileInput.addEventListener('change', () => pickFile(fileInput.files?.[0]));
+    const drop = z('drop');
+    drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('is-over'); });
+    drop.addEventListener('dragleave', () => drop.classList.remove('is-over'));
+    drop.addEventListener('drop', (e) => {
+      e.preventDefault();
+      drop.classList.remove('is-over');
+      pickFile(e.dataTransfer?.files?.[0]);
+    });
+
+    function openUpload(value: string) {
+      uploadPanel.hidden = false;
+      folderSelect.value = value;
+      syncFolder();
+      fileInput.focus();
+      uploadPanel.scrollIntoView?.({ block: 'nearest' });
+    }
+
+    function closeUpload() {
+      uploadPanel.hidden = true;
+      chosenFile = null;
+      fileInput.value = '';
+      newFolderInput.value = '';
+      z('chosen').textContent = '';
+      z('upload-error').textContent = '';
+      z('progress-wrap').hidden = true;
+    }
+
+    root!.querySelector<HTMLButtonElement>('[data-action="cancel-upload"]')!.addEventListener('click', () => {
+      if (activeUpload) {
+        resolveReplace?.(false);
+        activeUpload.abort();
+        return;
+      }
+      closeUpload();
+    });
+
+    /** Asks "Replace the existing file?" and resolves with the answer. Cancel resolves false. */
+    function askReplace(): Promise<boolean> {
+      z('replace').hidden = false;
+      uploadSubmit.disabled = true;
+      return new Promise<boolean>((resolve) => {
+        resolveReplace = (yes: boolean) => {
+          resolveReplace = null;
+          z('replace').hidden = true;
+          resolve(yes);
+        };
+      });
+    }
+    root!.querySelector<HTMLButtonElement>('[data-action="replace-yes"]')!.addEventListener('click', () => resolveReplace?.(true));
+    root!.querySelector<HTMLButtonElement>('[data-action="replace-no"]')!.addEventListener('click', () => resolveReplace?.(false));
+
+    /** One part, sent again up to MANAGE_PART_RETRIES times when the send fails in a way that may work next time. */
+    async function sendPart(uploadId: string, part: PartPlan, blob: Blob, signal: AbortSignal): Promise<string> {
+      for (let attempt = 0; ; attempt++) {
+        const r = await call('POST', 'files/upload/part', {
+          body: blob, signal, query: `?uploadId=${encodeURIComponent(uploadId)}&partNumber=${part.partNumber}`,
+        });
+        if (r.ok && typeof r.body?.etag === 'string') return r.body.etag;
+        if (needsSignIn(r.status ?? 0)) throw new ApiFailure(r.status, r.body);
+        if (attempt >= MANAGE_PART_RETRIES || !isRetryableStatus(r.status)) throw new ApiFailure(r.status, r.body);
+        await new Promise<void>((resolve, reject) => {
+          const timer = window.setTimeout(() => resolve(), RETRY_MS * (attempt + 1));
+          signal.addEventListener('abort', () => { window.clearTimeout(timer); reject(new DOMException('aborted', 'AbortError')); }, { once: true });
+        });
+      }
+    }
+
+    function setUploading(on: boolean) {
+      uploadSubmit.disabled = on;
+      fileInput.disabled = on;
+      folderSelect.disabled = on;
+      newFolderInput.disabled = on;
+      z('progress-wrap').hidden = !on;
+      root!.querySelectorAll<HTMLButtonElement>('[data-action="add-file"], [data-zone="products"] button, [data-zone="perusal"] button, [data-zone="samples"] button')
+        .forEach((b) => { b.disabled = on; });
+    }
+
+    uploadPanel.querySelector('form')!.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (activeUpload) return;
+      z('upload-error').textContent = '';
+      const problem = refusal();
+      if (problem || !chosenFile) { z('upload-error').textContent = problem || C.refused.noFile; return; }
+      const target = currentTarget()!;
+      void runUpload(chosenFile, target);
+    });
+
+    /** Start, parts one at a time in order, complete. Any failure or a cancel calls abort. */
+    async function runUpload(file: File, target: { bucket: 'deliverables' | 'samples'; prefix: string }) {
+      const ctl = new AbortController();
+      activeUpload = ctl;
+      setUploading(true);
+      const key = `${target.prefix}${file.name}`;
+      let uploadId: string | null = null;
+      let total = 1;
+      try {
+        let start = await call('POST', 'files/upload/start', {
+          json: { bucket: target.bucket, key, contentType: file.type || undefined, size: file.size, replace: false }, signal: ctl.signal,
+        });
+        if (needsSignIn(start.status ?? 0)) return;
+        if (!start.ok && start.body?.error === 'exists') {
+          const yes = await askReplace();
+          if (!yes) throw new DOMException('aborted', 'AbortError');
+          start = await call('POST', 'files/upload/start', {
+            json: { bucket: target.bucket, key, contentType: file.type || undefined, size: file.size, replace: true }, signal: ctl.signal,
+          });
+          if (needsSignIn(start.status ?? 0)) return;
+        }
+        if (!start.ok) throw new ApiFailure(start.status, start.body);
+        uploadId = String(start.body.uploadId);
+        const partSize = Number(start.body.partSize) || MANAGE_PART_BYTES;
+        const parts = planParts(file.size, partSize);
+        total = parts.length;
+        const progress = zi<HTMLProgressElement>('progress');
+        progress.max = file.size;
+        progress.value = 0;
+        const done: { partNumber: number; etag: string }[] = [];
+        let sent = 0;
+        for (const part of parts) {
+          if (ctl.signal.aborted) throw new DOMException('aborted', 'AbortError');
+          z('progress-text').textContent = t(C.files.progress, { part: part.partNumber, parts: total });
+          const etag = await sendPart(uploadId, part, file.slice(part.start, part.end), ctl.signal);
+          done.push({ partNumber: part.partNumber, etag });
+          sent += part.end - part.start;
+          progress.value = sent;
+        }
+        const complete = await call('POST', 'files/upload/complete', { json: { uploadId, parts: done }, signal: ctl.signal });
+        if (needsSignIn(complete.status ?? 0)) return;
+        if (!complete.ok) throw new ApiFailure(complete.status, complete.body);
+        uploadId = null;
+        closeUpload();
+        z('app-error').textContent = '';
+        z('app-message').textContent = messageFrom(complete.body, '');
+        await loadFiles();
+        void refreshRecent();
+      } catch (err) {
+        if (needsSignIn((err as ApiFailure).status ?? 0)) return;
+        let text: string;
+        if (isAbort(err) || ctl.signal.aborted) {
+          text = C.messages.cancelled;
+          if (uploadId) {
+            const r = await call('POST', 'files/upload/abort', { json: { uploadId }, expire: false });
+            text = messageFrom(r.body, C.messages.cancelled);
+            uploadId = null;
+          }
+          z('app-message').textContent = text;
+          closeUpload();
+          void refreshRecent();
+        } else {
+          text = err instanceof ApiFailure ? messageFrom(err.body, C.messages.uploadStopped) : C.messages.uploadStopped;
+          if (uploadId) void call('POST', 'files/upload/abort', { json: { uploadId }, expire: false });
+          z('upload-error').textContent = text;
+        }
+      } finally {
+        activeUpload = null;
+        resolveReplace = null;
+        z('replace').hidden = true;
+        setUploading(false);
+        checkChosen();
+      }
+    }
+
+    // ------------------------------------------------------------------ Recent changes
+    const recent = z('recent') as HTMLDetailsElement;
+    recent.addEventListener('toggle', () => { if (recent.open) void loadRecent(); });
+    async function refreshRecent() { if (recent.open) await loadRecent(); }
+    async function loadRecent() {
+      const r = await call('GET', 'audit');
+      if (!r.ok) return;
+      const entries: any[] = (r.body.entries ?? []).slice(0, 20);
+      const list = z('recent-list');
+      list.replaceChildren(...entries.map((entry) => {
+        const line = auditLine(entry, C.changes);
+        return el('li', { text: `${line.what}: ${line.who}, ${line.when}` });
+      }));
+      z('recent-none').hidden = entries.length > 0;
+    }
+    // ------------------------------------------------------------------ Orders
+    const searchForm = root!.querySelector<HTMLFormElement>('[data-form="search"]')!;
+    const statusFilter = root!.querySelector<HTMLSelectElement>('#mg-status-filter')!;
+    const searchInput = root!.querySelector<HTMLInputElement>('#mg-search')!;
+    const ordersList = z('orders-list');
+    const loadMore = z('load-more') as HTMLButtonElement;
+    const searchSubmit = z('search-submit') as HTMLButtonElement;
+
+    searchForm.addEventListener('submit', (e) => { e.preventDefault(); void loadOrders(false); });
+    statusFilter.addEventListener('change', () => { void loadOrders(false); });
+    loadMore.addEventListener('click', () => { void loadOrders(true); });
+
+    async function loadOrders(append: boolean) {
+      if (!append) { ordersCursor = null; ordersList.replaceChildren(); }
+      z('orders-error').textContent = '';
+      setBusy(searchSubmit, true);
+      loadMore.disabled = true;
+      let r: Result;
+      try {
+        r = await call('GET', `orders${ordersQuery({ status: statusFilter.value, q: searchInput.value, cursor: append ? ordersCursor : null, limit: 25 })}`);
+      } finally {
+        setBusy(searchSubmit, false);
+        loadMore.disabled = false;
+      }
+      if (needsSignIn(r.status ?? 0)) return;
+      if (!r.ok) { z('orders-error').textContent = failText(r); return; }
+      ordersLoaded = true;
+      for (const order of r.body.orders ?? []) ordersList.append(orderCard(order));
+      ordersCursor = typeof r.body.nextCursor === 'string' ? r.body.nextCursor : null;
+      loadMore.hidden = !ordersCursor;
+      z('orders-none').hidden = ordersList.children.length > 0;
+    }
+
+    const statusName = (st: string) => (C.orders.statuses?.[st] as string | undefined) ?? st;
+
+    function orderCard(order: any): HTMLElement {
+      const id = `mg-order-${String(order.id).replace(/[^A-Za-z0-9_-]/g, '')}`;
+      const toggle = el('button', { class: 'btn btn--soft', type: 'button', 'aria-expanded': 'false', 'aria-controls': `${id}-detail`, text: C.orders.details });
+      const detail = el('div', { class: 'manage__detail', id: `${id}-detail`, hidden: true });
+      const fact = (label: string, value: Child) => el('div', { class: 'manage__fact' }, el('dt', { text: label }), el('dd', {}, value));
+      const card = el('li', { class: 'card manage__order', id },
+        el('div', { class: 'manage__order-head' },
+          el('p', { class: 'manage__order-title', text: String(order.customerEmail || order.school || '') }),
+          toggle,
+        ),
+        el('dl', { class: 'manage__facts' },
+          fact(C.orders.date, formatMelbourne(order.created)),
+          fact(C.orders.school, String(order.school || C.orders.noSchool)),
+          fact(C.orders.product, (order.productNames ?? []).join(', ')),
+          fact(C.orders.amount, formatMoney(order.amount, order.currency)),
+          fact(C.orders.status, el('span', { class: 'chip manage__pill', text: statusName(String(order.status)) })),
+          fact(C.orders.licence, String(order.licenceNumber || C.orders.noLicence)),
+        ),
+        detail,
+      );
+      let loaded = false;
+      toggle.addEventListener('click', async () => {
+        const open = toggle.getAttribute('aria-expanded') !== 'true';
+        if (open && !loaded) {
+          detail.replaceChildren(el('p', { text: C.messages.loading }));
+          const r = await call('GET', `orders/${encodeURIComponent(String(order.id))}`);
+          if (needsSignIn(r.status ?? 0)) return;
+          if (r.ok) {
+            loaded = true;
+            renderDetail(detail, r.body.order, order);
+          } else {
+            detail.replaceChildren(el('p', { class: 'manage__error', role: 'alert', text: failText(r) }));
+          }
+        }
+        detail.hidden = !open;
+        toggle.setAttribute('aria-expanded', String(open));
+        toggle.textContent = open ? C.orders.hideDetails : C.orders.details;
+      });
+      return card;
+    }
+
+    function renderDetail(box: HTMLElement, full: any, summary: any) {
+      const nodes: Child[] = [];
+      nodes.push(el('p', {}, `${C.orders.buyer}: `, el('strong', { text: String(full.customerEmail ?? summary.customerEmail ?? '') })));
+      const items: any[] = full.items ?? [];
+      if (items.length) {
+        nodes.push(el('h4', { text: C.orders.items }));
+        nodes.push(el('ul', { class: 'manage__list' }, ...items.map((i) => el('li', { text: `${i.name} · ${C.orders.quantity} ${i.quantity}` }))));
+      }
+      const licences: any[] = full.licences ?? [];
+      if (licences.length) {
+        nodes.push(el('h4', { text: C.orders.licences }));
+        nodes.push(el('ul', { class: 'manage__list' }, ...licences.map((l) => el('li', { text: [l.licenceNumber, l.musical, l.school].filter(Boolean).join(' · ') }))));
+      }
+      if (full.perusalMusical?.title) nodes.push(el('p', { text: t(C.orders.perusal, { title: full.perusalMusical.title }) }));
+      nodes.push(el('h4', { text: C.orders.emailed }));
+      const steps: any[] = full.steps ?? [];
+      nodes.push(steps.length
+        ? el('ul', { class: 'manage__list' }, ...steps.map((st) => el('li', {
+          text: `${C.orders.steps?.[stepKey(String(st.step))] ?? C.orders.steps?.other} · ${t(C.orders.doneOn, { date: formatMelbourne(st.completedAt) })}`,
+        })))
+        : el('p', { class: 'manage__note', text: C.orders.noSteps }));
+      // The two actions share one row: the Stripe link and the resend toggle; the resend panel opens below it.
+      const { toggle, panel } = resendBlock(full);
+      const row = el('div', { class: 'manage__actions' });
+      if (isSafeHttpUrl(full.stripeDashboardUrl)) {
+        row.append(el('a', {
+          class: 'btn btn--soft', href: full.stripeDashboardUrl, target: '_blank', rel: 'noopener noreferrer',
+          text: `${C.orders.stripe} ${C.orders.newTab}`,
+        }));
+      } else {
+        nodes.push(el('p', { class: 'manage__note', text: C.orders.noStripe }));
+      }
+      row.append(toggle);
+      nodes.push(row, panel);
+      box.replaceChildren(...nodes.filter((x): x is Node | string => x !== null && x !== undefined && x !== false));
+    }
+
+    /** "Send the download links again": confirm, optional corrected address, then the API's answer (or its refusal). */
+    function resendBlock(order: any): { toggle: HTMLButtonElement; panel: HTMLElement } {
+      const toggle = el('button', { class: 'btn btn--soft', type: 'button', text: C.orders.resend });
+      const address = el('input', { id: `mg-to-${String(order.id).replace(/[^A-Za-z0-9_-]/g, '')}`, type: 'email', name: 'to', autocomplete: 'off', maxlength: 254 });
+      const result = el('p', { class: 'manage__ok', role: 'status' });
+      const links = el('ul', { class: 'manage__list' });
+      const confirm = el('button', { class: 'btn btn--primary', type: 'button', text: C.orders.resendConfirm });
+      const cancel = el('button', { class: 'btn btn--soft', type: 'button', text: C.orders.cancel });
+      const panel = el('div', { class: 'manage__question', hidden: true },
+        el('p', {}, el('strong', { text: t(C.orders.resendQuestion, { email: String(order.customerEmail ?? '') }) })),
+        el('p', { class: 'manage__help', text: C.orders.resendHelp }),
+        el('p', { class: 'manage__field' }, el('label', { for: address.id, text: C.orders.corrected }), address),
+        el('div', { class: 'manage__actions' }, confirm, cancel),
+        result,
+        links,
+      );
+      toggle.addEventListener('click', () => { panel.hidden = !panel.hidden; });
+      cancel.addEventListener('click', () => { panel.hidden = true; });
+      confirm.addEventListener('click', async () => {
+        const to = address.value.trim();
+        result.className = 'manage__ok';
+        result.textContent = '';
+        links.replaceChildren();
+        setBusy(confirm, true, C.orders.sending);
+        cancel.disabled = true;
+        let r: Result;
+        try {
+          r = await call('POST', `orders/${encodeURIComponent(String(order.id))}/resend`, { json: to ? { to } : {} });
+        } finally {
+          setBusy(confirm, false, C.orders.resendConfirm);
+          cancel.disabled = false;
+        }
+        if (needsSignIn(r.status ?? 0)) return;
+        if (r.ok) {
+          result.textContent = messageFrom(r.body, '');
+          void refreshRecent();
+          return;
+        }
+        result.className = 'manage__error';
+        result.setAttribute('role', 'alert');
+        result.textContent = failText(r);
+        const sent: any[] = Array.isArray(r.body?.links) ? r.body.links : [];
+        if (sent.length) {
+          links.replaceChildren(...sent.map((l) => el('li', {}, isSafeHttpUrl(l.url)
+            ? el('a', { href: l.url, text: String(l.label ?? l.url) })
+            : el('span', { text: String(l.label ?? '') }))));
+        }
+      });
+      return { toggle, panel };
+    }
+
+    // Initial state: is the person already signed in? Only a 401 means "show sign-in".
+    void (async () => {
+      let r: Result;
+      try {
+        r = await call('GET', 'session', { expire: false });
+      } catch {
+        r = { status: null, ok: false, body: null, error: 'network' };
+      }
+      if (r.ok) { onSignedIn(String(r.body?.email ?? '')); return; }
+      if (needsSignIn(r.status ?? 0)) { showSignIn(); return; }
+      showSignIn(failText(r), true);
+    })();
+  }
+</script>
+<style is:global>
+  /* Global on purpose: the script builds the cards, rows and lists at run time, which Astro's scoped styles do not reach.
+     Every selector is under .manage or a manage__ class, and only existing tokens are used. */
+  .manage [hidden] { display: none !important; }
+  .manage .btn { min-height: var(--tap-target); }
+  .manage__wrap { display: grid; gap: var(--space-5); min-width: 0; }
+  .manage__app { display: grid; gap: var(--space-6); min-width: 0; }
+  .manage__checking { margin: 0; }
+  .manage__panel, .manage__nav { display: grid; gap: var(--space-4); padding: var(--space-5); min-width: 0; }
+  .manage__view { display: grid; gap: var(--space-5); min-width: 0; }
+  .manage__view > h2 { font-size: var(--step-2); margin: 0; }
+  .manage__stack { display: grid; gap: var(--space-5); min-width: 0; }
+  .manage__section, .manage__order, .manage__recent { display: grid; gap: var(--space-4); padding: var(--space-5); min-width: 0; }
+  .manage__section > h3 { font-size: var(--step-1); margin: 0; overflow-wrap: anywhere; }
+  .manage h4 { font-size: var(--step-0); font-weight: 600; margin: 0; }
+  .manage__form, .manage__search { display: grid; gap: var(--space-4); min-width: 0; }
+  .manage__field { display: grid; gap: var(--space-2); margin: 0; min-width: 0; }
+  .manage__field label { font-size: var(--step--1); font-weight: 600; }
+  .manage__field input, .manage__field select {
+    width: 100%; max-width: 100%; min-height: var(--tap-target); padding: var(--space-3) var(--space-4);
+    background: var(--color-bg); color: var(--color-text); border: 1px solid var(--color-border);
+    border-radius: var(--radius-button); font: inherit; font-size: 16px;
+  }
+  .manage__field input[type='file'] { padding: var(--space-2) var(--space-3); }
+  .manage__help, .manage__note { margin: 0; font-size: var(--step--1); color: var(--color-text-muted); }
+  .manage__ok { margin: 0; font-weight: 600; }
+  .manage__error { margin: 0; font-weight: 600; color: var(--color-error); }
+  .manage__ok:empty, .manage__error:empty, .manage__note:empty { display: none; }
+  .manage__actions { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; min-width: 0; }
+  .manage__tabs { display: flex; flex-wrap: wrap; gap: var(--space-3); list-style: none; margin: 0; padding: 0; }
+  .manage__who { margin: 0; overflow-wrap: anywhere; }
+  .manage__drop {
+    margin: 0; padding: var(--space-4); border: 2px dashed var(--color-border); border-radius: var(--radius-card);
+    font-size: var(--step--1); color: var(--color-text-muted); text-align: center;
+  }
+  .manage__drop.is-over { background: var(--color-surface); color: var(--color-text); }
+  .manage__question { display: grid; gap: var(--space-3); padding: var(--space-4); background: var(--color-surface); border-radius: var(--radius-card); min-width: 0; }
+  .manage__question p { margin: 0; }
+  .manage__progress { display: grid; gap: var(--space-2); min-width: 0; }
+  .manage__progress progress { width: 100%; height: 16px; accent-color: var(--color-accent); }
+  .manage__files, .manage__list, .manage__changes, .manage__orders { list-style: none; margin: 0; padding: 0; display: grid; min-width: 0; }
+  .manage__files { gap: 0; }
+  .manage__list, .manage__changes { gap: var(--space-2); }
+  .manage__orders { gap: var(--space-4); }
+  .manage__changes li, .manage__list li { overflow-wrap: anywhere; }
+  .manage__file {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3);
+    padding: var(--space-4) 0; border-top: 1px solid var(--color-line); min-width: 0;
+  }
+  .manage__files > li:first-child { border-top: 0; }
+  .manage__file-info { flex: 1 1 14rem; display: grid; gap: var(--space-1); min-width: 0; }
+  .manage__file-name { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+  .manage__meta { margin: 0; font-size: var(--step--1); color: var(--color-text-muted); }
+  .manage__file-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .manage__danger { color: var(--color-error); }
+  .manage__file audio { flex: 1 1 100%; width: 100%; max-width: 100%; min-height: var(--tap-target); }
+  .manage__file .manage__question { flex: 1 1 100%; }
+  .manage__folder { display: grid; gap: var(--space-2); }
+  .manage__recent > summary {
+    list-style: none; display: flex; align-items: center; gap: var(--space-3);
+    min-height: var(--tap-target); font-weight: 600; cursor: pointer;
+  }
+  .manage__recent > summary::-webkit-details-marker { display: none; }
+  .manage__recent > summary::before {
+    content: ''; flex: 0 0 auto; width: 0.5rem; height: 0.5rem;
+    border-right: 2px solid currentColor; border-bottom: 2px solid currentColor;
+    transform: rotate(-45deg); transition: transform var(--duration-fast);
+  }
+  .manage__recent[open] > summary::before { transform: rotate(45deg); }
+  .manage__order-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); min-width: 0; }
+  .manage__order-title { margin: 0; font-weight: 600; overflow-wrap: anywhere; min-width: 0; }
+  .manage__facts { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); margin: 0; min-width: 0; }
+  .manage__fact { display: grid; gap: var(--space-1); min-width: 0; }
+  .manage__fact dt { font-size: var(--step--1); color: var(--color-text-muted); }
+  .manage__fact dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+  .manage__pill { font-weight: 600; justify-self: start; }
+  .manage__detail {
+    display: grid; gap: var(--space-3); margin-inline-start: var(--space-3); padding-inline-start: var(--space-4);
+    border-inline-start: 2px solid var(--color-line); min-width: 0;
+  }
+  .manage__detail[hidden] { display: none; }
+  .manage__detail h4 { margin-block-start: var(--space-2); }
+  .manage__question a, .manage__list a { font-weight: 600; overflow-wrap: anywhere; }
+  @media (min-width: 40rem) {
+    .manage__facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (min-width: 48rem) {
+    .manage__search { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto; align-items: end; }
+  }
+  @media (min-width: 64rem) {
+    .manage__facts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+</style>
