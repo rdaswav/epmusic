@@ -1,6 +1,7 @@
 // Writes the sample Performing Rights Licence PDFs for client review (H2-06):
-//   samples/licence-package.pdf  (The Prize package, 4 performances)
-//   samples/licence-extra.pdf    (additional licence amending EP-2026-0001)
+//   samples/licence-package.pdf  (The Prize package, 2 performances: the standard licence)
+//   samples/licence-package-4.pdf (The Prize package, 4 performances: two extra performances bought)
+//   samples/licence-extra.pdf    (additional licence amending EP-2026-0001, 1 extra performance)
 // Uses the real renderer, the real conditions and the current settings in
 // content/, with made-up order data. Run: pnpm samples:licence
 // (Node 22+ imports the TypeScript renderer directly.)
@@ -31,10 +32,8 @@ const common = {
   schoolName: 'Sample Primary School',
   performanceDetails: '14 and 15 August 2026, Sample Primary School hall',
   business: { legalName: cat.business.legalName, abn: cat.business.abn },
-  options: {
-    performanceCount: s.performanceCount, datesAndVenue: s.datesAndVenue,
-    fillInsertNumber: s.fillInsertNumber === true, includedPerformances: s.includedPerformances,
-  },
+  contact: { email: cat.contactEmail },
+  options: { performanceCount: s.performanceCount, includedPerformances: s.includedPerformances },
   signature: null, // a real signature image is read from settings.licence.signature at runtime
 };
 const issued = new Date('2026-03-02T00:00:00.000Z');
@@ -49,11 +48,16 @@ const write = async (name, input) => {
 };
 
 // Packages hold only a summary today, so they print the licence product's conditions (see DECISIONS.md [C-05]).
+const pkgConditions = prize.conditions?.length ? prize.conditions : lic.conditions;
 await write('licence-package.pdf', {
-  licenceNumber: 'EP-2026-0002', musicalTitle: prize.musicalTitle, performances: 4,
-  issuedAt: issued.toISOString(), expiresAt: expires, conditions: prize.conditions?.length ? prize.conditions : lic.conditions,
+  licenceNumber: 'EP-2026-0002', musicalTitle: prize.musicalTitle, performances: 2,
+  issuedAt: issued.toISOString(), expiresAt: expires, conditions: pkgConditions,
+});
+await write('licence-package-4.pdf', {
+  licenceNumber: 'EP-2026-0004', musicalTitle: prize.musicalTitle, performances: 4,
+  issuedAt: issued.toISOString(), expiresAt: expires, conditions: pkgConditions,
 });
 await write('licence-extra.pdf', {
   licenceNumber: 'EP-2026-0003', musicalTitle: prize.musicalTitle, performances: 1,
-  issuedAt: issued.toISOString(), expiresAt: expires, amendsLicenceNumber: 'EP-2026-0001', conditions: lic.conditions,
+  issuedAt: issued.toISOString(), expiresAt: expires, amendsLicenceNumber: 'EP-2026-0001', conditions: lic.conditions, performanceDetails: null, // no dates entered: the fields stay blank
 });

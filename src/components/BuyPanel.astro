@@ -3,6 +3,7 @@ import type { Product, Settings } from '../lib/data';
 import { formatPrice } from '../lib/format';
 import { tf } from '../islands/field';
 import { perusalOptions, PERUSAL_MUSICAL_LABEL_DEFAULT } from '../lib/perusal-options';
+import { fillLicenceWording } from '../lib/licence-wording';
 interface Props {
   product: Pick<Product, 'name' | 'price' | 'kind' | 'available' | 'conditions' | 'purchaseNote' | 'perusalScripts'> & { _sys: { filename: string } };
   settings: Pick<Settings, 'ui' | 'licence'>;
@@ -32,7 +33,8 @@ const perusal = perusalOptions(product);
 const perusalLabel = (ui as { perusalMusicalLabel?: string | null }).perusalMusicalLabel || PERUSAL_MUSICAL_LABEL_DEFAULT;
 const buyable = product.available !== false && (product.kind !== 'perusal' || perusal.length > 0);
 const notes = (product.purchaseNote ?? '').split(/\n\s*\n/).map((s) => s.trim()).filter(Boolean);
-const conditions = (product.conditions ?? []).filter(Boolean) as string[];
+// C-15: the conditions hold number tokens ({PERFORMANCES}, {TIMES}); buyers see the standard licence (the included count, TWO and TWICE).
+const conditions = (product.conditions ?? []).filter(Boolean).map((c) => fillLicenceWording(c as string, lic.includedPerformances)) as string[];
 const extra = extraLicencePrice != null ? formatPrice(extraLicencePrice) : '';
 ---
 <section class="buy" id={id} data-component="buy-panel" data-sku={product._sys.filename} aria-labelledby={showName ? `${id}-name` : undefined}>

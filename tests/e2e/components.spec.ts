@@ -134,18 +134,19 @@ test('video facade loads no iframe until clicked, then uses the nocookie host', 
   await expect(frame).toHaveAttribute('loading', 'lazy');
 });
 
-test('audio list plays only samples that have a file', async ({ page }) => {
+test('audio list gives every sample with a file a lazy player on the samples bucket', async ({ page }) => {
   await page.goto(SHOW);
   const list = page.locator('[data-component="audio-list"]');
-  const items = list.locator('li[data-missing-audio]');
-  expect(await items.count()).toBeGreaterThan(0);
-  await expect(items.locator('audio')).toHaveCount(0);
-  await expect(items.first()).not.toBeEmpty();
-  // A sample with a file gets a player that loads only when pressed, from the public samples bucket.
+  // A song with no file (none today) would show its title only, never an empty player.
+  await expect(list.locator('li[data-missing-audio] audio')).toHaveCount(0);
   const players = list.locator('audio');
-  expect(await players.count()).toBeGreaterThan(0);
-  await expect(players.first()).toHaveAttribute('preload', 'none');
-  await expect(players.first()).toHaveAttribute('src', /^https:\/\/[^/]+\/[\w-]+\/[\w-]+\.mp3$/);
+  const n = await players.count();
+  expect(n).toBeGreaterThan(0);
+  for (let i = 0; i < n; i++) {
+    await expect(players.nth(i)).toHaveAttribute('preload', 'none');
+    await expect(players.nth(i)).toHaveAttribute('src', /^https:\/\/[^/]+\/.+\.(mp3|m4a)$/);
+  }
+  await expect(list.locator('li').first()).not.toBeEmpty();
 });
 
 test('script samples link to the PDFs', async ({ page }) => {

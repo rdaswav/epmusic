@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { FIXTURE_FILES } from './support/constants';
 import { checkDownloads } from './support/downloads';
+import { pdfText } from '../unit/helpers/pdf-text';
 import {
   buy, downloadLinks, emailsTo, isMock, licenceFor, licenceNumberIn, mockStripe, mockStripeRequests, orderBySession,
   skuOf, sql, stack, startCheckout, tokenExpiry, tokenOf, worker, json,
@@ -65,6 +66,15 @@ describe('every SKU: checkout -> webhook -> fulfilment', () => {
         expect(buyerEmail!.attachments[0].filename).toBe(`${lic.licence_number}.pdf`);
         pdf = Buffer.from(buyerEmail!.attachments[0].content, 'base64');
         expect(pdf.subarray(0, 5).toString()).toBe('%PDF-');
+        // C-15: the licence follows the template and is for the performances paid for (package: 2, licence sku: 1).
+        const text = pdfText(new Uint8Array(pdf)).replace(/\s+/g, ' ');
+        expect(text).toContain('PERFORMING RIGHTS LICENCE');
+        expect(text).toContain(lic.licence_number);
+        expect(text).toContain(bought.school);
+        expect(text).toContain('Conditions of this performing rights licence:');
+        expect(text).toContain(sku.kind === 'licence' ? 'give ONE performance of the above-named musical;' : 'give TWO performances of the above-named musical;');
+        expect(text).toContain(sku.kind === 'licence' ? 'musical ONCE to a non-paying' : 'musical TWICE to a non-paying');
+        expect(text).not.toContain('INSERT NUMBER');
         expect(links.some((l) => l.label === `${lic.licence_number}.pdf`), 'licence PDF link in email').toBe(true);
         expect(ownerEmail!.text).toContain(lic.licence_number);
       } else {
