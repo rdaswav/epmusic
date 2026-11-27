@@ -130,7 +130,7 @@ Tick the matching `H` line below when each is done. `detect:` checks tick H1 ite
 - [ ] **H2-07** Decide on the two design leftovers: a shopping cart (default: none) and the mockup-only wording such as "Buy a musical" and the Clients statistics (default: not used).
 
 **Step 4: content gaps (Elisa, or you in the editor)**
-- [ ] **H4-01** Match the 6 home-gallery captions and 2 workshop captions to photos.
+- [x] **H4-01** (DONE 2026-11-27, Claude paired them from the live Wix page markup; Elisa to confirm) Match the 6 home-gallery captions and 2 workshop captions to photos.
 - [ ] **H4-02** Supply the two blog-post PDFs: the audition form and the rehearsal schedule example.
 - [ ] **H4-03** Supply the song-sample audio (MP3) for the show pages; today they show titles only.
 - [ ] **H4-04** Confirm the founding year (2017) and supply a logo file if she has one, for search-engine data; check the redrafted blog photo descriptions.
@@ -160,7 +160,7 @@ Tick the matching `H` line below when each is done. `detect:` checks tick H1 ite
 - [ ] H2-06 DECISION: client approves the sample licence PDF and invoice layout. default: the standard layout in `samples/`. needs: C-05
 
 ### H4: Content gaps (client or you; none block the build)
-- [ ] H4-01 HUMAN: pair 6 home-gallery captions and 2 workshop captions with photos
+- [x] H4-01 HUMAN (DONE 2026-11-27, paired from the live page markup): pair 6 home-gallery captions and 2 workshop captions with photos
 - [ ] H4-02 HUMAN: supply the audition-form and rehearsal-schedule PDFs for the two blog posts
 - [x] H4-03 HUMAN (DONE 2026-11-27): song samples are in the public bucket `epmusic-samples` and every listed song plays; 29 further clips were matched to songs and added to the lists (new titles, from the client's file names, are flagged for Elisa's approval). Duplicate clips in the bucket are not used (see DECISIONS.md).
 - [ ] H4-04 HUMAN: confirm founding year 2017, supply a logo if one exists, check the redrafted blog photo descriptions

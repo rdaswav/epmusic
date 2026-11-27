@@ -403,6 +403,90 @@
         "content/musicals/the-talent-show.md",
         "content/musicals/whenigrowup.md"
       ]
+    },
+    {
+      "path": "/uploads/04d64a_84eeafb9e63b467d98749b5e2e3a4fab~mv2.png",
+      "source": "https://static.wixstatic.com/media/04d64a_84eeafb9e63b467d98749b5e2e3a4fab~mv2.png",
+      "kind": "image",
+      "bytes": 518825,
+      "sha256": "d21f153d2ddf10068dcfcaf344491da3b1944f2e7bba177ff21fb410521233ac",
+      "width": 772,
+      "height": 444,
+      "referencedBy": [
+        "content/pages/home.json"
+      ]
+    },
+    {
+      "path": "/uploads/04d64a_31cbaacdea6f4c1182f84495ffd6447d~mv2.jpg",
+      "source": "https://static.wixstatic.com/media/04d64a_31cbaacdea6f4c1182f84495ffd6447d~mv2.jpg",
+      "kind": "image",
+      "bytes": 67833,
+      "sha256": "374f1d5e10753653b58cd758981b7c953a1fc428c704ea282ec6a6c9477dc9dd",
+      "width": 400,
+      "height": 447,
+      "referencedBy": [
+        "content/pages/home.json"
+      ]
+    },
+    {
+      "path": "/uploads/04d64a_06d6783c996e487ea300860dbacc2e9d~mv2.jpeg",
+      "source": "https://static.wixstatic.com/media/04d64a_06d6783c996e487ea300860dbacc2e9d~mv2.jpeg",
+      "kind": "image",
+      "bytes": 82037,
+      "sha256": "299a80e575feb945fcde2321ee0fd2dcc6ccee2cb1ed03cc01a7b2de538b9e98",
+      "width": 415,
+      "height": 530,
+      "referencedBy": [
+        "content/pages/home.json"
+      ]
+    },
+    {
+      "path": "/uploads/04d64a_6c92dac390744b378bfc8d9b3666aa5e~mv2.jpeg",
+      "source": "https://static.wixstatic.com/media/04d64a_6c92dac390744b378bfc8d9b3666aa5e~mv2.jpeg",
+      "kind": "image",
+      "bytes": 121772,
+      "sha256": "f96d0d92b0e631fd5c147ab128d181a17ce7abd02851596692effd96769b1598",
+      "width": 1021,
+      "height": 576,
+      "referencedBy": [
+        "content/pages/home.json"
+      ]
+    },
+    {
+      "path": "/uploads/04d64a_aff3090b326749318c13686adb99dad5~mv2.jpeg",
+      "source": "https://static.wixstatic.com/media/04d64a_aff3090b326749318c13686adb99dad5~mv2.jpeg",
+      "kind": "image",
+      "bytes": 133788,
+      "sha256": "1bd03e24fb3f73b5ee3f31d7a7ee5fd34f994ff7adb6ac1dd36711df4eb17823",
+      "width": 1006,
+      "height": 577,
+      "referencedBy": [
+        "content/pages/home.json"
+      ]
+    },
+    {
+      "path": "/uploads/04d64a_4cffa2d44a5642f59774e50d73cd4bb3~mv2.jpg",
+      "source": "https://static.wixstatic.com/media/04d64a_4cffa2d44a5642f59774e50d73cd4bb3~mv2.jpg",
+      "kind": "image",
+      "bytes": 856644,
+      "sha256": "d18eb6d4e1fbb95084661efa5c99e1d632f4444d8e2489d50b7972162eb51673",
+      "width": 2400,
+      "height": 1531,
+      "referencedBy": [
+        "content/pages/workshops.json"
+      ]
+    },
+    {
+      "path": "/uploads/04d64a_a4cd1da256144d0a87c298439c3121cd~mv2.jpg",
+      "source": "https://static.wixstatic.com/media/04d64a_a4cd1da256144d0a87c298439c3121cd~mv2.jpg",
+      "kind": "image",
+      "bytes": 982463,
+      "sha256": "a142cbc371ece56d45d058101225715e55b8833f51c7abbb45a3e27c6340290c",
+      "width": 1125,
+      "height": 960,
+      "referencedBy": [
+        "content/pages/workshops.json"
+      ]
     }
   ]
 }
