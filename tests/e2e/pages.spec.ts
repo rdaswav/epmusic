@@ -205,6 +205,9 @@ test.describe('A-13 pages', () => {
         body = route.request().postData() ?? '';
         return route.fulfill({ status: 200, body: 'ok' });
       });
+      // C-14: a perusal script needs a musical chosen before the browser lets the form post.
+      const musical = form.locator('select[name="musical"]');
+      if (await musical.count()) await musical.selectOption({ index: 1 });
       await form.locator('button[type="submit"]').click();
       await expect.poll(() => body).toContain(`sku=${sku}`);
     });

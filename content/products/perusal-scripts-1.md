@@ -14,6 +14,11 @@ purchaseNote: "If you would prefer to pay directly via credit card or bank trans
 
   *If you would like to order a physical, ring-bound copy of the script, please let us know!"
 files: []
+perusalScripts:
+  - musical: "content/musicals/the-talent-show.md"
+    file: "The Talent Show - Perusal Script.pdf"
+  - musical: "content/musicals/whenigrowup.md"
+    file: "When I Grow Up - Perusal Script.pdf"
 seo:
   title: "Perusal Scripts | EPmusic"
 ---

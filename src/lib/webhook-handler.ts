@@ -17,6 +17,7 @@ import { findProduct, fulfilOrder, FulfilmentBusyError, type FulfilmentContext, 
 import { INVOICE_FIELD_NAMES } from './invoice-request';
 import { fulfilmentSteps } from './fulfilment-steps';
 import { trackRedemption } from './perusal';
+import { perusalEntry } from './links';
 
 export interface WebhookEnv {
   DB: D1Database;
@@ -154,6 +155,12 @@ async function ensureOrder(
     ?? Math.max(1, catalogue.licence.includedPerformances ?? DEFAULT_INCLUDED_PERFORMANCES);
   const performances = posInt(md.performances) ?? (product.kind === 'package' ? included : 1);
   const items = itemsFromMetadata(catalogue, product, performances, included);
+  // C-14: the musical chosen at checkout (our own metadata, set only after validation). It is stored once, here.
+  let perusalMusical: string | null = null;
+  if (product.kind === 'perusal' && md.perusalMusical) {
+    if (!perusalEntry(product, md.perusalMusical)) throw new Error('cannot rebuild order: perusal musical not in catalogue');
+    perusalMusical = md.perusalMusical;
+  }
   try {
     await createPendingOrder(db, {
       id: md.orderId,
@@ -164,6 +171,7 @@ async function ensureOrder(
       items,
       amountTotal: items.reduce((t, i) => t + i.unitAmount * i.quantity, 0),
       currency: s.currency ?? catalogue.currency,
+      perusalMusical,
     });
     log({ orderId: md.orderId, outcome: 'order_rebuilt' });
   } catch (e) {

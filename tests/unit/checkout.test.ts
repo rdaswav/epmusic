@@ -105,7 +105,8 @@ describe('buildCheckout', () => {
           for (const p of all) {
             for (const licenceNumber of [undefined, 'EP-2026-0001']) {
               const c = withSettings({ datesAndVenue, extraLicenceByNumber, performanceCount });
-              const r = buildCheckout({ sku: p.sku, licenceNumber }, c, opts);
+              const musical = p.kind === 'perusal' ? p.perusalScripts![0].musical : undefined;
+              const r = buildCheckout({ sku: p.sku, licenceNumber, musical }, c, opts);
               const f = r.params.custom_fields as any[];
               expect(f.length).toBeLessThanOrEqual(3);
               expect(f[0].optional).toBe(false);

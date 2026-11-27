@@ -355,6 +355,18 @@ describe('checkout events', () => {
     expect(logs.some((l) => l.outcome === 'order_rebuilt')).toBe(true);
   });
 
+  it('C-14: a rebuilt perusal order keeps the musical from the metadata; an unmapped one fails and retries', async () => {
+    const meta = { sku: perusal.sku, performances: '1', perusalMusical: 'whenigrowup' };
+    expect((await deliver(event('checkout.session.completed', session({ amount_total: perusal.unitAmount }, meta)), { steps: [] })).status).toBe(200);
+    expect((await order()).perusal_musical).toBe('whenigrowup');
+
+    await resetDb(db);
+    const bad = await deliver(event('checkout.session.completed',
+      session({ amount_total: perusal.unitAmount }, { ...meta, perusalMusical: 'the-prize' }), 'evt_unmapped'), { steps: [] });
+    expect(bad.status).toBe(500);
+    expect(await getOrderById(db, ORDER_ID)).toBeNull();
+  });
+
   it('a session without our metadata (e.g. a Dashboard Payment Link) is ignored', async () => {
     const res = await deliver(event('checkout.session.completed', session({ metadata: {} })));
     expect(res.status).toBe(200);

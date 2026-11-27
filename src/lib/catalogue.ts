@@ -4,6 +4,13 @@ import catalogue from '../generated/catalogue.json';
 
 export type ProductKind = 'package' | 'choreography' | 'licence' | 'perusal';
 
+export interface PerusalScript {
+  musical: string;
+  musicalTitle: string;
+  /** File name under products/<sku>/ (validated with normaliseFileKey at build time). */
+  file: string;
+}
+
 export interface CatalogueProduct {
   sku: string;
   name: string;
@@ -14,6 +21,11 @@ export interface CatalogueProduct {
   musicalTitle: string | null;
   available: boolean;
   files: string[];
+  /**
+   * Perusal products only (C-14): which musicals can be bought and the file under
+   * products/<sku>/ that is delivered for each. `musical` is the musical's content slug.
+   */
+  perusalScripts?: PerusalScript[];
   /** Performing Rights Licence conditions, verbatim from the product (empty when none). */
   conditions?: string[];
 }

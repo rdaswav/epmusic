@@ -11,7 +11,7 @@ describe('perusal credit redeemed on a later package purchase', () => {
     if (!isMock()) return;
     const perusal = skuOf('perusal');
     const pkg = skuOf('package');
-    const earned = await buy({ sku: perusal.sku });
+    const earned = await buy({ sku: perusal.sku, musical: perusal.perusalScripts![0].musical });
     const promo = (await mockStripe()).promotionCodes.find((p: any) => p.metadata?.orderId === earned.order.id);
     expect(promo?.code).toMatch(/^PERUSAL-/);
     expect(sql('SELECT redeemed_order_id FROM promo_credits WHERE code = ?', promo.code)[0].redeemed_order_id).toBeNull();

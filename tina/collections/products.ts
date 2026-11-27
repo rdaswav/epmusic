@@ -28,6 +28,16 @@ export const products: Collection = {
     textList('conditions', 'Licence conditions (licence products only)'),
     longText('purchaseNote', 'Note under the buy button'),
     textList('files', 'Download files (storage keys)', { description: developerNote }),
+    {
+      type: 'object', name: 'perusalScripts', list: true,
+      label: 'Perusal scripts: which musicals can be bought (perusal product only)',
+      description: 'One row per musical that has a perusal PDF uploaded. Only musicals listed here can be chosen on the buy page. ' + developerNote,
+      ui: { itemProps: (item) => ({ label: item?.file }) },
+      fields: [
+        { type: 'reference', name: 'musical', label: 'Musical', collections: ['musicals'], required: true },
+        text('file', 'File name in storage (under products/perusal-scripts-1/)', { required: true }),
+      ],
+    },
     seo,
     { type: 'rich-text', name: 'body', label: 'Description', isBody: true },
   ],
