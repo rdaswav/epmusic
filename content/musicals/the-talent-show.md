@@ -72,7 +72,7 @@ included:
     - text: "8 Digital Backdrops (JPEG)"
     - text: "Cover artwork that can be used on programs, posters, and other advertising material (JPEG)"
     - text: "Performing Rights Licence - entitles you to TWO performances of the show (if performing the show more than twice, you will require an additional licence at AU$35 per additional performance)"
-      link: "/uploads/files/04d64a_26b2e6e7db4d4ba39d2fb3b8ba4591a1.pdf"
+      link: "/uploads/files/performing-rights-licence-sample.pdf"
   physicalScript: "If you would like to order a physical, ring-bound copy of the script, please let us know! It will be an additional AU$25 plus shipping."
 choreography:
   heading: "choreography video (optional extra)."
