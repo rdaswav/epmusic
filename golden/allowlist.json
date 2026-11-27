@@ -751,6 +751,130 @@
     {
       "text": "Upload cancelled.",
       "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Home",
+      "reason": "A-21: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the Home and Sent reports views of the unlisted /manage/ page. Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Edit the website",
+      "reason": "A-21: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the Home and Sent reports views of the unlisted /manage/ page. Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Change the words and pictures on the website.",
+      "reason": "A-21: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the Home and Sent reports views of the unlisted /manage/ page. Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "The editor asks for a separate sign-in.",
+      "reason": "A-21: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the Home and Sent reports views of the unlisted /manage/ page. Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Add or replace the files buyers download, and the song samples.",
+      "reason": "A-21: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the Home and Sent reports views of the unlisted /manage/ page. Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Look up orders, and send download links again.",
+      "reason": "A-21: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the Home and Sent reports views of the unlisted /manage/ page. Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Sent reports",
+      "reason": "A-21: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the Home and Sent reports views of the unlisted /manage/ page. Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Read the problems and changes sent from the report form.",
+      "reason": "A-21: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the Home and Sent reports views of the unlisted /manage/ page. Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Tell the owner about a problem, or a change you would like.",
+      "reason": "A-21: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the Home and Sent reports views of the unlisted /manage/ page. Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Payments and refunds",
+      "reason": "A-21: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the Home and Sent reports views of the unlisted /manage/ page. Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Look up payments and give refunds in Stripe, the payment service.",
+      "reason": "A-21: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the Home and Sent reports views of the unlisted /manage/ page. Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Mailing list",
+      "reason": "A-21: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the Home and Sent reports views of the unlisted /manage/ page. Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "See the people on the mailing list, in Kit.",
+      "reason": "A-21: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the Home and Sent reports views of the unlisted /manage/ page. Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Kit asks for a separate sign-in.",
+      "reason": "A-21: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the Home and Sent reports views of the unlisted /manage/ page. Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Help",
+      "reason": "A-21: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the Home and Sent reports views of the unlisted /manage/ page. Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Read the help guide.",
+      "reason": "A-21: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the Home and Sent reports views of the unlisted /manage/ page. Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Problems and changes sent from the report form, newest first.",
+      "reason": "A-21: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the Home and Sent reports views of the unlisted /manage/ page. Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "No reports yet.",
+      "reason": "A-21: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the Home and Sent reports views of the unlisted /manage/ page. Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Load more reports",
+      "reason": "A-21: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the Home and Sent reports views of the unlisted /manage/ page. Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Received",
+      "reason": "A-21: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the Home and Sent reports views of the unlisted /manage/ page. Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Type",
+      "reason": "A-21: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the Home and Sent reports views of the unlisted /manage/ page. Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Page",
+      "reason": "A-21: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the Home and Sent reports views of the unlisted /manage/ page. Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Screenshot",
+      "reason": "A-21: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the Home and Sent reports views of the unlisted /manage/ page. Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Screenshot attached",
+      "reason": "A-21: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the Home and Sent reports views of the unlisted /manage/ page. Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "No screenshot",
+      "reason": "A-21: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the Home and Sent reports views of the unlisted /manage/ page. Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Open issue",
+      "reason": "A-21: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the Home and Sent reports views of the unlisted /manage/ page. Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Received by email",
+      "reason": "A-21: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the Home and Sent reports views of the unlisted /manage/ page. Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Design",
+      "reason": "A-21: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the Home and Sent reports views of the unlisted /manage/ page. Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Wording",
+      "reason": "A-21: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the Home and Sent reports views of the unlisted /manage/ page. Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Order",
+      "reason": "A-21: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the Home and Sent reports views of the unlisted /manage/ page. Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Broken",
+      "reason": "A-21: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the Home and Sent reports views of the unlisted /manage/ page. Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
     }
   ]
 }

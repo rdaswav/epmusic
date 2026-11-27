@@ -77,6 +77,7 @@ describe('client administration (/api/manage/)', () => {
       ['GET', 'session'], ['GET', 'audit'], ['GET', 'files'], ['GET', 'files/download?bucket=deliverables&key=products%2Fx%2Fa.pdf'],
       ['POST', 'files/upload/start'], ['POST', 'files/upload/part?uploadId=x&partNumber=1'], ['POST', 'files/upload/complete'],
       ['POST', 'files/upload/abort'], ['POST', 'files/delete'], ['GET', 'orders'], ['GET', 'orders/ord_x'], ['POST', 'orders/ord_x/resend'],
+      ['GET', 'reports'], ['GET', 'links'],
     ];
     for (const [method, path] of routes) {
       const res = path.startsWith('files/upload/part')
@@ -201,6 +202,30 @@ describe('client administration (/api/manage/)', () => {
     const refused = await manage(`orders/${b.order.id}/resend`, { body: {}, cookie });
     expect(refused.status).toBe(409);
     expect((await refused.json() as any).error).toBe('not_paid');
+  });
+
+  it('Sent reports lists a report from the form (a screenshot is a yes, never a key); the Home link is the test dashboard', async () => {
+    if (!isMock()) return;
+    const cookie = await session();
+    const message = uniq('Elisa report ');
+    const fd = new FormData();
+    for (const [k, v] of Object.entries({ type: 'broken', message, page: '/musicals', name: 'Elisa', viewport: '390x844', 'cf-turnstile-response': 'XXXX.DUMMY.TOKEN.XXXX' })) fd.set(k, v);
+    fd.set('screenshot', new Blob([new Uint8Array(Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.from('fake png body')]))], { type: 'image/png' }), 'Phone.png');
+    const sent = await fetch(`${base()}/api/report`, { method: 'POST', redirect: 'manual', headers: { 'cf-connecting-ip': freshIp(), origin: base() }, body: fd });
+    expect(sent.status).toBe(200);
+    const key = sql('SELECT screenshot_key FROM reports WHERE message = ?', message)[0].screenshot_key as string;
+    expect(key).toMatch(/^reports\//);
+
+    const res = await manage('reports', { cookie });
+    expect(res.status).toBe(200);
+    const text = await res.text();
+    expect(text).not.toContain(key);
+    expect(text).not.toContain('reports/');
+    const body = JSON.parse(text) as { reports: { message: string; hasScreenshot: boolean; type: string; page: string }[] };
+    expect(body.reports[0]).toMatchObject({ message, hasScreenshot: true, type: 'broken', page: '/musicals' });
+
+    const links = await (await manage('links', { cookie })).json() as { stripeDashboardUrl: string };
+    expect(links.stripeDashboardUrl).toBe('https://dashboard.stripe.com/test/');
   });
 
   it('a song sample goes to the public samples bucket, with its public address', async () => {

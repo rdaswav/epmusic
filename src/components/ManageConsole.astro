@@ -4,7 +4,7 @@
 // HttpOnly cookie that this script never reads or stores. Wording comes from content/pages/manage.json (passed in
 // as `copy`); the API's own messages are shown as the server sent them. Pure helpers: src/lib/manage-page.ts.
 // Without JavaScript the page shows only its heading and the checking line (the console needs the script).
-import { ORDER_STATUSES } from '../lib/manage-page';
+import { ORDER_STATUSES, helpLink } from '../lib/manage-page';
 import { tf } from '../islands/field';
 
 interface Props {
@@ -18,6 +18,23 @@ const f = (c.files ?? {}) as Record<string, any>;
 const r = (c.refused ?? {}) as Record<string, string>;
 const o = (c.orders ?? {}) as Record<string, any>;
 const m = (c.messages ?? {}) as Record<string, string>;
+// A-21: the Home view. Tiles link out (Stripe, Kit) or to a view of this page; Help appears only with a safe helpUrl.
+const h = (c.home ?? {}) as Record<string, any>;
+const rp = (c.reports ?? {}) as Record<string, any>;
+const tc = (h.tiles ?? {}) as Record<string, Record<string, string>>;
+const helpHref = helpLink(c.helpUrl);
+interface Tile { key: string; href: string; external: boolean; copy: Record<string, string> }
+const tiles: Tile[] = [
+  { key: 'edit', href: '/admin/index.html', external: false, copy: tc.edit ?? {} },
+  { key: 'files', href: '#files', external: false, copy: tc.files ?? {} },
+  { key: 'orders', href: '#orders', external: false, copy: tc.orders ?? {} },
+  { key: 'reports', href: '#reports', external: false, copy: tc.reports ?? {} },
+  { key: 'report', href: '/report/', external: false, copy: tc.report ?? {} },
+  // The browser script replaces this with the Stripe address for the key mode (GET /api/manage/links).
+  { key: 'payments', href: 'https://dashboard.stripe.com/', external: true, copy: tc.payments ?? {} },
+  { key: 'mailing', href: 'https://app.kit.com/', external: true, copy: tc.mailing ?? {} },
+  ...(helpHref ? [{ key: 'help', href: helpHref, external: true, copy: tc.help ?? {} }] : []),
+];
 // Unset (local builds): Cloudflare's always-pass test key, as the other forms do. The Worker verifies with its own secret.
 const turnstileKey = sitekey || import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '1x00000000000000000000AA';
 const copyJson = JSON.stringify(c);
@@ -61,13 +78,34 @@ const copyJson = JSON.stringify(c);
       <nav class="manage__nav card" aria-label={n.label}>
         <p class="manage__who">{n.signedInAs} <strong data-zone="email"></strong></p>
         <ul class="manage__tabs">
+          <li><a class="btn btn--soft" href="#home" data-tab="home" data-tina-field={tf(n, 'home')}>{n.home}</a></li>
           <li><a class="btn btn--soft" href="#files" data-tab="files" data-tina-field={tf(n, 'files')}>{n.files}</a></li>
           <li><a class="btn btn--soft" href="#orders" data-tab="orders" data-tina-field={tf(n, 'orders')}>{n.orders}</a></li>
+          <li><a class="btn btn--soft" href="#reports" data-tab="reports" data-tina-field={tf(n, 'reports')}>{n.reports}</a></li>
           <li><button class="btn btn--soft" type="button" data-action="sign-out" data-tina-field={tf(n, 'signOut')}>{n.signOut}</button></li>
         </ul>
       </nav>
       <p class="manage__ok" data-zone="app-message" role="status"></p>
       <p class="manage__error" data-zone="app-error" role="alert"></p>
+
+      <section id="home" class="manage__view" data-view="home" aria-labelledby="mg-home-heading">
+        <h2 id="mg-home-heading" data-tina-field={tf(h, 'heading')}>{h.heading}</h2>
+        <ul class="manage__tiles">
+          {tiles.map((t) => (
+            <li>
+              <a class="card manage__tile" href={t.href} data-tile={t.key}
+                target={t.external ? '_blank' : undefined} rel={t.external ? 'noopener noreferrer' : undefined}>
+                <span class="manage__tile-title" data-tina-field={tf(t.copy, 'title')}>
+                  {t.copy.title}
+                  {t.external && <span class="manage__tile-new" data-tina-field={tf(h, 'newTab')}> {h.newTab}</span>}
+                </span>
+                <span class="manage__tile-text" data-tina-field={tf(t.copy, 'text')}>{t.copy.text}</span>
+                {t.copy.note && <span class="manage__tile-note" data-tina-field={tf(t.copy, 'note')}>{t.copy.note}</span>}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
 
       <section id="files" class="manage__view" data-view="files" aria-labelledby="mg-files-heading">
         <h2 id="mg-files-heading" data-tina-field={tf(f, 'heading')}>{f.heading}</h2>
@@ -150,13 +188,25 @@ const copyJson = JSON.stringify(c);
           <button class="btn btn--soft" type="button" data-action="load-more" data-zone="load-more" hidden data-tina-field={tf(o, 'loadMore')}>{o.loadMore}</button>
         </div>
       </section>
+
+      <section id="reports" class="manage__view" data-view="reports" aria-labelledby="mg-reports-heading" hidden>
+        <h2 id="mg-reports-heading" data-tina-field={tf(rp, 'heading')}>{rp.heading}</h2>
+        <p class="manage__help" data-tina-field={tf(rp, 'intro')}>{rp.intro}</p>
+        <p class="manage__error" data-zone="reports-error" role="alert"></p>
+        <ul class="manage__orders" data-zone="reports-list"></ul>
+        <p class="manage__help" data-zone="reports-none" hidden data-tina-field={tf(rp, 'none')}>{rp.none}</p>
+        <div class="manage__actions">
+          <button class="btn btn--soft" type="button" data-action="reports-more" data-zone="reports-more" hidden data-tina-field={tf(rp, 'loadMore')}>{rp.loadMore}</button>
+        </div>
+      </section>
     </div>
   </div>
 </section>
 <script>
   import {
     auditLine, formatMelbourne, formatMoney, formatSize, isRetryableStatus, isSafeHttpUrl, isSongFolder, looksLikeEmail, titleFromSlug,
-    MANAGE_PART_BYTES, MANAGE_PART_RETRIES, messageFrom, needsSignIn, ordersQuery, planParts, stepKey, uploadProblem, type PartPlan,
+    MANAGE_PART_BYTES, MANAGE_PART_RETRIES, messageFrom, needsSignIn, ordersQuery, planParts, reportPreview, reportsQuery, stepKey,
+    uploadProblem, type PartPlan,
   } from '../lib/manage-page';
 
   // ------------------------------------------------------------------ setup
@@ -205,6 +255,8 @@ const copyJson = JSON.stringify(c);
     let filesLoaded = false;
     let ordersLoaded = false;
     let ordersCursor: string | null = null;
+    let reportsLoaded = false;
+    let reportsCursor: string | null = null;
     let listing: any = null;
     let chosenFile: File | null = null;
     let activeUpload: AbortController | null = null;
@@ -256,12 +308,19 @@ const copyJson = JSON.stringify(c);
       resolveReplace?.(false);
       filesLoaded = false;
       ordersLoaded = false;
+      reportsLoaded = false;
+      reportsCursor = null;
       listing = null;
       z('products').replaceChildren();
       z('perusal').replaceChildren();
       z('samples').replaceChildren();
       z('recent-list').replaceChildren();
       z('orders-list').replaceChildren();
+      z('reports-list').replaceChildren();
+      z('reports-error').textContent = '';
+      z('reports-more').hidden = true;
+      z('reports-none').hidden = true;
+      for (const tile of root!.querySelectorAll<HTMLAnchorElement>('[data-tile="payments"]')) tile.setAttribute('href', 'https://dashboard.stripe.com/');
       z('upload').hidden = true;
       (root!.querySelector('[data-form="verify"]') as HTMLFormElement).reset();
       (root!.querySelector('[data-form="login"]') as HTMLFormElement).reset();
@@ -363,13 +422,15 @@ const copyJson = JSON.stringify(c);
       z('email').textContent = address;
       z('app-error').textContent = '';
       showView();
+      void loadLinks();
     }
 
     const tabs = Array.from(root!.querySelectorAll<HTMLAnchorElement>('[data-tab]'));
+    /** Home is the default view: any hash other than #files, #orders or #reports (or none) shows Home. */
+    const VIEW_HASHES: Record<string, string> = { '#files': 'files', '#orders': 'orders', '#reports': 'reports' };
     function showView() {
-      const view = location.hash === '#orders' ? 'orders' : 'files';
-      sec('files').hidden = view !== 'files';
-      sec('orders').hidden = view !== 'orders';
+      const view = VIEW_HASHES[location.hash] ?? 'home';
+      for (const name of ['home', 'files', 'orders', 'reports']) sec(name).hidden = name !== view;
       for (const a of tabs) {
         if (a.dataset.tab === view) a.setAttribute('aria-current', 'page');
         else a.removeAttribute('aria-current');
@@ -377,8 +438,17 @@ const copyJson = JSON.stringify(c);
       if (!signedIn) return;
       if (view === 'files' && !filesLoaded) void loadFiles();
       if (view === 'orders' && !ordersLoaded) void loadOrders(false);
+      if (view === 'reports' && !reportsLoaded) void loadReports(false);
     }
     window.addEventListener('hashchange', showView);
+
+    /** The Stripe tile opens the dashboard in the key's mode (test or live), from GET /api/manage/links. Without it the tile keeps its safe default. */
+    async function loadLinks() {
+      const r = await call('GET', 'links');
+      const url = r.body?.stripeDashboardUrl;
+      if (!r.ok || typeof url !== 'string' || !isSafeHttpUrl(url)) return;
+      for (const tile of root!.querySelectorAll<HTMLAnchorElement>('[data-tile="payments"]')) tile.setAttribute('href', url);
+    }
 
     root!.querySelector<HTMLButtonElement>('[data-action="sign-out"]')!.addEventListener('click', async () => {
       const r = await call('POST', 'logout', { json: {}, expire: false });
@@ -953,6 +1023,51 @@ const copyJson = JSON.stringify(c);
       return { toggle, panel };
     }
 
+    // ------------------------------------------------------------------ Sent reports (read-only)
+    const reportsList = z('reports-list');
+    const reportsMore = z('reports-more') as HTMLButtonElement;
+    reportsMore.addEventListener('click', () => { void loadReports(true); });
+
+    async function loadReports(append: boolean) {
+      if (!append) { reportsCursor = null; reportsList.replaceChildren(); }
+      z('reports-error').textContent = '';
+      reportsMore.disabled = true;
+      let r: Result;
+      try {
+        r = await call('GET', `reports${reportsQuery(append ? reportsCursor : null)}`);
+      } finally {
+        reportsMore.disabled = false;
+      }
+      if (needsSignIn(r.status ?? 0)) return;
+      if (!r.ok) { z('reports-error').textContent = failText(r); return; }
+      reportsLoaded = true;
+      for (const report of r.body.reports ?? []) reportsList.append(reportCard(report));
+      reportsCursor = typeof r.body.nextCursor === 'string' ? r.body.nextCursor : null;
+      reportsMore.hidden = !reportsCursor;
+      z('reports-none').hidden = reportsList.children.length > 0;
+    }
+
+    const reportTypeName = (type: string) => (C.reports?.types?.[type] as string | undefined) ?? type;
+
+    /** One report: date and type, the page, the message (first 160 characters), the screenshot, and the issue or the email. */
+    function reportCard(report: any): HTMLElement {
+      const issue = isSafeHttpUrl(report.issueUrl) ? report.issueUrl : null;
+      const action = issue
+        ? el('a', { class: 'btn btn--soft', href: issue, target: '_blank', rel: 'noopener noreferrer', text: `${C.reports.openIssue} ${C.reports.newTab}` })
+        : el('p', { class: 'manage__note', text: C.reports.receivedByEmail });
+      return el('li', { class: 'card manage__order manage__report' },
+        el('dl', { class: 'manage__facts' },
+          el('div', { class: 'manage__fact' }, el('dt', { text: C.reports.received }), el('dd', { text: formatMelbourne(report.created) })),
+          el('div', { class: 'manage__fact' }, el('dt', { text: C.reports.type }), el('dd', { text: reportTypeName(String(report.type ?? '')) })),
+          el('div', { class: 'manage__fact' }, el('dt', { text: C.reports.page }), el('dd', { text: String(report.page ?? '') })),
+          el('div', { class: 'manage__fact' }, el('dt', { text: C.reports.message }), el('dd', { text: reportPreview(report.message, 160) })),
+          el('div', { class: 'manage__fact' }, el('dt', { text: C.reports.screenshot }),
+            el('dd', { text: report.hasScreenshot === true ? C.reports.screenshotYes : C.reports.noScreenshot })),
+        ),
+        el('div', { class: 'manage__actions' }, action),
+      );
+    }
+
     // Initial state: is the person already signed in? Only a 401 means "show sign-in".
     void (async () => {
       let r: Result;
@@ -1050,13 +1165,28 @@ const copyJson = JSON.stringify(c);
   .manage__detail[hidden] { display: none; }
   .manage__detail h4 { margin-block-start: var(--space-2); }
   .manage__question a, .manage__list a { font-weight: 600; overflow-wrap: anywhere; }
+  .manage__tiles { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-4); grid-template-columns: minmax(0, 1fr); min-width: 0; }
+  .manage__tiles > li { display: flex; min-width: 0; }
+  .manage .manage__tile {
+    display: grid; align-content: start; gap: var(--space-2); flex: 1 1 auto; width: 100%; min-width: 0;
+    min-height: var(--tap-target); padding: var(--space-5); color: var(--color-text); text-decoration: none;
+  }
+  .manage .manage__tile:hover .manage__tile-title { text-decoration: underline; text-underline-offset: 0.15em; }
+  .manage__tile-title { font-size: var(--step-0); font-weight: 600; overflow-wrap: anywhere; }
+  .manage__tile-new { font-size: var(--step--1); font-weight: 400; color: var(--color-text-muted); }
+  .manage__tile-text, .manage__tile-note { font-size: var(--step--1); color: var(--color-text-muted); overflow-wrap: anywhere; }
+  .manage__tile-note { font-weight: 600; }
   @media (min-width: 40rem) {
     .manage__facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
   @media (min-width: 48rem) {
     .manage__search { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto; align-items: end; }
   }
+  @media (min-width: 40rem) {
+    .manage__tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
   @media (min-width: 64rem) {
     .manage__facts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .manage__tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
 </style>

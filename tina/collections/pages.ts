@@ -115,8 +115,42 @@ const manage: Template = {
     {
       type: 'object', name: 'nav', label: 'Navigation after sign-in',
       fields: [
-        text('label', 'Section menu label'), text('signedInAs', 'Signed in as'), text('files', 'Files link'),
-        text('orders', 'Orders link'), text('signOut', 'Sign out button'),
+        text('label', 'Section menu label'), text('signedInAs', 'Signed in as'), text('home', 'Home link'), text('files', 'Files link'),
+        text('orders', 'Orders link'), text('reports', 'Sent reports link'), text('signOut', 'Sign out button'),
+      ],
+    },
+    // A-21: the Home view's tiles. Added as new fields only; the names above are unchanged.
+    text('helpUrl', 'Help link (the Help tile is hidden while this is empty)'),
+    {
+      type: 'object', name: 'home', label: 'Home view tiles',
+      fields: [
+        text('heading', 'Home heading'), text('newTab', 'Opens in a new tab'),
+        {
+          type: 'object', name: 'tiles', label: 'Tiles',
+          fields: [
+            { type: 'object', name: 'edit', label: 'Edit the website', fields: [text('title', 'Title'), longText('text', 'Description'), longText('note', 'Note')] },
+            { type: 'object', name: 'files', label: 'Files', fields: [text('title', 'Title'), longText('text', 'Description')] },
+            { type: 'object', name: 'orders', label: 'Orders', fields: [text('title', 'Title'), longText('text', 'Description')] },
+            { type: 'object', name: 'reports', label: 'Sent reports', fields: [text('title', 'Title'), longText('text', 'Description')] },
+            { type: 'object', name: 'report', label: 'Report a problem or change', fields: [text('title', 'Title'), longText('text', 'Description')] },
+            { type: 'object', name: 'payments', label: 'Payments and refunds', fields: [text('title', 'Title'), longText('text', 'Description')] },
+            { type: 'object', name: 'mailing', label: 'Mailing list', fields: [text('title', 'Title'), longText('text', 'Description'), longText('note', 'Note')] },
+            { type: 'object', name: 'help', label: 'Help', fields: [text('title', 'Title'), longText('text', 'Description')] },
+          ],
+        },
+      ],
+    },
+    {
+      type: 'object', name: 'reports', label: 'Sent reports view',
+      fields: [
+        text('heading', 'Heading'), longText('intro', 'Intro'), text('none', 'No reports'), text('loadMore', 'Load more button'),
+        text('newTab', 'Opens in a new tab'), text('received', 'Received label'), text('type', 'Type label'), text('page', 'Page label'),
+        text('message', 'Message label'), text('screenshot', 'Screenshot label'), text('screenshotYes', 'Screenshot attached'),
+        text('noScreenshot', 'No screenshot'), text('openIssue', 'Open issue link'), text('receivedByEmail', 'Received by email'),
+        {
+          type: 'object', name: 'types', label: 'Report type names',
+          fields: [text('design', 'Design'), text('wording', 'Wording'), text('order', 'Order'), text('broken', 'Broken')],
+        },
       ],
     },
     {

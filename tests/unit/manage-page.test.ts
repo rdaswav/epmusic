@@ -2,8 +2,36 @@ import { describe, expect, it } from 'vitest';
 import {
   auditLine, changeKey, extensionOf, formatMelbourne, formatMoney, formatSize, isAllowedExtension, isRetryableStatus,
   isSafeHttpUrl, isSixDigitCode, isSongFolder, isValidFileName, looksLikeEmail, MANAGE_MAX_FILE_BYTES, MANAGE_MB,
-  MANAGE_PART_BYTES, messageFrom, needsSignIn, ordersQuery, planParts, stepKey, titleFromSlug, uploadProblem,
+  MANAGE_PART_BYTES, messageFrom, needsSignIn, ordersQuery, planParts, reportPreview, reportsQuery, helpLink, stepKey, titleFromSlug,
+  uploadProblem,
 } from '../../src/lib/manage-page';
+
+describe('manage page: Sent reports and Home helpers', () => {
+  it('shows the first 160 characters of a message, with an ellipsis only when it is cut', () => {
+    expect(reportPreview('Short note')).toBe('Short note');
+    expect(reportPreview(`  ${'a'.repeat(160)}  `)).toBe('a'.repeat(160));
+    expect(reportPreview('a'.repeat(161))).toBe(`${'a'.repeat(160)}…`);
+    expect(reportPreview(`${'b'.repeat(159)}😀x`)).toBe(`${'b'.repeat(159)}😀…`);
+    expect(reportPreview(null)).toBe('');
+    expect(reportPreview(undefined)).toBe('');
+  });
+
+  it('builds the reports query from the cursor only', () => {
+    expect(reportsQuery(null)).toBe('');
+    expect(reportsQuery('')).toBe('');
+    expect(reportsQuery('W10')).toBe('?cursor=W10');
+    expect(reportsQuery('a+b/c=')).toBe('?cursor=a%2Bb%2Fc%3D');
+  });
+
+  it('passes the Help address on only when it is a safe http or https link', () => {
+    expect(helpLink('')).toBeNull();
+    expect(helpLink('   ')).toBeNull();
+    expect(helpLink(undefined)).toBeNull();
+    expect(helpLink('javascript:alert(1)')).toBeNull();
+    expect(helpLink('not a url')).toBeNull();
+    expect(helpLink(' https://help.example.com/guide ')).toBe('https://help.example.com/guide');
+  });
+});
 
 describe('manage page: song folder titles', () => {
   it('writes a folder slug as words for the heading', () => {
