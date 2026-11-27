@@ -267,6 +267,490 @@
     {
       "text": "This licence entitles you to record the performance and sell copies without royalty payments applying;",
       "reason": "From the client's licence template, owner approved 2026-11-27 (C-15): template says 'sell copies' where the live text said 'sell the DVDs'."
+    },
+    {
+      "text": "Manage files and orders",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Sign in to add files and check orders for EPmusic.",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Sign in to add files and check orders.",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Checking whether you are signed in…",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Email address",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Send me a code",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Six-digit code",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Type the six numbers from the email.",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Sign in",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Send me a new code",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Use a different email address",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Please enter a valid email address.",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Choose a section",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Signed in as",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Files",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Orders",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Sign out",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "No files yet.",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Files for this product are not added here.",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "The files for this product are chosen in the editor. These are the files it is set to send:",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Add a file",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Choose a file, or drag it onto this box. Then choose the folder it goes in.",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Choose a file",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Folder",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Song samples: {folder}",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "New song folder",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Name of the new song folder",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Use lower-case letters, numbers and hyphens, for example the-prize.",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Upload file",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Cancel",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Uploading part {part} of {parts}",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Replace the existing file?",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "A file with this name is already there. The old one moves to the trash, so it can be restored.",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Replace it",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Keep the old file",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Delete",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Delete this file?",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "It moves to the trash, where the site administrator can restore it. If it is a product file, buyers stop getting it straight away.",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Delete the file",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Keep the file",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Download",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Perusal scripts",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Shown on the buy page for {title}",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Not shown yet: pick a musical in the editor",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "The buy page expects {file} for {title}. It is not in this folder yet.",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Song samples",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Files at the top level",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Recent changes",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "No changes yet.",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "That type of file cannot go in this folder. Choose a file of these types: {types}.",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "That file is larger than 500 MB, so it cannot be uploaded.",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "That file is empty.",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "That file name cannot be used. Rename the file and try again.",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Choose a file first.",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "A song folder name can use only lower-case letters, numbers and hyphens.",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Sign-in code sent",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Sign-in code could not be sent",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Sign-in refused",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Signed in",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Sign-in failed",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Signed out",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Sign-in ended",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Started adding a file",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Added a file",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Replaced a file",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Cancelled an upload",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Moved a file to the trash",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Downloaded a file",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Sent download links again",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Another change",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Search by email, school or licence number",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Search",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Status",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "All statuses",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Not paid yet",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Paid",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Completed",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Refunded",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Failed",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "No orders found.",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Load more orders",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Show details",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Hide details",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Date",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "School",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Musical or product",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Amount",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Licence number",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "No school given",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "None yet",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Buyer",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Items",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Quantity",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Licences",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "What was emailed and made",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Done on {date}",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Licence document made",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Download links made",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Email with download links sent to the buyer",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Email sent to the site owner",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Perusal discount code made",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Another step",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Perusal script for {title}",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Open in Stripe",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "(opens in a new tab)",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "There is no Stripe page for this order.",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Send the download links again",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Send the download links again to {email}?",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Use the box below only if the buyer's address is wrong. A corrected address is used for this email only and is not saved on the order.",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Corrected email address (optional)",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Send the links",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Sending…",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Download links you can send yourself",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Nothing has been recorded yet.",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Something went wrong. Please try again.",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Could not reach the site. Check your connection and try again.",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Loading…",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Try again",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "The upload stopped before it finished. Please try again.",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Please sign in again.",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "Upload cancelled.",
+      "reason": "A-20: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the unlisted /manage/ page (sign in, Files, Orders). Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
     }
   ]
 }

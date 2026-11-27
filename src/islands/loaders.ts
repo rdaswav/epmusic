@@ -279,6 +279,15 @@ export const defs = {
       return { page, meta: pageMeta({ seo: page.seo, name: page.heading, description: page.intro, brand: settings.siteName }) };
     },
   },
+  // A-20: unlisted /manage/ page (content/pages/manage.json). Noindex; the title and description come from the page document.
+  manage: {
+    wrapper: block,
+    load: async () => {
+      const page = await pageDoc('manage');
+      const settings = await settingsDoc();
+      return { page, meta: pageMeta({ seo: page.seo, name: page.heading, description: page.intro, brand: settings.siteName }) };
+    },
+  },
   'invoice-request': {
     wrapper: block,
     load: async () => {

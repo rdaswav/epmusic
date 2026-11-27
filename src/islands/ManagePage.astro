@@ -1,0 +1,9 @@
+---
+import PageBand from '../components/PageBand.astro';
+// A-20 /manage/ page body: heading and intro from the page document (content/pages/manage.json); the console is ManageConsole.
+import ManageConsole from '../components/ManageConsole.astro';
+import { tf } from './field';
+const { page } = Astro.props as { page: Record<string, any> };
+---
+<PageBand heading={page.heading} headingField={tf(page, 'heading')} lead={page.intro} leadField={tf(page, 'intro')} />
+<ManageConsole copy={page} sitekey={import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? ''} />

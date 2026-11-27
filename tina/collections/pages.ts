@@ -98,13 +98,107 @@ const report: Template = {
   ],
 };
 
+// A-20: the unlisted /manage/ page (sign in, Files, Orders; not in menus, the sitemap or search). Wording only; the
+// API's own messages come from the server.
+const manage: Template = {
+  name: 'manage', label: 'Manage page (unlisted)',
+  fields: [
+    seo, text('heading', 'Heading'), longText('intro', 'Intro'),
+    {
+      type: 'object', name: 'signIn', label: 'Sign-in step',
+      fields: [
+        text('checking', 'Checking sign-in'), text('invalidEmail', 'Email not valid'), text('emailLabel', 'Email box label'), text('sendCode', 'Send a code button'),
+        text('codeLabel', 'Code box label'), longText('codeHint', 'Code box hint'), text('signIn', 'Sign in button'),
+        text('newCode', 'Send a new code button'), text('changeEmail', 'Use a different email link'),
+      ],
+    },
+    {
+      type: 'object', name: 'nav', label: 'Navigation after sign-in',
+      fields: [
+        text('label', 'Section menu label'), text('signedInAs', 'Signed in as'), text('files', 'Files link'),
+        text('orders', 'Orders link'), text('signOut', 'Sign out button'),
+      ],
+    },
+    {
+      type: 'object', name: 'files', label: 'Files',
+      fields: [
+        text('heading', 'Files heading'), text('none', 'No files'), text('noUploads', 'Product takes no uploads'),
+        longText('editorList', 'Files set in the editor'), text('add', 'Add a file button'), longText('addHint', 'Add a file hint'),
+        text('chooseFile', 'Choose a file button'), text('folder', 'Folder label'), text('songFolder', 'Song folder option'),
+        text('newSongFolder', 'New song folder option'), text('newFolder', 'New song folder name label'),
+        longText('newFolderHelp', 'New song folder help'), text('upload', 'Upload button'), text('cancel', 'Cancel button'),
+        text('progress', 'Upload progress'), text('replaceQuestion', 'Replace question'), longText('replaceHelp', 'Replace help'),
+        text('replace', 'Replace button'), text('keepOld', 'Keep the old file button'), text('delete', 'Delete button'),
+        text('deleteQuestion', 'Delete question'), longText('deleteHelp', 'Delete help'), text('confirmDelete', 'Confirm delete button'),
+        text('keepFile', 'Keep the file button'), text('download', 'Download link'), text('perusalHeading', 'Perusal scripts heading'),
+        text('shownFor', 'Perusal shown on buy page'), text('notShown', 'Perusal not shown yet'), longText('missing', 'Perusal file missing'),
+        text('songs', 'Song samples heading'), text('topLevel', 'Files at the top level'), text('recent', 'Recent changes heading'),
+        text('noChanges', 'No changes yet'),
+      ],
+    },
+    {
+      type: 'object', name: 'refused', label: 'Refused before sending',
+      fields: [
+        longText('wrongType', 'Wrong type of file'), text('tooLarge', 'File too large'), text('empty', 'Empty file'),
+        text('name', 'File name not allowed'), text('noFile', 'No file chosen'), text('songFolder', 'Song folder name not allowed'),
+      ],
+    },
+    {
+      type: 'object', name: 'changes', label: 'Recent changes wording',
+      fields: [
+        text('signInCodeSent', 'Sign-in code sent'), text('signInCodeFailed', 'Sign-in code not sent'),
+        text('signInRefused', 'Sign-in refused'), text('signIn', 'Signed in'), text('signInFailed', 'Sign-in failed'),
+        text('signOut', 'Signed out'), text('sessionRefused', 'Sign-in ended'), text('uploadStart', 'Started adding a file'),
+        text('upload', 'Added a file'), text('replace', 'Replaced a file'), text('uploadAbort', 'Cancelled an upload'),
+        text('delete', 'Moved a file to the trash'), text('download', 'Downloaded a file'), text('orderResend', 'Sent links again'),
+        text('other', 'Other change'),
+      ],
+    },
+    {
+      type: 'object', name: 'orders', label: 'Orders',
+      fields: [
+        text('heading', 'Orders heading'), text('search', 'Search box label'), text('searchButton', 'Search button'),
+        text('status', 'Status filter label'), text('allStatuses', 'All statuses'),
+        {
+          type: 'object', name: 'statuses', label: 'Status names',
+          fields: [text('pending', 'Not paid yet'), text('paid', 'Paid'), text('fulfilled', 'Completed'), text('refunded', 'Refunded'), text('failed', 'Failed')],
+        },
+        text('none', 'No orders found'), text('loadMore', 'Load more button'), text('details', 'Show details button'),
+        text('hideDetails', 'Hide details button'), text('date', 'Date column'), text('school', 'School column'),
+        text('product', 'Product column'), text('amount', 'Amount column'), text('licence', 'Licence column'),
+        text('noSchool', 'No school'), text('noLicence', 'No licence number'), text('buyer', 'Buyer label'),
+        text('items', 'Items heading'), text('quantity', 'Quantity label'), text('licences', 'Licences heading'),
+        text('emailed', 'What was emailed heading'), text('doneOn', 'Done on'), text('noSteps', 'Nothing recorded yet'),
+        {
+          type: 'object', name: 'steps', label: 'Fulfilment steps',
+          fields: [
+            text('licencePdf', 'Licence document'), text('downloadLinks', 'Download links'), text('buyerEmail', 'Buyer email'),
+            text('ownerEmail', 'Owner email'), text('perusalCredit', 'Perusal discount code'), text('other', 'Another step'),
+          ],
+        },
+        text('perusal', 'Perusal script line'), text('stripe', 'Open in Stripe'), text('newTab', 'Opens in a new tab'),
+        text('noStripe', 'No Stripe page'), text('resend', 'Send links again button'), text('resendQuestion', 'Send links again question'),
+        longText('resendHelp', 'Send links again help'), text('corrected', 'Corrected email box'), text('resendConfirm', 'Send the links button'),
+        text('cancel', 'Cancel button'), text('sending', 'Sending'), text('linksHeading', 'Links heading'),
+      ],
+    },
+    {
+      type: 'object', name: 'messages', label: 'Messages',
+      fields: [
+        text('generic', 'Something went wrong'), text('network', 'Cannot reach the site'), text('loading', 'Loading'),
+        text('retry', 'Try again'), text('uploadStopped', 'Upload stopped'), text('cancelled', 'Upload cancelled'), text('signedOut', 'Please sign in again'),
+      ],
+    },
+  ],
+};
+
 export const pages: Collection = {
   name: 'pages',
   label: 'Pages',
   path: 'content/pages',
   format: 'json',
   ui: { router: ({ document }) => route(document._sys.filename) },
-  templates: [home, listing, simple, workshops, videos, contact, report],
+  templates: [home, listing, simple, workshops, videos, contact, report, manage],
 };
 
 export { textList };
