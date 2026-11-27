@@ -52,6 +52,30 @@ test('buy form posts sku and performances; selector range matches settings', asy
   expect(body).toContain(`performances=${inc + 1}`);
 });
 
+test('C-14: the perusal buy panel offers only mapped musicals and posts the choice', async ({ page }) => {
+  await page.goto('/product-page/perusal-scripts-1/');
+  const form = page.locator('[data-component="buy-panel"] form');
+  const select = form.locator('select[name="musical"]');
+  await expect(select).toHaveAttribute('required', '');
+  await expect(form.locator('select[name="performances"]')).toHaveCount(0);
+  await expect(form.locator('label[for="buy-musical"]')).toHaveText('Choose a musical');
+  const options = await select.locator('option').evaluateAll((os) => os.map((o) => [(o as HTMLOptionElement).value, o.textContent]));
+  expect(options).toEqual([['', ''], ['the-talent-show', 'The Talent Show'], ['whenigrowup', 'When I Grow Up']]);
+
+  let body = '';
+  await page.route('**/api/checkout', (route) => {
+    body = route.request().postData() ?? '';
+    return route.fulfill({ status: 200, body: 'ok' });
+  });
+  // Nothing is posted until a musical is chosen (the browser's own required check).
+  await form.locator('button[type="submit"]').click();
+  expect(body).toBe('');
+  await select.selectOption('the-talent-show');
+  await form.locator('button[type="submit"]').click();
+  await expect.poll(() => body).toContain('musical=the-talent-show');
+  expect(body).toContain('sku=perusal-scripts-1');
+});
+
 test('sticky CTA shows on phones and is hidden on desktop', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 800 });
   await page.goto(SHOW);

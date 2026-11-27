@@ -6,10 +6,12 @@ import TinaMarkdown from '@tinacms/astro/TinaMarkdown.astro';
 import BuyPanel from '../components/BuyPanel.astro';
 import StickyCta from '../components/StickyCta.astro';
 import { formatPrice } from '../lib/format';
+import { perusalOptions } from '../lib/perusal-options';
 import { tf } from './field';
 const { product, settings, licence, buyLabel } = Astro.props as { product: any; settings: any; licence: any; buyLabel?: string | null };
 const price = formatPrice(product.price);
-const available = product.available !== false;
+// A perusal script with no musical to choose is shown as unavailable (no form, no sticky bar).
+const available = product.available !== false && (product.kind !== 'perusal' || perusalOptions(product).length > 0);
 ---
 <section class="section section--mint product-section">
 <div class="container product">

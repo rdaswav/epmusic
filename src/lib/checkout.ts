@@ -3,6 +3,7 @@
 // selects a sku and a count; nothing else in it is ever read.
 import type { Catalogue, CatalogueProduct } from './catalogue';
 import type { OrderItem } from './db';
+import { perusalObjectKey } from './links';
 
 /**
  * New UI strings (not site copy). Kept together so they can move to settings
@@ -15,9 +16,14 @@ export const CHECKOUT_TEXT = {
   noGstFooter: 'No GST has been charged.',
   taxInvoiceDescription: 'Tax Invoice',
   abnLabel: 'ABN',
+  /** C-14: text/plain 400 bodies for the perusal musical choice. New wording, needs client approval. */
+  chooseMusical: 'Please choose a musical.',
+  musicalUnavailable: 'That musical is not available as a perusal script.',
 } as const;
 
 export const LICENCE_NUMBER_RE = /^EP-\d{4}-\d{4}$/;
+/** A musical's content slug, as posted by the buy panel. Anything else is refused before the catalogue lookup. */
+export const MUSICAL_SLUG_RE = /^[a-z0-9][a-z0-9-]{0,99}$/;
 
 export class CheckoutInputError extends Error {}
 
@@ -25,6 +31,8 @@ export interface CheckoutInput {
   sku: string;
   performances?: number;
   licenceNumber?: string;
+  /** Perusal sku: the chosen musical's slug (checked against the catalogue mapping in buildCheckout). */
+  musical?: string;
 }
 
 /** Fallback when settings.licence.includedPerformances is unset. */
@@ -36,6 +44,8 @@ export interface BuiltCheckout {
   amountTotal: number;
   performances: number;
   includedPerformances: number;
+  /** Perusal only: the validated musical slug. */
+  perusalMusical?: string;
 }
 
 /** Refuses anything but a test key unless STRIPE_LIVE_ALLOWED is "true". */
@@ -66,13 +76,29 @@ export function parseCheckoutInput(raw: Record<string, unknown>): CheckoutInput 
     if (!LICENCE_NUMBER_RE.test(v)) throw new CheckoutInputError('Licence number must look like EP-2026-0001.');
     out.licenceNumber = v;
   }
+
+  const m = raw.musical;
+  if (typeof m === 'string' && m.trim() !== '') {
+    const v = m.trim();
+    // Not a slug shape: refuse here rather than echo or look it up.
+    if (!MUSICAL_SLUG_RE.test(v)) throw new CheckoutInputError(CHECKOUT_TEXT.musicalUnavailable);
+    out.musical = v;
+  }
   return out;
 }
 
-const line = (p: CatalogueProduct, quantity: number, currency: string) => ({
+const line = (p: CatalogueProduct, quantity: number, currency: string, description?: string) => ({
   quantity,
-  price_data: { currency, unit_amount: p.unitAmount, product_data: { name: p.name } },
+  price_data: {
+    currency, unit_amount: p.unitAmount,
+    product_data: description ? { name: p.name, description } : { name: p.name },
+  },
 });
+
+/** Perusal musicals a buyer can choose: mapped, with a file name that is a safe key. */
+export function perusalChoices(product: CatalogueProduct) {
+  return (product.perusalScripts ?? []).filter((e) => perusalObjectKey(product, e.musical) !== null);
+}
 
 export function buildCheckout(
   rawInput: Record<string, unknown>,
@@ -91,8 +117,21 @@ export function buildCheckout(
 
   const items: OrderItem[] = [];
   const lines: ReturnType<typeof line>[] = [];
+  // C-14: a perusal purchase is for one musical, chosen on the buy page and checked against the catalogue mapping.
+  let perusalMusical: string | undefined;
+  let perusalTitle: string | undefined;
+  if (product.kind === 'perusal') {
+    const choices = perusalChoices(product);
+    if (choices.length === 0) throw new CheckoutInputError('That product is not available.');
+    if (!input.musical) throw new CheckoutInputError(CHECKOUT_TEXT.chooseMusical);
+    const chosen = choices.find((e) => e.musical === input.musical);
+    if (!chosen) throw new CheckoutInputError(CHECKOUT_TEXT.musicalUnavailable);
+    perusalMusical = chosen.musical;
+    // The title is the catalogue's, never the request's.
+    perusalTitle = chosen.musicalTitle;
+  }
   const add = (p: CatalogueProduct, q: number) => {
-    lines.push(line(p, q, cur));
+    lines.push(line(p, q, cur, p.sku === product.sku ? perusalTitle : undefined));
     items.push({ sku: p.sku, quantity: q, unitAmount: p.unitAmount });
   };
 
@@ -141,6 +180,7 @@ export function buildCheckout(
     orderId: opts.orderId,
   };
   if (licenceNumber) metadata.licenceNumber = licenceNumber;
+  if (perusalMusical) metadata.perusalMusical = perusalMusical;
 
   const b = catalogue.business;
   const invoiceData: Record<string, unknown> = { metadata: { orderId: opts.orderId } };
@@ -161,5 +201,5 @@ export function buildCheckout(
     cancel_url: `${site}/product-page/${encodeURIComponent(product.sku)}`,
   };
 
-  return { params, items, amountTotal, performances, includedPerformances: included };
+  return { params, items, amountTotal, performances, includedPerformances: included, perusalMusical };
 }

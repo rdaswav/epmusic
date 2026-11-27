@@ -24,7 +24,7 @@ No network beyond localhost is needed. Product `files` are empty in content, so 
 catalogue chunk to give each product two files (see `support/stack.ts`); nothing in `src/`, `content/` or `dist/` changes.
 
 Files: `purchase` (every SKU, 4 performances), `webhook` (signature, replay, concurrency, retry), `links` (expiry, tamper,
-refund), `licences` (perusal redemption, extra licences), `forms` (invoice request, contact, site report, admin resend, live-key refusal).
+refund), `licences` (perusal redemption, extra licences), `perusal` (C-14: a perusal script for the chosen musical, its link, resend), `forms` (invoice request, contact, site report, admin resend, live-key refusal).
 
 ## C-11: the same scenarios against real Stripe test mode and Resend
 

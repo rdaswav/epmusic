@@ -42,6 +42,8 @@ export interface OrderRow {
   existing_licence_number?: string | null;
   /** 0002: fulfilment lease expiry (ISO-8601 UTC), null when not fulfilling. */
   fulfil_lock_until?: string | null;
+  /** 0006: musical slug chosen for a perusal order, set once when the order is created (C-14). */
+  perusal_musical?: string | null;
 }
 
 export interface LicenceRow {
@@ -70,6 +72,8 @@ export interface NewOrder {
   currency?: string;
   /** Licence sku only: the number the buyer says they already hold (C-08 sets it at creation). */
   existingLicenceNumber?: string | null;
+  /** Perusal sku only: the musical slug the buyer chose, validated against the catalogue (C-14). */
+  perusalMusical?: string | null;
 }
 
 export async function createPendingOrder(db: D1Database, o: NewOrder): Promise<string> {
@@ -78,12 +82,13 @@ export async function createPendingOrder(db: D1Database, o: NewOrder): Promise<s
   await db
     .prepare(
       `INSERT INTO orders (id, stripe_session_id, status, customer_email, school_name, performances,
-         performance_details, items_json, amount_total, currency, existing_licence_number, created_at, updated_at)
-       VALUES (?, ?, 'pending', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+         performance_details, items_json, amount_total, currency, existing_licence_number, perusal_musical,
+         created_at, updated_at)
+       VALUES (?, ?, 'pending', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     )
     .bind(id, o.stripeSessionId, o.customerEmail, o.schoolName, o.performances,
       o.performanceDetails ?? null, JSON.stringify(o.items), o.amountTotal, o.currency ?? 'aud',
-      o.existingLicenceNumber ?? null, t, t)
+      o.existingLicenceNumber ?? null, o.perusalMusical ?? null, t, t)
     .run();
   return id;
 }

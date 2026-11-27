@@ -107,6 +107,8 @@ Needs a developer: a `content/musicals/<slug>.md`, a matching product in `conten
 
 Upload to R2 (bucket `epmusic-deliverables`) at `products/<product>/<file name>`, then list the names in the product's `files` field. All current products have `files: []`, so downloads cannot work until H1-05 is done and the lists are filled. Keep the bucket private: `r2.dev` and custom domains must stay off, and `pnpm setup:cloudflare` warns if they are on.
 
+**Perusal scripts (C-14).** The Perusal Scripts product is delivered automatically, one PDF per musical. Upload each PDF to R2 at `products/perusal-scripts-1/<Musical title> - Perusal Script.pdf`, then add a row to the product's "Perusal scripts" list (Products and prices > Perusal Scripts): the musical, and the file name exactly as uploaded. Upload first, then list it: a listed file that is not in R2 gives the buyer a link that answers 404. Only listed musicals appear in the buy panel's dropdown; a musical with no row cannot be bought, and if no row exists the product shows as unavailable. The build stops with a clear message for a musical that does not exist, an unsafe file name, or a musical or file listed twice. The buyer pays the perusal price (from the product, never from the page), gets that one PDF as a signed link (30 days, like other downloads) plus the credit code in the same email, and the owner email says which musical was chosen. The choice is stored on the order (`orders.perusal_musical`); `/api/admin/resend` re-issues the same link. Removing a row stops the link of older orders for that musical from working, and a new payment webhook for an order whose musical was un-listed fails (Stripe retries) until the row is restored. The product page still says the script is "sent to you within 24 hours": that is the client's existing wording and no longer matches (see DECISIONS.md, Copy flags); Elisa decides the new text.
+
 ## 5. Tests and checks
 
 | Command | What it proves |
@@ -178,7 +180,7 @@ D1 migrations are forward-only and are not undone by a code rollback; migrations
 
 - **Cloudflare Access is not enabled**, so `/api/admin/resend` cannot be used. Needs a Zero Trust organisation and an Access application for `/api/admin/*`, or the Worker's own Access route; then set `ACCESS_TEAM_DOMAIN` and `ACCESS_AUD`.
 - **Resend sends from the test address.** A verified domain (SPF/DKIM records at the registrar, through Cloudflare DNS after H3-02) is needed before real customers.
-- **No product files in R2** (H1-05), and `files` lists are empty.
+- **Product files in R2** (H1-05): only the two perusal scripts (The Talent Show, When I Grow Up) are uploaded and mapped; every other product still has `files: []`.
 - **Cloudflare account ownership** is with you personally, not the client.
 - Webhook replay and expired or tampered link tests on the live Worker still to do (C-11).
 

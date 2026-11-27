@@ -211,6 +211,10 @@
     {
       "text": "Choose a PNG, JPEG or WebP image.",
       "reason": "A-19: NEW WORDING NEEDING CLIENT APPROVAL. Shown when a screenshot is not a PNG, JPEG or WebP image. Not on the live site. Editable in the Report page document."
+    },
+    {
+      "text": "Choose a musical",
+      "reason": "C-14: NEW WORDING NEEDING CLIENT APPROVAL. Label above the musical choice on the Perusal Scripts buy panel (each perusal script is for one musical). Not on the live site. Editable in Site settings > Menu and link labels (Buy panel: label above the musical choice on a perusal script)."
     }
   ]
 }

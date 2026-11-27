@@ -20,7 +20,7 @@ The scripts were built and tested against fakes of the Cloudflare and Stripe API
 | Create the Stripe account, hand over the **test** secret key | | yes (H1-02) |
 | Create the Stripe webhook endpoint and store its secret | `pnpm setup:stripe` | |
 | Resend account and key, Kit form ID | | yes (H1-04) |
-| Upload the real product files to R2 under `products/<sku>/` | | yes (H1-05) |
+| Upload the real product files to R2 under `products/<sku>/` (perusal scripts: `products/perusal-scripts-1/<Musical title> - Perusal Script.pdf`, then list each in the product's Perusal scripts) | | yes (H1-05) |
 | Build and deploy the preview | `pnpm deploy:preview` | |
 | Run the real-service tests | C-11 | the by-hand checks listed in `tests/integration/README.md` (pay with a test card, read the inbox) |
 | Client looks at the preview (S-05) | | yes |
@@ -116,7 +116,7 @@ None of these may be committed. The scripts also read a git-ignored `.env.previe
 2. `d1`: get-or-create database `epmusic`. `r2`: get-or-create bucket `epmusic-deliverables`, then check that the `r2.dev` URL and custom domains are off; if either is on it warns and exits non-zero, and never changes it. The bucket stays private; files leave only through signed `/dl/` links. `kv`: get-or-create namespace `epmusic-session`.
 3. `subdomain`: reads the account's `workers.dev` subdomain (registers one only if `WORKERS_SUBDOMAIN` is set). This gives the preview URL `https://epmusic.<subdomain>.workers.dev` before the first deploy.
 4. `patch`: edits `wrangler.jsonc` as text, so every comment stays: the D1 `database_id` replaces `local-placeholder-replace-at-H1-01`, and a `kv_namespaces` entry pins the `SESSION` id. The Astro adapter adds an unpinned `SESSION` KV binding when the config has none, and wrangler then provisions a new namespace on a fresh deploy, which breaks the editor-triggered second deploy. **Commit the patched file**: ids are not secrets.
-5. `migrate`: `wrangler d1 migrations apply DB --remote` (migrations 0001 to 0005; already-applied ones are skipped).
+5. `migrate`: `wrangler d1 migrations apply DB --remote` (migrations 0001 to 0006; already-applied ones are skipped; 0006 adds `orders.perusal_musical` for C-14 and must be applied before the C-14 code is deployed).
 6. `turnstile` (optional): widget "EPmusic site forms" for the preview hostname. Site key to `.env.preview`; secret straight to the Worker.
 7. `access` (optional): Access application "EPmusic admin" for `<host>/api/admin/` with an Allow policy for `ACCESS_ALLOWED_EMAILS`; captures the AUD tag and team domain.
 8. `secrets`: `wrangler secret put` for each value that is provided. A value that is not provided is left alone (never deleted). `DOWNLOAD_SIGNING_KEY` is generated only when the Worker has none.
@@ -153,7 +153,7 @@ Webhook events:
 1. Open the URL. `curl -s https://<preview>/robots.txt` must show `Disallow: /`; `curl -sI https://<preview>/` must show `x-robots-tag: noindex, nofollow`.
 2. `/admin` (needs the TinaCloud variables at build): sign in, edit, save.
 3. Zero Trust for `/api/admin/*`: `workers.dev` hostnames may not be allowed as an Access application's hostname (believed, unverified). If the `access` step is skipped or fails, either protect the Worker's `workers.dev` route with Access from the Worker's settings (Domains & Routes > Enable Cloudflare Access) or wait for the production hostname at L-01. The Worker verifies the Access JWT itself, so `/api/admin/resend` answers 401/403 until Access is in place; nothing else depends on it. Then follow F-build-plan §6 steps 6 and 8.
-4. Upload the real package files to R2 under `products/<sku>/<file name>` (H1-05). Leave the bucket private.
+4. Upload the real package files to R2 under `products/<sku>/<file name>` (H1-05). Leave the bucket private. For perusal scripts, upload `products/perusal-scripts-1/<Musical title> - Perusal Script.pdf` and add a row in the Perusal Scripts product (musical + file name); only listed musicals can be bought, and each buyer receives only their chosen musical's PDF (C-14).
 5. Kit form ID in Site settings (H1-04).
 
 ## 7. Rollback
@@ -165,7 +165,7 @@ npx wrangler rollback <version-id> --name epmusic   # a specific version
 npx wrangler deployments status --name epmusic      # check what is live now
 ```
 
-A rollback changes the Worker code and static files only. D1 migrations are forward-only and are not undone; the 0001 to 0005 migrations are additive, so older code keeps working with the newer schema. Secret changes create their own versions, so check `deployments status` after a rollback and re-run `pnpm setup:cloudflare --only secrets` if a value is not what you expect. If the problem is content, revert the commit in Git and let TinaCloud or the next deploy rebuild.
+A rollback changes the Worker code and static files only. D1 migrations are forward-only and are not undone; the 0001 to 0006 migrations are additive, so older code keeps working with the newer schema. Secret changes create their own versions, so check `deployments status` after a rollback and re-run `pnpm setup:cloudflare --only secrets` if a value is not what you expect. If the problem is content, revert the commit in Git and let TinaCloud or the next deploy rebuild.
 
 ## 8. C-11: the real-service tests
 
