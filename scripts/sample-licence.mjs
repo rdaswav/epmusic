@@ -61,3 +61,17 @@ await write('licence-extra.pdf', {
   licenceNumber: 'EP-2026-0003', musicalTitle: prize.musicalTitle, performances: 1,
   issuedAt: issued.toISOString(), expiresAt: expires, amendsLicenceNumber: 'EP-2026-0001', conditions: lic.conditions, performanceDetails: null, // no dates entered: the fields stay blank
 });
+
+// The blank licence the show pages link to ("Performing Rights Licence" in each package list). Same renderer and
+// conditions, every buyer-specific field left blank, the standard two performances. Served from /uploads/files/.
+// After regenerating, update the sha256 and byte count of this file in public/uploads/manifest.json.
+const blank = await renderLicencePdf({
+  ...common,
+  schoolName: '', performanceDetails: null, licenceNumber: '', musicalTitle: '', performances: s.includedPerformances,
+  issuedAt: '', expiresAt: '', conditions: lic.conditions,
+});
+writeFileSync(join(out, 'licence-blank.pdf'), blank);
+const publicDir = join(root, 'public', 'uploads', 'files');
+mkdirSync(publicDir, { recursive: true });
+writeFileSync(join(publicDir, 'performing-rights-licence-sample.pdf'), blank);
+console.log(`[samples] public/uploads/files/performing-rights-licence-sample.pdf (${blank.length} bytes)`);
