@@ -25,3 +25,36 @@ export function perusalOptions(product: { kind?: string | null; perusalScripts?:
   }
   return out;
 }
+
+/** Wording used when settings.ui.buyPerusalLabel is empty. New wording, needs client approval (DECISIONS.md [C-18]). */
+export const BUY_PERUSAL_LABEL_DEFAULT = 'Buy perusal script';
+
+/** The option for one musical (its content slug), or undefined when that musical has no mapped perusal PDF. */
+export function perusalFor(
+  product: { kind?: string | null; available?: boolean | null; perusalScripts?: readonly (MappedScript | null)[] | null } | null | undefined,
+  slug: string | null | undefined,
+): PerusalOption | undefined {
+  if (!product || !slug || product.available === false) return undefined;
+  return perusalOptions(product).find((o) => o.slug === slug);
+}
+
+/** The text of a Tina rich-text node, children joined (a paragraph's own words, links and marks included). */
+function nodeText(node: unknown): string {
+  const n = node as { text?: string; children?: unknown[] } | null | undefined;
+  if (!n) return '';
+  if (typeof n.text === 'string') return n.text;
+  return (n.children ?? []).map(nodeText).join('');
+}
+
+/**
+ * The one sentence of the perusal product's own description that explains the cost credit (the sentence that says the
+ * cost "will be subtracted"). Read from the content word for word, never retyped here. Empty when the editor has
+ * since removed or reworded it away.
+ */
+export function perusalExplanation(body: unknown): string {
+  const root = body as { children?: unknown[] } | string | null | undefined;
+  const text = typeof root === 'string' ? root : (root?.children ?? []).map(nodeText).join(' ');
+  // The text is not normalised: the content has a non-breaking space inside this sentence and it is kept as written.
+  const sentences = text.trim().match(/[^.!?]+[.!?]+(?=\s|$)|[^.!?]+$/g) ?? [];
+  return sentences.map((s) => s.trim()).find((s) => /\bsubtracted\b/i.test(s)) ?? '';
+}

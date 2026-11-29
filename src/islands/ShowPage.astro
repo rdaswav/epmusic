@@ -15,11 +15,14 @@ import VideoFacade from '../components/VideoFacade.astro';
 import Testimonial from '../components/Testimonial.astro';
 import Breadcrumb from '../components/Breadcrumb.astro';
 import { formatPrice, musicalPrice, splitTrailingPeriod } from '../lib/format';
+import { perusalExplanation, perusalFor } from '../lib/perusal-options';
 import { tf } from './field';
 
-const { musical, settings, pkg, licence, founder, writers, choreoProductSlug } = Astro.props as {
-  musical: any; settings: any; pkg: any; licence: any; founder?: any; writers?: any[]; choreoProductSlug?: string | null;
+const { musical, settings, pkg, licence, founder, writers, choreoProductSlug, perusal } = Astro.props as {
+  musical: any; settings: any; pkg: any; licence: any; founder?: any; writers?: any[]; choreoProductSlug?: string | null; perusal?: any;
 };
+// C-18: the perusal script is a second, smaller option below the package, only when this musical has a mapped PDF.
+const perusalOption = perusalFor(perusal, musical._sys?.filename);
 // A-23: the musical's listed writers (in order) when set; otherwise the founder card alone.
 const founderCards = (writers ?? []).length > 0 ? (writers as any[]) : founder ? [founder] : [];
 const musicalsNav = settings.nav?.find((n: any) => n?.href === '/musicals');
@@ -70,6 +73,12 @@ const royaltyInCost = !!(musical.included?.heading && settings.royaltyNote);
       {pkg && (
         <div class="show-hero__buy">
           <BuyPanel product={pkg} settings={settings} extraLicencePrice={licence?.price} buyLabel={musical.buyLabel} />
+        </div>
+      )}
+      {pkg && perusalOption && (
+        <div class="show-hero__perusal">
+          <BuyPanel product={perusal} settings={settings} id="perusal" component="perusal-buy" fixedMusical={perusalOption}
+            explanation={perusalExplanation(perusal.body)} />
         </div>
       )}
       {settings.royaltyNote && !royaltyInCost && <p class="show__note" data-tina-field={tf(settings, 'royaltyNote')}>{settings.royaltyNote}</p>}
@@ -222,6 +231,7 @@ const royaltyInCost = !!(musical.included?.heading && settings.royaltyNote);
   .show-hero__details { display: grid; gap: 20px; min-width: 0; }
   .show-hero__lead { max-width: none; font-size: 18px; line-height: 1.3; color: var(--color-text); }
   .show-hero__buy { background: var(--color-bg); border-radius: var(--radius-card); padding: 8px; }
+  .show-hero__perusal { background: var(--color-bg); border-radius: var(--radius-card); padding: 8px; }
   .show-hero__details .show__note { color: var(--color-text); }
   /* A-22: the sentence above the buy panel is one line more, so the desktop spacing is a little tighter: the price stays in the first viewport at 1280 by 900. */
   @media (min-width: 48rem) {

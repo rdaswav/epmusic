@@ -10,6 +10,8 @@ const read = (p: string) => readFileSync(p, 'utf8');
 const products = readdirSync('content/products')
   .filter((f) => f.endsWith('.md'))
   .map((f) => ({ sku: f.replace(/\.md$/, ''), md: read(`content/products/${f}`) }));
+// C-18: products hidden from the buy page (hideFromBuyPage) are not listed.
+const listed = products.filter((p) => !/^hideFromBuyPage:\s*true/m.test(p.md));
 const withLabel = products.filter((p) => /^shopLabel:/m.test(p.md));
 const withMusical = products.filter((p) => /^musical:/m.test(p.md));
 
@@ -26,12 +28,12 @@ test.describe('S-02b buy page', () => {
     await viewport(page, info);
     await page.goto('/shopprimaryschoolmusicals');
     const rows = page.locator('[data-component="product-card"]');
-    await expect(rows).toHaveCount(products.length);
+    await expect(rows).toHaveCount(listed.length);
     for (const row of await rows.all()) {
       await expect(row.locator('[data-zone="price"]')).toHaveText(/\$\d/);
       await expect(row.locator('a')).toHaveCount(1);
     }
-    // one group heading per musical that owns a product; the licence and perusal products follow without a heading
+    // one group heading per musical that owns a product (C-18: the licence and generic perusal products are hidden, so there is no heading-less group)
     const musicals = new Set(withMusical.map((p) => p.md.match(/^musical:\s*"content\/musicals\/([^"]+)\.md"/m)![1]));
     await expect(page.locator('.shop__group-title')).toHaveCount(musicals.size);
     // the amber chip shows on exactly the products that carry a shop label

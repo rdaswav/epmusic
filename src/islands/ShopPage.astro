@@ -1,12 +1,15 @@
 ---
 import PageBand from '../components/PageBand.astro';
 import Picture from '../components/Picture.astro';
-// Buy page: every available product, in order, with its price (each read from its own product document).
-// Products are grouped under the musical they belong to (its title, from the musical document); products with
-// no musical (the licence, perusal scripts) follow in a group with no heading. Each row is one link to the product page.
+// Buy page: every available product the editor has not hidden (hideFromBuyPage), in order, with its price (each read
+// from its own product document). Products are grouped under the musical they belong to (its title, from the musical
+// document); products with no musical follow in a group with no heading. Each row is one link to the product page.
+// C-18: the generic perusal script and the extra licence are hidden here; instead each musical with a mapped perusal
+// PDF has a "Perusal script" row (the perusal product's name and price) linking to its page at the perusal block.
 import { formatPrice } from '../lib/format';
+import { perusalFor } from '../lib/perusal-options';
 import { tf } from './field';
-const { page, products } = Astro.props as { page: any; products: any[] };
+const { page, products, perusal } = Astro.props as { page: any; products: any[]; perusal?: any };
 
 interface Group { key: string; title: string | null; slug: string | null; items: any[] }
 const groups: Group[] = [];
@@ -46,6 +49,18 @@ groups.sort((a, b) => Number(a.key === '') - Number(b.key === ''));
                 <span class="shop__go" aria-hidden="true"></span>
               </li>
             ))}
+            {g.slug && perusal && perusalFor(perusal, g.slug) && (
+              <li class:list={['shop__item', { 'shop__item--noimg': !perusal.image }]} data-component="perusal-row" data-sku={perusal._sys.filename} data-musical={g.slug}>
+                {perusal.image && (
+                  <Picture class="shop__image" tinaField={tf(perusal, 'image')} src={perusal.image} alt={perusal.imageAlt} sizes="96px" />
+                )}
+                <div class="shop__body">
+                  <Name class="shop__name"><a class="shop__link" href={`/${g.slug}/#perusal`} data-tina-field={tf(perusal, 'name')}>{perusal.name}</a></Name>
+                </div>
+                <p class="shop__price" data-zone="price" data-tina-field={tf(perusal, 'price')}>{formatPrice(perusal.price)}</p>
+                <span class="shop__go" aria-hidden="true"></span>
+              </li>
+            )}
           </ul>
         </div>
       );

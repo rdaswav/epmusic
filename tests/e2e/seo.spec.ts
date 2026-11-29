@@ -3,7 +3,9 @@ import { readFileSync } from 'node:fs';
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 
 const golden: { urls: Record<string, string> } = JSON.parse(readFileSync(new URL('../../golden/index.json', import.meta.url), 'utf8'));
-const NOINDEX = ['/thank-you/', '/404', '/privacy/', '/terms/', '/request-invoice/'];
+// C-18: the two products hidden from the buy page keep their pages (old links) but are noindex and not in the sitemap.
+const HIDDEN_PRODUCTS = ['/product-page/perusal-scripts-1/', '/product-page/additional-performing-rights-licence/'];
+const NOINDEX = ['/thank-you/', '/404', '/privacy/', '/terms/', '/request-invoice/', ...HIDDEN_PRODUCTS];
 
 /** Every <loc> of the sitemap index, then of each sitemap: absolute URLs. */
 async function sitemapUrls(request: APIRequestContext): Promise<string[]> {
@@ -98,7 +100,7 @@ test.describe('indexable pages', () => {
 
   test('the price in the Product offer equals the visible price', async ({ page, request }) => {
     const products = (await sitemapUrls(request)).filter((u) => pathOf(u).startsWith('/product-page/') || /\/(itsajungleoutthere|whenigrowup|the-prize|the-talent-show|christmasmusical)\/$/.test(pathOf(u)));
-    expect(products.length).toBe(16);
+    expect(products.length).toBe(14); // 9 indexable product pages plus the 5 show pages
     for (const u of products) {
       const h = await headOf(page, pathOf(u));
       const offer = h.ld.flatMap((o: any) => (o?.['@type'] === 'Product' ? [o] : []))[0];
@@ -111,7 +113,7 @@ test.describe('indexable pages', () => {
   test('noindex pages are absent from the sitemap and marked noindex', async ({ page, request }) => {
     const paths = (await sitemapUrls(request)).map(pathOf);
     for (const p of NOINDEX) expect(paths, p).not.toContain(p);
-    for (const p of ['/thank-you/', '/privacy/', '/terms/', '/request-invoice/']) {
+    for (const p of ['/thank-you/', '/privacy/', '/terms/', '/request-invoice/', ...HIDDEN_PRODUCTS]) {
       expect((await headOf(page, p)).robots, p).toBe('noindex, nofollow');
     }
   });

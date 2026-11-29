@@ -135,6 +135,10 @@ describe('package with 4 performances', () => {
       { sku: pkg.sku, quantity: 1, unitAmount: pkg.unitAmount }, { sku: lic.sku, quantity: 2, unitAmount: lic.unitAmount },
     ]);
     expect(licenceFor(bought.order.id)).toMatchObject([{ performances: 4 }]);
+    // C-18: the extra licence product is hidden from the buy page but checkout still sells it, and the licence PDF prints FOUR.
+    const text = pdfText(new Uint8Array(Buffer.from(bought.buyerEmail!.attachments[0].content, 'base64'))).replace(/\s+/g, ' ');
+    expect(text).toContain('FOUR performances');
+    expect(text).toContain('FOUR TIMES');
     expect(bought.ownerEmail!.text).toMatch(/Performances:\s*4/);
     // Only the package's files are downloadable: the extra-licence line has no deliverable of its own.
     const links = downloadLinks(bought.buyerEmail!);

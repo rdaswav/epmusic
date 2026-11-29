@@ -234,7 +234,8 @@ export function buildCheckout(
     metadata: fitMetadata(metadata),
     // Literal placeholder: Stripe substitutes the session id.
     success_url: `${site}/thank-you?session_id={CHECKOUT_SESSION_ID}`,
-    cancel_url: `${site}/product-page/${encodeURIComponent(product.sku)}`,
+    // C-18: a perusal script is bought from the musical's page, so a buyer who cancels returns to its perusal block.
+    cancel_url: perusalMusical ? `${site}/${encodeURIComponent(perusalMusical)}/#perusal` : `${site}/product-page/${encodeURIComponent(product.sku)}`,
   };
 
   return {
