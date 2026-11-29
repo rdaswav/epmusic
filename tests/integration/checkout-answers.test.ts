@@ -155,7 +155,7 @@ describe('the checkout questions (C-17)', () => {
     if (!isMock()) return;
     const email = `${uniq('inv')}@school.test`;
     const body = {
-      sku: skuOf('package').sku, school: uniq('Invoice School '), contactName: 'Pat Teacher', email, payment: 'card', howHeard: 'other',
+      sku: skuOf('package').sku, school: uniq('Invoice School '), contactName: 'Pat Teacher', email, howHeard: 'other',
       howHeardOther: 'Newsletter', performanceDates: '3 June', performanceVenue: 'The hall', 'cf-turnstile-response': 'XXXX.DUMMY.TOKEN.XXXX',
     };
     const send = (b: unknown) => fetch(`${stack().main.url}/api/invoice-request`, { method: 'POST', headers: { 'content-type': 'application/json', 'cf-connecting-ip': freshIp() }, body: JSON.stringify(b) });

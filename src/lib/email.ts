@@ -37,6 +37,9 @@ export const EMAIL_TEXT = {
   buyerLicenceNote: 'Your Performing Rights Licence {licenceNumber} is attached as a PDF. It is valid until {expiryDate}.',
   buyerInvoiceNote: 'Your invoice is available here:',
   buyerInvoiceFallback: 'Stripe will email your invoice separately.',
+  // C-19: choreography purchases get their YouTube playlist before the download links. New wording needing client approval.
+  buyerPlaylistLabel: 'Watch your choreography videos',
+  buyerPlaylistNote: 'Your choreography videos are in this playlist. Please keep the link to your school.',
   buyerPromoNote: 'Your {creditAmount} credit code is {promoCode}. Enter it at checkout when you buy a complete musical package.',
   buyerSignoff: 'Kind regards, EPmusic',
   resendSubject: 'Your EPmusic download links: {musical}',
@@ -47,7 +50,7 @@ export const EMAIL_TEXT = {
     order: 'Order', buyer: 'Buyer email', performances: 'Performances', datesAndVenue: 'Dates and venue',
     amount: 'Amount paid', discount: 'Promotion code discount', payment: 'Stripe payment', noPayment: 'not recorded yet',
     promoIssued: 'Perusal credit code issued', perusalMusical: 'Perusal script for', promoRedeemed: 'Perusal credit code redeemed', licenceCheck: 'LICENCE CHECK',
-    files: 'Files sent', noFiles: 'none',
+    files: 'Files sent', noFiles: 'none', playlist: 'Choreography playlist',
     // C-17: answers to the checkout questions.
     contactPerson: 'Contact person', howHeard: 'How they heard about us', performanceDates: 'Performance dates', performanceVenue: 'Performance venue',
   },
@@ -214,6 +217,14 @@ export interface BuyerEmailData {
   contactName?: string | null;
   performanceDates?: string | null;
   performanceVenue?: string | null;
+  /** C-19: the choreography playlist (paid content), shown before the download links. Null for every other product. */
+  playlistUrl?: string | null;
+}
+
+/** The blocks that deliver a choreography playlist: a short note, then one clear link. Empty when there is none. */
+function playlistBlocks(url: string | null | undefined, w: (k: EmailTextKey) => string): Block[] {
+  if (!url) return [];
+  return [{ t: 'p', text: w('buyerPlaylistNote') }, { t: 'links', items: [{ label: w('buyerPlaylistLabel'), url }] }];
 }
 
 interface VarSource {
@@ -242,6 +253,7 @@ export function renderBuyerEmail(d: BuyerEmailData, s?: EmailSettings): Rendered
   if (d.perusalMusical) rows.push([L.perusalMusical, d.perusalMusical]);
   if (d.licence) rows.push([L.licenceNumber, d.licence.number], [L.validUntil, formatDate(d.licence.expiresAt)]);
   blocks.push({ t: 'kv', rows });
+  blocks.push(...playlistBlocks(d.playlistUrl, w));
   if (d.links.length) blocks.push({ t: 'p', text: w('buyerLinksNote') }, { t: 'links', items: d.links });
   if (d.licence) blocks.push({ t: 'p', text: w('buyerLicenceNote') });
   if (d.promoCode) blocks.push({ t: 'p', text: w('buyerPromoNote') });
@@ -254,7 +266,7 @@ export function renderBuyerEmail(d: BuyerEmailData, s?: EmailSettings): Rendered
 export function renderResendEmail(d: Omit<BuyerEmailData, 'invoiceUrl'>, s?: EmailSettings): Rendered {
   const v = vars(d);
   const w = (k: EmailTextKey) => fill(wording(s, k), v);
-  const blocks: Block[] = [{ t: 'p', text: w('resendIntro') }];
+  const blocks: Block[] = [{ t: 'p', text: w('resendIntro') }, ...playlistBlocks(d.playlistUrl, w)];
   if (d.links.length) blocks.push({ t: 'p', text: w('buyerLinksNote') }, { t: 'links', items: d.links });
   if (d.licence) blocks.push({ t: 'p', text: w('buyerLicenceNote') });
   blocks.push({ t: 'p', text: w('buyerSignoff') });
@@ -292,6 +304,8 @@ export interface OwnerEmailData {
   licenceWarning?: string | null;
   /** C-16: names of the product files linked in the buyer email (the bucket listing at that moment). Omitted: no row. */
   files?: string[] | null;
+  /** C-19: the choreography playlist the buyer was sent. */
+  playlistUrl?: string | null;
 }
 
 export function renderOwnerEmail(d: OwnerEmailData, s?: EmailSettings): Rendered {
@@ -312,6 +326,7 @@ export function renderOwnerEmail(d: OwnerEmailData, s?: EmailSettings): Rendered
   if (d.licence) rows.push([L.licenceNumber, d.licence.number]);
   if (d.promoIssued) rows.push([L.promoIssued, d.promoIssued]);
   if (d.promoRedeemed) rows.push([L.promoRedeemed, `${d.promoRedeemed.code} (${formatAud(d.promoRedeemed.discountCents)} off)`]);
+  if (d.playlistUrl) rows.push([L.playlist, d.playlistUrl]);
   if (d.files) rows.push([L.files, d.files.length ? d.files.join(', ') : L.noFiles]);
   const blocks: Block[] = [];
   if (d.licenceWarning) blocks.push({ t: 'p', text: `${L.licenceCheck}: ${d.licenceWarning}` });

@@ -1,10 +1,11 @@
 ---
-// C-08: "Request an invoice" form. Posts to /api/invoice-request (Turnstile-checked
+// C-08: "Request an invoice" form (bank transfer only since C-19: no payment choice). Posts to /api/invoice-request (Turnstile-checked
 // there). Wording comes from the optional settings.invoiceRequest object, with
 // defaults in src/lib/invoice-request.ts. Wireframe tokens only.
 import type { Settings } from '../lib/data';
 import { invoiceWording } from '../lib/invoice-request';
 import { formText, FORM_LIMITS, howHeardOptions } from '../lib/checkout-form';
+import { tf } from '../islands/field';
 interface ProductOption { sku: string; name: string; kind: string }
 interface Props {
   products: ProductOption[];
@@ -24,6 +25,7 @@ const max = Math.max(included, lic.maxPerformances ?? included);
 <section class="invoice" data-component="invoice-request" data-included={included}>
   <p class="invoice__success" role="status" data-zone="success" hidden>{t('successMessage')}</p>
   <form class="invoice__form" method="post" action="/api/invoice-request">
+    <p class="invoice__note" data-zone="licence-note" data-tina-field={tf(iw, 'licenceNote')}>{t('licenceNote')}</p>
     <p class="invoice__field">
       <label for="inv-sku">{t('productLabel')}</label>
       <select id="inv-sku" name="sku" required>
@@ -59,11 +61,6 @@ const max = Math.max(included, lic.maxPerformances ?? included);
       <label for="inv-howheardother">{ft.howHeardOtherLabel}</label>
       <input id="inv-howheardother" name="howHeardOther" type="text" maxlength={FORM_LIMITS.howHeardOther} />
     </p>
-    <fieldset class="invoice__field invoice__payment">
-      <legend>{t('paymentLabel')}</legend>
-      <label><input type="radio" name="payment" value="card" required /> {t('paymentCardLabel')}</label>
-      <label><input type="radio" name="payment" value="bank" required /> {t('paymentBankLabel')}</label>
-    </fieldset>
     <p class="invoice__field" data-for="licence">
       <label for="inv-licence">{t('licenceNumberLabel')}</label>
       <input id="inv-licence" name="licenceNumber" type="text" maxlength="32" placeholder="EP-2026-0001" />
@@ -134,8 +131,7 @@ const max = Math.max(included, lic.maxPerformances ?? included);
   .invoice__field select { width: 100%; max-width: 100%; }
   .invoice__field label, .invoice__field legend { font-size: 14px; font-weight: 500; padding: 0; }
   .invoice__help { font-size: var(--step--1); color: var(--color-text-muted); }
-  .invoice__payment label { display: flex; align-items: center; gap: 10px; min-height: var(--tap-target); font-size: 16px; font-weight: 400; }
-  .invoice__payment input { width: 20px; height: 20px; accent-color: var(--color-accent); }
+  .invoice__note { margin: 0; max-width: none; font-size: var(--step--1); color: var(--color-text-muted); }
   .invoice__field input[type='text'], .invoice__field input[type='email'], .invoice__field input[type='number'], .invoice__field select, .invoice__field textarea {
     min-height: var(--tap-target); padding: 12px 14px; background: var(--color-bg); color: var(--color-text);
     border: 1px solid var(--color-border); border-radius: var(--radius-button); font: inherit; font-size: 16px;

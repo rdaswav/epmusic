@@ -320,7 +320,9 @@ export const defs = {
     load: async () => {
       const settings = await settingsDoc();
       const iw = (settings.invoiceRequest ?? undefined) as Record<string, string | number | boolean | null> | undefined;
-      const heading = iw?.heading ? invoiceWording(iw, 'heading') : (settings.ui?.requestInvoiceLabel || invoiceWording(iw, 'heading'));
+      // C-19: the page's own heading (default: Elisa's "Request an invoice if you'd like to pay by bank transfer"); the
+      // shorter ui.requestInvoiceLabel is the buy panel's link text only.
+      const heading = invoiceWording(iw, 'heading');
       const products = (await listProducts())
         .filter((p) => p.available !== false)
         .map((p) => ({ sku: p._sys.filename, name: p.name, kind: p.kind }));

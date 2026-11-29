@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import Stripe from 'stripe';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -7,8 +8,8 @@ import type { Catalogue } from '../../src/lib/catalogue';
 import { getOrderById, type D1Database, type OrderRow } from '../../src/lib/db';
 import type { FulfilmentStep } from '../../src/lib/fulfilment';
 import { handleInvoiceRequest, TURNSTILE_VERIFY_URL, type InvoiceRequestEnv } from '../../src/lib/invoice-request-handler';
-import { INVOICE_TEXT, MAX_REQUESTS_PER_HOUR } from '../../src/lib/invoice-request';
-import { handleWebhook, type WebhookEnv } from '../../src/lib/webhook-handler';
+import { BANK_TRANSFER_NOTE_DEFAULT, INVOICE_TEXT, MAX_REQUESTS_PER_HOUR } from '../../src/lib/invoice-request';
+import { amountPaidOn, handleWebhook, type WebhookEnv } from '../../src/lib/webhook-handler';
 import { resetDb } from './helpers/d1';
 
 vi.mock('../../src/lib/catalogue', () => ({ getCatalogue: () => { throw new Error('use deps.catalogue'); } }));
@@ -74,7 +75,7 @@ const env = (over: Partial<InvoiceRequestEnv> = {}): InvoiceRequestEnv => ({
 
 const good = (over: Record<string, unknown> = {}) => ({
   sku: pkg.sku, performances: 2, school: 'Test Primary School', contactName: 'Pat Teacher', email: 'pat@school.example',
-  payment: 'card', howHeard: 'google', 'cf-turnstile-response': 'token', ...over,
+  howHeard: 'google', 'cf-turnstile-response': 'token', ...over,
 });
 const post = (body: Record<string, unknown>, headers: Record<string, string> = {}) =>
   new Request('https://example.test/api/invoice-request', {
@@ -121,7 +122,9 @@ describe('POST /api/invoice-request', () => {
     expect(inv.get('metadata[orderId]')).toBe(o.id);
     expect(inv.get('metadata[sku]')).toBe(pkg.sku);
     expect(inv.get('metadata[performances]')).toBe('2');
-    expect(inv.get('payment_settings[payment_method_types][0]')).toBe('card');
+    // C-19: bank transfer only. No payment method list is sent (it used to force card); the invoice says it is a bank transfer.
+    expect([...inv.keys()].some((k) => k.startsWith('payment_settings'))).toBe(false);
+    expect(inv.get('metadata[payment]')).toBe('bank');
     expect(inv.get('custom_fields[0][name]')).toBe('School or organisation name');
     expect(inv.get('custom_fields[0][value]')).toBe('Test Primary School');
     expect(inv.get('footer')).toContain('No GST has been charged.');
@@ -168,20 +171,53 @@ describe('POST /api/invoice-request', () => {
     expect((await orders())[0].existing_licence_number).toBe('EP-2025-0007');
   });
 
-  it('bank details appear only for bank transfer and only when set', async () => {
-    const bank = 'BSB 000-000 Account 12345678';
-    const cat = withSettings({ business: { bankDetails: bank } });
-    await run(good({ payment: 'bank' }), cat);
-    expect(invoiceCreate().body.get('footer')).toContain(bank);
-    expect(invoiceCreate().body.get('footer')).toContain('No GST has been charged.');
+  it('bank details are printed on every invoice when set; without them the invoice is still made, with none', async () => {
+    const bank = 'Account name EPmusic\nBSB 000-000 Account 12345678';
+    const cat = withSettings({ business: { bankDetails: bank, abn: '12 345 678 901' } });
+    await run(good(), cat);
+    expect(invoiceCreate().body.get('footer')).toBe(`No GST has been charged.\n${bank}`);
+    expect([...invoiceCreate().body.entries()].some(([k, v]) => k.endsWith('[name]') && v === 'ABN')).toBe(true);
+    const ownerWith = emails().find((e) => e.to[0] === 'owner@example.test')!;
+    expect(ownerWith.text).not.toContain('bank details are missing');
+    expect(ownerWith.text).toContain('Payment: Bank transfer');
 
     calls = [];
-    await run(good({ payment: 'card', email: 'b@school.example' }), cat);
-    expect(invoiceCreate().body.get('footer') ?? '').not.toContain(bank);
-
-    calls = [];
-    await run(good({ payment: 'bank', email: 'c@school.example' }), withSettings({ business: { bankDetails: '' } }));
+    const res = await run(good({ email: 'c@school.example' }), withSettings({ business: { bankDetails: '  ', abn: '' } }));
+    expect(res.status).toBe(200);
     expect(invoiceCreate().body.get('footer')).toBe('No GST has been charged.');
+    expect([...invoiceCreate().body.entries()].some(([k, v]) => k.endsWith('[name]') && v === 'ABN')).toBe(false);
+    const ownerWithout = emails().find((e) => e.to[0] === 'owner@example.test')!;
+    expect(ownerWithout.text).toContain('The bank details are missing from this invoice.');
+    expect(ownerWithout.text).toContain('Site settings > Business details on invoices');
+    expect(ownerWithout.text).toContain('The ABN is not set in Site settings either.');
+    // The requester is not told about our settings.
+    expect(emails().find((e) => e.to[0] === 'c@school.example')!.text).not.toContain('missing');
+  });
+
+  it('bank details set but no ABN: the owner email has no missing-details line', async () => {
+    await run(good(), withSettings({ business: { bankDetails: 'BSB 1', abn: '' } }));
+    expect(emails().find((e) => e.to[0] === 'owner@example.test')!.text).not.toContain('missing');
+  });
+
+  it('there is no card or payment choice: a payment value from an older cached page is ignored', async () => {
+    const bank = 'BSB 000-000 Account 12345678';
+    const res = await run(good({ payment: 'card' }), withSettings({ business: { bankDetails: bank } }));
+    expect(res.status).toBe(200);
+    expect(invoiceCreate().body.get('footer')).toContain(bank);
+    expect(invoiceCreate().body.get('metadata[payment]')).toBe('bank');
+    expect([...invoiceCreate().body.keys()].some((k) => k.startsWith('payment_settings'))).toBe(false);
+    // A request without any payment field is the normal case.
+    expect((await run(good({ email: 'd@school.example' }))).status).toBe(200);
+  });
+
+  it('a school quoting its licence number gets a bank-transfer invoice for extra performances at the licence price', async () => {
+    const res = await run(good({ sku: lic.sku, performances: 2, licenceNumber: 'ep-2026-0003' }), withSettings({ business: { bankDetails: 'BSB 1' } }));
+    expect(res.status).toBe(200);
+    expect(itemCalls()[0].body.get('quantity')).toBe('2');
+    expect(itemCalls()[0].body.get('price_data[unit_amount]')).toBe(String(lic.unitAmount));
+    expect(invoiceCreate().body.get('custom_fields[1][value]')).toBe('EP-2026-0003');
+    expect(invoiceCreate().body.get('footer')).toContain('BSB 1');
+    expect(emails().find((e) => e.to[0] === 'owner@example.test')!.text).toContain('Existing licence number: EP-2026-0003');
   });
 
   it('GST registered: description Tax Invoice, no GST footer', async () => {
@@ -267,7 +303,6 @@ describe('POST /api/invoice-request', () => {
   it.each([
     ['bad email', { email: 'nope' }],
     ['no school', { school: '  ' }],
-    ['no payment choice', { payment: 'cheque' }],
     ['unknown sku', { sku: 'nope' }],
     ['too many performances', { performances: 9999 }],
     ['bad licence number', { sku: lic.sku, licenceNumber: 'abc' }],
@@ -320,6 +355,25 @@ describe('POST /api/invoice-request', () => {
 describe('wording defaults', () => {
   it('has a default for every settings field the form uses', () => {
     for (const v of Object.values(INVOICE_TEXT)) expect(v.length).toBeGreaterThan(0);
+  });
+
+  it('C-19: the page is for bank transfer only (Elisa\'s phrase) and the card wording is gone', () => {
+    expect(INVOICE_TEXT.heading).toBe("Request an invoice if you'd like to pay by bank transfer");
+    expect(INVOICE_TEXT.intro).toBe('Tell us what you need and we will email you an invoice to pay by bank transfer.');
+    expect(INVOICE_TEXT.licenceNote).toContain('licence number');
+    expect(Object.keys(INVOICE_TEXT).filter((k) => /^payment/.test(k))).toEqual([]);
+    expect(JSON.stringify(INVOICE_TEXT)).not.toMatch(/card/i);
+    expect(BANK_TRANSFER_NOTE_DEFAULT).toBe('Prefer to pay by bank transfer?');
+  });
+
+  it('the editor fields match the defaults, and the payment choice fields are gone', () => {
+    const src = readFileSync(resolve(__dirname, '../../tina/collections/settings.ts'), 'utf8');
+    const block = src.slice(src.indexOf("name: 'invoiceRequest'"), src.indexOf("name: 'checkoutForm'"));
+    for (const k of Object.keys(INVOICE_TEXT)) {
+      if (k === 'ownerSubject') continue; // not in the editor (old behaviour)
+      expect(block, k).toContain(`'${k}'`);
+    }
+    expect(block).not.toMatch(/payment(Card|Bank)?Label/);
   });
 });
 
@@ -389,6 +443,49 @@ describe('invoice.paid / voided for an invoice-request order', () => {
     expect(done.status).toBe('fulfilled');
     expect(done.stripe_payment_intent_id).toBeNull();
     expect(ran).toBe(1);
+  });
+
+  describe('Mark as paid in the Dashboard (C-19: the bank-transfer path)', () => {
+    // Out of band: Stripe made no charge, so there is no payment intent and, depending on the API version,
+    // `amount_paid` is 0 with the money in `amount_paid_off_stripe`, or only `total` is set.
+    const outOfBand = (orderId: string, over: Record<string, unknown> = {}) => paidInvoice(orderId, {
+      amount_paid: 0, amount_paid_off_stripe: pkg.unitAmount, total: pkg.unitAmount,
+      payments: { object: 'list', data: [{ payment: { type: 'payment_record', payment_record: 'pr_1' } }] }, ...over,
+    });
+
+    it.each([
+      ['money in amount_paid_off_stripe', {}, pkg.unitAmount],
+      ['only the invoice total', { amount_paid_off_stripe: undefined }, pkg.unitAmount],
+      ['amount_paid already holds it (card, or newer API)', { amount_paid: pkg.unitAmount, amount_paid_off_stripe: undefined }, pkg.unitAmount],
+    ])('fulfils the order and records the full amount: %s', async (_n, over, expected) => {
+      const o = await request();
+      calls = [];
+      expect((await deliver('invoice.paid', outOfBand(o.id, over), 'evt_oob_amt', steps)).status).toBe(200);
+      const done = (await getOrderById(db, o.id))!;
+      expect(done.status).toBe('fulfilled');
+      expect(done.amount_total).toBe(expected);
+      expect(done.stripe_payment_intent_id).toBeNull();
+      expect(done.licence_number).toMatch(/^EP-\d{4}-0001$/);
+      expect(done.school_name).toBe('Test Primary School');
+      expect(ran).toBe(1);
+      // No payment intent to look up and nothing sent to Stripe.
+      expect(calls.filter((c) => c.url.includes('/v1/invoice_payments') || c.url.includes('/v1/payment_intents'))).toHaveLength(0);
+    });
+
+    it('an invoice that shows no amount at all keeps the amount stored with the request', () => {
+      expect(amountPaidOn({ status: 'paid', amount_paid: 0, total: 0 } as Stripe.Invoice)).toBeNull();
+      expect(amountPaidOn({ status: 'open', amount_paid: 0, total: 5000 } as Stripe.Invoice)).toBeNull();
+      expect(amountPaidOn({ status: 'paid', amount_paid: 0, amount_paid_off_stripe: 7000, total: 7000 } as Stripe.Invoice)).toBe(7000);
+    });
+
+    it('a replayed or repeated out-of-band event does not fulfil twice', async () => {
+      const o = await request();
+      await deliver('invoice.paid', outOfBand(o.id), 'evt_oob_a', steps);
+      await deliver('invoice.paid', outOfBand(o.id), 'evt_oob_a', steps);
+      await deliver('invoice.paid', outOfBand(o.id), 'evt_oob_b', steps);
+      expect(ran).toBe(1);
+      expect((await db.prepare('SELECT * FROM licences').all()).results).toHaveLength(1);
+    });
   });
 
   it('looks the payment up when the event has no payments list', async () => {

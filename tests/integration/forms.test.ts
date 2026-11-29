@@ -21,7 +21,7 @@ const post = (base: string, path: string, body: unknown, headers: Record<string,
 describe('invoice request', () => {
   const request = (over: Record<string, unknown> = {}) => ({
     sku: skuOf('package').sku, performances: 3, school: uniq('Invoice School '), contactName: 'Pat Teacher',
-    email: `${uniq('inv')}@school.test`, payment: 'card', howHeard: 'email', 'cf-turnstile-response': 'XXXX.DUMMY.TOKEN.XXXX', ...over,
+    email: `${uniq('inv')}@school.test`, howHeard: 'email', 'cf-turnstile-response': 'XXXX.DUMMY.TOKEN.XXXX', ...over,
   });
 
   async function invoiceFor(email: string) {
@@ -79,9 +79,64 @@ describe('invoice request', () => {
     expect((await emailsTo(body.email)).filter((e) => e.subject.startsWith('Your EPmusic order'))).toHaveLength(1);
   });
 
+  it('C-19: a school quoting its licence number gets a bank-transfer invoice; "Mark as paid" in Stripe amends the licence and sends everything', async () => {
+    if (!isMock()) return;
+    // The school bought a package earlier and now wants more performances.
+    const first = await buy({ sku: skuOf('package').sku });
+    const original = licenceFor(first.order.id)[0];
+    const lic = skuOf('licence');
+    const body = request({
+      sku: lic.sku, performances: 2, school: first.school, email: first.email, licenceNumber: original.licence_number,
+      performanceDates: '3 and 4 June', performanceVenue: 'The school hall',
+    });
+    delete (body as any).payment; // there is no payment choice any more
+    const res = await post(stack().main.url, '/api/invoice-request', body);
+    expect(res.status).toBe(200);
+
+    const { stripe, invoice } = await invoiceFor(first.email);
+    // Bank transfer only: a send-invoice with the due days, the licence number as a field, and no card/online payment list.
+    expect(invoice).toMatchObject({ status: 'draft', collection_method: 'send_invoice', days_until_due: '14', auto_advance: 'false' });
+    expect(invoice.payment_settings).toBeUndefined();
+    expect(invoice.metadata).toMatchObject({ source: 'invoice-request', payment: 'bank', licenceNumber: original.licence_number });
+    expect(invoice.custom_fields.map((f: any) => [f.name, f.value])).toContainEqual(['Existing licence number', original.licence_number]);
+    expect(stripe.invoiceItems.filter((i: any) => i.invoice === invoice.id).map((i: any) => [Number(i.quantity), Number(i.price_data.unit_amount)]))
+      .toEqual([[2, lic.unitAmount]]);
+    // No bank details are in Site settings yet: the invoice carries none and Elisa is told plainly.
+    expect(invoice.footer).toBe('No GST has been charged.');
+    const owner = (await emailsTo(stack().secrets.ownerEmail, first.school)).find((e) => e.subject.startsWith('Invoice request'))!;
+    expect(owner.text).toContain('Payment: Bank transfer');
+    expect(owner.text).toContain(`Existing licence number: ${original.licence_number}`);
+    expect(owner.text).toContain('The bank details are missing from this invoice.');
+    expect(owner.text).toContain('Site settings > Business details on invoices');
+    expect(owner.text).toContain('Mark as paid');
+    expect(owner.text).toContain(`https://dashboard.stripe.com/test/invoices/${invoice.id}`);
+
+    // The money arrives and Elisa presses "Mark as paid": invoice.paid, paid out of band (no payment intent, nothing charged by Stripe).
+    const order = sql('SELECT * FROM orders WHERE stripe_invoice_id = ?', invoice.id)[0];
+    const outOfBand = {
+      ...invoice, status: 'paid', amount_paid: 0, amount_paid_off_stripe: order.amount_total, total: order.amount_total, currency: 'aud',
+      customer_email: first.email, payments: { data: [{ payment: { type: 'payment_record', payment_record: `pr_${uniq('')}` } }] },
+    };
+    expect((await postWebhook(makeEvent('invoice.paid', outOfBand))).status).toBe(200);
+    const done = sql('SELECT * FROM orders WHERE id = ?', order.id)[0];
+    expect(done).toMatchObject({ status: 'fulfilled', amount_total: lic.unitAmount * 2, stripe_payment_intent_id: null, performances: 2 });
+    expect(licenceFor(order.id)).toMatchObject([{ school_name: first.school, performances: 2, amends_licence_number: original.licence_number }]);
+    const buyerMail = (await emailsTo(first.email)).find((e) => e.subject.startsWith('Your EPmusic order') && e.text.includes(licenceFor(order.id)[0].licence_number))!;
+    expect(buyerMail).toBeTruthy();
+    expect(buyerMail.attachments).toHaveLength(1);
+    expect(buyerMail.attachments[0].filename).toBe(`${licenceFor(order.id)[0].licence_number}.pdf`);
+    expect(downloadLinks(buyerMail).some((l) => l.label === `${licenceFor(order.id)[0].licence_number}.pdf`)).toBe(true);
+    const ownerPaid = (await emailsTo(stack().secrets.ownerEmail)).find((e) => e.subject.includes(order.id))!;
+    expect(ownerPaid.text).toContain(`${(lic.unitAmount * 2 / 100).toFixed(2)}`);
+    // Replay: nothing is sent or issued twice.
+    expect((await postWebhook(makeEvent('invoice.paid', outOfBand))).status).toBe(200);
+    expect(licenceFor(order.id)).toHaveLength(1);
+    expect((await emailsTo(first.email)).filter((e) => e.text.includes(licenceFor(order.id)[0].licence_number))).toHaveLength(1);
+  });
+
   it('invoice.voided on another request marks that order failed, and its links never work', async () => {
     if (!isMock()) return;
-    const body = request({ sku: skuOf('choreography').sku, performances: undefined, payment: 'bank' });
+    const body = request({ sku: skuOf('choreography').sku, performances: undefined });
     expect((await post(stack().main.url, '/api/invoice-request', body)).status).toBe(200);
     const { invoice } = await invoiceFor(body.email);
     const order = sql('SELECT * FROM orders WHERE stripe_invoice_id = ?', invoice.id)[0];

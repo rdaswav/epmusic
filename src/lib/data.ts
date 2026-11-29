@@ -3,7 +3,7 @@
  * Tina's generated client (content/ is the single source; see CLAUDE.md).
  * `requestWithMetadata` lets the visual editor map fields to the page.
  */
-import { requestWithMetadata, localAssets } from './tina-request';
+import { requestWithMetadata, publicData } from './tina-request';
 import client from '../../tina/__generated__/client';
 
 const nodes = <T>(edges: ReadonlyArray<{ node?: T | null } | null> | null | undefined): T[] =>
@@ -25,29 +25,29 @@ export const getClients = () => requestWithMetadata(client.queries.clients({ rel
 // Lists (sorted the way the editor orders them)
 export async function listMusicals() {
   const r = await client.queries.musicalsConnection();
-  return nodes(localAssets(r.data).musicalsConnection.edges).sort(byOrder);
+  return nodes(publicData(r.data).musicalsConnection.edges).sort(byOrder);
 }
 export async function listProducts() {
   const r = await client.queries.productsConnection();
-  return nodes(localAssets(r.data).productsConnection.edges).sort(byOrder);
+  return nodes(publicData(r.data).productsConnection.edges).sort(byOrder);
 }
 export async function listReviews() {
   const r = await client.queries.reviewsConnection();
-  return nodes(localAssets(r.data).reviewsConnection.edges).sort(byOrder);
+  return nodes(publicData(r.data).reviewsConnection.edges).sort(byOrder);
 }
 export async function listTeam() {
   const r = await client.queries.teamConnection();
-  return nodes(localAssets(r.data).teamConnection.edges).sort(byOrder);
+  return nodes(publicData(r.data).teamConnection.edges).sort(byOrder);
 }
 export async function listPosts() {
   const r = await client.queries.postsConnection();
-  return nodes(localAssets(r.data).postsConnection.edges).sort(
+  return nodes(publicData(r.data).postsConnection.edges).sort(
     (a, b) => new Date(b.date ?? 0).valueOf() - new Date(a.date ?? 0).valueOf(),
   );
 }
 export async function listPages() {
   const r = await client.queries.pagesConnection();
-  return nodes(localAssets(r.data).pagesConnection.edges);
+  return nodes(publicData(r.data).pagesConnection.edges);
 }
 
 export type Settings = Awaited<ReturnType<typeof getSettings>>['data']['settings'];

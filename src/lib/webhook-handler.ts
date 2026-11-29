@@ -113,7 +113,20 @@ async function invoicePaymentIntent(inv: Stripe.Invoice, stripe: Stripe | undefi
   return null;
 }
 
-/** Order details from a paid invoice created by /api/invoice-request. */
+/**
+ * What was paid on an invoice. A bank transfer the owner marks "paid" in the Dashboard is paid OUT OF BAND: Stripe
+ * charged nothing, so depending on the API version `amount_paid` may be 0 and the money shows as
+ * `amount_paid_off_stripe`. Use the larger of the two, and for a paid invoice that shows neither, the invoice total,
+ * so the order and the owner email never say "$0" (else null: the amount stored with the request stays).
+ */
+export function amountPaidOn(inv: Stripe.Invoice): number | null {
+  const paid = Math.max(inv.amount_paid ?? 0, inv.amount_paid_off_stripe ?? 0);
+  if (paid > 0) return paid;
+  // Null keeps the amount stored when the request was made (the catalogue total).
+  return inv.status === 'paid' && Number.isInteger(inv.total) && inv.total > 0 ? inv.total : null;
+}
+
+/** Order details from a paid invoice created by /api/invoice-request (paid by card or marked paid out of band). */
 export async function detailsFromInvoice(inv: Stripe.Invoice, stripe: Stripe | undefined): Promise<OrderDetails> {
   const school = (inv.custom_fields ?? []).find((f) => f.name === INVOICE_FIELD_NAMES.school)?.value?.trim();
   return {
@@ -122,7 +135,7 @@ export async function detailsFromInvoice(inv: Stripe.Invoice, stripe: Stripe | u
     performances: posInt(inv.metadata?.performances),
     paymentIntentId: await invoicePaymentIntent(inv, stripe),
     invoiceId: inv.id ?? null,
-    amountTotal: inv.amount_paid,
+    amountTotal: amountPaidOn(inv),
     currency: inv.currency,
   };
 }

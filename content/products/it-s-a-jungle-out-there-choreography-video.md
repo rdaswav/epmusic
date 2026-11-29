@@ -13,6 +13,7 @@ purchaseNote: "Please note: due to the non-returnable nature of digital products
 
   *If you would like to order a physical, ring-bound copy of the script, please let us know!"
 files: []
+playlistUrl: "https://www.youtube.com/playlist?list=PLT-x63ZLzZDLZgO52mQd4Xozzk5KmmWDb"
 seo:
   title: "It's a Jungle Out There - Choreography Videos | EPmusic"
 ---

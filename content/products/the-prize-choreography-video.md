@@ -13,6 +13,7 @@ purchaseNote: "Please note: due to the non-returnable nature of digital products
 
   *If you would like to order a physical, ring-bound copy of the script, please let us know!"
 files: []
+playlistUrl: "https://www.youtube.com/playlist?list=PLT-x63ZLzZDJRXzF73TBcJL2G64_V3Bi7"
 seo:
   title: "The Prize - Choreography Videos | EPmusic"
 ---
