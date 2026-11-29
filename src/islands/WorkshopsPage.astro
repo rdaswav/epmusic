@@ -5,7 +5,7 @@ import Picture from '../components/Picture.astro';
 // Layout: the lead photo beside the text, any further photos in a row, presenters as cards on mint, then the closing line.
 import TinaMarkdown from '@tinacms/astro/TinaMarkdown.astro';
 import { splitTrailingPeriod } from '../lib/format';
-import { safeObjectPosition } from '../lib/object-position';
+import { photoCircleStyle, circleSizes } from '../lib/object-position';
 import { tf } from './field';
 const { page, presenters } = Astro.props as { page: Record<string, any>; presenters: any[] };
 const photos = ((page.photos ?? []) as Array<Record<string, any> | null>).filter((p): p is Record<string, any> => !!p?.image);
@@ -16,8 +16,6 @@ const hero = page.heroImage
 const more = page.heroImage ? photos : photos.slice(1);
 const presenters_h = splitTrailingPeriod(page.presentersHeading);
 const initial = (name: string | null | undefined) => (name ?? '').trim().charAt(0).toUpperCase();
-// The circle's focal point from the presenter's document (optional); undefined leaves the CSS default.
-const photoStyle = (p: string | null | undefined) => (safeObjectPosition(p) ? `--photo-position: ${safeObjectPosition(p)}` : undefined);
 ---
 <PageBand heading={page.heading} headingField={tf(page, 'heading')} />
 <section class="section workshops-intro">
@@ -36,7 +34,11 @@ const photoStyle = (p: string | null | undefined) => (safeObjectPosition(p) ? `-
         {more.map((p) => (
           <li>
             <figure class="photos__figure">
-              <Picture class="photos__image" tinaField={tf(p, 'image')} src={p.image} alt={p.imageAlt} sizes="(min-width: 48rem) 33vw, calc(100vw - 2 * var(--gutter))" />
+              {/* An optional second photo sits beside the first under the same caption. */}
+              <div class:list={['photos__pair', p.secondImage && 'photos__pair--two']}>
+                <Picture class="photos__image" tinaField={tf(p, 'image')} src={p.image} alt={p.imageAlt} sizes={p.secondImage ? '(min-width: 48rem) 17vw, 45vw' : '(min-width: 48rem) 33vw, calc(100vw - 2 * var(--gutter))'} />
+                {p.secondImage && <Picture class="photos__image" tinaField={tf(p, 'secondImage')} src={p.secondImage} alt={p.secondImageAlt} sizes={'(min-width: 48rem) 17vw, 45vw'} />}
+              </div>
               {p.caption && <figcaption data-tina-field={tf(p, 'caption')}>{p.caption}</figcaption>}
             </figure>
           </li>
@@ -54,14 +56,21 @@ const photoStyle = (p: string | null | undefined) => (safeObjectPosition(p) ? `-
           <h2 class="presenters__heading" id="workshops-presenters" data-tina-field={tf(page, 'presentersHeading')}>{presenters_h.head}{presenters_h.dot && <span class="presenters__dot">{presenters_h.dot}</span>}</h2>
           <ul class="presenters__list">
             {presenters.map((m) => (
-              <li class="presenter card" data-component="workshop-presenter" style={photoStyle(m.photoPosition)}>
-                {m.photo
-                  ? <Picture class="presenter__photo" tinaField={tf(m, 'photo')} src={m.photo} alt={m.photoAlt} sizes="84px" />
-                  : <div class="presenter__photo presenter__initial" aria-hidden="true">{initial(m.name)}</div>}
-                <div>
-                  <p class="presenter__name" data-tina-field={tf(m, 'name')}>{m.name}</p>
-                  {m.workshopRole && <p class="presenter__role" data-tina-field={tf(m, 'workshopRole')}>{m.workshopRole}</p>}
-                </div>
+              <li class="presenter card" data-component="workshop-presenter" style={photoCircleStyle(m.photoPosition, m.photoZoom)}>
+                {/* The name is the name and workshop role from the team document; the photo's alt text is not added to it. */}
+                <a class="presenter__link" href="/ourteam/" aria-label={[m.name, m.workshopRole].filter(Boolean).join(' ')}>
+                  {m.photo
+                    ? (
+                      <span class="presenter__circle">
+                        <Picture class="presenter__photo" tinaField={tf(m, 'photo')} src={m.photo} alt={m.photoAlt} sizes={circleSizes(84, m.photoZoom)} />
+                      </span>
+                    )
+                    : <span class="presenter__circle presenter__initial" aria-hidden="true">{initial(m.name)}</span>}
+                  <span class="presenter__text">
+                    <span class="presenter__name" data-tina-field={tf(m, 'name')}>{m.name}</span>
+                    {m.workshopRole && <span class="presenter__role" data-tina-field={tf(m, 'workshopRole')}>{m.workshopRole}</span>}
+                  </span>
+                </a>
               </li>
             ))}
           </ul>
@@ -77,6 +86,8 @@ const photoStyle = (p: string | null | undefined) => (safeObjectPosition(p) ? `-
   .intro__figure, .photos__figure { margin: 0; }
   .intro__figure :global(.intro__image) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius-card); background: var(--color-surface-alt); }
   .photos__figure :global(.photos__image) { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: var(--radius-card); background: var(--color-surface-alt); }
+  .photos__pair { display: grid; gap: 12px; }
+  .photos__pair--two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .intro__figure figcaption, .photos__figure figcaption { margin-top: 10px; font-size: 15px; line-height: 1.4; color: var(--color-text-muted); }
   .intro__text { display: grid; gap: 16px; font-size: 18px; }
   .photos { list-style: none; margin: clamp(32px, 5vw, 48px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 24px; }
@@ -87,11 +98,17 @@ const photoStyle = (p: string | null | undefined) => (safeObjectPosition(p) ? `-
   .presenters__heading { font-size: clamp(36px, 5vw, 52px); line-height: 1.05; color: var(--color-accent); margin-bottom: 28px; }
   .presenters__dot { color: var(--color-label); }
   .presenters__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 20px; }
-  .presenter { display: flex; align-items: center; gap: 18px; padding: 24px 20px; }
-  .presenter :global(.presenter__photo), .presenter__initial { flex: none; width: 84px; height: 84px; border-radius: 50%; object-fit: cover; object-position: var(--photo-position, center top); background: var(--color-surface-alt); }
-  .presenter__initial { display: flex; align-items: center; justify-content: center; background: var(--color-mint); color: var(--color-accent); font-family: var(--font-display); font-size: 35px; }
-  .presenter__name { margin: 0; font-family: var(--font-display); font-size: 26px; line-height: 1.15; }
-  .presenter__role { margin: 0; color: var(--color-text-muted); }
+  .presenter { padding: 24px 20px; }
+  /* The whole photo and name is one link to Our team; the card keeps its look. */
+  .presenter__link { display: flex; align-items: center; gap: 18px; min-width: 0; color: inherit; text-decoration: none; border-radius: var(--radius-card); }
+  .presenter__link:hover .presenter__name { text-decoration: underline; text-underline-offset: 0.15em; }
+  /* The circle clips the photo, so a zoom (about the focal point) stays inside it. */
+  .presenter__circle { flex: none; display: flex; width: 84px; height: 84px; border-radius: 50%; overflow: hidden; background: var(--color-surface-alt); }
+  .presenter :global(.presenter__photo) { display: block; width: 100%; height: 100%; object-fit: cover; object-position: var(--photo-position, center top); transform: scale(var(--photo-zoom, 1)); transform-origin: var(--photo-position, center top); }
+  .presenter__initial { align-items: center; justify-content: center; background: var(--color-mint); color: var(--color-accent); font-family: var(--font-display); font-size: 35px; }
+  .presenter__text { display: grid; min-width: 0; }
+  .presenter__name { display: block; font-family: var(--font-display); font-size: 26px; line-height: 1.15; }
+  .presenter__role { display: block; color: var(--color-text-muted); }
   .presenters__closing { margin: 32px 0 0; max-width: 70ch; }
   @media (min-width: 48rem) { .presenter { padding: 28px; } }
 </style>
