@@ -1,6 +1,7 @@
 // The `sendLinks` hook for POST /api/admin/resend (C-06): a short "your
 // download links" email with fresh links and the stored licence attached.
 import { getCatalogue, type Catalogue } from './catalogue';
+import { playlistFor } from './playlist';
 import { getLicence } from './db';
 import { emailSettingsOf, renderResendEmail, sendEmail, type EmailAttachment, type EmailEnv } from './email';
 import { licencePdfKey } from './links';
@@ -26,7 +27,7 @@ export function createSendLinks(deps: { catalogue?: Catalogue; now?: () => Date 
       ? { number: order.licence_number, expiresAt: row.expires_at } : null;
     const mail = renderResendEmail({
       orderId: order.id, musical: product.musicalTitle || product.name, school: order.school_name,
-      licence, links, linksExpireAt: expiresAt,
+      licence, links, linksExpireAt: expiresAt, playlistUrl: playlistFor(product),
     }, emails);
     const attachments: EmailAttachment[] = pdf && licence
       ? [{ filename: `${licence.number}.pdf`, content: pdf, contentType: 'application/pdf' }] : [];

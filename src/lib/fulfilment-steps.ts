@@ -8,6 +8,7 @@
 // The interface is FulfilmentStep in ./fulfilment.ts.
 import type { FulfilmentJob, FulfilmentStep } from './fulfilment';
 import type { Catalogue } from './catalogue';
+import { playlistFor } from './playlist';
 import { renderLicencePdf, type LicencePdfInput } from './licence-pdf';
 import type { R2Bucket } from './r2';
 import { issuedCredit, perusalCreditStep } from './perusal';
@@ -201,6 +202,7 @@ export const buyerEmailStep: FulfilmentStep = {
       promoCode: credit?.code ?? null, promoAmountCents: credit?.amount ?? null,
       perusalMusical: perusalTitleOf(job),
       contactName: order.contact_name, performanceDates: order.performance_dates, performanceVenue: order.performance_venue,
+      playlistUrl: playlistFor(job.product),
     }, emails);
     await sendEmail(env, {
       to: order.customer_email, subject: mail.subject, html: mail.html, text: mail.text,
@@ -243,6 +245,7 @@ export const ownerEmailStep: FulfilmentStep = {
         : null,
       // C-16: what the buyer was actually sent, so an empty product folder is noticed.
       files: job.product.kind === 'licence' ? null : linked ?? null,
+      playlistUrl: playlistFor(job.product),
     }, emails);
     await sendEmail(env, { to, subject: mail.subject, html: mail.html, text: mail.text },
       { idempotencyKey: `${order.id}:owner-email` });

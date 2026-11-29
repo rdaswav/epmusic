@@ -6,6 +6,7 @@ import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse } from 'yaml';
 import { normaliseFileKey } from '../src/lib/file-key.mjs';
+import { playlistUrlProblem } from '../src/lib/playlist-url.mjs';
 
 const KINDS = ['package', 'choreography', 'licence', 'perusal'];
 
@@ -67,12 +68,20 @@ export function buildCatalogue(root) {
     }
     // Perusal scripts (C-14): which musicals a perusal product can deliver, and the file for each.
     const perusalScripts = perusalMapping(f, sku, fm, root, errors);
+    // Choreography playlist (C-19): paid content for the buyer email, never for a page.
+    let playlistUrl;
+    if (fm.playlistUrl !== undefined && fm.playlistUrl !== null && fm.playlistUrl !== '') {
+      const why = fm.kind !== 'choreography' ? 'is only allowed on a product of kind "choreography"' : playlistUrlProblem(fm.playlistUrl);
+      if (why) errors.push(`${f}: playlistUrl ${why}`);
+      else playlistUrl = fm.playlistUrl;
+    }
     products[sku] = {
       sku, name: fm.name ?? sku, kind: fm.kind, unitAmount: cents, musical, musicalTitle,
       available: fm.available !== false, files: Array.isArray(fm.files) ? fm.files : [],
       // Performing Rights Licence conditions, verbatim (C-05 prints them on the PDF).
       conditions: Array.isArray(fm.conditions) ? fm.conditions.map(String) : [],
       ...(perusalScripts ? { perusalScripts } : {}),
+      ...(playlistUrl ? { playlistUrl } : {}),
     };
   }
   const settings = JSON.parse(readFileSync(join(root, 'content/settings/settings.json'), 'utf8'));

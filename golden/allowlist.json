@@ -33,10 +33,6 @@
       "reason": "A-10: link text in the buy panel for the invoice request (wired by C-08). The live site only says 'request an invoice' in a sentence under the buy button. Editable in Site settings > Menu and link labels."
     },
     {
-      "text": "Tell us what you need and we will email you an invoice that you can pay by card or bank transfer.",
-      "reason": "C-08: default wording of the invoice request page (intro). Not on the live site; needs client approval. Editable in Site settings > Invoice request form."
-    },
-    {
       "text": "Product",
       "reason": "C-08: default wording of the invoice request page (productLabel). Not on the live site; needs client approval. Editable in Site settings > Invoice request form."
     },
@@ -55,14 +51,6 @@
     {
       "text": "Email",
       "reason": "C-08: default wording of the invoice request page (emailLabel). Not on the live site; needs client approval. Editable in Site settings > Invoice request form."
-    },
-    {
-      "text": "How would you prefer to pay?",
-      "reason": "C-08: default wording of the invoice request page (paymentLabel). Not on the live site; needs client approval. Editable in Site settings > Invoice request form."
-    },
-    {
-      "text": "Credit card",
-      "reason": "C-08: default wording of the invoice request page (paymentCardLabel). Not on the live site; needs client approval. Editable in Site settings > Invoice request form."
     },
     {
       "text": "Bank transfer",
@@ -999,6 +987,54 @@
     {
       "text": "Performance venue",
       "reason": "C-17: NEW WORDING NEEDING CLIENT APPROVAL. Row label in the buyer and owner emails, the order detail on /manage/ and the invoice request owner email. In EMAIL_TEXT.labels (src/lib/email.ts), not editable in the editor. Not on the live site."
+    },
+    {
+      "text": "Request an invoice if you'd like to pay by bank transfer",
+      "reason": "C-19: NEW WORDING NEEDING CLIENT APPROVAL. Heading of the invoice request page (Elisa's own phrase). Default in INVOICE_TEXT.heading (src/lib/invoice-request.ts); editable in Site settings > Invoice request form. Not on the live site."
+    },
+    {
+      "text": "Tell us what you need and we will email you an invoice to pay by bank transfer.",
+      "reason": "C-19: NEW WORDING NEEDING CLIENT APPROVAL. Intro of the invoice request page. Default in INVOICE_TEXT.intro; editable in Site settings > Invoice request form. Not on the live site."
+    },
+    {
+      "text": "Want more performances after you have bought? Choose the additional licence and enter your licence number.",
+      "reason": "C-19: NEW WORDING NEEDING CLIENT APPROVAL. Line in the invoice request form for schools that want extra performances after buying. Default in INVOICE_TEXT.licenceNote; editable in Site settings > Invoice request form. Not on the live site."
+    },
+    {
+      "text": "Prefer to pay by bank transfer?",
+      "reason": "C-19: NEW WORDING NEEDING CLIENT APPROVAL. Line before the Request an invoice link on the buy panel. Default in BANK_TRANSFER_NOTE_DEFAULT (src/lib/invoice-request.ts); editable as Site settings > Menu and link labels > bankTransferInvoiceNote. Not on the live site."
+    },
+    {
+      "text": "Watch your choreography videos",
+      "reason": "C-19: NEW WORDING NEEDING CLIENT APPROVAL. Link text for the choreography playlist in the buyer and resent emails. Default in EMAIL_TEXT.buyerPlaylistLabel (src/lib/email.ts); editable in Site settings > Order emails. Not on the live site."
+    },
+    {
+      "text": "Your choreography videos are in this playlist. Please keep the link to your school.",
+      "reason": "C-19: NEW WORDING NEEDING CLIENT APPROVAL. Line above the choreography playlist link in the buyer and resent emails. Default in EMAIL_TEXT.buyerPlaylistNote; editable in Site settings > Order emails. Not on the live site."
+    },
+    {
+      "text": "Choreography playlist",
+      "reason": "C-19: NEW WORDING NEEDING CLIENT APPROVAL. Row label in the owner order email. In EMAIL_TEXT.labels, not editable in the editor. Not on the live site."
+    },
+    {
+      "text": "A school has asked for an invoice to pay by bank transfer. A draft invoice is ready in Stripe: review it and click \"Send invoice\". When the money arrives, click \"Mark as paid\" in Stripe and the licence and links go out.",
+      "reason": "C-19: NEW WORDING NEEDING CLIENT APPROVAL. Opening line of the invoice request owner email (Elisa only). In INVOICE_OWNER_LABELS.intro, not editable in the editor. Not on the live site."
+    },
+    {
+      "text": "A school has asked for an invoice to pay by bank transfer. It was sent to them automatically. When the money arrives, click \"Mark as paid\" in Stripe and the licence and links go out.",
+      "reason": "C-19: NEW WORDING NEEDING CLIENT APPROVAL. Opening line of the invoice request owner email when invoices are sent automatically. In INVOICE_OWNER_LABELS.introSent, not editable in the editor. Not on the live site."
+    },
+    {
+      "text": "The bank details are missing from this invoice. Add them in Site settings > Business details on invoices, or type them into the footer of the draft invoice in Stripe before you send it.",
+      "reason": "C-19: NEW WORDING NEEDING CLIENT APPROVAL. Warning line in the invoice request owner email while the bank details are empty. In INVOICE_OWNER_LABELS.bankMissing, not editable in the editor. Not on the live site."
+    },
+    {
+      "text": "The ABN is not set in Site settings either.",
+      "reason": "C-19: NEW WORDING NEEDING CLIENT APPROVAL. Second warning line in the invoice request owner email while the ABN is also empty. In INVOICE_OWNER_LABELS.abnMissing, not editable in the editor. Not on the live site."
+    },
+    {
+      "text": "Payment",
+      "reason": "C-19: NEW WORDING NEEDING CLIENT APPROVAL. Row label in the invoice request owner email (value: Bank transfer; was Preferred payment). In INVOICE_OWNER_LABELS.payment, not editable in the editor. Not on the live site."
     }
   ]
 }

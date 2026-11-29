@@ -12,16 +12,15 @@ import { asksDatesAndVenue, combinedDetails, EMAIL_RE, formText, validateAnswers
  * object); the defaults apply to any field left empty.
  */
 export const INVOICE_TEXT = {
-  heading: 'Request an invoice',
-  intro: 'Tell us what you need and we will email you an invoice that you can pay by card or bank transfer.',
+  // C-19: bank transfer only (Elisa's phrase for the heading). Card payments are made on the buy page.
+  heading: "Request an invoice if you'd like to pay by bank transfer",
+  intro: 'Tell us what you need and we will email you an invoice to pay by bank transfer.',
+  licenceNote: 'Want more performances after you have bought? Choose the additional licence and enter your licence number.',
   productLabel: 'Product',
   performancesLabel: 'Number of performances',
   schoolLabel: 'School or organisation name',
   contactNameLabel: 'Contact name',
   emailLabel: 'Email',
-  paymentLabel: 'How would you prefer to pay?',
-  paymentCardLabel: 'Credit card',
-  paymentBankLabel: 'Bank transfer',
   licenceNumberLabel: 'Existing licence number (if you have one)',
   datesAndVenueLabel: 'Performance dates and venue',
   messageLabel: 'Message',
@@ -35,13 +34,16 @@ export type InvoiceTextKey = keyof typeof INVOICE_TEXT;
 
 /** Labels in the owner notification email (new wording, for Elisa only). */
 export const INVOICE_OWNER_LABELS = {
-  intro: 'A school has asked for an invoice. A draft invoice is ready in Stripe: review it and click "Send invoice".',
-  introSent: 'A school has asked for an invoice. It was sent to them automatically.',
+  intro: 'A school has asked for an invoice to pay by bank transfer. A draft invoice is ready in Stripe: review it and click "Send invoice". When the money arrives, click "Mark as paid" in Stripe and the licence and links go out.',
+  introSent: 'A school has asked for an invoice to pay by bank transfer. It was sent to them automatically. When the money arrives, click "Mark as paid" in Stripe and the licence and links go out.',
+  // C-19: shown when business.bankDetails (and, in the second line, the ABN) are empty in Site settings.
+  bankMissing: 'The bank details are missing from this invoice. Add them in Site settings > Business details on invoices, or type them into the footer of the draft invoice in Stripe before you send it.',
+  abnMissing: 'The ABN is not set in Site settings either.',
   school: 'School', contact: 'Contact name', email: 'Email', product: 'Product', performances: 'Performances',
-  licenceNumber: 'Existing licence number', datesAndVenue: 'Dates and venue', payment: 'Preferred payment',
+  licenceNumber: 'Existing licence number', datesAndVenue: 'Dates and venue', payment: 'Payment',
   // C-17: the same questions as the buy page.
   howHeard: 'How they heard about us', performanceDates: 'Performance dates', performanceVenue: 'Performance venue',
-  card: 'Credit card', bank: 'Bank transfer', total: 'Invoice total', message: 'Message', order: 'Order',
+  bank: 'Bank transfer', total: 'Invoice total', message: 'Message', order: 'Order',
   invoice: 'Stripe invoice',
 } as const;
 
@@ -51,6 +53,12 @@ export const INVOICE_FIELD_NAMES = {
   licenceNumber: 'Existing licence number',
   datesAndVenue: CHECKOUT_TEXT.datesAndVenueLabel,
 } as const;
+
+/**
+ * C-19: the line before "Request an invoice" on the buy panel (editable as settings.ui.bankTransferInvoiceNote;
+ * new wording needing client approval).
+ */
+export const BANK_TRANSFER_NOTE_DEFAULT = 'Prefer to pay by bank transfer?';
 
 export const DEFAULT_DAYS_UNTIL_DUE = 14;
 /** Accepted requests per email or IP per hour. */
@@ -69,6 +77,9 @@ export function daysUntilDue(s: InvoiceSettings): number {
   return typeof v === 'number' && Number.isInteger(v) && v >= 1 && v <= 365 ? v : DEFAULT_DAYS_UNTIL_DUE;
 }
 
+/** The bank details to print on invoices (settings business.bankDetails), trimmed; empty when not set yet. */
+export const bankDetailsOf = (b: { bankDetails?: string | null } | undefined): string => (b?.bankDetails ?? '').trim();
+
 export const autoSendOf = (s: InvoiceSettings): boolean => s?.autoSend === true;
 
 export class InvoiceInputError extends Error {}
@@ -77,7 +88,6 @@ export interface InvoiceRequestInput {
   school: string;
   contactName: string;
   email: string;
-  payment: 'card' | 'bank';
   /** Dates and venue as one text (for older readers and the Stripe invoice field); null when neither was given. */
   datesAndVenue: string | null;
   /** C-17: the same answers the buy page collects. Dates and venue are dropped for products they do not apply to (buildCheckout). */
@@ -102,8 +112,7 @@ export function parseInvoiceRequest(raw: Record<string, unknown>, catalogue: Cat
   const contactName = str(raw, 'contactName', 120, 'contact name', true);
   const email = str(raw, 'email', 254, 'email', true).toLowerCase();
   if (!EMAIL_RE.test(email)) throw new InvoiceInputError('Email address is not valid.');
-  const p = typeof raw.payment === 'string' ? raw.payment.trim() : '';
-  if (p !== 'card' && p !== 'bank') throw new InvoiceInputError('Choose how you would prefer to pay.');
+  // C-19: every invoice request is a bank-transfer invoice. A `payment` value from an older cached page is ignored.
   // A page cached before C-17 posts one `datesAndVenue` answer (only when settings asked for it): kept as the combined text.
   const legacy = catalogue.licence.datesAndVenue ? str(raw, 'datesAndVenue', 500, 'dates and venue', false) : '';
   const message = str(raw, 'message', 2000, 'message', false);
@@ -114,7 +123,7 @@ export function parseInvoiceRequest(raw: Record<string, unknown>, catalogue: Cat
   }
   const answers = v.answers as CheckoutAnswers;
   const details = combinedDetails(answers) ?? (legacy || null);
-  return { school, contactName, email, payment: p, datesAndVenue: details, answers, message: message || null };
+  return { school, contactName, email, datesAndVenue: details, answers, message: message || null };
 }
 
 export interface BuiltInvoiceRequest {
@@ -154,7 +163,7 @@ export function buildInvoiceRequest(
 
   const b = catalogue.business;
   const existingLicenceNumber = md.licenceNumber ?? null;
-  const metadata: Record<string, string> = { ...md, source: 'invoice-request', payment: input.payment };
+  const metadata: Record<string, string> = { ...md, source: 'invoice-request', payment: 'bank' };
   if (input.datesAndVenue) metadata.datesAndVenue = cut(input.datesAndVenue, 500);
 
   const fields: { name: string; value: string }[] = [{ name: INVOICE_FIELD_NAMES.school, value: cut(input.school, 140) }];
@@ -162,11 +171,12 @@ export function buildInvoiceRequest(
   if (input.datesAndVenue) fields.push({ name: INVOICE_FIELD_NAMES.datesAndVenue, value: cut(input.datesAndVenue, 140) });
   if (b.abn) fields.push({ name: CHECKOUT_TEXT.abnLabel, value: cut(b.abn, 140) });
 
-  // GST wording as in C-02; bank details only when bank transfer was chosen and the owner set them.
+  // GST wording as in C-02; the bank details (always a bank-transfer invoice) when the owner has set them.
+  // Until she does the invoice is still made, with no bank details (the owner email says so).
   const footer: string[] = [];
   if (!b.gstRegistered) footer.push(CHECKOUT_TEXT.noGstFooter);
-  const bank = (b.bankDetails ?? '').trim();
-  if (input.payment === 'bank' && bank) footer.push(bank);
+  const bank = bankDetailsOf(b);
+  if (bank) footer.push(bank);
 
   const invoiceParams: Record<string, unknown> = {
     collection_method: 'send_invoice',
@@ -176,7 +186,9 @@ export function buildInvoiceRequest(
     pending_invoice_items_behavior: 'exclude',
     metadata,
     custom_fields: fields,
-    payment_settings: { payment_method_types: ['card'] },
+    // C-19: no `payment_settings.payment_method_types`. It used to be ['card'], which put a "pay by card" button on
+    // the invoice. Stripe has no bank-transfer type for AUD invoices and cannot be told "no online payment", so we
+    // leave it unset and Stripe follows the account's invoice defaults (DECISIONS.md [C-19]).
   };
   if (b.gstRegistered) invoiceParams.description = CHECKOUT_TEXT.taxInvoiceDescription;
   if (footer.length) invoiceParams.footer = footer.join('\n');

@@ -1,4 +1,4 @@
-// HTTP layer for /api/invoice-request (C-08). Order of operations:
+// HTTP layer for /api/invoice-request (C-08; bank transfer only since C-19). Order of operations:
 //   1. config check (test-mode Stripe key, Turnstile secret)   -> 500
 //   2. read body, verify Turnstile                             -> 400 (no Stripe, no DB)
 //   3. validate like checkout                                  -> 400
@@ -22,7 +22,7 @@ import {
   type Block, type EmailEnv,
 } from './email';
 import {
-  autoSendOf, buildInvoiceRequest, INVOICE_OWNER_LABELS as O, invoiceWording, InvoiceInputError, MAX_REQUESTS_PER_HOUR,
+  autoSendOf, bankDetailsOf, buildInvoiceRequest, INVOICE_OWNER_LABELS as O, invoiceWording, InvoiceInputError, MAX_REQUESTS_PER_HOUR,
   ORDER_ID_PREFIX, sha256Hex, type BuiltInvoiceRequest,
 } from './invoice-request';
 
@@ -68,12 +68,14 @@ function ownerEmail(
   if (i.answers.performanceDates) rows.push([O.performanceDates, i.answers.performanceDates]);
   if (i.answers.performanceVenue) rows.push([O.performanceVenue, i.answers.performanceVenue]);
   if (!i.answers.performanceDates && !i.answers.performanceVenue && i.datesAndVenue) rows.push([O.datesAndVenue, i.datesAndVenue]);
-  rows.push([O.payment, i.payment === 'bank' ? O.bank : O.card], [O.total, formatAud(b.amountTotal)], [O.order, orderId]);
+  rows.push([O.payment, O.bank], [O.total, formatAud(b.amountTotal)], [O.order, orderId]);
   if (i.message) rows.push([O.message, i.message]);
-  const blocks: Block[] = [
-    { t: 'p', text: sent ? O.introSent : O.intro }, { t: 'kv', rows },
-    { t: 'p', text: `${O.invoice} (${invoiceId}):` }, { t: 'link', url: dashboardUrl },
-  ];
+  const blocks: Block[] = [{ t: 'p', text: sent ? O.introSent : O.intro }];
+  // C-19: bank details come from Site settings; until Elisa adds them the invoice has none and she is told plainly.
+  if (!bankDetailsOf(c.business)) {
+    blocks.push({ t: 'p', text: c.business.abn?.trim() ? O.bankMissing : `${O.bankMissing} ${O.abnMissing}` });
+  }
+  blocks.push({ t: 'kv', rows }, { t: 'p', text: `${O.invoice} (${invoiceId}):` }, { t: 'link', url: dashboardUrl });
   const vars = { product: b.productName, school: i.school };
   return {
     subject: fill(invoiceWording(c.invoiceRequest, 'ownerSubject'), vars),

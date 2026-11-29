@@ -6,6 +6,7 @@ import { perusalOptions, BUY_PERUSAL_LABEL_DEFAULT, PERUSAL_MUSICAL_LABEL_DEFAUL
 import { fillLicenceWording } from '../lib/licence-wording';
 import { asksDatesAndVenue, EMAIL_RE, formText, FORM_LIMITS, howHeardOptions } from '../lib/checkout-form';
 import { CHECKOUT_TEXT } from '../lib/checkout';
+import { BANK_TRANSFER_NOTE_DEFAULT } from '../lib/invoice-request';
 // Default wording for the included count's option (settings ui.includedInPackageLabel overrides it). A-22.
 const INCLUDED_IN_PACKAGE_LABEL_DEFAULT = 'Included in package';
 interface Props {
@@ -35,6 +36,8 @@ interface Props {
 const { product, settings, extraLicencePrice, buyLabel, invoiceHref, id = 'buy', showName = true, showPrice = true, fixedMusical = null, explanation, component = 'buy-panel' } = Astro.props;
 const invoiceLink = invoiceHref ?? `/request-invoice?sku=${encodeURIComponent(product._sys.filename)}`;
 const ui = settings.ui ?? {};
+// C-19: the line before the invoice link (settings.ui.bankTransferInvoiceNote; built-in default).
+const bankNote = (ui as { bankTransferInvoiceNote?: string | null }).bankTransferInvoiceNote?.trim() || BANK_TRANSFER_NOTE_DEFAULT;
 const lic = settings.licence ?? {};
 // C-18: on a musical's page the perusal block's button reads settings.ui.buyPerusalLabel (built-in default).
 const reveal = !!fixedMusical;
@@ -147,7 +150,7 @@ const Wrap = reveal ? 'details' : 'div';
     {reveal && notes.map((n) => <p class="buy__note" data-tina-field={tf(product, 'purchaseNote')}>{n}</p>)}
     </Wrap>
   )}
-  {ui.requestInvoiceLabel && !reveal && <p class="buy__invoice"><a class="buy__invoice-link" href={invoiceLink}>{ui.requestInvoiceLabel}</a></p>}
+  {ui.requestInvoiceLabel && !reveal && <p class="buy__invoice"><span class="buy__invoice-note" data-tina-field={tf(ui, 'bankTransferInvoiceNote')}>{bankNote}</span> <a class="buy__invoice-link" href={invoiceLink}>{ui.requestInvoiceLabel}</a></p>}
   {conditions.length > 0 && <ul class="buy__conditions" data-tina-field={tf(product, 'conditions')}>{conditions.map((c) => <li>{c}</li>)}</ul>}
   {!reveal && notes.map((n) => <p class="buy__note" data-tina-field={tf(product, 'purchaseNote')}>{n}</p>)}
 </section>

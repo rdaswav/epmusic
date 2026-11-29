@@ -10,6 +10,7 @@ const EXCLUDED_KEYS = new Set([
   'file',
   'files',
   'youtubeId',
+  'playlistUrl', // C-19: a link (paid content for the buyer email), not copy
   'kitFormId',
   'phoneHref',
   'instagram',

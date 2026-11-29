@@ -13,6 +13,7 @@ purchaseNote: "Please note: due to the non-returnable nature of digital products
 
   *If you would like to order a physical, ring-bound copy of the script, please let us know!"
 files: []
+playlistUrl: "https://www.youtube.com/playlist?list=PLT-x63ZLzZDLYKzRqLenHPIa4z8IqCIEm"
 seo:
   title: "The Talent Show - Choreography Videos | EPmusic"
 ---

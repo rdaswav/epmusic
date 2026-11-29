@@ -28,6 +28,11 @@ export interface CatalogueProduct {
   perusalScripts?: PerusalScript[];
   /** Performing Rights Licence conditions, verbatim from the product (empty when none). */
   conditions?: string[];
+  /**
+   * Choreography products only (C-19): the YouTube playlist the buyer is sent. PAID CONTENT: it goes in the buyer,
+   * resend and owner emails and nowhere else (never a page; the catalogue is Worker-only). Validated at build time.
+   */
+  playlistUrl?: string;
 }
 
 export interface Catalogue {

@@ -31,6 +31,9 @@ export const products: Collection = {
     }),
     longText('purchaseNote', 'Note under the buy button'),
     textList('files', 'Download files (storage keys)', { description: developerNote }),
+    text('playlistUrl', 'Choreography videos: YouTube playlist link (choreography products only)', {
+      description: 'PAID CONTENT. Sent to the buyer in their order email only; it is never shown on the website. Must look like https://www.youtube.com/playlist?list=... with nothing else after the playlist code. Leave empty for every other product. Edit it from the Products list, not from the page preview.',
+    }),
     {
       type: 'object', name: 'perusalScripts', list: true,
       label: 'Perusal scripts: which musicals can be bought (perusal product only)',
