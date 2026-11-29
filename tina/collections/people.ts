@@ -16,6 +16,7 @@ export const team: Collection = {
     { type: 'number', name: 'order', label: 'Order' },
     ...image('photo', 'Photo'),
     text('photoPosition', 'Photo in the circle: focal point, e.g. "50% 30%" (optional; blank = top of the photo)'),
+    { type: 'number', name: 'photoZoom', label: 'Photo in the circle: zoom from 1 to 3, about the focal point (optional; blank = whole photo)' },
     longText('shortBio', 'Short bio (home and show pages)'),
     { type: 'rich-text', name: 'body', label: 'Full bio', isBody: true },
   ],

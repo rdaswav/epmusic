@@ -488,6 +488,18 @@
       "referencedBy": [
         "content/pages/workshops.json"
       ]
+    },
+    {
+      "path": "/uploads/04d64a_a4cd1da256144d0a87c298439c3121cd~mv2.jpg",
+      "source": "https://static.wixstatic.com/media/04d64a_a4cd1da256144d0a87c298439c3121cd~mv2.jpg",
+      "kind": "image",
+      "bytes": 982463,
+      "sha256": "a142cbc371ece56d45d058101225715e55b8833f51c7abbb45a3e27c6340290c",
+      "width": 1125,
+      "height": 960,
+      "referencedBy": [
+        "content/pages/workshops.json"
+      ]
     }
   ]
 }

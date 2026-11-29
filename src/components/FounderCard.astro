@@ -2,9 +2,9 @@
 import Picture from './Picture.astro';
 import type { TeamMember } from '../lib/data';
 import { tf } from '../islands/field';
-import { safeObjectPosition } from '../lib/object-position';
+import { photoCircleStyle, circleSizes } from '../lib/object-position';
 interface Props {
-  member: Pick<TeamMember, 'name' | 'role' | 'photo' | 'photoAlt' | 'shortBio'> & { photoPosition?: string | null };
+  member: Pick<TeamMember, 'name' | 'role' | 'photo' | 'photoAlt' | 'shortBio'> & { photoPosition?: string | null; photoZoom?: number | null };
   /** "inline" is the compact photo-beside-name form used inside heroes. */
   variant?: 'card' | 'inline';
   /** With no linkLabel, the photo and text are one link to href (the home hero links Elisa to Our team). */
@@ -18,16 +18,20 @@ interface Props {
 const { member, variant = 'card', href, linkLabel, showBio = true, roleField = 'role' } = Astro.props;
 const bio = variant === 'card' && showBio ? member.shortBio : null;
 // The photo's circle focal point (team document, optional); the CSS default is the top of the photo.
-const photoPosition = safeObjectPosition(member.photoPosition);
+const circleStyle = photoCircleStyle(member.photoPosition, member.photoZoom);
 // The whole photo-and-text block is the link when there is an href and no separate link text.
 const wrapLink = !!href && !linkLabel;
 const Tag = wrapLink ? 'a' : 'div';
 const linkName = [member.name, member.role].filter(Boolean).join(', ');
 ---
 <div class:list={['founder', `founder--${variant}`]} data-component="founder-card" data-variant={variant}
-  style={photoPosition ? `--photo-position: ${photoPosition}` : undefined}>
+  style={circleStyle}>
   <Tag class="founder__body" href={wrapLink ? href : undefined} aria-label={wrapLink ? linkName : undefined}>
-    {member.photo && <Picture class="founder__photo" tinaField={tf(member, 'photo')} src={member.photo} alt={member.photoAlt} sizes="96px" loading="eager" />}
+    {member.photo && (
+      <span class="founder__circle">
+        <Picture class="founder__photo" tinaField={tf(member, 'photo')} src={member.photo} alt={member.photoAlt} sizes={circleSizes(96, member.photoZoom)} loading="eager" />
+      </span>
+    )}
     <div class="founder__text">
       <p class="founder__name" data-tina-field={tf(member, 'name')}>{member.name}</p>
       {member.role && <p class="founder__role" data-tina-field={tf(member, roleField)}>{member.role}</p>}
@@ -42,15 +46,17 @@ const linkName = [member.name, member.role].filter(Boolean).join(', ');
   .founder--inline { padding: 14px 18px; }
   .founder__body { display: flex; align-items: center; gap: var(--space-4); min-width: 0; color: inherit; text-decoration: none; font-weight: 400; border-radius: var(--radius-card); }
   a.founder__body:hover .founder__name { text-decoration: underline; text-underline-offset: 0.15em; }
-  .founder :global(.founder__photo) { flex: none; width: 4.5rem; height: 4.5rem; border-radius: var(--radius-pill); object-fit: cover; object-position: var(--photo-position, center top); background: var(--color-surface-alt); }
-  .founder--card :global(.founder__photo) { width: 6rem; height: 6rem; }
+  /* The circle clips the photo, so a zoom (about the focal point) stays inside it. */
+  .founder__circle { flex: none; display: block; width: 4.5rem; height: 4.5rem; border-radius: var(--radius-pill); overflow: hidden; background: var(--color-surface-alt); }
+  .founder--card .founder__circle { width: 6rem; height: 6rem; }
+  .founder :global(.founder__photo) { display: block; width: 100%; height: 100%; object-fit: cover; object-position: var(--photo-position, center top); transform: scale(var(--photo-zoom, 1)); transform-origin: var(--photo-position, center top); }
   .founder__text { display: grid; gap: 2px; min-width: 0; }
   .founder__name { font-family: var(--font-display); font-size: 22px; line-height: var(--leading-heading); }
   .founder__role { max-width: none; font-size: 12px; font-weight: 600; letter-spacing: 0.1em; line-height: 1.4; text-transform: uppercase; color: var(--color-label); }
   .founder__bio { font-size: var(--step--1); color: var(--color-text-muted); }
   .founder__link { display: inline-flex; align-items: center; min-height: var(--tap-target); font-size: var(--step--1); }
   @media (min-width: 48rem) {
-    .founder--inline :global(.founder__photo) { width: 5.25rem; height: 5.25rem; }
+    .founder--inline .founder__circle { width: 5.25rem; height: 5.25rem; }
     .founder--card { padding: var(--space-4) var(--space-5); }
     .founder--card .founder__body { gap: var(--space-5); }
   }
