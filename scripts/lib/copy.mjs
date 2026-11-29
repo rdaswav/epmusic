@@ -23,6 +23,8 @@ const EXCLUDED_KEYS = new Set([
   'musical',
   'package',
   'product',
+  'writers', // A-23: references to team documents (not copy)
+  'review', // A-23: reference to a review document (not copy)
   'kind',
   'season',
   'copyFlags',

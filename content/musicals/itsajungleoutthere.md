@@ -19,6 +19,9 @@ compare:
   minutes: 80
   season: "any"
 package: "content/products/it-s-a-jungle-out-there-complete-script-rehearsal-tracks-performance-tracks.md"
+writers:
+  - member: "content/team/elisa.md"
+  - member: "content/team/renata.md"
 scriptSamplesHeading: "script sample."
 scriptSamples:
   - label: "It’s A Jungle Out There"

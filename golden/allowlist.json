@@ -891,6 +891,14 @@
     {
       "text": "Included in package",
       "reason": "A-22: NEW WORDING NEEDING CLIENT APPROVAL. The label after the included number of performances in the buy panel's Number of performances select (it reads \"2 (Included in package)\"). Default in code; editable in Site settings > Buy panel. Not on the live site."
+    },
+    {
+      "text": "St Joseph's Bombala in The Christmas Story",
+      "reason": "A-23: NEW WORDING NEEDING CLIENT APPROVAL. Caption under the St Joey's photo on The Christmas Story page (new optional field photoCaption). Not on the live site."
+    },
+    {
+      "text": "more",
+      "reason": "A-23: NEW WORDING NEEDING CLIENT APPROVAL. Label of the header drop-down that holds the footer-only links (blog, our clients, submissions, videos, credits). Default in code (SiteHeader.astro); editable as ui.moreLabel in Site settings. Not on the live site."
     }
   ]
 }

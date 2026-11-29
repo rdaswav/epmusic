@@ -1,6 +1,6 @@
 ---
 // Trust strip (and optional royalty note): Site settings.
 import TrustBar from '../components/TrustBar.astro';
-const { settings, royaltyNote = false } = Astro.props as { settings: any; royaltyNote?: boolean };
+const { settings, royaltyNote = false, reviews = [] } = Astro.props as { settings: any; royaltyNote?: boolean; reviews?: any[] };
 ---
-<TrustBar settings={settings} royaltyNote={royaltyNote} />
+<TrustBar settings={settings} royaltyNote={royaltyNote} reviews={reviews} />
