@@ -20,6 +20,7 @@ const EXCLUDED_KEYS = new Set([
   'poster',
   'photo',
   'heroImage',
+  'secondImage', // A-25: the optional second photo beside the first on the workshops page (a file path)
   'signature',
   'musical',
   'package',

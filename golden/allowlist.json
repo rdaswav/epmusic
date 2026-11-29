@@ -873,8 +873,8 @@
       "reason": "A-22: not visitor copy. A CSS focal point for a photo (object-position), set in the content document."
     },
     {
-      "text": "50% 38%",
-      "reason": "A-22: not visitor copy. A CSS focal point for a photo (object-position), set in the content document."
+      "text": "87% 44%",
+      "reason": "A-25: not visitor copy. A CSS focal point for a photo (object-position), set in the content document (Elisa, in her circle; was 50% 38%)."
     },
     {
       "text": "50% 63%",
@@ -1035,6 +1035,34 @@
     {
       "text": "Payment",
       "reason": "C-19: NEW WORDING NEEDING CLIENT APPROVAL. Row label in the invoice request owner email (value: Bank transfer; was Preferred payment). In INVOICE_OWNER_LABELS.payment, not editable in the editor. Not on the live site."
+    },
+    {
+      "text": "King Raja - It's a Jungle Out There",
+      "reason": "client-supplied caption, 2026-11-30"
+    },
+    {
+      "text": "Fred - When I Grow Up",
+      "reason": "client-supplied caption, 2026-11-30"
+    },
+    {
+      "text": "Constable Tiny - When I Grow Up",
+      "reason": "client-supplied caption, 2026-11-30"
+    },
+    {
+      "text": "Jai - It's a Jungle Out There",
+      "reason": "client-supplied caption, 2026-11-30"
+    },
+    {
+      "text": "Rachel - When I Grow Up",
+      "reason": "client-supplied caption, 2026-11-30"
+    },
+    {
+      "text": "Ashley - When I Grow Up",
+      "reason": "client-supplied caption, 2026-11-30"
+    },
+    {
+      "text": "Sheldon - When I Grow Up",
+      "reason": "client-supplied caption, 2026-11-30"
     }
   ]
 }

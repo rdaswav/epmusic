@@ -222,7 +222,7 @@ const royaltyInCost = !!(musical.included?.heading && settings.royaltyNote);
   /* a compact Elisa card so the facts and the price stay high on the page */
   .show-hero__founders { display: flex; flex-wrap: wrap; gap: 8px; }
   .show-hero__head :global(.founder) { padding: 8px 16px 8px 10px; gap: 12px; }
-  .show-hero__head :global(.founder .founder__photo) { width: 3.5rem; height: 3.5rem; }
+  .show-hero__head :global(.founder.founder--inline .founder__circle) { width: 3.5rem; height: 3.5rem; }
   .show-hero__head :global(.founder .founder__name) { font-size: 20px; }
   .show-hero__title { font-size: clamp(40px, 5vw, 60px); line-height: 1.05; color: var(--color-text); }
   .show-hero__tagline { font-size: 18px; max-width: 54ch; }

@@ -5,13 +5,13 @@ import Picture from '../components/Picture.astro';
 // beside her bio; the others as cards on mint).
 import TinaMarkdown from '@tinacms/astro/TinaMarkdown.astro';
 import { tf } from './field';
-import { safeObjectPosition } from '../lib/object-position';
+import { photoCircleStyle, circleSizes } from '../lib/object-position';
 const { page, team } = Astro.props as { page: any; team: any[] };
 const lead = team.find((m) => m.founder) ?? team[0];
 const others = team.filter((m) => m !== lead);
 const initial = (name: string | null | undefined) => (name ?? '').trim().charAt(0).toUpperCase();
-// The circle's focal point from the member's document (optional); undefined leaves the CSS default.
-const photoStyle = (p: string | null | undefined) => (safeObjectPosition(p) ? `--photo-position: ${safeObjectPosition(p)}` : undefined);
+// The circle's focal point and zoom from the member's document (optional); undefined leaves the CSS defaults.
+const photoStyle = (m: { photoPosition?: string | null; photoZoom?: number | null }) => photoCircleStyle(m.photoPosition, m.photoZoom);
 ---
 <PageBand heading={page.heading} headingField={tf(page, 'heading')} />
 {lead && (
@@ -35,9 +35,13 @@ const photoStyle = (p: string | null | undefined) => (safeObjectPosition(p) ? `-
     <div class="container">
       <ul class="others">
         {others.map((m) => (
-          <li class="others__item card" data-component="team-member" data-variant="card" style={photoStyle(m.photoPosition)}>
+          <li class="others__item card" data-component="team-member" data-variant="card" style={photoStyle(m)}>
             {m.photo
-              ? <Picture class="others__photo" tinaField={tf(m, 'photo')} src={m.photo} alt={m.photoAlt} sizes="96px" />
+              ? (
+                <span class="others__circle">
+                  <Picture class="others__photo" tinaField={tf(m, 'photo')} src={m.photo} alt={m.photoAlt} sizes={circleSizes(96, m.photoZoom)} />
+                </span>
+              )
               : <div class="others__photo others__initial" aria-hidden="true">{initial(m.name)}</div>}
             <div>
               {m.role && <p class="team__role" data-tina-field={tf(m, 'role')}>{m.role}</p>}
@@ -73,7 +77,10 @@ const photoStyle = (p: string | null | undefined) => (safeObjectPosition(p) ? `-
   /* The others: white cards on mint. */
   .others { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 20px; }
   .others__item { display: flex; flex-direction: column; gap: 16px; padding: 24px 20px; }
-  .others :global(.others__photo), .others__initial { flex: none; width: 96px; height: 96px; border-radius: 50%; object-fit: cover; object-position: var(--photo-position, center top); background: var(--color-surface-alt); }
+  /* The circle clips the photo, so a zoom (about the focal point) stays inside it. */
+  .others__circle { flex: none; display: block; width: 96px; height: 96px; border-radius: 50%; overflow: hidden; background: var(--color-surface-alt); }
+  .others :global(.others__photo) { display: block; width: 100%; height: 100%; object-fit: cover; object-position: var(--photo-position, center top); transform: scale(var(--photo-zoom, 1)); transform-origin: var(--photo-position, center top); }
+  .others__initial { flex: none; width: 96px; height: 96px; border-radius: 50%; object-fit: cover; object-position: var(--photo-position, center top); background: var(--color-surface-alt); }
   .others__initial { display: flex; align-items: center; justify-content: center; background: var(--color-mint); color: var(--color-accent); font-family: var(--font-display); font-size: 40px; }
   .others__name { margin-top: 2px; font-size: 30px; line-height: 1.1; }
   .others__bio { display: grid; gap: 12px; color: var(--color-text-muted); }

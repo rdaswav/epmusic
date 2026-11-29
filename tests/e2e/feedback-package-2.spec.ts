@@ -162,16 +162,19 @@ test.describe('workshops photos and captions', () => {
     await expect(lead.locator('figcaption')).toHaveText("Elisa from EPmusic with the St Luke's Primary School (VIC) cast of 'It's A Jungle Out There'");
     const figures = page.locator('.photos__figure');
     await expect(figures).toHaveCount(2);
-    await expect(figures.nth(0).locator('img')).toHaveAttribute('src', /4cffa2d44a5642f59774e50d73cd4bb3/);
+    // A-25: the Port Melbourne figure holds two photos under one caption (see feedback-round-2.spec.ts)
+    await expect(figures.nth(0).locator('img').first()).toHaveAttribute('src', /4cffa2d44a5642f59774e50d73cd4bb3/);
     await expect(figures.nth(0).locator('figcaption')).toHaveText('Elisa with the Year 4 students of Port Melbourne Primary School.');
     await expect(figures.nth(1).locator('img')).toHaveAttribute('src', /863b1444d3864598adc3f9a52ed1bc67/);
     await expect(figures.nth(1).locator('figcaption')).toHaveText("Elisa and the students of St Simon's Rowville in a choreography workshop.");
   });
 
-  test('the classroom photo is gone and the new photo is served', async ({ page }) => {
+  test('the classroom photo sits beside the Port Melbourne photo (A-25)', async ({ page }) => {
     await page.goto('/workshops');
-    await expect(page.locator('img[src*="a4cd1da256144d0a87c298439c3121cd"]')).toHaveCount(0);
-    const leadSrc = await page.locator('.intro__figure img').evaluate((img: HTMLImageElement) => img.currentSrc || img.src);
+    const pair = page.locator('.photos__figure').first().locator('.photos__pair img');
+    await expect(pair).toHaveCount(2);
+    await expect(pair.nth(1)).toHaveAttribute('src', /a4cd1da256144d0a87c298439c3121cd/);
+    const leadSrc = await pair.nth(1).evaluate((img: HTMLImageElement) => img.currentSrc || img.src);
     const res = await page.request.get(leadSrc.replace(/^https?:\/\/[^/]+/, ''));
     expect(res.status()).toBe(200);
   });
@@ -181,8 +184,10 @@ test.describe('workshops photos and captions', () => {
     const alt = await page.locator('.intro__figure img').getAttribute('alt');
     expect(alt).toMatch(/jungle/i);
     expect(alt).not.toMatch(/classroom/i);
-    const simon = await page.locator('.photos__figure img').nth(1).getAttribute('alt');
+    const simon = await page.locator('.photos__figure img').nth(2).getAttribute('alt');
     expect(simon).toMatch(/yellow/i);
+    const classroom = await page.locator('.photos__pair img').nth(1).getAttribute('alt');
+    expect(classroom).toMatch(/classroom/i);
   });
 });
 

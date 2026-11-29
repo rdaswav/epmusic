@@ -58,7 +58,7 @@ const workshops: Template = {
   fields: [
     seo, text('heading', 'Heading'), ...image('heroImage', 'Main photo'), longText('heroCaption', 'Caption'),
     { type: 'rich-text', name: 'body', label: 'Text' },
-    { type: 'object', name: 'photos', label: 'Photos', list: true, ui: { itemProps: (i: { caption?: string }) => ({ label: i?.caption }) }, fields: [...image('image', 'Photo'), longText('caption', 'Caption')] },
+    { type: 'object', name: 'photos', label: 'Photos', list: true, ui: { itemProps: (i: { caption?: string }) => ({ label: i?.caption }) }, fields: [...image('image', 'Photo'), ...image('secondImage', 'Second photo, shown beside the first (optional)'), longText('caption', 'Caption')] },
     text('presentersHeading', 'Presenters heading'),
     longText('closing', 'Closing text'),
   ],
