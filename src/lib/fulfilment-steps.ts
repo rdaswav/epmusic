@@ -12,6 +12,7 @@ import { renderLicencePdf, type LicencePdfInput } from './licence-pdf';
 import type { R2Bucket } from './r2';
 import { issuedCredit, perusalCreditStep } from './perusal';
 import { emailSettingsOf, renderBuyerEmail, renderOwnerEmail, sendEmail, type EmailEnv } from './email';
+import { formText, howHeardText } from './checkout-form';
 import { licencePdfKey, linkExpiry, perusalEntry, signDownloadLinks, type DownloadLink, type LinkEnv } from './links';
 
 /** What download-links puts in job.outputs (read by C-06). */
@@ -126,6 +127,9 @@ export const licencePdfStep: FulfilmentStep = {
       musicalTitle: musicalTitleFor(job),
       schoolName: licence.school_name,
       performances: licence.performances,
+      // C-17: dates and venue are separate answers; performance_details is the combined text for older orders.
+      performanceDates: order.performance_dates,
+      performanceVenue: order.performance_venue,
       performanceDetails: order.performance_details,
       issuedAt: licence.issued_at,
       expiresAt: licence.expires_at,
@@ -196,6 +200,7 @@ export const buyerEmailStep: FulfilmentStep = {
       linksExpireAt: expireAt, invoiceUrl: await hostedInvoiceUrl(job),
       promoCode: credit?.code ?? null, promoAmountCents: credit?.amount ?? null,
       perusalMusical: perusalTitleOf(job),
+      contactName: order.contact_name, performanceDates: order.performance_dates, performanceVenue: order.performance_venue,
     }, emails);
     await sendEmail(env, {
       to: order.customer_email, subject: mail.subject, html: mail.html, text: mail.text,
@@ -225,6 +230,8 @@ export const ownerEmailStep: FulfilmentStep = {
       orderId: order.id, musical: subjectOf(job), productName: job.product.name, school: order.school_name,
       buyerEmail: order.customer_email, performances: order.performances,
       datesAndVenue: order.performance_details?.trim() || null,
+      contactName: order.contact_name, performanceDates: order.performance_dates, performanceVenue: order.performance_venue,
+      howHeard: howHeardText(order.how_heard, order.how_heard_other, formText(ctx.catalogue.checkoutForm)),
       amountCents: order.amount_total,
       catalogueTotalCents: job.items.reduce((n, i) => n + i.unitAmount * i.quantity, 0),
       licence: licenceOf(job), paymentUrl, perusalMusical: perusalTitleOf(job),

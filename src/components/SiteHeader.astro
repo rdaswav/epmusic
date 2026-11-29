@@ -7,6 +7,10 @@ const { settings, sticky = false, path: pathProp } = Astro.props;
 const ui = settings.ui ?? {};
 const path = (pathProp ?? Astro.url.pathname).replace(/(.)\/$/, '$1');
 const items = (settings.nav ?? []).filter((n) => n && !n.inFooter);
+/** A-23: the footer-only links sit in a "more" disclosure after the other links (they stay in the footer too). */
+const moreItems = (settings.nav ?? []).filter((n) => n && n.inFooter);
+/** New wording (DECISIONS.md, [A-23]): the default label; the editable one is ui.moreLabel in Site settings. */
+const moreLabel = ui.moreLabel || 'more';
 /** The header button goes to the buy page. */
 const BUY_HREF = '/shopprimaryschoolmusicals';
 ---
@@ -31,6 +35,17 @@ const BUY_HREF = '/shopprimaryschoolmusicals';
         {items.map((n) => (
           <li><a class="site-header__link" href={n!.href} aria-current={n!.href === path ? 'page' : undefined} data-tina-field={tf(n, 'label')}>{n!.label}</a></li>
         ))}
+        {moreItems.length > 0 && (
+          <li class="site-header__more" data-more hidden>
+            <button type="button" class="site-header__link site-header__more-button" aria-expanded="false" aria-controls="site-more"
+              data-more-button data-tina-field={tf(ui, 'moreLabel')}>{moreLabel}</button>
+            <ul id="site-more" class="site-header__more-menu" data-more-menu hidden>
+              {moreItems.map((n) => (
+                <li><a class="site-header__sublink" href={n!.href} aria-current={n!.href === path ? 'page' : undefined} data-tina-field={tf(n, 'label')}>{n!.label}</a></li>
+              ))}
+            </ul>
+          </li>
+        )}
       </ul>
     </nav>
   </div>
@@ -55,6 +70,35 @@ const BUY_HREF = '/shopprimaryschoolmusicals';
       if (e.key === 'Escape' && btn.getAttribute('aria-expanded') === 'true') set(false, true);
     });
   }
+
+  // A-23: the "more" disclosure. The button toggles it (click, Enter or Space); Escape, a click outside
+  // and focus leaving the group close it; Escape returns focus to the button.
+  const more = header?.querySelector<HTMLElement>('[data-more]');
+  const moreBtn = more?.querySelector<HTMLButtonElement>('[data-more-button]');
+  const moreMenu = more?.querySelector<HTMLElement>('[data-more-menu]');
+  if (more && moreBtn && moreMenu) {
+    more.hidden = false;
+    const setMore = (open: boolean, restoreFocus = false) => {
+      moreBtn.setAttribute('aria-expanded', String(open));
+      moreMenu.hidden = !open;
+      if (!open && restoreFocus) moreBtn.focus();
+    };
+    const isOpen = () => moreBtn.getAttribute('aria-expanded') === 'true';
+    moreBtn.addEventListener('click', () => setMore(!isOpen()));
+    more.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && isOpen()) {
+        e.stopPropagation();
+        setMore(false, true);
+      }
+    });
+    more.addEventListener('focusout', (e) => {
+      const next = (e as FocusEvent).relatedTarget as Node | null;
+      if (isOpen() && (!next || !more.contains(next))) setMore(false);
+    });
+    document.addEventListener('click', (e) => {
+      if (isOpen() && !more.contains(e.target as Node)) setMore(false);
+    });
+  }
 </script>
 <style>
   .site-header { background: var(--color-header); color: var(--color-header-text); }
@@ -72,6 +116,15 @@ const BUY_HREF = '/shopprimaryschoolmusicals';
   .site-header__link { display: inline-flex; align-items: center; min-height: var(--tap-target); padding-block: 6px; color: inherit; font-size: 16px; font-weight: 400; text-decoration: none; border-block-end: 2px solid transparent; }
   .site-header__link:hover { border-block-end-color: var(--color-header-rule); }
   .site-header__link[aria-current='page'] { border-block-end-color: var(--color-header-text); }
+  /* "more" disclosure: the button looks like a link with a small chevron; the menu is an expandable group on a phone */
+  .site-header__more { position: relative; }
+  .site-header__more-button { font: inherit; padding-inline: 0; background: transparent; border: 0; border-radius: 0; cursor: pointer; }
+  .site-header__more-button::after { content: ''; width: 0.42em; height: 0.42em; margin-inline-start: 0.6em; border-inline-end: 2px solid currentColor; border-block-end: 2px solid currentColor; transform: translateY(-0.2em) rotate(45deg); transition: transform 0.15s ease; }
+  .site-header__more-button[aria-expanded='true']::after { transform: translateY(0.1em) rotate(-135deg); }
+  .site-header__more-menu { list-style: none; margin: 0; padding: 0 0 var(--space-2) var(--space-4); }
+  .site-header__sublink { display: inline-flex; align-items: center; min-height: var(--tap-target); padding-block: 6px; color: inherit; font-size: 16px; text-decoration: none; border-block-end: 2px solid transparent; }
+  .site-header__sublink:hover { border-block-end-color: var(--color-header-rule); }
+  .site-header__sublink[aria-current='page'] { border-block-end-color: var(--color-header-text); }
   @media (max-width: 47.99rem) {
     :global(.js) .site-header__nav:not([data-open]) { display: none; }
   }
@@ -85,5 +138,9 @@ const BUY_HREF = '/shopprimaryschoolmusicals';
     .site-header__nav { flex-basis: auto; }
     .site-header__list { flex-direction: row; flex-wrap: wrap; align-items: stretch; gap: 0 32px; padding-block-end: 0; }
     .site-header__link { padding-block: 14px; }
+    /* on a wide screen the menu opens as a panel under the button */
+    .site-header__more-menu { position: absolute; z-index: 60; inset-block-start: 100%; inset-inline-start: 0; min-width: 14rem; margin: 0; padding: var(--space-2) var(--space-4); background: var(--color-header); border: 1px solid var(--color-header-rule); border-radius: var(--radius-button); }
+    .site-header__more-menu[hidden] { display: none; }
+    .site-header__sublink { padding-block: 8px; }
   }
 </style>

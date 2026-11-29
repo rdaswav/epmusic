@@ -86,6 +86,8 @@ export function buildCatalogue(root) {
     contactForm: { ...settings.contactEmail },
     // Invoice-request wording and options (C-08).
     invoiceRequest: { ...settings.invoiceRequest },
+    // Wording of the checkout questions on the buy page (C-17).
+    checkoutForm: { ...settings.checkoutForm },
   };
 }
 

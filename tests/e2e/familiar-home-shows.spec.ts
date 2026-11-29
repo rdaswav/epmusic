@@ -42,7 +42,7 @@ test.describe('home', () => {
     const image = hero.locator('.hero__image');
     expect(await image.evaluate((el) => getComputedStyle(el).position)).toBe('absolute');
     const heading = (await hero.locator('h1').boundingBox())!;
-    const founder = (await hero.locator('[data-component="founder-card"]').boundingBox())!;
+    const founder = (await hero.locator('[data-component="founder-card"]').first().boundingBox())!;
     const buttons = (await hero.locator('.hero__ctas').boundingBox())!;
     if (phone) {
       expect(founder.y).toBeGreaterThanOrEqual(buttons.y + buttons.height - 1);
@@ -126,7 +126,7 @@ for (const slug of slugs) {
       test.skip(info.project.name !== 'phone', 'phone layout');
       await page.goto(`/${slug}`);
       const title = (await page.locator('h1').boundingBox())!;
-      const founder = (await page.locator('[data-component="founder-card"]').boundingBox())!;
+      const founder = (await page.locator('[data-component="founder-card"]').first().boundingBox())!;
       const poster = (await page.locator('.show-hero__poster').boundingBox())!;
       expect(title.y).toBeLessThan(founder.y);
       expect(founder.y).toBeLessThan(poster.y);
@@ -145,7 +145,8 @@ for (const slug of slugs) {
     test('the poster is the only eager image besides Elisa; the rest are lazy', async ({ page }) => {
       await page.goto(`/${slug}`);
       const eager = await page.locator('main img[loading="eager"]').evaluateAll((els) => els.map((e) => e.className));
-      expect(eager.length).toBeLessThanOrEqual(2);
+      // A-23: founder photos (one or two on Jungle) are eager by design; the rest of the page is not.
+      expect(eager.filter((c) => !String(c).includes('founder__photo')).length).toBeLessThanOrEqual(2);
       expect(await page.locator('.show-hero__poster img').getAttribute('loading')).toBe('eager');
     });
   });

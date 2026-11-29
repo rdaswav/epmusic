@@ -21,7 +21,7 @@ const post = (base: string, path: string, body: unknown, headers: Record<string,
 describe('invoice request', () => {
   const request = (over: Record<string, unknown> = {}) => ({
     sku: skuOf('package').sku, performances: 3, school: uniq('Invoice School '), contactName: 'Pat Teacher',
-    email: `${uniq('inv')}@school.test`, payment: 'card', 'cf-turnstile-response': 'XXXX.DUMMY.TOKEN.XXXX', ...over,
+    email: `${uniq('inv')}@school.test`, payment: 'card', howHeard: 'email', 'cf-turnstile-response': 'XXXX.DUMMY.TOKEN.XXXX', ...over,
   });
 
   async function invoiceFor(email: string) {

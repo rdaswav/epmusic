@@ -38,9 +38,14 @@ export const worker = (path: string, init?: RequestInit) => fetch(`${stack().mai
 
 export const json = (body: unknown): RequestInit => ({ method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
 
-/** POST /api/checkout. Returns the Stripe session id (the mock's) and the Worker's response. */
+/** The answers the buy page always sends (C-17): who is buying, where the links go, how they heard. Tests override any of them. */
+export const buyerAnswers = (over: Record<string, unknown> = {}) => ({
+  school: uniq('School '), contactName: 'Pat Teacher', email: `${uniq('buyer')}@school.test`, howHeard: 'google', ...over,
+});
+
+/** POST /api/checkout (with default answers unless the body has its own). Returns the Stripe session id (the mock's) and the Worker's response. */
 export async function startCheckout(body: Record<string, unknown>) {
-  const res = await worker('/api/checkout', json(body));
+  const res = await worker('/api/checkout', json({ ...buyerAnswers(), ...body }));
   const text = await res.text();
   if (res.status !== 200) return { res, text, session: undefined as any, url: undefined as string | undefined };
   const { url } = JSON.parse(text) as { url: string };
@@ -70,14 +75,17 @@ export async function postWebhook(event: unknown, opts: { secret?: string; base?
 }
 
 export interface PaidOptions {
-  email: string; school: string; datesAndVenue?: string; licenceNumberField?: string;
+  email: string; school: string;
+  /** Sessions made before C-17 asked for the school and the dates and venue as Stripe custom fields. */
+  legacyFields?: boolean; datesAndVenue?: string; licenceNumberField?: string;
   discountCents?: number; promotionCodeId?: string; paymentIntent?: string;
 }
 
 /** The session object Stripe would send when the buyer has paid, built from the session the mock stored. */
 export function paidSession(session: any, o: PaidOptions) {
   const { _params, ...rest } = session;
-  const fields = [{ key: 'schoolname', type: 'text', text: { value: o.school } }];
+  // C-17: the school and the dates and venue travel in the session metadata; only the optional licence number is still a Stripe field.
+  const fields: { key: string; type: string; text: { value: string } }[] = o.legacyFields ? [{ key: 'schoolname', type: 'text', text: { value: o.school } }] : [];
   if (o.datesAndVenue) fields.push({ key: 'datesandvenue', type: 'text', text: { value: o.datesAndVenue } });
   if (o.licenceNumberField) fields.push({ key: 'licencenumber', type: 'text', text: { value: o.licenceNumberField } });
   const discount = o.discountCents ?? 0;
@@ -134,10 +142,10 @@ export interface Bought {
 
 /** Checkout through POST /api/checkout, then the signed checkout.session.completed webhook. */
 export async function buy(input: Record<string, unknown>, paid: Partial<PaidOptions> = {}): Promise<Bought> {
-  const co = await startCheckout(input);
+  const email = paid.email ?? (input.email as string | undefined) ?? `${uniq('buyer')}@school.test`;
+  const school = paid.school ?? (input.school as string | undefined) ?? uniq('School ');
+  const co = await startCheckout({ ...input, school, email });
   if (co.res.status !== 200) throw new Error(`checkout failed: ${co.res.status} ${co.text}`);
-  const email = paid.email ?? `${uniq('buyer')}@school.test`;
-  const school = paid.school ?? uniq('School ');
   const event = completedEvent(co.session, { ...paid, email, school });
   const webhook = await postWebhook(event);
   const order = orderBySession(co.session.id);

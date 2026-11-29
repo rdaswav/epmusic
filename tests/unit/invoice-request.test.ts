@@ -74,7 +74,7 @@ const env = (over: Partial<InvoiceRequestEnv> = {}): InvoiceRequestEnv => ({
 
 const good = (over: Record<string, unknown> = {}) => ({
   sku: pkg.sku, performances: 2, school: 'Test Primary School', contactName: 'Pat Teacher', email: 'pat@school.example',
-  payment: 'card', 'cf-turnstile-response': 'token', ...over,
+  payment: 'card', howHeard: 'google', 'cf-turnstile-response': 'token', ...over,
 });
 const post = (body: Record<string, unknown>, headers: Record<string, string> = {}) =>
   new Request('https://example.test/api/invoice-request', {
@@ -426,5 +426,69 @@ describe('invoice.paid / voided for an invoice-request order', () => {
     await deliver('invoice.voided', paidInvoice('ord_cs', { id: 'in_cs_1' }), 'evt_cs2', steps);
     o = (await getOrderById(db, 'ord_cs'))!;
     expect(o.status).toBe('pending');
+  });
+});
+
+// ------------------------------------------------------------------ C-17: the same questions as the buy page
+
+describe('POST /api/invoice-request: how they heard, dates and venue (C-17)', () => {
+  const choreo = products.find((p) => p.kind === 'choreography')!;
+
+  it('requires "how did you hear about us" and refuses an option that is not in the list', async () => {
+    for (const howHeard of [undefined, '', 'bing', 'GOOGLE', ['google']]) {
+      const res = await run(good({ howHeard }));
+      expect(res.status).toBe(400);
+      expect(await res.text()).toBe('Please choose how you heard about us.');
+    }
+    const other = await run(good({ howHeard: 'other', howHeardOther: ' ' }));
+    expect(other.status).toBe(400);
+    expect(await other.text()).toBe('Please tell us how you heard about us.');
+    expect(await orders()).toHaveLength(0);
+    expect(stripeCalls()).toHaveLength(0);
+  });
+
+  it('stores the answers on the order and in the invoice metadata, and tells the owner', async () => {
+    const res = await run(good({ howHeard: 'other', howHeardOther: 'A friend', performanceDates: '3 June', performanceVenue: 'The hall' }));
+    expect(res.status).toBe(200);
+    const [o] = await orders();
+    expect(o).toMatchObject({
+      contact_name: 'Pat Teacher', how_heard: 'other', how_heard_other: 'A friend',
+      performance_dates: '3 June', performance_venue: 'The hall', performance_details: 'Dates: 3 June. Venue: The hall',
+    });
+    const md = invoiceCreate().body;
+    expect(md.get('metadata[howHeard]')).toBe('other');
+    expect(md.get('metadata[performanceVenue]')).toBe('The hall');
+    const owner = emails().find((e) => e.to[0] === 'owner@example.test')!;
+    expect(owner.text).toContain('How they heard about us: Other: A friend');
+    expect(owner.text).toContain('Performance dates: 3 June');
+    expect(owner.text).toContain('Performance venue: The hall');
+  });
+
+  it('dates and venue are optional', async () => {
+    expect((await run(good())).status).toBe(200);
+    const [o] = await orders();
+    expect([o.how_heard, o.performance_dates, o.performance_venue, o.performance_details]).toEqual(['google', null, null, null]);
+    const owner = emails().find((e) => e.to[0] === 'owner@example.test')!;
+    expect(owner.text).not.toContain('Performance dates');
+  });
+
+  it('dates and venue are dropped for a product they do not apply to', async () => {
+    const res = await run(good({ sku: choreo.sku, performanceDates: '3 June', performanceVenue: 'The hall' }));
+    expect(res.status).toBe(200);
+    const [o] = await orders();
+    expect([o.performance_dates, o.performance_venue, o.performance_details]).toEqual([null, null, null]);
+  });
+
+  it('a page cached before C-17 that posts one datesAndVenue answer is still kept (combined text only)', async () => {
+    const c = withSettings({ licence: { ...base.licence, datesAndVenue: true } });
+    expect((await run(good({ datesAndVenue: '3 June at the hall' }), c)).status).toBe(200);
+    const [o] = await orders();
+    expect([o.performance_dates, o.performance_venue, o.performance_details]).toEqual([null, null, '3 June at the hall']);
+  });
+
+  it('too long or with control characters is refused', async () => {
+    expect((await run(good({ performanceVenue: 'x'.repeat(201) }))).status).toBe(400);
+    expect((await run(good({ performanceDates: 'a\u0000b' }))).status).toBe(400);
+    expect(await orders()).toHaveLength(0);
   });
 });

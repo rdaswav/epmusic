@@ -8,10 +8,7 @@ order: 2
 image: "/uploads/04d64a_da96c9278a4449d0b0ec1170199f536b~mv2.jpg"
 imageAlt: "When I Grow Up choreography videos artwork"
 available: true
-purchaseNote: "If you would prefer to pay directly via credit card or bank transfer please email us and request an invoice. Please specify how you would prefer to pay.
-
-
-  Please note: due to the non-returnable nature of digital products, there are no refunds.
+purchaseNote: "Please note: due to the non-returnable nature of digital products, there are no refunds.
 
 
   *If you would like to order a physical, ring-bound copy of the script, please let us know!"

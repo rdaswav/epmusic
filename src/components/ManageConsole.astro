@@ -938,6 +938,10 @@ const copyJson = JSON.stringify(c);
     function renderDetail(box: HTMLElement, full: any, summary: any) {
       const nodes: Child[] = [];
       nodes.push(el('p', {}, `${C.orders.buyer}: `, el('strong', { text: String(full.customerEmail ?? summary.customerEmail ?? '') })));
+      // C-17: what the buyer answered at checkout (labels come from the API).
+      for (const a of (full.answers ?? []) as { label: string; value: string }[]) {
+        nodes.push(el('p', {}, `${a.label}: `, el('strong', { text: String(a.value) })));
+      }
       const items: any[] = full.items ?? [];
       if (items.length) {
         nodes.push(el('h4', { text: C.orders.items }));

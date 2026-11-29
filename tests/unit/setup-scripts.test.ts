@@ -243,6 +243,7 @@ describe('cf-setup --dry-run', () => {
     expect(text).toContain('0004_rate_limits.sql');
     expect(text).toContain('0005_reports.sql');
     expect(text).toContain('0006_perusal_musical.sql');
+    expect(text).toContain('0008_checkout_answers.sql');
     expect(text).toContain('local placeholder');
     for (const v of Object.values(SECRETS)) expect(text).not.toContain(v);
   });

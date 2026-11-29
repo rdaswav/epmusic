@@ -69,6 +69,7 @@ export async function startMockServer(): Promise<MockServer> {
       const s = {
         id: sid, object: 'checkout.session', mode: body.mode, url: `https://checkout.stripe.test/c/pay/${sid}`,
         amount_total: amount, currency: 'aud', metadata: body.metadata ?? {}, custom_fields: [], payment_status: 'unpaid',
+        customer_email: body.customer_email ?? null,
         status: 'open', livemode: false, invoice: invoiceId, payment_intent: null, _params: body,
       };
       sessions.set(sid, s);

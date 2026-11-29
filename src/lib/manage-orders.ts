@@ -8,6 +8,8 @@ import { audit, EMAIL_RE, fail, json, readJson, type AdminEnv } from './admin-au
 import { perusalEntry } from './links';
 import { mainProduct, resendOrderLinks, type ResendEnv, type SendLinksArgs } from './resend-handler';
 import { b64urlDecode, b64urlEncode } from './links';
+import { EMAIL_TEXT } from './email';
+import { formText, howHeardText } from './checkout-form';
 
 export const ORDERS_PAGE = 100;
 const STATUSES: readonly OrderStatus[] = ['pending', 'paid', 'fulfilled', 'refunded', 'failed'];
@@ -57,6 +59,23 @@ function itemsOf(order: OrderRow): OrderItem[] {
     const v = JSON.parse(order.items_json) as unknown;
     return Array.isArray(v) ? (v as OrderItem[]).filter((i) => i && typeof i.sku === 'string') : [];
   } catch { return []; }
+}
+
+/**
+ * C-17: what the buyer told us at checkout, as label/value lines for the order detail (read-only). Labels are the
+ * owner-email ones (EMAIL_TEXT.labels, DECISIONS.md [C-17]). Orders made before the questions existed show only
+ * what they have (the combined dates and venue text, if any).
+ */
+export function answerLines(order: OrderRow, catalogue: Catalogue): { label: string; value: string }[] {
+  const L = EMAIL_TEXT.labels;
+  const out: { label: string; value: string }[] = [];
+  const add = (label: string, value: string | null | undefined) => { if (value?.trim()) out.push({ label, value: value.trim() }); };
+  add(L.contactPerson, order.contact_name);
+  add(L.howHeard, howHeardText(order.how_heard, order.how_heard_other, formText(catalogue.checkoutForm)));
+  add(L.performanceDates, order.performance_dates);
+  add(L.performanceVenue, order.performance_venue);
+  if (!order.performance_dates?.trim() && !order.performance_venue?.trim()) add(L.datesAndVenue, order.performance_details);
+  return out;
 }
 
 interface StepRow { order_id: string; step: string; completed_at: string }
@@ -149,6 +168,12 @@ export async function handleOrderDetail(id: string, env: OrdersEnv, deps: Orders
       updated: order.updated_at,
       performances: order.performances,
       performanceDetails: order.performance_details,
+      contactName: order.contact_name ?? null,
+      howHeard: order.how_heard ?? null,
+      howHeardOther: order.how_heard_other ?? null,
+      performanceDates: order.performance_dates ?? null,
+      performanceVenue: order.performance_venue ?? null,
+      answers: answerLines(order, catalogue),
       existingLicenceNumber: order.existing_licence_number ?? null,
       items: itemsOf(order).map((i) => ({
         sku: i.sku,

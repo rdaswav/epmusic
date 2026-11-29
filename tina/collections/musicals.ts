@@ -90,5 +90,14 @@ export const musicals: Collection = {
     ...image('heroImage', 'Production photo'),
     seo,
     { type: 'rich-text', name: 'body', label: 'Synopsis', isBody: true },
+    // A-23: optional photo shown under the synopsis (The Christmas Story).
+    ...image('photo', 'Photo under the synopsis'),
+    longText('photoCaption', 'Caption under the synopsis photo'),
+    // A-23: optional list of team members shown as the founder cards (in order). Empty = Elisa alone.
+    {
+      type: 'object', name: 'writers', label: 'Writers shown on the page (in order; empty = the founder only)', list: true,
+      ui: { itemProps: (item: { member?: { _sys?: { filename?: string } } }) => ({ label: item?.member?._sys?.filename }) },
+      fields: [{ type: 'reference', name: 'member', label: 'Team member', collections: ['team'] }],
+    },
   ],
 };

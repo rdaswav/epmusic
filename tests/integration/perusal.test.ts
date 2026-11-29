@@ -97,7 +97,7 @@ describe('perusal script for The Talent Show', () => {
       expect(Number(line.price_data.unit_amount)).toBe(perusal.unitAmount);
       expect(line.price_data.product_data).toMatchObject({ name: perusal.name, description: 'The Talent Show' });
       expect(co.session._params.metadata).toMatchObject({ perusalMusical: 'the-talent-show' });
-      expect(co.session._params.custom_fields.map((f: any) => f.key)).toEqual(['schoolname']);
+      expect(co.session._params.custom_fields).toBeUndefined(); // C-17: no Stripe custom fields on a perusal purchase
     }
     expect(orderBySession(co.session.id)).toMatchObject({ status: 'pending', perusal_musical: 'the-talent-show' });
   });

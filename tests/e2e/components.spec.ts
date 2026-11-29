@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { readFileSync } from 'node:fs';
+import { fillBuyForm } from './support/buy-form';
 
 const SHOW = '/the-prize/';
 const PRODUCT = '/product-page/the-prize-complete-musical-package/';
@@ -47,6 +48,7 @@ test('buy form posts sku and performances; selector range matches settings', asy
     return route.fulfill({ status: 200, body: 'ok' });
   });
   await form.locator('select[name="performances"]').selectOption(String(inc + 1));
+  await fillBuyForm(form);
   await form.locator('button[type="submit"]').click();
   await expect.poll(() => body).toContain('sku=');
   expect(body).toContain(`performances=${inc + 1}`);
@@ -67,9 +69,12 @@ test('C-14: the perusal buy panel offers only mapped musicals and posts the choi
     body = route.request().postData() ?? '';
     return route.fulfill({ status: 200, body: 'ok' });
   });
-  // Nothing is posted until a musical is chosen (the browser's own required check).
+  // Nothing is posted until a musical is chosen (and the questions are answered).
+  await fillBuyForm(form);
   await form.locator('button[type="submit"]').click();
   expect(body).toBe('');
+  await expect(select).toHaveAttribute('aria-invalid', 'true');
+  await expect(select).toBeFocused();
   await select.selectOption('the-talent-show');
   await form.locator('button[type="submit"]').click();
   await expect.poll(() => body).toContain('musical=the-talent-show');

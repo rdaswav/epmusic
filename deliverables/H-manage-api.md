@@ -167,7 +167,7 @@ Errors: 400 `bad_request` with "Unknown order status." / "The search is too long
 
 ### `GET /api/manage/orders/<id>`
 
-`{ "ok": true, "order": { ...the summary above, "updated", "performances", "performanceDetails", "existingLicenceNumber", "items": [{ "sku", "name", "kind", "quantity", "unitAmount" }], "licences": [{ "licenceNumber", "musical", "school", "performances", "issuedAt", "expiresAt", "amends" }] } }`. 404 `not_found` "Order not found.".
+`{ "ok": true, "order": { ...the summary above, "updated", "performances", "performanceDetails", "contactName", "howHeard", "howHeardOther", "performanceDates", "performanceVenue", "answers": [{ "label", "value" }] (C-17, read-only lines for the page), "existingLicenceNumber", "items": [{ "sku", "name", "kind", "quantity", "unitAmount" }], "licences": [{ "licenceNumber", "musical", "school", "performances", "issuedAt", "expiresAt", "amends" }] } }`. 404 `not_found` "Order not found.".
 
 ### `POST /api/manage/orders/<id>/resend`
 

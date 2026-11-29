@@ -4,15 +4,19 @@
 // defaults in src/lib/invoice-request.ts. Wireframe tokens only.
 import type { Settings } from '../lib/data';
 import { invoiceWording } from '../lib/invoice-request';
+import { formText, FORM_LIMITS, howHeardOptions } from '../lib/checkout-form';
 interface ProductOption { sku: string; name: string; kind: string }
 interface Props {
   products: ProductOption[];
-  settings: Pick<Settings, 'licence' | 'invoiceRequest'>;
+  settings: Pick<Settings, 'licence' | 'invoiceRequest'> & { checkoutForm?: Record<string, string | null | undefined> | null };
   siteKey?: string;
 }
 const { products, settings, siteKey = '' } = Astro.props;
 const iw = settings.invoiceRequest ?? undefined;
 const t = (k: Parameters<typeof invoiceWording>[1]) => invoiceWording(iw as Record<string, string | number | boolean | null> | undefined, k);
+// C-17: the same questions as the buy page (wording from settings.checkoutForm, defaults in src/lib/checkout-form.ts).
+const ft = formText(settings.checkoutForm);
+const howHeard = howHeardOptions(ft);
 const lic = settings.licence ?? {};
 const included = Math.max(1, lic.includedPerformances ?? 1);
 const max = Math.max(included, lic.maxPerformances ?? included);
@@ -44,6 +48,17 @@ const max = Math.max(included, lic.maxPerformances ?? included);
       <label for="inv-email">{t('emailLabel')}</label>
       <input id="inv-email" name="email" type="email" required maxlength="254" autocomplete="email" />
     </p>
+    <p class="invoice__field">
+      <label for="inv-howheard">{ft.howHeardLabel}</label>
+      <select id="inv-howheard" name="howHeard" required>
+        <option value="" selected></option>
+        {howHeard.map((o) => <option value={o.key}>{o.label}</option>)}
+      </select>
+    </p>
+    <p class="invoice__field" data-zone="how-heard-other">
+      <label for="inv-howheardother">{ft.howHeardOtherLabel}</label>
+      <input id="inv-howheardother" name="howHeardOther" type="text" maxlength={FORM_LIMITS.howHeardOther} />
+    </p>
     <fieldset class="invoice__field invoice__payment">
       <legend>{t('paymentLabel')}</legend>
       <label><input type="radio" name="payment" value="card" required /> {t('paymentCardLabel')}</label>
@@ -53,12 +68,16 @@ const max = Math.max(included, lic.maxPerformances ?? included);
       <label for="inv-licence">{t('licenceNumberLabel')}</label>
       <input id="inv-licence" name="licenceNumber" type="text" maxlength="32" placeholder="EP-2026-0001" />
     </p>
-    {lic.datesAndVenue && (
-      <p class="invoice__field" data-for="package licence">
-        <label for="inv-dates">{t('datesAndVenueLabel')}</label>
-        <textarea id="inv-dates" name="datesAndVenue" rows="3" maxlength="500"></textarea>
-      </p>
-    )}
+    <p class="invoice__field" data-for="package licence">
+      <label for="inv-dates">{ft.datesLabel}</label>
+      <input id="inv-dates" name="performanceDates" type="text" maxlength={FORM_LIMITS.performanceDates} aria-describedby="inv-dates-help" />
+      <span class="invoice__help" id="inv-dates-help">{ft.datesHelp}</span>
+    </p>
+    <p class="invoice__field" data-for="package licence">
+      <label for="inv-venue">{ft.venueLabel}</label>
+      <input id="inv-venue" name="performanceVenue" type="text" maxlength={FORM_LIMITS.performanceVenue} aria-describedby="inv-venue-help" />
+      <span class="invoice__help" id="inv-venue-help">{ft.venueHelp}</span>
+    </p>
     <p class="invoice__field">
       <label for="inv-message">{t('messageLabel')}</label>
       <textarea id="inv-message" name="message" rows="4" maxlength="2000"></textarea>
@@ -93,6 +112,17 @@ const max = Math.max(included, lic.maxPerformances ?? included);
     };
     select.addEventListener('change', () => apply(true));
     apply(true);
+    // "Other" reveals its box; only then is it required and posted.
+    const how = form.querySelector<HTMLSelectElement>('select[name="howHeard"]');
+    const otherBox = form.querySelector<HTMLElement>('[data-zone="how-heard-other"]');
+    const otherInput = form.querySelector<HTMLInputElement>('input[name="howHeardOther"]');
+    const syncOther = () => {
+      const on = how?.value === 'other';
+      if (otherBox) otherBox.hidden = !on;
+      if (otherInput) { otherInput.disabled = !on; otherInput.required = on; if (!on) otherInput.value = ''; }
+    };
+    how?.addEventListener('change', syncOther);
+    syncOther();
   }
 </script>
 <style>
@@ -103,6 +133,7 @@ const max = Math.max(included, lic.maxPerformances ?? included);
   .invoice__field { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; margin: 0; padding: 0; border: 0; min-width: 0; max-width: none; }
   .invoice__field select { width: 100%; max-width: 100%; }
   .invoice__field label, .invoice__field legend { font-size: 14px; font-weight: 500; padding: 0; }
+  .invoice__help { font-size: var(--step--1); color: var(--color-text-muted); }
   .invoice__payment label { display: flex; align-items: center; gap: 10px; min-height: var(--tap-target); font-size: 16px; font-weight: 400; }
   .invoice__payment input { width: 20px; height: 20px; accent-color: var(--color-accent); }
   .invoice__field input[type='text'], .invoice__field input[type='email'], .invoice__field input[type='number'], .invoice__field select, .invoice__field textarea {

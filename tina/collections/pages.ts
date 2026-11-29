@@ -18,6 +18,16 @@ const home: Template = {
     text('heroPriceLine', 'Price line in the opening section'),
     ...image('heroImage', 'Opening photo'),
     text('heroImagePosition', 'Opening photo: focal point, e.g. "50% 20%" (optional; blank = centred)'),
+    // A-23: reviews shown under the hero, in order. The excerpt (optional) replaces the full quote on that card.
+    {
+      type: 'object', name: 'featuredReviews', label: 'Reviews under the hero (in order)', list: true,
+      description: 'Quote cards under the opening section. Pick reviews from the Reviews list. An excerpt, if filled in, is shown instead of the full quote (use words from the review).',
+      ui: { itemProps: (item: { review?: { _sys?: { filename?: string } } }) => ({ label: item?.review?._sys?.filename }) },
+      fields: [
+        { type: 'reference', name: 'review', label: 'Review', collections: ['reviews'] },
+        longText('excerpt', 'Shorter quote (optional)'),
+      ],
+    },
     text('musicalsHeading', 'Heading above the musicals'), longText('musicalsIntro', 'Line under it'),
     text('reviewsHeading', 'Heading above the reviews'),
     text('aboutHeading', 'About heading'), section as never,

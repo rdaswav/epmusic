@@ -1,20 +1,28 @@
 ---
 import type { Settings } from '../lib/data';
 import { tf } from '../islands/field';
+import Testimonial from './Testimonial.astro';
 interface Props {
   settings: Pick<Settings, 'trust' | 'royaltyNote'>;
   /** Also show the royalty note. */
   royaltyNote?: boolean;
+  /** A-23: quote cards under the lines (the home page's chosen reviews). */
+  reviews?: Array<{ quote: string; attribution: string[]; musical: string | null }>;
 }
-const { settings, royaltyNote = false } = Astro.props;
+const { settings, royaltyNote = false, reviews = [] } = Astro.props;
 const lines = (settings.trust ?? []).flatMap((t) => (t?.text ? [{ text: t.text, field: tf(t, 'text') }] : []));
 const note = royaltyNote ? settings.royaltyNote : null;
 ---
-{(lines.length > 0 || note) && (
+{(lines.length > 0 || note || reviews.length > 0) && (
   <section class="trust" data-component="trust-bar">
     <div class="container">
       {lines.length > 0 && <ul class="trust__list">{lines.map((t) => <li class="trust__item" data-tina-field={t.field}>{t.text}</li>)}</ul>}
       {note && <p class="trust__note" data-tina-field={tf(settings, 'royaltyNote')}>{note}</p>}
+      {reviews.length > 0 && (
+        <ul class="trust__reviews">
+          {reviews.map((r) => <li><Testimonial review={r as any} /></li>)}
+        </ul>
+      )}
     </div>
   </section>
 )}
@@ -26,6 +34,10 @@ const note = royaltyNote ? settings.royaltyNote : null;
   .trust__item + .trust__item { border-block-start: 1px solid rgb(255 255 255 / 0.22); }
   .trust__note { max-width: none; margin-block-start: var(--space-2); padding-block-start: var(--space-3); border-block-start: 1px solid rgb(255 255 255 / 0.22); }
   .trust__list + .trust__note { margin-block-start: 0; }
+  /* A-23: the quote cards keep their own text colour and alignment */
+  .trust__reviews { list-style: none; margin: var(--space-4) 0 0; padding: 0; display: grid; gap: var(--space-4); text-align: start; color: var(--color-text); }
+  .trust__list + .trust__reviews { margin-block-start: var(--space-5); }
+  .trust__reviews :global(.testimonial__by) { color: var(--color-text-muted); }
   @media (min-width: 48rem) {
     .trust { padding-block: 22px; text-align: center; }
     .trust__list { grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 12px 48px; }
@@ -33,5 +45,6 @@ const note = royaltyNote ? settings.royaltyNote : null;
     .trust__item + .trust__item { border-block-start: 0; }
     .trust__note { margin-inline: auto; margin-block-start: var(--space-3); padding-block-start: 0; border-block-start: 0; font-weight: 600; }
     .trust__list + .trust__note { margin-block-start: var(--space-4); }
+    .trust__reviews { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-5); }
   }
 </style>

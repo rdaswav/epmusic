@@ -48,6 +48,8 @@ export const EMAIL_TEXT = {
     amount: 'Amount paid', discount: 'Promotion code discount', payment: 'Stripe payment', noPayment: 'not recorded yet',
     promoIssued: 'Perusal credit code issued', perusalMusical: 'Perusal script for', promoRedeemed: 'Perusal credit code redeemed', licenceCheck: 'LICENCE CHECK',
     files: 'Files sent', noFiles: 'none',
+    // C-17: answers to the checkout questions.
+    contactPerson: 'Contact person', howHeard: 'How they heard about us', performanceDates: 'Performance dates', performanceVenue: 'Performance venue',
   },
 } as const;
 
@@ -208,6 +210,10 @@ export interface BuyerEmailData {
   promoAmountCents?: number | null;
   /** Perusal order (C-14): title of the musical whose perusal script was chosen. */
   perusalMusical?: string | null;
+  /** C-17: what the buyer typed that is useful to them on the email: the contact person and the performance dates and venue. */
+  contactName?: string | null;
+  performanceDates?: string | null;
+  performanceVenue?: string | null;
 }
 
 interface VarSource {
@@ -230,6 +236,9 @@ export function renderBuyerEmail(d: BuyerEmailData, s?: EmailSettings): Rendered
   const L = EMAIL_TEXT.labels;
   const blocks: Block[] = [{ t: 'p', text: w('buyerIntro') }];
   const rows: [string, string][] = [[L.musical, d.musical], [L.school, d.school]];
+  if (d.contactName) rows.push([L.contactPerson, d.contactName]);
+  if (d.performanceDates) rows.push([L.performanceDates, d.performanceDates]);
+  if (d.performanceVenue) rows.push([L.performanceVenue, d.performanceVenue]);
   if (d.perusalMusical) rows.push([L.perusalMusical, d.perusalMusical]);
   if (d.licence) rows.push([L.licenceNumber, d.licence.number], [L.validUntil, formatDate(d.licence.expiresAt)]);
   blocks.push({ t: 'kv', rows });
@@ -260,7 +269,14 @@ export interface OwnerEmailData {
   school: string;
   buyerEmail: string;
   performances: number;
+  /** Dates and venue as one text: only for orders made before C-17 (which asked one question). */
   datesAndVenue: string | null;
+  /** C-17: the answers to the checkout questions. */
+  contactName?: string | null;
+  /** Already worded, e.g. "Google search" or "Other: a friend". */
+  howHeard?: string | null;
+  performanceDates?: string | null;
+  performanceVenue?: string | null;
   amountCents: number;
   /** Sum of the stored items at catalogue prices. */
   catalogueTotalCents: number;
@@ -280,11 +296,14 @@ export interface OwnerEmailData {
 
 export function renderOwnerEmail(d: OwnerEmailData, s?: EmailSettings): Rendered {
   const L = EMAIL_TEXT.labels;
-  const rows: [string, string][] = [
-    [L.order, d.orderId], [L.product, d.productName], [L.school, d.school], [L.buyer, d.buyerEmail],
-    [L.performances, String(d.performances)],
-  ];
-  if (d.datesAndVenue) rows.push([L.datesAndVenue, d.datesAndVenue]);
+  const rows: [string, string][] = [[L.order, d.orderId], [L.product, d.productName], [L.school, d.school]];
+  if (d.contactName) rows.push([L.contactPerson, d.contactName]);
+  rows.push([L.buyer, d.buyerEmail]);
+  if (d.howHeard) rows.push([L.howHeard, d.howHeard]);
+  rows.push([L.performances, String(d.performances)]);
+  if (d.performanceDates) rows.push([L.performanceDates, d.performanceDates]);
+  if (d.performanceVenue) rows.push([L.performanceVenue, d.performanceVenue]);
+  if (!d.performanceDates && !d.performanceVenue && d.datesAndVenue) rows.push([L.datesAndVenue, d.datesAndVenue]);
   rows.push([L.amount, formatAud(d.amountCents)]);
   if (d.amountCents < d.catalogueTotalCents) {
     rows.push([L.discount, `${formatAud(d.catalogueTotalCents - d.amountCents)} (catalogue total ${formatAud(d.catalogueTotalCents)})`]);

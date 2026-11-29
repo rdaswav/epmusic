@@ -57,7 +57,10 @@ export interface LicencePdfInput {
   schoolName: string;
   /** Performances this licence covers (what the buyer paid for). Drives the number words in the conditions. */
   performances: number;
-  /** Free text the buyer entered at checkout (dates and venue together). Blank lines are printed when empty. */
+  /** C-17: the two answers the buyer gave at checkout. A blank line is printed for one that is missing. */
+  performanceDates?: string | null;
+  performanceVenue?: string | null;
+  /** Dates and venue as one text, from orders made before C-17 asked them separately. Used only when neither separate answer is present. */
   performanceDetails?: string | null;
   /** ISO-8601; also becomes the PDF creation and modification date. */
   issuedAt: string;
@@ -292,9 +295,15 @@ export async function renderLicencePdfWithLayout(input: LicencePdfInput): Promis
   };
 
   field([LICENCE_TEXT.school], limitField(safe(input.schoolName)));
+  const dates = limitField(input.performanceDates ?? '');
+  const venue = limitField(input.performanceVenue ?? '');
   const details = limitField(input.performanceDetails ?? '');
-  if (details) {
-    // The buyer enters dates and venue together at checkout: one entry spans both template rows.
+  if (dates || venue) {
+    // C-17: one row each, with a blank line to write on for the one that was not given.
+    field([LICENCE_TEXT.dates], dates);
+    field([LICENCE_TEXT.venue], venue);
+  } else if (details) {
+    // Orders made before C-17 hold dates and venue as one entry: it spans both template rows.
     field([LICENCE_TEXT.dates, LICENCE_TEXT.venue], details);
   } else {
     field([LICENCE_TEXT.dates], '');

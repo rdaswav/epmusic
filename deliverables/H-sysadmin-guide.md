@@ -184,7 +184,7 @@ Agents in Claude sessions cannot push tags (only the session branch), so make ta
 3. Is it data? Stripe is the record for payments; restore D1 only as a last resort and reconcile against Stripe afterwards.
 4. After any rollback, check the live site and place one test order in test mode.
 
-D1 migrations are forward-only and are not undone by a code rollback; migrations 0001 to 0007 are additive, so older code keeps working with the newer schema. See G section 7.
+D1 migrations are forward-only and are not undone by a code rollback; migrations 0001 to 0008 are additive, so older code keeps working with the newer schema. See G section 7.
 
 ### Backups worth adding later (not built)
 

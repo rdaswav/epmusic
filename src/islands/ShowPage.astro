@@ -17,9 +17,11 @@ import Breadcrumb from '../components/Breadcrumb.astro';
 import { formatPrice, musicalPrice, splitTrailingPeriod } from '../lib/format';
 import { tf } from './field';
 
-const { musical, settings, pkg, licence, founder, choreoProductSlug } = Astro.props as {
-  musical: any; settings: any; pkg: any; licence: any; founder?: any; choreoProductSlug?: string | null;
+const { musical, settings, pkg, licence, founder, writers, choreoProductSlug } = Astro.props as {
+  musical: any; settings: any; pkg: any; licence: any; founder?: any; writers?: any[]; choreoProductSlug?: string | null;
 };
+// A-23: the musical's listed writers (in order) when set; otherwise the founder card alone.
+const founderCards = (writers ?? []).length > 0 ? (writers as any[]) : founder ? [founder] : [];
 const musicalsNav = settings.nav?.find((n: any) => n?.href === '/musicals');
 const choreo = musical.choreography as Record<string, any> | null | undefined;
 const reviewsList = (musical.reviews ?? []) as Array<{ quote?: string | null; attribution?: unknown }>;
@@ -51,7 +53,11 @@ const royaltyInCost = !!(musical.included?.heading && settings.royaltyNote);
     <div class="show-hero__head">
       <h1 class="show-hero__title" data-tina-field={tf(musical, 'title')}>{musical.title}</h1>
       {musical.tagline && <p class="show-hero__tagline" data-tina-field={tf(musical, 'tagline')}>{musical.tagline}</p>}
-      {founder && <FounderCard member={founder} variant="inline" />}
+      {founderCards.length > 0 && (
+        <div class="show-hero__founders">
+          {founderCards.map((m) => <FounderCard member={m} variant="inline" href="/ourteam/" />)}
+        </div>
+      )}
     </div>
     {musical.poster && (
       <div class="show-hero__poster">
@@ -78,6 +84,12 @@ const royaltyInCost = !!(musical.included?.heading && settings.royaltyNote);
         <section class="show__block" aria-labelledby="show-synopsis">
           <h2 id="show-synopsis" class="display" data-tina-field={tf(musical, 'synopsisHeading')}>{synopsis.head}{synopsis.dot && <span class="display__dot">{synopsis.dot}</span>}</h2>
           <div class="show__text" data-tina-field={tf(musical, 'body')}><TinaMarkdown content={musical.body} /></div>
+          {musical.photo && (
+            <figure class="show__photo">
+              <Picture tinaField={tf(musical, 'photo')} src={musical.photo} alt={musical.photoAlt} sizes="(min-width: 62rem) 560px, calc(100vw - 2 * var(--gutter))" />
+              {musical.photoCaption && <figcaption data-tina-field={tf(musical, 'photoCaption')}>{musical.photoCaption}</figcaption>}
+            </figure>
+          )}
         </section>
       )}
       {songs.length > 0 && (
@@ -199,6 +211,7 @@ const royaltyInCost = !!(musical.included?.heading && settings.royaltyNote);
   .show-hero__grid { display: grid; gap: 24px; align-items: start; }
   .show-hero__head { display: grid; gap: 12px; justify-items: start; }
   /* a compact Elisa card so the facts and the price stay high on the page */
+  .show-hero__founders { display: flex; flex-wrap: wrap; gap: 8px; }
   .show-hero__head :global(.founder) { padding: 8px 16px 8px 10px; gap: 12px; }
   .show-hero__head :global(.founder .founder__photo) { width: 3.5rem; height: 3.5rem; }
   .show-hero__head :global(.founder .founder__name) { font-size: 20px; }
@@ -234,6 +247,10 @@ const royaltyInCost = !!(musical.included?.heading && settings.royaltyNote);
     .show-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 56px; }
     .show-cols > :only-child { grid-column: 1 / -1; }
   }
+  /* A-23: the photo under the synopsis is shown whole (no crop) at its own proportions */
+  .show__photo { margin: 0; }
+  .show__photo :global(img) { display: block; width: 100%; height: auto; border-radius: var(--radius-card); background: var(--color-surface-alt); }
+  .show__photo figcaption { margin-top: 10px; font-size: 15px; line-height: 1.4; color: var(--color-text-muted); }
   .show__note { max-width: none; font-size: 15px; color: var(--color-text-muted); }
   .show__detail { margin: 0; font-size: 15px; color: var(--color-text-muted); white-space: pre-line; }
 

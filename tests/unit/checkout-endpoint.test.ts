@@ -48,9 +48,12 @@ const form = (body: Record<string, string>) => new Request('https://example.test
 
 beforeEach(() => { calls = []; });
 
+/** The answers every form post carries (C-17). */
+const A = { school: 'Test Primary School', contactName: 'Jo Citizen', email: 'jo@school.example', howHeard: 'google' };
+
 describe('POST /api/checkout', () => {
   it('JSON post returns { url } and writes a pending order', async () => {
-    const res = await run(json({ sku: pkg.sku, performances: 4, price: 1 }));
+    const res = await run(json({ ...A, sku: pkg.sku, performances: 4, price: 1 }));
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ url: 'https://checkout.stripe.com/c/pay/cs_test_mock1' });
 
@@ -71,22 +74,23 @@ describe('POST /api/checkout', () => {
   });
 
   it('form post gets a 303 to the session URL', async () => {
-    const res = await run(form({ sku: pkg.sku }));
+    const res = await run(form({ ...A, sku: pkg.sku }));
     expect(res.status).toBe(303);
     expect(res.headers.get('location')).toBe('https://checkout.stripe.com/c/pay/cs_test_mock1');
     expect((await getOrderBySession(db, 'cs_test_mock1'))?.performances).toBe(2);
   });
 
   it('falls back to the request origin when SITE_URL is unset', async () => {
-    await run(json({ sku: pkg.sku }), env({ SITE_URL: undefined }));
+    await run(json({ ...A, sku: pkg.sku }), env({ SITE_URL: undefined }));
     expect(calls[0].body.get('cancel_url')).toBe(`https://example.test/product-page/${pkg.sku}`);
   });
 
   it('400 on bad input, nothing sent to Stripe or stored', async () => {
-    for (const body of [{ sku: 'nope' }, { sku: pkg.sku, performances: 99 }, {}]) {
+    // A product error is plain text; a field error (C-17) is JSON for a JSON caller.
+    for (const [body, type] of [[{ ...A, sku: 'nope' }, 'text/plain'], [{ ...A, sku: pkg.sku, performances: 99 }, 'application/json'], [{}, 'text/plain']] as const) {
       const res = await run(json(body));
       expect(res.status).toBe(400);
-      expect(res.headers.get('content-type')).toContain('text/plain');
+      expect(res.headers.get('content-type')).toContain(type);
     }
     expect(calls).toHaveLength(0);
     expect(await getOrderBySession(db, 'cs_test_mock1')).toBeNull();
@@ -100,8 +104,8 @@ describe('POST /api/checkout', () => {
 
   it('500 and no Stripe call for a live key or a missing key', async () => {
     const err = vi.spyOn(console, 'error').mockImplementation(() => {});
-    expect((await run(json({ sku: pkg.sku }), env({ STRIPE_SECRET_KEY: 'sk_live_fake' }))).status).toBe(500);
-    expect((await run(json({ sku: pkg.sku }), env({ STRIPE_SECRET_KEY: undefined }))).status).toBe(500);
+    expect((await run(json({ ...A, sku: pkg.sku }), env({ STRIPE_SECRET_KEY: 'sk_live_fake' }))).status).toBe(500);
+    expect((await run(json({ ...A, sku: pkg.sku }), env({ STRIPE_SECRET_KEY: undefined }))).status).toBe(500);
     expect(err).toHaveBeenCalled();
     expect(calls).toHaveLength(0);
     err.mockRestore();

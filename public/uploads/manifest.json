@@ -327,7 +327,8 @@
       "width": 1220,
       "height": 842,
       "referencedBy": [
-        "content/posts/st-joey-s-in-the-christmas-story.md"
+        "content/posts/st-joey-s-in-the-christmas-story.md",
+        "content/musicals/christmasmusical.md"
       ]
     },
     {
@@ -477,13 +478,13 @@
       ]
     },
     {
-      "path": "/uploads/04d64a_a4cd1da256144d0a87c298439c3121cd~mv2.jpg",
-      "source": "https://static.wixstatic.com/media/04d64a_a4cd1da256144d0a87c298439c3121cd~mv2.jpg",
+      "path": "/uploads/04d64a_e8d01a65a5dd4e7d9219a13ba0c7042a~mv2_d_3542_2574_s_4_2.jpg",
+      "source": "https://static.wixstatic.com/media/04d64a_e8d01a65a5dd4e7d9219a13ba0c7042a~mv2_d_3542_2574_s_4_2.jpg",
       "kind": "image",
-      "bytes": 982463,
-      "sha256": "a142cbc371ece56d45d058101225715e55b8833f51c7abbb45a3e27c6340290c",
-      "width": 1125,
-      "height": 960,
+      "bytes": 923326,
+      "sha256": "7b5183ec5ca4bce5e59bff24c9d3f4580749c26792e15b289d2957c85ca80b69",
+      "width": 2400,
+      "height": 1744,
       "referencedBy": [
         "content/pages/workshops.json"
       ]

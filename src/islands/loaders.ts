@@ -47,9 +47,19 @@ export const defs = {
     wrapper: block,
     load: async () => ({ settings: await settingsDoc() }),
   },
+  // The home strip: the two remaining trust lines, then the reviews chosen on the home page (A-23).
   'trust-bar': {
     wrapper: block,
-    load: async (p: Params) => ({ settings: await settingsDoc(), royaltyNote: p.royaltyNote === '1' }),
+    load: async (p: Params) => {
+      const home = await pageDoc('home');
+      const reviews = [];
+      for (const f of (home.featuredReviews ?? []) as Array<{ review?: { _sys?: { filename: string } } | null; excerpt?: string | null } | null>) {
+        if (!f?.review?._sys) continue;
+        const r = await reviewDoc(f.review._sys.filename);
+        reviews.push({ quote: f.excerpt?.trim() || r.quote, attribution: r.attribution ?? [], musical: r.musical ?? null });
+      }
+      return { settings: await settingsDoc(), royaltyNote: p.royaltyNote === '1', reviews };
+    },
   },
 
   // ---- Home (content/pages/home.json)
@@ -130,6 +140,11 @@ export const defs = {
       const musical = await musicalDoc(p.slug!);
       const settings = await settingsDoc();
       const founder = await founderDoc();
+      // A-23: the writers listed on the musical (in order). Empty = the founder card alone.
+      const writers = [];
+      for (const w of (musical.writers ?? []) as Array<{ member?: { _sys?: { filename: string } } | null } | null>) {
+        if (w?.member?._sys) writers.push(await teamDoc(w.member._sys.filename));
+      }
       const pkgName = musical.package?._sys?.filename as string | undefined;
       const pkg = pkgName ? await productDoc(pkgName) : null;
       const products = await listProducts();
@@ -139,7 +154,7 @@ export const defs = {
       const meta = pageMeta({
         seo: musical.seo, name: musical.title, description: musical.tagline, image: musical.poster, imageAlt: musical.posterAlt,
       });
-      return { musical, settings, pkg, licence, founder, choreoProductSlug, meta };
+      return { musical, settings, pkg, licence, founder, writers, choreoProductSlug, meta };
     },
   },
 
