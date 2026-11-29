@@ -1,6 +1,6 @@
 ---
 title: "When I Grow Up"
-order: 2
+order: 1
 tagline: "When I Grow Up is the story of a young girl searching to find her place in the world."
 poster: "/uploads/04d64a_11ca7989036b42c691f09655314931bd~mv2.png"
 posterAlt: "When I Grow Up poster artwork"

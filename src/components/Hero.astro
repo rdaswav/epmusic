@@ -2,20 +2,24 @@
 // Home hero: a full-bleed photo under a deep-teal gradient, the heading, the buttons, and the slot
 // (Elisa's inline founder card) beside them on desktop and below them on a phone.
 import Picture from './Picture.astro';
+import { safeObjectPosition } from '../lib/object-position';
 interface Cta { label: string; href: string }
 interface Props {
   heading: string;
   intro?: string | null;
   image?: string | null;
   imageAlt?: string | null;
+  /** Focal point of the photo (CSS object-position, e.g. "50% 20%"). Empty = centred, as before. */
+  imagePosition?: string | null;
   ctas?: Array<Cta | null | undefined>;
   /** data-tina-field values for click-to-edit (from tf()). */
   fields?: { heading?: string; intro?: string; image?: string; ctas?: Array<string | undefined> };
 }
-const { heading, intro, image, imageAlt, ctas = [], fields = {} } = Astro.props;
+const { heading, intro, image, imageAlt, imagePosition, ctas = [], fields = {} } = Astro.props;
+const safePosition = safeObjectPosition(imagePosition);
 const buttons = ctas.filter((c): c is Cta => !!c?.label && !!c?.href).slice(0, 2);
 ---
-<section class="hero" data-component="hero">
+<section class="hero" data-component="hero" style={safePosition ? `--hero-object-position: ${safePosition}` : undefined}>
   {image && <Picture class="hero__image" tinaField={fields.image} src={image} alt={imageAlt} sizes="100vw" priority />}
   <div class="container hero__inner">
     <div class="hero__text">
@@ -41,7 +45,7 @@ const buttons = ctas.filter((c): c is Cta => !!c?.label && !!c?.href).slice(0, 2
     background: var(--color-band);
     --color-focus: var(--color-focus-on-dark);
   }
-  .hero :global(.hero__image) { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
+  .hero :global(.hero__image) { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: var(--hero-object-position, 50% 50%); }
   /* the mockup's gradient, a little denser so white text stays above 4.5:1 on a bright photo */
   .hero::before {
     content: '';

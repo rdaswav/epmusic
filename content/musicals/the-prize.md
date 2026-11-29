@@ -1,6 +1,6 @@
 ---
 title: "The Prize"
-order: 3
+order: 4
 tagline: "In the town of Silvercliff, the villagers are alway on the lookout for 'The Prize'."
 poster: "/uploads/04d64a_777d30b025b24690ab1c5943cf13544b~mv2.png"
 posterAlt: "The Prize poster artwork"

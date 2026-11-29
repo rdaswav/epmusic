@@ -2,7 +2,7 @@
 import Picture from '../components/Picture.astro';
 import PageBand from '../components/PageBand.astro';
 // "Simple" page template (credits, submissions): heading, optional image, text, list and closing line from the page document.
-// With a list (submissions) the text and closing line sit on the left and the list is a mint card on the right;
+// With a list (submissions) the text, then the list as a mint card directly under it, then the closing line;
 // without one (credits) the text is a single column of names.
 import TinaMarkdown from '@tinacms/astro/TinaMarkdown.astro';
 import { tf } from './field';
@@ -49,11 +49,8 @@ const withList = listItems.length > 0;
   .simple__list li:first-child { border-top: 0; }
   .simple__list li::before { content: ''; position: absolute; left: 4px; top: 1.15em; width: 8px; height: 8px; border-radius: 50%; background: var(--color-label); }
   @media (min-width: 48rem) { .simple__card { padding: 20px 32px; } }
+  /* A-22: the list card sits directly under the lead-in ("include the following") on every width, one column. */
   @media (min-width: 64rem) {
-    .simple--list { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 56px; grid-template-areas: 'text card' 'closing card' 'figure card'; }
-    .simple--list .simple__text { grid-area: text; }
-    .simple--list .simple__card { grid-area: card; }
-    .simple--list .simple__closing { grid-area: closing; }
-    .simple--list .simple__figure { grid-area: figure; }
+    .simple--list .simple__card { max-width: 42rem; }
   }
 </style>

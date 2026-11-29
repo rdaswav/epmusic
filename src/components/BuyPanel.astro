@@ -4,6 +4,8 @@ import { formatPrice } from '../lib/format';
 import { tf } from '../islands/field';
 import { perusalOptions, PERUSAL_MUSICAL_LABEL_DEFAULT } from '../lib/perusal-options';
 import { fillLicenceWording } from '../lib/licence-wording';
+// Default wording for the included count's option (settings ui.includedInPackageLabel overrides it). A-22.
+const INCLUDED_IN_PACKAGE_LABEL_DEFAULT = 'Included in package';
 interface Props {
   product: Pick<Product, 'name' | 'price' | 'kind' | 'available' | 'conditions' | 'purchaseNote' | 'perusalScripts'> & { _sys: { filename: string } };
   settings: Pick<Settings, 'ui' | 'licence'>;
@@ -28,6 +30,8 @@ const showPerformances = product.kind === 'package' && !!lic.performanceCount;
 const included = Math.max(1, lic.includedPerformances ?? 1);
 const max = Math.max(included, lic.maxPerformances ?? included);
 const counts = Array.from({ length: max - included + 1 }, (_, i) => included + i);
+// A-22: the included count's option reads "2 (Included in package)"; the value stays the number.
+const includedLabel = (ui as { includedInPackageLabel?: string | null }).includedInPackageLabel || INCLUDED_IN_PACKAGE_LABEL_DEFAULT;
 // C-14: a perusal script is bought for one musical; only musicals with a mapped file are offered.
 const perusal = perusalOptions(product);
 const perusalLabel = (ui as { perusalMusicalLabel?: string | null }).perusalMusicalLabel || PERUSAL_MUSICAL_LABEL_DEFAULT;
@@ -47,7 +51,7 @@ const extra = extraLicencePrice != null ? formatPrice(extraLicencePrice) : '';
         <p class="buy__field">
           <label for={`${id}-performances`}>{ui.performancesLabel}</label>
           <select id={`${id}-performances`} name="performances">
-            {counts.map((n) => <option value={n} selected={n === included}>{n}</option>)}
+            {counts.map((n) => <option value={n} selected={n === included}>{n === included ? `${n} (${includedLabel})` : n}</option>)}
           </select>
           {extra && <span class="buy__hint" data-zone="extra-price">{extra} {ui.extraPerformanceLabel}</span>}
         </p>

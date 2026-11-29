@@ -1,6 +1,6 @@
 ---
 title: "The Talent Show"
-order: 4
+order: 2
 tagline: "Olivia is a talented musician with a bright future."
 poster: "/uploads/04d64a_11484e3cf569419d843a1f51c9868d99~mv2.jpg"
 posterAlt: "The Talent Show poster artwork"

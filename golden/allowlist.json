@@ -875,6 +875,22 @@
     {
       "text": "Broken",
       "reason": "A-21: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the Home and Sent reports views of the unlisted /manage/ page. Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+    },
+    {
+      "text": "50% 0%",
+      "reason": "A-22: not visitor copy. A CSS focal point for a photo (object-position), set in the content document."
+    },
+    {
+      "text": "50% 38%",
+      "reason": "A-22: not visitor copy. A CSS focal point for a photo (object-position), set in the content document."
+    },
+    {
+      "text": "50% 63%",
+      "reason": "A-22: not visitor copy. A CSS focal point for a photo (object-position), set in the content document."
+    },
+    {
+      "text": "Included in package",
+      "reason": "A-22: NEW WORDING NEEDING CLIENT APPROVAL. The label after the included number of performances in the buy panel's Number of performances select (it reads \"2 (Included in package)\"). Default in code; editable in Site settings > Buy panel. Not on the live site."
     }
   ]
 }

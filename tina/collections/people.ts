@@ -15,6 +15,7 @@ export const team: Collection = {
     { type: 'boolean', name: 'founder', label: 'Show as the writer on the home and show pages' },
     { type: 'number', name: 'order', label: 'Order' },
     ...image('photo', 'Photo'),
+    text('photoPosition', 'Photo in the circle: focal point, e.g. "50% 30%" (optional; blank = top of the photo)'),
     longText('shortBio', 'Short bio (home and show pages)'),
     { type: 'rich-text', name: 'body', label: 'Full bio', isBody: true },
   ],

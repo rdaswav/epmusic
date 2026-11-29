@@ -5,6 +5,7 @@ import Picture from '../components/Picture.astro';
 // Layout: the lead photo beside the text, any further photos in a row, presenters as cards on mint, then the closing line.
 import TinaMarkdown from '@tinacms/astro/TinaMarkdown.astro';
 import { splitTrailingPeriod } from '../lib/format';
+import { safeObjectPosition } from '../lib/object-position';
 import { tf } from './field';
 const { page, presenters } = Astro.props as { page: Record<string, any>; presenters: any[] };
 const photos = ((page.photos ?? []) as Array<Record<string, any> | null>).filter((p): p is Record<string, any> => !!p?.image);
@@ -15,6 +16,8 @@ const hero = page.heroImage
 const more = page.heroImage ? photos : photos.slice(1);
 const presenters_h = splitTrailingPeriod(page.presentersHeading);
 const initial = (name: string | null | undefined) => (name ?? '').trim().charAt(0).toUpperCase();
+// The circle's focal point from the presenter's document (optional); undefined leaves the CSS default.
+const photoStyle = (p: string | null | undefined) => (safeObjectPosition(p) ? `--photo-position: ${safeObjectPosition(p)}` : undefined);
 ---
 <PageBand heading={page.heading} headingField={tf(page, 'heading')} />
 <section class="section workshops-intro">
@@ -51,7 +54,7 @@ const initial = (name: string | null | undefined) => (name ?? '').trim().charAt(
           <h2 class="presenters__heading" id="workshops-presenters" data-tina-field={tf(page, 'presentersHeading')}>{presenters_h.head}{presenters_h.dot && <span class="presenters__dot">{presenters_h.dot}</span>}</h2>
           <ul class="presenters__list">
             {presenters.map((m) => (
-              <li class="presenter card" data-component="workshop-presenter">
+              <li class="presenter card" data-component="workshop-presenter" style={photoStyle(m.photoPosition)}>
                 {m.photo
                   ? <Picture class="presenter__photo" tinaField={tf(m, 'photo')} src={m.photo} alt={m.photoAlt} sizes="84px" />
                   : <div class="presenter__photo presenter__initial" aria-hidden="true">{initial(m.name)}</div>}
@@ -85,7 +88,7 @@ const initial = (name: string | null | undefined) => (name ?? '').trim().charAt(
   .presenters__dot { color: var(--color-label); }
   .presenters__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 20px; }
   .presenter { display: flex; align-items: center; gap: 18px; padding: 24px 20px; }
-  .presenter :global(.presenter__photo), .presenter__initial { flex: none; width: 84px; height: 84px; border-radius: 50%; object-fit: cover; object-position: center top; background: var(--color-surface-alt); }
+  .presenter :global(.presenter__photo), .presenter__initial { flex: none; width: 84px; height: 84px; border-radius: 50%; object-fit: cover; object-position: var(--photo-position, center top); background: var(--color-surface-alt); }
   .presenter__initial { display: flex; align-items: center; justify-content: center; background: var(--color-mint); color: var(--color-accent); font-family: var(--font-display); font-size: 35px; }
   .presenter__name { margin: 0; font-family: var(--font-display); font-size: 26px; line-height: 1.15; }
   .presenter__role { margin: 0; color: var(--color-text-muted); }
