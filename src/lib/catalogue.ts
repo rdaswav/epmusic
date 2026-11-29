@@ -58,6 +58,8 @@ export interface Catalogue {
   contactForm?: { subject?: string | null };
   /** settings.invoiceRequest: optional wording, `daysUntilDue` and `autoSend` for the invoice-request flow (C-08). */
   invoiceRequest?: Partial<Record<string, string | number | boolean | null>>;
+  /** settings.checkoutForm: optional wording overrides for the buy page questions (C-17). Defaults: src/lib/checkout-form.ts. */
+  checkoutForm?: Partial<Record<string, string | null>>;
 }
 
 const data = catalogue as unknown as Catalogue;

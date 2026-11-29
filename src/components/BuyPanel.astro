@@ -4,11 +4,13 @@ import { formatPrice } from '../lib/format';
 import { tf } from '../islands/field';
 import { perusalOptions, PERUSAL_MUSICAL_LABEL_DEFAULT } from '../lib/perusal-options';
 import { fillLicenceWording } from '../lib/licence-wording';
+import { asksDatesAndVenue, EMAIL_RE, formText, FORM_LIMITS, howHeardOptions } from '../lib/checkout-form';
+import { CHECKOUT_TEXT } from '../lib/checkout';
 // Default wording for the included count's option (settings ui.includedInPackageLabel overrides it). A-22.
 const INCLUDED_IN_PACKAGE_LABEL_DEFAULT = 'Included in package';
 interface Props {
   product: Pick<Product, 'name' | 'price' | 'kind' | 'available' | 'conditions' | 'purchaseNote' | 'perusalScripts'> & { _sys: { filename: string } };
-  settings: Pick<Settings, 'ui' | 'licence'>;
+  settings: Pick<Settings, 'ui' | 'licence'> & { checkoutForm?: Record<string, string | null | undefined> | null };
   /** Price of the additional performing rights licence product (content), for the per-extra-performance hint. */
   extraLicencePrice?: number | null;
   /** The musical's own button label (musical.buyLabel); falls back to settings.ui.buyLabel. */
@@ -36,6 +38,16 @@ const includedLabel = (ui as { includedInPackageLabel?: string | null }).include
 const perusal = perusalOptions(product);
 const perusalLabel = (ui as { perusalMusicalLabel?: string | null }).perusalMusicalLabel || PERUSAL_MUSICAL_LABEL_DEFAULT;
 const buyable = product.available !== false && (product.kind !== 'perusal' || perusal.length > 0);
+// C-17: the questions asked here, before the Stripe step. Wording: src/lib/checkout-form.ts (settings.checkoutForm overrides).
+// Every product asks who is buying and how they heard of us; packages and licences also ask for dates and venue.
+const ft = formText(settings.checkoutForm);
+const howHeard = howHeardOptions(ft);
+const askDatesAndVenue = asksDatesAndVenue(product.kind);
+// Messages and rules for the browser script (the server checks everything again).
+const messages = {
+  school: ft.errSchool, contactName: ft.errContact, email: ft.errEmail, emailInvalid: ft.errEmailInvalid,
+  howHeard: ft.errHowHeard, howHeardOther: ft.errHowHeardOther, musical: CHECKOUT_TEXT.chooseMusical, general: ft.errGeneral,
+};
 const notes = (product.purchaseNote ?? '').split(/\n\s*\n/).map((s) => s.trim()).filter(Boolean);
 // C-15: the conditions hold number tokens ({PERFORMANCES}, {TIMES}); buyers see the standard licence (the included count, TWO and TWICE).
 const conditions = (product.conditions ?? []).filter(Boolean).map((c) => fillLicenceWording(c as string, lic.includedPerformances)) as string[];
@@ -45,26 +57,74 @@ const extra = extraLicencePrice != null ? formatPrice(extraLicencePrice) : '';
   {showName && <h2 class="buy__name" id={`${id}-name`} data-tina-field={tf(product, 'name')}>{product.name}</h2>}
   {showPrice && <p class="buy__price" data-zone="price" data-tina-field={tf(product, 'price')}>{formatPrice(product.price)}</p>}
   {buyable && (
-    <form class="buy__form" method="post" action="/api/checkout">
+    <form class="buy__form" method="post" action="/api/checkout" data-checkout data-messages={JSON.stringify(messages)} data-email-pattern={EMAIL_RE.source}>
       <input type="hidden" name="sku" value={product._sys.filename} />
-      {showPerformances && (
-        <p class="buy__field">
-          <label for={`${id}-performances`}>{ui.performancesLabel}</label>
-          <select id={`${id}-performances`} name="performances">
-            {counts.map((n) => <option value={n} selected={n === included}>{n === included ? `${n} (${includedLabel})` : n}</option>)}
-          </select>
-          {extra && <span class="buy__hint" data-zone="extra-price">{extra} {ui.extraPerformanceLabel}</span>}
-        </p>
-      )}
       {product.kind === 'perusal' && (
         <p class="buy__field">
           <label for={`${id}-musical`}>{perusalLabel}</label>
-          <select id={`${id}-musical`} name="musical" required data-field="perusal-musical">
+          <select id={`${id}-musical`} name="musical" required data-field="perusal-musical" aria-describedby={`${id}-musical-error`}>
             <option value="" selected></option>
             {perusal.map((o) => <option value={o.slug}>{o.title}</option>)}
           </select>
+          <span class="buy__error" id={`${id}-musical-error`} data-error-for="musical"></span>
         </p>
       )}
+      <p class="buy__field">
+        <label for={`${id}-school`}>{ft.schoolLabel}</label>
+        <input id={`${id}-school`} name="school" type="text" required maxlength={FORM_LIMITS.school} autocomplete="organization" aria-describedby={`${id}-school-error`} />
+        <span class="buy__error" id={`${id}-school-error`} data-error-for="school"></span>
+      </p>
+      <p class="buy__field">
+        <label for={`${id}-contact`}>{ft.contactLabel}</label>
+        <input id={`${id}-contact`} name="contactName" type="text" required maxlength={FORM_LIMITS.contactName} autocomplete="name" aria-describedby={`${id}-contact-error`} />
+        <span class="buy__error" id={`${id}-contact-error`} data-error-for="contactName"></span>
+      </p>
+      <p class="buy__field">
+        <label for={`${id}-email`}>{ft.emailLabel}</label>
+        <input id={`${id}-email`} name="email" type="email" required maxlength={FORM_LIMITS.email} autocomplete="email" aria-describedby={`${id}-email-help ${id}-email-error`} />
+        <span class="buy__hint" id={`${id}-email-help`}>{ft.emailHelp}</span>
+        <span class="buy__error" id={`${id}-email-error`} data-error-for="email"></span>
+      </p>
+      <p class="buy__field">
+        <label for={`${id}-howheard`}>{ft.howHeardLabel}</label>
+        <select id={`${id}-howheard`} name="howHeard" required aria-describedby={`${id}-howheard-error`}>
+          <option value="" selected></option>
+          {howHeard.map((o) => <option value={o.key}>{o.label}</option>)}
+        </select>
+        <span class="buy__error" id={`${id}-howheard-error`} data-error-for="howHeard"></span>
+      </p>
+      <p class="buy__field" data-zone="how-heard-other">
+        <label for={`${id}-howheardother`}>{ft.howHeardOtherLabel}</label>
+        <input id={`${id}-howheardother`} name="howHeardOther" type="text" maxlength={FORM_LIMITS.howHeardOther} aria-describedby={`${id}-howheardother-error`} />
+        <span class="buy__error" id={`${id}-howheardother-error`} data-error-for="howHeardOther"></span>
+      </p>
+      {showPerformances && (
+        <p class="buy__field">
+          <label for={`${id}-performances`}>{ui.performancesLabel}</label>
+          <select id={`${id}-performances`} name="performances" aria-describedby={`${id}-performances-error`}>
+            {counts.map((n) => <option value={n} selected={n === included}>{n === included ? `${n} (${includedLabel})` : n}</option>)}
+          </select>
+          {extra && <span class="buy__hint" data-zone="extra-price">{extra} {ui.extraPerformanceLabel}</span>}
+          <span class="buy__error" id={`${id}-performances-error`} data-error-for="performances"></span>
+        </p>
+      )}
+      {askDatesAndVenue && (
+        <p class="buy__field">
+          <label for={`${id}-dates`}>{ft.datesLabel}</label>
+          <input id={`${id}-dates`} name="performanceDates" type="text" maxlength={FORM_LIMITS.performanceDates} aria-describedby={`${id}-dates-help ${id}-dates-error`} />
+          <span class="buy__hint" id={`${id}-dates-help`}>{ft.datesHelp}</span>
+          <span class="buy__error" id={`${id}-dates-error`} data-error-for="performanceDates"></span>
+        </p>
+      )}
+      {askDatesAndVenue && (
+        <p class="buy__field">
+          <label for={`${id}-venue`}>{ft.venueLabel}</label>
+          <input id={`${id}-venue`} name="performanceVenue" type="text" maxlength={FORM_LIMITS.performanceVenue} aria-describedby={`${id}-venue-help ${id}-venue-error`} />
+          <span class="buy__hint" id={`${id}-venue-help`}>{ft.venueHelp}</span>
+          <span class="buy__error" id={`${id}-venue-error`} data-error-for="performanceVenue"></span>
+        </p>
+      )}
+      <p class="buy__error buy__error--form" role="alert" data-zone="form-error"></p>
       {label && <button class="btn btn--accent buy__submit" type="submit">{label}</button>}
     </form>
   )}
@@ -72,16 +132,117 @@ const extra = extraLicencePrice != null ? formatPrice(extraLicencePrice) : '';
   {conditions.length > 0 && <ul class="buy__conditions" data-tina-field={tf(product, 'conditions')}>{conditions.map((c) => <li>{c}</li>)}</ul>}
   {notes.map((n) => <p class="buy__note" data-tina-field={tf(product, 'purchaseNote')}>{n}</p>)}
 </section>
+<script>
+  // C-17: checks the questions with plain messages tied to each field, then posts the form and follows the Stripe
+  // address. Without JavaScript the form posts normally (the browser's own checks, the server's answers).
+  document.querySelectorAll<HTMLFormElement>('[data-component="buy-panel"] form[data-checkout]').forEach((form) => {
+    form.noValidate = true;
+    const msg = JSON.parse(form.dataset.messages || '{}') as Record<string, string>;
+    const emailRe = new RegExp(form.dataset.emailPattern || '.');
+    const field = (name: string) => form.querySelector<HTMLInputElement | HTMLSelectElement>(`[name="${name}"]`);
+    const errorEl = (name: string) => form.querySelector<HTMLElement>(`[data-error-for="${name}"]`);
+    const other = form.querySelector<HTMLElement>('[data-zone="how-heard-other"]');
+    const otherInput = field('howHeardOther') as HTMLInputElement | null;
+    const how = field('howHeard') as HTMLSelectElement | null;
+    const formError = form.querySelector<HTMLElement>('[data-zone="form-error"]')!;
+    const button = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+
+    const clear = (name: string) => {
+      const el = errorEl(name);
+      if (el) el.textContent = '';
+      field(name)?.removeAttribute('aria-invalid');
+    };
+    // "Other" reveals its box; only then is it required and posted.
+    const syncOther = () => {
+      const on = how?.value === 'other';
+      if (other) other.hidden = !on;
+      if (otherInput) {
+        otherInput.disabled = !on;
+        otherInput.required = on;
+        if (!on) { otherInput.value = ''; clear('howHeardOther'); }
+      }
+    };
+    how?.addEventListener('change', syncOther);
+    syncOther();
+    form.querySelectorAll<HTMLInputElement | HTMLSelectElement>('input, select').forEach((f) => {
+      const drop = () => clear(f.name);
+      f.addEventListener('input', drop);
+      f.addEventListener('change', drop);
+    });
+
+    const value = (name: string) => (field(name)?.value ?? '').trim();
+    const check = (): Record<string, string> => {
+      const bad: Record<string, string> = {};
+      if (field('musical') && !value('musical')) bad.musical = msg.musical;
+      if (!value('school')) bad.school = msg.school;
+      if (!value('contactName')) bad.contactName = msg.contactName;
+      if (!value('email')) bad.email = msg.email;
+      else if (!emailRe.test(value('email').toLowerCase())) bad.email = msg.emailInvalid;
+      if (!value('howHeard')) bad.howHeard = msg.howHeard;
+      else if (value('howHeard') === 'other' && !value('howHeardOther')) bad.howHeardOther = msg.howHeardOther;
+      return bad;
+    };
+    // Shows the messages and focuses the first wrong field in page order. False when none belongs to a field.
+    const showAll = (bad: Record<string, string>): boolean => {
+      form.querySelectorAll('[aria-invalid]').forEach((f) => f.removeAttribute('aria-invalid'));
+      form.querySelectorAll('[data-error-for]').forEach((e) => { e.textContent = ''; });
+      for (const [name, text] of Object.entries(bad)) {
+        const el = errorEl(name);
+        const f = field(name);
+        if (el && f && !f.disabled) { el.textContent = text; f.setAttribute('aria-invalid', 'true'); }
+      }
+      const first = form.querySelector<HTMLElement>('[aria-invalid="true"]');
+      first?.focus();
+      return first !== null;
+    };
+
+    let busy = false;
+    const done = () => { busy = false; button?.removeAttribute('disabled'); button?.removeAttribute('aria-busy'); };
+    window.addEventListener('pageshow', done); // back from Stripe: the form is usable again
+    form.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      if (busy) return;
+      formError.textContent = '';
+      const bad = check();
+      if (Object.keys(bad).length) { showAll(bad); return; }
+      showAll({});
+      busy = true;
+      button?.setAttribute('disabled', '');
+      button?.setAttribute('aria-busy', 'true');
+      try {
+        const res = await fetch(form.action, {
+          method: 'POST',
+          headers: { accept: 'application/json', 'content-type': 'application/x-www-form-urlencoded' },
+          body: new URLSearchParams(new FormData(form) as unknown as Record<string, string>),
+        });
+        const body = (await res.json().catch(() => null)) as { url?: string; errors?: Record<string, string> } | null;
+        if (res.ok && body?.url) {
+          const to = new URL(body.url, location.href);
+          if (to.protocol === 'https:' || to.protocol === 'http:') { location.assign(to.href); return; }
+        }
+        if (res.status === 400 && body?.errors && showAll(body.errors)) { done(); return; }
+        formError.textContent = msg.general;
+      } catch {
+        formError.textContent = msg.general;
+      }
+      done();
+    });
+  });
+</script>
 <style>
   /* A white card: sits on white or on the mint ground. */
   .buy { display: grid; gap: 16px; padding: 24px 20px; background: var(--color-bg); border: 1px solid var(--color-line); border-radius: var(--radius-card); }
   .buy__name { font-size: 28px; line-height: 1.15; }
   .buy__price { margin: 0; max-width: none; font-family: var(--font-display); font-size: 40px; line-height: 1.1; color: var(--color-accent); }
-  .buy__form { display: grid; gap: 16px; }
-  .buy__field { display: grid; gap: 6px; margin: 0; max-width: none; }
+  .buy__form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-width: 0; }
+  .buy__field { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; margin: 0; max-width: none; min-width: 0; }
+  .buy__field[hidden] { display: none; }
   .buy__field label { font-size: 14px; font-weight: 500; }
-  .buy__field select { width: 100%; min-height: var(--tap-target); padding: 10px 14px; background: var(--color-bg); border: 1px solid var(--color-border); border-radius: var(--radius-button); font-size: 16px; }
+  .buy__field select, .buy__field input[type='text'], .buy__field input[type='email'] { width: 100%; max-width: 100%; min-width: 0; min-height: var(--tap-target); padding: 10px 14px; background: var(--color-bg); color: var(--color-text); border: 1px solid var(--color-border); border-radius: var(--radius-button); font: inherit; font-size: 16px; }
+  .buy__field [aria-invalid='true'] { border-color: var(--color-error); }
   .buy__hint { font-size: var(--step--1); color: var(--color-text-muted); }
+  .buy__error { margin: 0; max-width: none; font-size: 14px; font-weight: 600; color: var(--color-error); }
+  .buy__error:empty { display: none; }
   .buy__submit { width: 100%; }
   .buy__invoice { margin: 0; max-width: none; }
   .buy__invoice-link { display: inline-flex; align-items: center; min-height: var(--tap-target); }

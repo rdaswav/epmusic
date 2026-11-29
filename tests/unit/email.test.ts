@@ -14,6 +14,7 @@ import {
 } from '../../src/lib/fulfilment-steps';
 import { handleResend, type ResendEnv } from '../../src/lib/resend-handler';
 import { resetDb } from './helpers/d1';
+import { pdfText } from './helpers/pdf-text';
 
 vi.mock('../../src/lib/catalogue', () => ({ getCatalogue: () => { throw new Error('use deps.catalogue'); } }));
 
@@ -219,6 +220,57 @@ describe('full fulfilment run', () => {
     }
     expect(owner.body.text).toContain('https://dashboard.stripe.com/test/payments/pi_test_1');
     expect(owner.body.text).not.toContain('discount');
+  });
+
+  it('C-17: the answers reach the licence rows and both emails (owner: all of it; buyer: only what is useful to them)', async () => {
+    const order = await paidOrder('ord_c17');
+    await db.prepare(
+      `UPDATE orders SET contact_name = ?, how_heard = ?, how_heard_other = ?, performance_dates = ?, performance_venue = ?, performance_details = ? WHERE id = ?`,
+    ).bind('Pat Smith', 'other', 'A friend at a conference', '12 and 13 June', 'St Test hall', 'Dates: 12 and 13 June. Venue: St Test hall', 'ord_c17').run();
+    const res = await fulfilOrder({ ...order, contact_name: 'Pat Smith' }, ctx());
+    expect(res.outcome).toBe('fulfilled');
+    const [buyer, owner] = sent;
+
+    const pdf = pdfText(new Uint8Array(Buffer.from(buyer.body.attachments[0].content, 'base64'))).replace(/\s+/g, ' ');
+    expect(pdf).toContain('DATE/S OF PERFORMANCE/S: 12 and 13 June PERFORMANCE VENUE: St Test hall DATE OF ISSUE:');
+
+    expect(buyer.body.text).toContain('Contact person: Pat Smith');
+    expect(buyer.body.text).toContain('Performance dates: 12 and 13 June');
+    expect(buyer.body.text).toContain('Performance venue: St Test hall');
+    expect(buyer.body.text).not.toContain('A friend at a conference');
+    expect(buyer.body.text).not.toContain('How they heard');
+    expect(buyer.body.text).toContain('Thank you for your order of');
+    expect(buyer.body.to).toEqual(['buyer@example.com']);
+
+    for (const line of [
+      'School: Test Primary School', 'Contact person: Pat Smith', 'Buyer email: buyer@example.com',
+      'How they heard about us: Other: A friend at a conference', 'Performances: 2',
+      'Performance dates: 12 and 13 June', 'Performance venue: St Test hall',
+    ]) expect(owner.body.text).toContain(line);
+    // The old combined row is for orders that have no separate answers.
+    expect(owner.body.text).not.toContain('Dates and venue');
+    expect(owner.body.html).toContain('A friend at a conference');
+  });
+
+  it('C-17: an order with no answers (older, or a reduced form) keeps the old rows and shows no empty lines', async () => {
+    const order = await paidOrder('ord_old', pkg, { details: '14 June, school hall' });
+    await fulfilOrder(order, ctx());
+    const [buyer, owner] = sent;
+    expect(owner.body.text).toContain('Dates and venue: 14 June, school hall');
+    for (const label of ['Contact person', 'How they heard', 'Performance dates', 'Performance venue']) {
+      expect(owner.body.text).not.toContain(label);
+      expect(buyer.body.text).not.toContain(label);
+    }
+    const pdf = pdfText(new Uint8Array(Buffer.from(buyer.body.attachments[0].content, 'base64'))).replace(/\s+/g, ' ');
+    expect(pdf).toContain('DATE/S OF PERFORMANCE/S: PERFORMANCE VENUE: 14 June, school hall DATE OF ISSUE:');
+  });
+
+  it('C-17: the owner email words the how-heard option with the editor\'s labels', async () => {
+    const order = await paidOrder('ord_lab');
+    await db.prepare('UPDATE orders SET how_heard = ? WHERE id = ?').bind('social', 'ord_lab').run();
+    const cat = { ...catalogue, checkoutForm: { howHeardSocial: 'Facebook or Insta' } } as Catalogue;
+    await fulfilOrder({ ...order, how_heard: 'social' }, ctx({ catalogue: cat }));
+    expect(sent[1].body.text).toContain('How they heard about us: Facebook or Insta');
   });
 
   it('owner email: falls back to the contact email, shows a promotion-code discount, and a live link has no test/', async () => {

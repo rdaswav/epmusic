@@ -149,6 +149,37 @@ describe('GET /api/manage/orders/<id>', () => {
     expect(order.licences).toEqual([{ licenceNumber: 'EP-2026-0001', musical: 'the-prize', school: 'Alpha Primary', performances: 2, issuedAt: '2026-11-01T00:00:00.000Z', expiresAt: '2028-05-01T00:00:00.000Z', amends: null }]);
     expect(order.steps).toHaveLength(2);
     expect((await get('orders/ord_nope')).status).toBe(404);
+    // C-17: an order without answers has none to show.
+    expect(order.answers).toEqual([]);
+    expect([order.contactName, order.howHeard, order.performanceDates, order.performanceVenue]).toEqual([null, null, null, null]);
+  });
+
+  it('C-17: shows the contact person, how they heard, and dates and venue as read-only lines', async () => {
+    await seedMany();
+    await h.db.prepare(
+      `UPDATE orders SET contact_name = 'Pat Smith', how_heard = 'other', how_heard_other = 'A friend', performance_dates = '12 June', performance_venue = 'The hall',
+         performance_details = 'Dates: 12 June. Venue: The hall' WHERE id = 'ord_a'`,
+    ).run();
+    const { order } = await (await get('orders/ord_a')).json() as any;
+    expect(order.answers).toEqual([
+      { label: 'Contact person', value: 'Pat Smith' },
+      { label: 'How they heard about us', value: 'Other: A friend' },
+      { label: 'Performance dates', value: '12 June' },
+      { label: 'Performance venue', value: 'The hall' },
+    ]);
+    expect([order.contactName, order.howHeard, order.howHeardOther]).toEqual(['Pat Smith', 'other', 'A friend']);
+  });
+
+  it('C-17: an older order with only the combined text shows it once; the option label follows the editor\'s wording', async () => {
+    await seedMany();
+    await h.db.prepare("UPDATE orders SET performance_details = '3 June, hall', how_heard = 'social' WHERE id = 'ord_b'").run();
+    const cat = { ...catalogue, checkoutForm: { howHeardSocial: 'Facebook or Insta' } } as Catalogue;
+    const res = await call(env(), { ...deps, catalogue: cat }, 'orders/ord_b', { cookie: token });
+    const { order } = await res.json() as any;
+    expect(order.answers).toEqual([
+      { label: 'How they heard about us', value: 'Facebook or Insta' },
+      { label: 'Dates and venue', value: '3 June, hall' },
+    ]);
   });
 });
 

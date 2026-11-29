@@ -174,6 +174,30 @@ describe('renderLicencePdf', () => {
     expect(Buffer.from(blank).equals(Buffer.from(filled))).toBe(false);
   });
 
+  it('C-17: dates and venue are two answers, one labelled row each; a missing one keeps its blank line', async () => {
+    const both = await textOf({ performanceDetails: 'Dates: 3 June. Venue: The hall', performanceDates: '3 June', performanceVenue: 'The hall' });
+    expect(both).toContain(`${LICENCE_TEXT.dates} 3 June ${LICENCE_TEXT.venue} The hall ${LICENCE_TEXT.issued}`);
+    // The combined text is only the fallback: it is not printed when the separate answers exist.
+    expect(both).not.toContain('Dates: 3 June');
+    const onlyDates = await textOf({ performanceDates: '3 June', performanceVenue: null, performanceDetails: 'Dates: 3 June' });
+    expect(onlyDates).toContain(`${LICENCE_TEXT.dates} 3 June ${LICENCE_TEXT.venue} ${LICENCE_TEXT.issued}`);
+    const onlyVenue = await textOf({ performanceDates: null, performanceVenue: 'The hall', performanceDetails: 'Venue: The hall' });
+    expect(onlyVenue).toContain(`${LICENCE_TEXT.dates} ${LICENCE_TEXT.venue} The hall ${LICENCE_TEXT.issued}`);
+  });
+
+  it('C-17: an order made before the questions were split keeps its one entry across both rows', async () => {
+    const old = await textOf({ performanceDates: null, performanceVenue: null, performanceDetails: '12 and 13 June, school hall' });
+    expect(old).toContain(`${LICENCE_TEXT.dates} ${LICENCE_TEXT.venue} 12 and 13 June, school hall ${LICENCE_TEXT.issued}`);
+    const none = await textOf({ performanceDates: '  ', performanceVenue: '', performanceDetails: null });
+    expect(none).toContain(`${LICENCE_TEXT.dates} ${LICENCE_TEXT.venue} ${LICENCE_TEXT.issued}`);
+  });
+
+  it('C-17: long answers wrap inside the margins like any other field', async () => {
+    const long = 'Riverside Community Hall, 14 Long Street, Springfield. '.repeat(4);
+    const { layout } = await renderLicencePdfWithLayout(base({ performanceDates: long, performanceVenue: long }));
+    for (const t of layout.texts) expect(t.x + t.width).toBeLessThanOrEqual(PAGE_W - MARGIN + 0.5);
+  });
+
   it('other fields: performance count follows the setting; ABN, amends, contact and musical', async () => {
     const on = await textOf();
     expect(on).toContain(`${LICENCE_TEXT.performances} 2`);

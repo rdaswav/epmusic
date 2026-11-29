@@ -6,7 +6,7 @@ import { checkDownloads } from './support/downloads';
 import { pdfText } from '../unit/helpers/pdf-text';
 import {
   buy, downloadLinks, emailsTo, isMock, licenceFor, licenceNumberIn, mockStripe, mockStripeRequests, orderBySession,
-  skuOf, sql, stack, startCheckout, tokenExpiry, tokenOf, worker, json,
+  buyerAnswers, skuOf, sql, stack, startCheckout, tokenExpiry, tokenOf, worker, json,
 } from './support/helpers';
 
 const skus = () => stack().skus;
@@ -143,7 +143,7 @@ describe('package with 4 performances', () => {
 
   it('refuses more than the maximum performances and ignores prices in the request', async () => {
     const pkg = skuOf('package');
-    const tooMany = await worker('/api/checkout', json({ sku: pkg.sku, performances: 7 }));
+    const tooMany = await worker('/api/checkout', json({ ...buyerAnswers(), sku: pkg.sku, performances: 7 }));
     expect(tooMany.status).toBe(400);
     const before = (await mockStripeRequests()).length;
     const cheat = await startCheckout({ sku: pkg.sku, unitAmount: 1, price: 1, amount: 1, name: 'free' });
@@ -152,7 +152,7 @@ describe('package with 4 performances', () => {
       expect(cheat.session.amount_total).toBe(pkg.unitAmount);
       expect((await mockStripeRequests()).length).toBeGreaterThan(before);
     }
-    const unknown = await worker('/api/checkout', json({ sku: 'no-such-sku' }));
+    const unknown = await worker('/api/checkout', json({ ...buyerAnswers(), sku: 'no-such-sku' }));
     expect(unknown.status).toBe(400);
   });
 });
