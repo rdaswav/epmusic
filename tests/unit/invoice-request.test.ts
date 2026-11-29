@@ -366,14 +366,19 @@ describe('wording defaults', () => {
     expect(BANK_TRANSFER_NOTE_DEFAULT).toBe('Prefer to pay by bank transfer?');
   });
 
-  it('the editor fields match the defaults, and the payment choice fields are gone', () => {
+  it('the editor fields match the defaults, and the old payment choice fields are only kept as unused', () => {
     const src = readFileSync(resolve(__dirname, '../../tina/collections/settings.ts'), 'utf8');
     const block = src.slice(src.indexOf("name: 'invoiceRequest'"), src.indexOf("name: 'checkoutForm'"));
     for (const k of Object.keys(INVOICE_TEXT)) {
       if (k === 'ownerSubject') continue; // not in the editor (old behaviour)
       expect(block, k).toContain(`'${k}'`);
     }
-    expect(block).not.toMatch(/payment(Card|Bank)?Label/);
+    // CLAUDE.md: removing an editor field is material, so the three old payment labels stay in the schema, marked unused.
+    for (const k of ['paymentLabel', 'paymentCardLabel', 'paymentBankLabel']) {
+      expect(block, k).toContain(`'${k}'`);
+      expect(Object.keys(INVOICE_TEXT)).not.toContain(k);
+    }
+    expect(block).toContain('(no longer used)');
   });
 });
 
