@@ -6,6 +6,7 @@ import { test, expect, type Page, type Locator } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
+import { fillBuyForm } from './support/buy-form';
 
 const PIXEL = Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', 'base64');
 const musicalsDir = 'content/musicals';
@@ -120,6 +121,7 @@ for (const slug of slugs) {
         body = route.request().postData() ?? '';
         return route.fulfill({ status: 200, body: 'ok' });
       });
+      await fillBuyForm(form);
       await form.locator('button[type="submit"]').click();
       await expect.poll(() => body).toContain(`sku=${skuFor(slug)}`);
     });
@@ -208,6 +210,7 @@ test.describe('A-13 pages', () => {
       // C-14: a perusal script needs a musical chosen before the browser lets the form post.
       const musical = form.locator('select[name="musical"]');
       if (await musical.count()) await musical.selectOption({ index: 1 });
+      await fillBuyForm(form);
       await form.locator('button[type="submit"]').click();
       await expect.poll(() => body).toContain(`sku=${sku}`);
     });

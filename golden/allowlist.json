@@ -891,6 +891,102 @@
     {
       "text": "Included in package",
       "reason": "A-22: NEW WORDING NEEDING CLIENT APPROVAL. The label after the included number of performances in the buy panel's Number of performances select (it reads \"2 (Included in package)\"). Default in code; editable in Site settings > Buy panel. Not on the live site."
+    },
+    {
+      "text": "Contact person",
+      "reason": "C-17: NEW WORDING NEEDING CLIENT APPROVAL. Label of the contact person question on the buy page. Default in src/lib/checkout-form.ts; editable in Site settings > Checkout questions. Not on the live site."
+    },
+    {
+      "text": "Email address for the contact person",
+      "reason": "C-17: NEW WORDING NEEDING CLIENT APPROVAL. Label of the contact email question on the buy page (the licence and download links are sent there). Default in src/lib/checkout-form.ts; editable in Site settings > Checkout questions. Not on the live site."
+    },
+    {
+      "text": "Your licence and download links are sent to this address.",
+      "reason": "C-17: NEW WORDING NEEDING CLIENT APPROVAL. Help text under the contact email on the buy page. Default in src/lib/checkout-form.ts; editable in Site settings > Checkout questions. Not on the live site."
+    },
+    {
+      "text": "How did you hear about us?",
+      "reason": "C-17: NEW WORDING NEEDING CLIENT APPROVAL. Label of the \"how did you hear about us\" question on the buy page and the invoice request form. Default in src/lib/checkout-form.ts; editable in Site settings > Checkout questions. Not on the live site."
+    },
+    {
+      "text": "Google search",
+      "reason": "C-17: NEW WORDING NEEDING CLIENT APPROVAL. Option of the \"how did you hear about us\" question (the client chose these five options). Default in src/lib/checkout-form.ts; editable in Site settings > Checkout questions. Not on the live site."
+    },
+    {
+      "text": "Facebook or Instagram",
+      "reason": "C-17: NEW WORDING NEEDING CLIENT APPROVAL. Option of the \"how did you hear about us\" question. Default in src/lib/checkout-form.ts; editable in Site settings > Checkout questions. Not on the live site."
+    },
+    {
+      "text": "Another school or teacher",
+      "reason": "C-17: NEW WORDING NEEDING CLIENT APPROVAL. Option of the \"how did you hear about us\" question. Default in src/lib/checkout-form.ts; editable in Site settings > Checkout questions. Not on the live site."
+    },
+    {
+      "text": "An email from EPmusic",
+      "reason": "C-17: NEW WORDING NEEDING CLIENT APPROVAL. Option of the \"how did you hear about us\" question. Default in src/lib/checkout-form.ts; editable in Site settings > Checkout questions. Not on the live site."
+    },
+    {
+      "text": "Other",
+      "reason": "C-17: NEW WORDING NEEDING CLIENT APPROVAL. Option of the \"how did you hear about us\" question; reveals a text box. Default in src/lib/checkout-form.ts; editable in Site settings > Checkout questions. Not on the live site."
+    },
+    {
+      "text": "Please tell us how you heard about us",
+      "reason": "C-17: NEW WORDING NEEDING CLIENT APPROVAL. Label of the text box shown when Other is chosen. Default in src/lib/checkout-form.ts; editable in Site settings > Checkout questions. Not on the live site."
+    },
+    {
+      "text": "Date or dates of the performances",
+      "reason": "C-17: NEW WORDING NEEDING CLIENT APPROVAL. Label of the optional performance dates question. Default in src/lib/checkout-form.ts; editable in Site settings > Checkout questions. Not on the live site."
+    },
+    {
+      "text": "If known",
+      "reason": "C-17: NEW WORDING NEEDING CLIENT APPROVAL. Help text under the optional dates and venue questions. Default in src/lib/checkout-form.ts; editable in Site settings > Checkout questions. Not on the live site."
+    },
+    {
+      "text": "Venue of the performances",
+      "reason": "C-17: NEW WORDING NEEDING CLIENT APPROVAL. Label of the optional performance venue question. Default in src/lib/checkout-form.ts; editable in Site settings > Checkout questions. Not on the live site."
+    },
+    {
+      "text": "Please enter the school or organisation name.",
+      "reason": "C-17: NEW WORDING NEEDING CLIENT APPROVAL. Message shown beside a checkout question on the buy page (also the wording of the server's 400 answer). Default in src/lib/checkout-form.ts; editable in Site settings > Checkout questions. Not on the live site."
+    },
+    {
+      "text": "Please enter the name of the contact person.",
+      "reason": "C-17: NEW WORDING NEEDING CLIENT APPROVAL. Message shown beside a checkout question on the buy page (also the wording of the server's 400 answer). Default in src/lib/checkout-form.ts; editable in Site settings > Checkout questions. Not on the live site."
+    },
+    {
+      "text": "Please enter an email address.",
+      "reason": "C-17: NEW WORDING NEEDING CLIENT APPROVAL. Message shown beside a checkout question on the buy page (also the wording of the server's 400 answer). Default in src/lib/checkout-form.ts; editable in Site settings > Checkout questions. Not on the live site."
+    },
+    {
+      "text": "Please choose how you heard about us.",
+      "reason": "C-17: NEW WORDING NEEDING CLIENT APPROVAL. Message shown beside a checkout question on the buy page (also the wording of the server's 400 answer). Default in src/lib/checkout-form.ts; editable in Site settings > Checkout questions. Not on the live site."
+    },
+    {
+      "text": "Please tell us how you heard about us.",
+      "reason": "C-17: NEW WORDING NEEDING CLIENT APPROVAL. Message shown beside a checkout question on the buy page (also the wording of the server's 400 answer). Default in src/lib/checkout-form.ts; editable in Site settings > Checkout questions. Not on the live site."
+    },
+    {
+      "text": "Please use {max} characters or fewer.",
+      "reason": "C-17: NEW WORDING NEEDING CLIENT APPROVAL. Message shown beside a checkout question on the buy page (also the wording of the server's 400 answer). Default in src/lib/checkout-form.ts; editable in Site settings > Checkout questions. Not on the live site."
+    },
+    {
+      "text": "Please use letters, numbers and punctuation only.",
+      "reason": "C-17: NEW WORDING NEEDING CLIENT APPROVAL. Message shown beside a checkout question on the buy page (also the wording of the server's 400 answer). Default in src/lib/checkout-form.ts; editable in Site settings > Checkout questions. Not on the live site."
+    },
+    {
+      "text": "Sorry, we could not start checkout. Please check the form and try again.",
+      "reason": "C-17: NEW WORDING NEEDING CLIENT APPROVAL. Message shown beside a checkout question on the buy page (also the wording of the server's 400 answer). Default in src/lib/checkout-form.ts; editable in Site settings > Checkout questions. Not on the live site."
+    },
+    {
+      "text": "How they heard about us",
+      "reason": "C-17: NEW WORDING NEEDING CLIENT APPROVAL. Row label in the owner email, the order detail on /manage/ and the invoice request owner email. In EMAIL_TEXT.labels (src/lib/email.ts), not editable in the editor. Not on the live site."
+    },
+    {
+      "text": "Performance dates",
+      "reason": "C-17: NEW WORDING NEEDING CLIENT APPROVAL. Row label in the buyer and owner emails, the order detail on /manage/ and the invoice request owner email. In EMAIL_TEXT.labels (src/lib/email.ts), not editable in the editor. Not on the live site."
+    },
+    {
+      "text": "Performance venue",
+      "reason": "C-17: NEW WORDING NEEDING CLIENT APPROVAL. Row label in the buyer and owner emails, the order detail on /manage/ and the invoice request owner email. In EMAIL_TEXT.labels (src/lib/email.ts), not editable in the editor. Not on the live site."
     }
   ]
 }

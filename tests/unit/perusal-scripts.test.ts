@@ -120,11 +120,14 @@ describe('catalogue: perusalScripts mapping', () => {
 
 // ------------------------------------------------------------------ checkout
 
+/** The answers every form post carries (C-17). */
+const A = { school: 'Test Primary School', contactName: 'Jo Citizen', email: 'jo@school.example', howHeard: 'google' };
+
 describe('checkout: the musical choice', () => {
   const lines = (r: ReturnType<typeof buildCheckout>) => r.params.line_items as any[];
 
   it('a mapped musical gives the catalogue price, one item, the title as description and the slug in metadata', () => {
-    const r = buildCheckout({ sku: SKU, musical: 'the-talent-show' }, catalogue, opts);
+    const r = buildCheckout({ ...A, sku: SKU, musical: 'the-talent-show' }, catalogue, opts);
     expect(lines(r)).toHaveLength(1);
     expect(lines(r)[0].price_data).toEqual({
       currency: 'aud', unit_amount: perusal.unitAmount, product_data: { name: perusal.name, description: 'The Talent Show' },
@@ -136,61 +139,61 @@ describe('checkout: the musical choice', () => {
   });
 
   it('the second mapped musical works too', () => {
-    expect(buildCheckout({ sku: SKU, musical: 'whenigrowup' }, catalogue, opts).perusalMusical).toBe('whenigrowup');
+    expect(buildCheckout({ ...A, sku: SKU, musical: 'whenigrowup' }, catalogue, opts).perusalMusical).toBe('whenigrowup');
   });
 
-  it('the custom field set is unchanged: the school field only (no performances, no musical dropdown)', () => {
-    const r = buildCheckout({ sku: SKU, musical: 'whenigrowup' }, catalogue, opts);
-    expect((r.params.custom_fields as any[]).map((f) => f.key)).toEqual(['schoolname']);
+  it('no Stripe custom fields are left (C-17 asks the questions on our page; no performances, no musical dropdown)', () => {
+    const r = buildCheckout({ ...A, sku: SKU, musical: 'whenigrowup' }, catalogue, opts);
+    expect(r.params.custom_fields).toBeUndefined();
   });
 
   it('a musical that exists but has no perusal file is refused', () => {
     for (const musical of ['the-prize', 'christmasmusical', 'itsajungleoutthere']) {
-      expect(() => buildCheckout({ sku: SKU, musical }, catalogue, opts)).toThrow(CHECKOUT_TEXT.musicalUnavailable);
+      expect(() => buildCheckout({ ...A, sku: SKU, musical }, catalogue, opts)).toThrow(CHECKOUT_TEXT.musicalUnavailable);
     }
   });
 
   it('a missing or blank musical is refused', () => {
-    expect(() => buildCheckout({ sku: SKU }, catalogue, opts)).toThrow(CHECKOUT_TEXT.chooseMusical);
-    expect(() => buildCheckout({ sku: SKU, musical: '   ' }, catalogue, opts)).toThrow(CHECKOUT_TEXT.chooseMusical);
-    expect(() => buildCheckout({ sku: SKU, musical: null }, catalogue, opts)).toThrow(CheckoutInputError);
+    expect(() => buildCheckout({ ...A, sku: SKU }, catalogue, opts)).toThrow(CHECKOUT_TEXT.chooseMusical);
+    expect(() => buildCheckout({ ...A, sku: SKU, musical: '   ' }, catalogue, opts)).toThrow(CHECKOUT_TEXT.chooseMusical);
+    expect(() => buildCheckout({ ...A, sku: SKU, musical: null }, catalogue, opts)).toThrow(CheckoutInputError);
   });
 
   it.each([
     'The Talent Show', 'THE-TALENT-SHOW', 'the-talent-show ; drop', '../the-talent-show', 'constructor', '__proto__',
     'toString', 'content/musicals/the-talent-show.md', 'the-talent-show.md', 'x'.repeat(200),
   ])('a tampered musical %j is refused', (musical) => {
-    expect(() => buildCheckout({ sku: SKU, musical }, catalogue, opts)).toThrow(CheckoutInputError);
+    expect(() => buildCheckout({ ...A, sku: SKU, musical }, catalogue, opts)).toThrow(CheckoutInputError);
   });
 
   it('a non-string musical is never used (array, object, number)', () => {
     for (const musical of [['the-talent-show'], { a: 1 }, 7]) {
-      expect(() => buildCheckout({ sku: SKU, musical }, catalogue, opts)).toThrow(CHECKOUT_TEXT.chooseMusical);
+      expect(() => buildCheckout({ ...A, sku: SKU, musical }, catalogue, opts)).toThrow(CHECKOUT_TEXT.chooseMusical);
     }
   });
 
   it('ignores a request-supplied title, file, price and amount', () => {
     const r = buildCheckout({
-      sku: SKU, musical: 'the-talent-show', musicalTitle: 'Free!', file: 'products/other/x.pdf', price: 1, unitAmount: 1, amount: 1, name: 'Free',
+      ...A, sku: SKU, musical: 'the-talent-show', musicalTitle: 'Free!', file: 'products/other/x.pdf', price: 1, unitAmount: 1, amount: 1, name: 'Free',
     }, catalogue, opts);
     expect(lines(r)[0].price_data).toMatchObject({ unit_amount: 5000, product_data: { name: perusal.name, description: 'The Talent Show' } });
     expect(JSON.stringify(r.params)).not.toContain('Free');
   });
 
   it('with no mapped musical the product is not available', () => {
-    expect(() => buildCheckout({ sku: SKU, musical: 'the-talent-show' }, withProduct({ perusalScripts: [] }), opts)).toThrow('That product is not available.');
-    expect(() => buildCheckout({ sku: SKU, musical: 'the-talent-show' }, withProduct({ perusalScripts: undefined }), opts)).toThrow('That product is not available.');
+    expect(() => buildCheckout({ ...A, sku: SKU, musical: 'the-talent-show' }, withProduct({ perusalScripts: [] }), opts)).toThrow('That product is not available.');
+    expect(() => buildCheckout({ ...A, sku: SKU, musical: 'the-talent-show' }, withProduct({ perusalScripts: undefined }), opts)).toThrow('That product is not available.');
   });
 
   it('an entry whose file is not a safe key is not selectable', () => {
     const c = withProduct({ perusalScripts: [{ musical: 'the-talent-show', musicalTitle: 'The Talent Show', file: '../x.pdf' }] });
-    expect(() => buildCheckout({ sku: SKU, musical: 'the-talent-show' }, c, opts)).toThrow('That product is not available.');
+    expect(() => buildCheckout({ ...A, sku: SKU, musical: 'the-talent-show' }, c, opts)).toThrow('That product is not available.');
   });
 
   it('other products ignore a musical in the request and keep their field set', () => {
     for (const p of Object.values(catalogue.products).filter((x) => x.kind !== 'perusal')) {
-      const without = buildCheckout({ sku: p.sku }, catalogue, opts);
-      const withIt = buildCheckout({ sku: p.sku, musical: 'the-talent-show' }, catalogue, opts);
+      const without = buildCheckout({ ...A, sku: p.sku }, catalogue, opts);
+      const withIt = buildCheckout({ ...A, sku: p.sku, musical: 'the-talent-show' }, catalogue, opts);
       expect(withIt.params).toEqual(without.params);
       expect(withIt.perusalMusical).toBeUndefined();
       expect((withIt.params.metadata as any).perusalMusical).toBeUndefined();
@@ -354,15 +357,15 @@ describe('the order records the choice once', () => {
       { DB: db, STRIPE_SECRET_KEY: 'sk_test_fake', SITE_URL: 'https://example.test' }, { catalogue, fetch: fetchMock },
     );
 
-    const bad = await run({ sku: SKU, musical: 'the-prize' });
+    const bad = await run({ ...A, sku: SKU, musical: 'the-prize' });
     expect(bad.status).toBe(400);
     expect(await bad.text()).toBe(CHECKOUT_TEXT.musicalUnavailable);
-    const missing = await run({ sku: SKU });
+    const missing = await run({ ...A, sku: SKU });
     expect(missing.status).toBe(400);
     expect(await missing.text()).toBe(CHECKOUT_TEXT.chooseMusical);
     expect(bodies).toHaveLength(0); // Stripe was never asked
 
-    const ok = await run({ sku: SKU, musical: 'whenigrowup', amount: '1' });
+    const ok = await run({ ...A, sku: SKU, musical: 'whenigrowup', amount: '1' });
     expect(ok.status).toBe(303);
     expect(bodies[0].get('metadata[perusalMusical]')).toBe('whenigrowup');
     expect(bodies[0].get('line_items[0][price_data][unit_amount]')).toBe('5000');

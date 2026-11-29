@@ -4,6 +4,10 @@
 import type { Catalogue, CatalogueProduct } from './catalogue';
 import type { OrderItem } from './db';
 import { perusalObjectKey } from './links';
+import {
+  answersMetadata, asksDatesAndVenue, combinedDetails, fitMetadata, formText, validateAnswers,
+  type CheckoutAnswers,
+} from './checkout-form';
 
 /**
  * New UI strings (not site copy). Kept together so they can move to settings
@@ -27,6 +31,18 @@ export const MUSICAL_SLUG_RE = /^[a-z0-9][a-z0-9-]{0,99}$/;
 
 export class CheckoutInputError extends Error {}
 
+/**
+ * C-17: one or more form fields are wrong. `errors` maps a field name (school, contactName, email, howHeard,
+ * howHeardOther, performances, musical, ...) to a short plain message; `message` is those messages, one per line.
+ */
+export class CheckoutFieldErrors extends CheckoutInputError {
+  readonly errors: Record<string, string>;
+  constructor(errors: Record<string, string>) {
+    super(Object.values(errors).join('\n'));
+    this.errors = errors;
+  }
+}
+
 export interface CheckoutInput {
   sku: string;
   performances?: number;
@@ -46,6 +62,10 @@ export interface BuiltCheckout {
   includedPerformances: number;
   /** Perusal only: the validated musical slug. */
   perusalMusical?: string;
+  /** C-17: the validated answers to the checkout questions (dates and venue only for packages and licences). */
+  answers: CheckoutAnswers;
+  /** The dates and venue as one text (orders.performance_details, for older readers); null when neither was given. */
+  performanceDetails: string | null;
 }
 
 /** Refuses anything but a test key unless STRIPE_LIVE_ALLOWED is "true". */
@@ -66,7 +86,7 @@ export function parseCheckoutInput(raw: Record<string, unknown>): CheckoutInput 
   const p = raw.performances;
   if (p !== undefined && p !== null && p !== '') {
     const n = typeof p === 'number' ? p : typeof p === 'string' && /^\d{1,4}$/.test(p.trim()) ? Number(p) : NaN;
-    if (!Number.isInteger(n) || n < 1) throw new CheckoutInputError('Performances must be a whole number of 1 or more.');
+    if (!Number.isInteger(n) || n < 1) throw new CheckoutFieldErrors({ performances: 'Performances must be a whole number of 1 or more.' });
     out.performances = n;
   }
 
@@ -81,7 +101,7 @@ export function parseCheckoutInput(raw: Record<string, unknown>): CheckoutInput 
   if (typeof m === 'string' && m.trim() !== '') {
     const v = m.trim();
     // Not a slug shape: refuse here rather than echo or look it up.
-    if (!MUSICAL_SLUG_RE.test(v)) throw new CheckoutInputError(CHECKOUT_TEXT.musicalUnavailable);
+    if (!MUSICAL_SLUG_RE.test(v)) throw new CheckoutFieldErrors({ musical: CHECKOUT_TEXT.musicalUnavailable });
     out.musical = v;
   }
   return out;
@@ -103,11 +123,41 @@ export function perusalChoices(product: CatalogueProduct) {
 export function buildCheckout(
   rawInput: Record<string, unknown>,
   catalogue: Catalogue,
-  opts: { siteUrl: string; orderId: string },
+  opts: { siteUrl: string; orderId: string; answers?: CheckoutAnswers },
 ): BuiltCheckout {
   const input = parseCheckoutInput(rawInput);
   const product = Object.hasOwn(catalogue.products, input.sku) ? catalogue.products[input.sku] : undefined;
   if (!product || !product.available) throw new CheckoutInputError('That product is not available.');
+
+  // C-14: a perusal purchase is for one musical, chosen on the buy page and checked against the catalogue mapping.
+  let perusalMusical: string | undefined;
+  let perusalTitle: string | undefined;
+  const fieldErrors: Record<string, string> = {};
+  if (product.kind === 'perusal') {
+    const choices = perusalChoices(product);
+    if (choices.length === 0) throw new CheckoutInputError('That product is not available.');
+    const chosen = input.musical ? choices.find((e) => e.musical === input.musical) : undefined;
+    if (chosen) {
+      perusalMusical = chosen.musical;
+      // The title is the catalogue's, never the request's.
+      perusalTitle = chosen.musicalTitle;
+    } else {
+      fieldErrors.musical = input.musical ? CHECKOUT_TEXT.musicalUnavailable : CHECKOUT_TEXT.chooseMusical;
+    }
+  }
+
+  // C-17: the questions asked on our buy page. Invoice requests validate their own copy and pass `answers`.
+  let answers: CheckoutAnswers | null;
+  if (opts.answers) {
+    const a = opts.answers;
+    answers = asksDatesAndVenue(product.kind) ? a : { ...a, performanceDates: null, performanceVenue: null };
+  } else {
+    const v = validateAnswers(rawInput, product.kind, formText(catalogue.checkoutForm));
+    answers = v.answers;
+    Object.assign(fieldErrors, v.errors);
+  }
+  // Every wrong field at once, in page order (the musical choice comes first on the page).
+  if (!answers || Object.keys(fieldErrors).length) throw new CheckoutFieldErrors(fieldErrors);
 
   const cur = catalogue.currency;
   const L = catalogue.licence;
@@ -117,19 +167,6 @@ export function buildCheckout(
 
   const items: OrderItem[] = [];
   const lines: ReturnType<typeof line>[] = [];
-  // C-14: a perusal purchase is for one musical, chosen on the buy page and checked against the catalogue mapping.
-  let perusalMusical: string | undefined;
-  let perusalTitle: string | undefined;
-  if (product.kind === 'perusal') {
-    const choices = perusalChoices(product);
-    if (choices.length === 0) throw new CheckoutInputError('That product is not available.');
-    if (!input.musical) throw new CheckoutInputError(CHECKOUT_TEXT.chooseMusical);
-    const chosen = choices.find((e) => e.musical === input.musical);
-    if (!chosen) throw new CheckoutInputError(CHECKOUT_TEXT.musicalUnavailable);
-    perusalMusical = chosen.musical;
-    // The title is the catalogue's, never the request's.
-    perusalTitle = chosen.musicalTitle;
-  }
   const add = (p: CatalogueProduct, q: number) => {
     lines.push(line(p, q, cur, p.sku === product.sku ? perusalTitle : undefined));
     items.push({ sku: p.sku, quantity: q, unitAmount: p.unitAmount });
@@ -141,7 +178,7 @@ export function buildCheckout(
   if (product.kind === 'package') {
     performances = included;
     if (L.performanceCount && input.performances !== undefined) {
-      if (input.performances > max) throw new CheckoutInputError(`Performances cannot be more than ${max}.`);
+      if (input.performances > max) throw new CheckoutFieldErrors({ performances: `Performances cannot be more than ${max}.` });
       performances = Math.max(included, input.performances);
     }
     add(product, 1);
@@ -151,7 +188,7 @@ export function buildCheckout(
     }
   } else if (product.kind === 'licence') {
     if (L.performanceCount && input.performances !== undefined) {
-      if (input.performances > max) throw new CheckoutInputError(`Performances cannot be more than ${max}.`);
+      if (input.performances > max) throw new CheckoutFieldErrors({ performances: `Performances cannot be more than ${max}.` });
       performances = input.performances;
     }
     licenceNumber = input.licenceNumber;
@@ -162,15 +199,11 @@ export function buildCheckout(
 
   const amountTotal = items.reduce((s, i) => s + i.unitAmount * i.quantity, 0);
 
-  const field = (key: string, label: string, optional: boolean) => ({
-    key, label: { type: 'custom', custom: label }, type: 'text', optional,
-  });
-  const customFields = [field('schoolname', CHECKOUT_TEXT.schoolLabel, false)];
+  // C-17: school, performances, dates and venue are asked on our own page (kept in the metadata below), so the
+  // only Stripe field left is the optional existing licence number on an extra licence.
+  const customFields: { key: string; label: { type: 'custom'; custom: string }; type: 'text'; optional: boolean }[] = [];
   if (product.kind === 'licence' && !licenceNumber && L.extraLicenceByNumber) {
-    customFields.push(field('licencenumber', CHECKOUT_TEXT.licenceNumberLabel, true));
-  }
-  if (L.datesAndVenue && (product.kind === 'package' || product.kind === 'licence')) {
-    customFields.push(field('datesandvenue', CHECKOUT_TEXT.datesAndVenueLabel, true));
+    customFields.push({ key: 'licencenumber', label: { type: 'custom', custom: CHECKOUT_TEXT.licenceNumberLabel }, type: 'text', optional: true });
   }
 
   const metadata: Record<string, string> = {
@@ -178,6 +211,7 @@ export function buildCheckout(
     performances: String(performances),
     includedPerformances: String(included),
     orderId: opts.orderId,
+    ...answersMetadata(answers),
   };
   if (licenceNumber) metadata.licenceNumber = licenceNumber;
   if (perusalMusical) metadata.perusalMusical = perusalMusical;
@@ -193,13 +227,18 @@ export function buildCheckout(
     mode: 'payment',
     line_items: lines,
     allow_promotion_codes: true,
-    custom_fields: customFields,
+    // The contact person's address: Stripe sends its receipt there and shows it fixed on its page.
+    customer_email: answers.email,
+    ...(customFields.length ? { custom_fields: customFields } : {}),
     invoice_creation: { enabled: true, invoice_data: invoiceData },
-    metadata,
+    metadata: fitMetadata(metadata),
     // Literal placeholder: Stripe substitutes the session id.
     success_url: `${site}/thank-you?session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${site}/product-page/${encodeURIComponent(product.sku)}`,
   };
 
-  return { params, items, amountTotal, performances, includedPerformances: included, perusalMusical };
+  return {
+    params, items, amountTotal, performances, includedPerformances: included, perusalMusical,
+    answers, performanceDetails: combinedDetails(answers),
+  };
 }

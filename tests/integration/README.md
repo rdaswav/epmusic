@@ -29,7 +29,7 @@ them. The Worker gets test-only `ADMIN_EMAILS` (`elisa@epmusic.test` and the own
 `PRODUCT_LISTING_CACHE_SECONDS=0`; sign-in codes are read from the mock Resend inbox.
 
 Files: `purchase` (every SKU, 4 performances), `webhook` (signature, replay, concurrency, retry), `links` (expiry, tamper,
-refund), `licences` (perusal redemption, extra licences), `perusal` (C-14: a perusal script for the chosen musical, its link, resend), `forms` (invoice request, contact, site report, admin resend, live-key refusal), `manage` (C-16: code sign-in, a 12 MiB upload in three parts delivered to the next buyer, explicit lists unchanged, delete to the trash, order resend, samples, every route refused without a session).
+refund), `licences` (perusal redemption, extra licences), `perusal` (C-14: a perusal script for the chosen musical, its link, resend), `checkout-answers` (C-17: the buy page questions to the Stripe session, order, licence PDF and emails), `forms` (invoice request, contact, site report, admin resend, live-key refusal), `manage` (C-16: code sign-in, a 12 MiB upload in three parts delivered to the next buyer, explicit lists unchanged, delete to the trash, order resend, samples, every route refused without a session).
 
 ## C-11: the same scenarios against real Stripe test mode and Resend
 

@@ -18,6 +18,7 @@ import { INVOICE_FIELD_NAMES } from './invoice-request';
 import { fulfilmentSteps } from './fulfilment-steps';
 import { trackRedemption } from './perusal';
 import { perusalEntry } from './links';
+import { answersFromMetadata, combinedDetails } from './checkout-form';
 
 export interface WebhookEnv {
   DB: D1Database;
@@ -72,13 +73,24 @@ function customField(s: Stripe.Checkout.Session, key: string): string | null {
   return typeof v === 'string' && v.trim() ? v.trim() : null;
 }
 
+/**
+ * Order details from a checkout session. C-17 sessions carry the buyer's answers in `metadata` (and the contact
+ * address as `customer_email`); sessions made before C-17 asked for the school and the dates and venue as Stripe
+ * custom fields, so those are read as a fallback. Metadata wins when both exist.
+ */
 export function detailsFromSession(s: Stripe.Checkout.Session): OrderDetails {
   const md = s.metadata ?? {};
+  const a = answersFromMetadata(md);
   return {
     customerEmail: s.customer_details?.email ?? s.customer_email ?? null,
-    schoolName: customField(s, 'schoolname'),
+    schoolName: a.school ?? customField(s, 'schoolname'),
+    contactName: a.contactName,
+    howHeard: a.howHeard,
+    howHeardOther: a.howHeardOther,
+    performanceDates: a.performanceDates,
+    performanceVenue: a.performanceVenue,
     performances: posInt(md.performances),
-    performanceDetails: customField(s, 'datesandvenue'),
+    performanceDetails: combinedDetails(a) ?? customField(s, 'datesandvenue'),
     paymentIntentId: idOf(s.payment_intent),
     invoiceId: idOf(s.invoice),
     amountTotal: s.amount_total,
@@ -161,12 +173,20 @@ async function ensureOrder(
     if (!perusalEntry(product, md.perusalMusical)) throw new Error('cannot rebuild order: perusal musical not in catalogue');
     perusalMusical = md.perusalMusical;
   }
+  // C-17: the answers the buyer gave on our page (metadata) and the contact address Stripe was given.
+  const a = answersFromMetadata(md);
   try {
     await createPendingOrder(db, {
       id: md.orderId,
       stripeSessionId: s.id,
-      customerEmail: '',
-      schoolName: '',
+      customerEmail: s.customer_email ?? '',
+      schoolName: a.school ?? '',
+      contactName: a.contactName,
+      howHeard: a.howHeard,
+      howHeardOther: a.howHeardOther,
+      performanceDates: a.performanceDates,
+      performanceVenue: a.performanceVenue,
+      performanceDetails: combinedDetails(a),
       performances,
       items,
       amountTotal: items.reduce((t, i) => t + i.unitAmount * i.quantity, 0),

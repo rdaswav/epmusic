@@ -15,6 +15,9 @@ const licence = all.find((p) => p.kind === 'licence')!;
 const withSettings = (licenceOver: object = {}, business: object = {}): Catalogue =>
   structuredClone({ ...base, licence: { ...base.licence, ...licenceOver }, business: { ...base.business, ...business } });
 
+/** The answers every form post carries (C-17). */
+const A = { school: 'Test Primary School', contactName: 'Jo Citizen', email: 'Jo@School.example', howHeard: 'google' };
+
 const lines = (r: ReturnType<typeof buildCheckout>) => r.params.line_items as any[];
 
 describe('buildCheckout', () => {
@@ -23,7 +26,7 @@ describe('buildCheckout', () => {
   });
 
   it.each(packages.map((p) => [p.sku, p.unitAmount]))('package %s uses the catalogue amount', (sku, amount) => {
-    const r = buildCheckout({ sku }, base, opts);
+    const r = buildCheckout({ ...A, sku }, base, opts);
     expect(lines(r)).toHaveLength(1);
     expect(lines(r)[0].price_data.unit_amount).toBe(amount);
     expect(lines(r)[0].price_data.currency).toBe('aud');
@@ -33,7 +36,7 @@ describe('buildCheckout', () => {
   });
 
   it('adds extra performances as the licence sku at 3500', () => {
-    const r = buildCheckout({ sku: packages[0].sku, performances: 4 }, base, opts);
+    const r = buildCheckout({ ...A, sku: packages[0].sku, performances: 4 }, base, opts);
     expect(lines(r)).toHaveLength(2);
     expect(lines(r)[1].quantity).toBe(2);
     expect(lines(r)[1].price_data.unit_amount).toBe(3500);
@@ -43,9 +46,9 @@ describe('buildCheckout', () => {
   });
 
   it('rejects performances above the max, and accepts exactly the max', () => {
-    expect(() => buildCheckout({ sku: packages[0].sku, performances: 7 }, base, opts)).toThrow(CheckoutInputError);
-    expect(() => buildCheckout({ sku: licence.sku, performances: 7 }, base, opts)).toThrow(CheckoutInputError);
-    expect(buildCheckout({ sku: packages[0].sku, performances: 6 }, base, opts).performances).toBe(6);
+    expect(() => buildCheckout({ ...A, sku: packages[0].sku, performances: 7 }, base, opts)).toThrow(CheckoutInputError);
+    expect(() => buildCheckout({ ...A, sku: licence.sku, performances: 7 }, base, opts)).toThrow(CheckoutInputError);
+    expect(buildCheckout({ ...A, sku: packages[0].sku, performances: 6 }, base, opts).performances).toBe(6);
   });
 
   it('rejects bad performance values', () => {
@@ -56,7 +59,7 @@ describe('buildCheckout', () => {
 
   it('ignores tampered price, amount, name and currency in the input', () => {
     const r = buildCheckout(
-      { sku: packages[0].sku, price: 1, amount: 1, unit_amount: 1, name: 'Free', currency: 'usd', unitAmount: 1 },
+      { ...A, sku: packages[0].sku, price: 1, amount: 1, unit_amount: 1, name: 'Free', currency: 'usd', unitAmount: 1 },
       base, opts,
     );
     expect(lines(r)[0].price_data.unit_amount).toBe(packages[0].unitAmount);
@@ -65,40 +68,40 @@ describe('buildCheckout', () => {
   });
 
   it('rejects unknown, prototype and unavailable skus', () => {
-    expect(() => buildCheckout({ sku: 'nope' }, base, opts)).toThrow(CheckoutInputError);
-    expect(() => buildCheckout({ sku: 'constructor' }, base, opts)).toThrow(CheckoutInputError);
+    expect(() => buildCheckout({ ...A, sku: 'nope' }, base, opts)).toThrow(CheckoutInputError);
+    expect(() => buildCheckout({ ...A, sku: 'constructor' }, base, opts)).toThrow(CheckoutInputError);
     expect(() => buildCheckout({}, base, opts)).toThrow(CheckoutInputError);
     const c = withSettings();
     c.products[packages[0].sku].available = false;
-    expect(() => buildCheckout({ sku: packages[0].sku }, c, opts)).toThrow(CheckoutInputError);
+    expect(() => buildCheckout({ ...A, sku: packages[0].sku }, c, opts)).toThrow(CheckoutInputError);
   });
 
   it('licence sku alone: quantity is performances, number goes to metadata', () => {
-    const r = buildCheckout({ sku: licence.sku, performances: 3, licenceNumber: 'ep-2026-0007' }, base, opts);
+    const r = buildCheckout({ ...A, sku: licence.sku, performances: 3, licenceNumber: 'ep-2026-0007' }, base, opts);
     expect(lines(r)).toHaveLength(1);
     expect(lines(r)[0].quantity).toBe(3);
     expect(r.params.metadata).toMatchObject({ licenceNumber: 'EP-2026-0007' });
-    const keys = (r.params.custom_fields as any[]).map((f) => f.key);
-    expect(keys).toEqual(['schoolname']);
+    // C-17: school, performances, dates and venue are asked on our page; no existing number was needed here.
+    expect(r.params.custom_fields).toBeUndefined();
   });
 
   it('licence number is optional and validated', () => {
-    const r = buildCheckout({ sku: licence.sku }, base, opts);
+    const r = buildCheckout({ ...A, sku: licence.sku }, base, opts);
     expect(lines(r)[0].quantity).toBe(1);
     expect((r.params.metadata as any).licenceNumber).toBeUndefined();
-    expect((r.params.custom_fields as any[]).map((f) => f.key)).toEqual(['schoolname', 'licencenumber']);
-    expect(() => buildCheckout({ sku: licence.sku, licenceNumber: 'EP-26-1' }, base, opts)).toThrow(CheckoutInputError);
+    expect((r.params.custom_fields as any[]).map((f) => f.key)).toEqual(['licencenumber']);
+    expect(() => buildCheckout({ ...A, sku: licence.sku, licenceNumber: 'EP-26-1' }, base, opts)).toThrow(CheckoutInputError);
   });
 
   it('ignores licenceNumber and performances on other kinds', () => {
     const other = all.find((p) => p.kind === 'choreography')!;
-    const r = buildCheckout({ sku: other.sku, performances: 5, licenceNumber: 'EP-2026-0001' }, base, opts);
+    const r = buildCheckout({ ...A, sku: other.sku, performances: 5, licenceNumber: 'EP-2026-0001' }, base, opts);
     expect(lines(r)).toHaveLength(1);
     expect(lines(r)[0].quantity).toBe(1);
     expect((r.params.metadata as any).licenceNumber).toBeUndefined();
   });
 
-  it('never has more than 3 custom fields, in every settings combination', () => {
+  it('never has more than 3 custom fields, never asks for school, dates or venue, in every settings combination', () => {
     for (const datesAndVenue of [true, false]) {
       for (const extraLicenceByNumber of [true, false]) {
         for (const performanceCount of [true, false]) {
@@ -106,11 +109,10 @@ describe('buildCheckout', () => {
             for (const licenceNumber of [undefined, 'EP-2026-0001']) {
               const c = withSettings({ datesAndVenue, extraLicenceByNumber, performanceCount });
               const musical = p.kind === 'perusal' ? p.perusalScripts![0].musical : undefined;
-              const r = buildCheckout({ sku: p.sku, licenceNumber, musical }, c, opts);
-              const f = r.params.custom_fields as any[];
+              const r = buildCheckout({ ...A, sku: p.sku, licenceNumber, musical }, c, opts);
+              const f = (r.params.custom_fields ?? []) as any[];
               expect(f.length).toBeLessThanOrEqual(3);
-              expect(f[0].optional).toBe(false);
-              expect(f.some((x) => x.key === 'datesandvenue')).toBe(datesAndVenue && (p.kind === 'package' || p.kind === 'licence'));
+              expect(f.map((x) => x.key).filter((k) => k !== 'licencenumber')).toEqual([]);
             }
           }
         }
@@ -119,30 +121,30 @@ describe('buildCheckout', () => {
   });
 
   it('ignores performances when performanceCount is off', () => {
-    const r = buildCheckout({ sku: packages[0].sku, performances: 5 }, withSettings({ performanceCount: false }), opts);
+    const r = buildCheckout({ ...A, sku: packages[0].sku, performances: 5 }, withSettings({ performanceCount: false }), opts);
     expect(lines(r)).toHaveLength(1);
     expect(r.performances).toBe(2);
   });
 
   it('switches invoice wording with the GST flag', () => {
-    const no = buildCheckout({ sku: packages[0].sku }, withSettings({}, { gstRegistered: false, abn: '' }), opts);
+    const no = buildCheckout({ ...A, sku: packages[0].sku }, withSettings({}, { gstRegistered: false, abn: '' }), opts);
     const inv = (no.params.invoice_creation as any);
     expect(inv.enabled).toBe(true);
     expect(inv.invoice_data.footer).toBe('No GST has been charged.');
     expect(inv.invoice_data.description).toBeUndefined();
     expect(inv.invoice_data.custom_fields).toBeUndefined();
 
-    const abn = buildCheckout({ sku: packages[0].sku }, withSettings({}, { gstRegistered: false, abn: '12 345 678 901' }), opts);
+    const abn = buildCheckout({ ...A, sku: packages[0].sku }, withSettings({}, { gstRegistered: false, abn: '12 345 678 901' }), opts);
     expect((abn.params.invoice_creation as any).invoice_data.custom_fields).toEqual([{ name: CHECKOUT_TEXT.abnLabel, value: '12 345 678 901' }]);
 
-    const yes = buildCheckout({ sku: packages[0].sku }, withSettings({}, { gstRegistered: true }), opts);
+    const yes = buildCheckout({ ...A, sku: packages[0].sku }, withSettings({}, { gstRegistered: true }), opts);
     const d = (yes.params.invoice_creation as any).invoice_data;
     expect(d.description).toBe('Tax Invoice');
     expect(d.footer).toBeUndefined();
   });
 
   it('sets URLs, promotion codes and mode', () => {
-    const r = buildCheckout({ sku: packages[0].sku }, base, opts);
+    const r = buildCheckout({ ...A, sku: packages[0].sku }, base, opts);
     expect(r.params.mode).toBe('payment');
     expect(r.params.allow_promotion_codes).toBe(true);
     expect(r.params.success_url).toBe('https://example.test/thank-you?session_id={CHECKOUT_SESSION_ID}');

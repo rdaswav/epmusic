@@ -4,6 +4,7 @@
 import type { Catalogue } from './catalogue';
 import { buildCheckout, CHECKOUT_TEXT } from './checkout';
 import type { OrderItem } from './db';
+import { asksDatesAndVenue, combinedDetails, EMAIL_RE, formText, validateAnswers, type CheckoutAnswers } from './checkout-form';
 
 /**
  * New wording (not site copy), needing client approval. Each line can be
@@ -38,6 +39,8 @@ export const INVOICE_OWNER_LABELS = {
   introSent: 'A school has asked for an invoice. It was sent to them automatically.',
   school: 'School', contact: 'Contact name', email: 'Email', product: 'Product', performances: 'Performances',
   licenceNumber: 'Existing licence number', datesAndVenue: 'Dates and venue', payment: 'Preferred payment',
+  // C-17: the same questions as the buy page.
+  howHeard: 'How they heard about us', performanceDates: 'Performance dates', performanceVenue: 'Performance venue',
   card: 'Credit card', bank: 'Bank transfer', total: 'Invoice total', message: 'Message', order: 'Order',
   invoice: 'Stripe invoice',
 } as const;
@@ -75,13 +78,15 @@ export interface InvoiceRequestInput {
   contactName: string;
   email: string;
   payment: 'card' | 'bank';
+  /** Dates and venue as one text (for older readers and the Stripe invoice field); null when neither was given. */
   datesAndVenue: string | null;
+  /** C-17: the same answers the buy page collects. Dates and venue are dropped for products they do not apply to (buildCheckout). */
+  answers: CheckoutAnswers;
   message: string | null;
 }
 
 // eslint-disable-next-line no-control-regex
 const CONTROL = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g;
-const EMAIL_RE = /^[^\s@<>()[\]\\,;:"]+@[^\s@<>()[\]\\,;:"]+\.[^\s@<>()[\]\\,;:"]+$/;
 
 function str(raw: Record<string, unknown>, key: string, max: number, label: string, required: boolean): string {
   const v = raw[key];
@@ -99,9 +104,17 @@ export function parseInvoiceRequest(raw: Record<string, unknown>, catalogue: Cat
   if (!EMAIL_RE.test(email)) throw new InvoiceInputError('Email address is not valid.');
   const p = typeof raw.payment === 'string' ? raw.payment.trim() : '';
   if (p !== 'card' && p !== 'bank') throw new InvoiceInputError('Choose how you would prefer to pay.');
-  const dates = catalogue.licence.datesAndVenue ? str(raw, 'datesAndVenue', 500, 'dates and venue', false) : '';
+  // A page cached before C-17 posts one `datesAndVenue` answer (only when settings asked for it): kept as the combined text.
+  const legacy = catalogue.licence.datesAndVenue ? str(raw, 'datesAndVenue', 500, 'dates and venue', false) : '';
   const message = str(raw, 'message', 2000, 'message', false);
-  return { school, contactName, email, payment: p, datesAndVenue: dates || null, message: message || null };
+  // C-17: how they heard about us, and dates and venue as two answers (the buy page's rules and messages).
+  const v = validateAnswers({ ...raw, school, contactName, email }, 'package', formText(catalogue.checkoutForm));
+  for (const k of ['howHeard', 'howHeardOther', 'performanceDates', 'performanceVenue']) {
+    if (v.errors[k]) throw new InvoiceInputError(v.errors[k] as string);
+  }
+  const answers = v.answers as CheckoutAnswers;
+  const details = combinedDetails(answers) ?? (legacy || null);
+  return { school, contactName, email, payment: p, datesAndVenue: details, answers, message: message || null };
 }
 
 export interface BuiltInvoiceRequest {
@@ -126,10 +139,13 @@ export function buildInvoiceRequest(
 ): BuiltInvoiceRequest {
   const input = parseInvoiceRequest(raw, catalogue);
   // Same catalogue lookup, availability, performance range and licence-number rules as checkout.
-  const built = buildCheckout(raw, catalogue, { siteUrl: 'https://invoice.invalid', orderId: opts.orderId });
+  const built = buildCheckout(raw, catalogue, { siteUrl: 'https://invoice.invalid', orderId: opts.orderId, answers: input.answers });
   const md = built.params.metadata as Record<string, string>;
   const product = catalogue.products[md.sku];
   const cur = catalogue.currency;
+  // Dates and venue only apply to packages and licences: buildCheckout dropped them for other products.
+  input.answers = built.answers;
+  input.datesAndVenue = asksDatesAndVenue(product.kind) ? built.performanceDetails ?? input.datesAndVenue : null;
 
   const itemParams = built.items.map((i) => {
     const p = catalogue.products[i.sku];

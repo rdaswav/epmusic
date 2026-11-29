@@ -44,6 +44,12 @@ export interface OrderRow {
   fulfil_lock_until?: string | null;
   /** 0006: musical slug chosen for a perusal order, set once when the order is created (C-14). */
   perusal_musical?: string | null;
+  /** 0008 (C-17): answers to the checkout questions. Null on orders made before the questions existed. */
+  contact_name?: string | null;
+  how_heard?: string | null;
+  how_heard_other?: string | null;
+  performance_dates?: string | null;
+  performance_venue?: string | null;
 }
 
 export interface LicenceRow {
@@ -66,7 +72,14 @@ export interface NewOrder {
   customerEmail: string;
   schoolName: string;
   performances: number;
+  /** Dates and venue as one text, for older readers (C-17 keeps writing it when either was given). */
   performanceDetails?: string | null;
+  /** C-17 answers (all optional so older callers and tests keep working). */
+  contactName?: string | null;
+  howHeard?: string | null;
+  howHeardOther?: string | null;
+  performanceDates?: string | null;
+  performanceVenue?: string | null;
   items: OrderItem[];
   amountTotal: number;
   currency?: string;
@@ -83,12 +96,15 @@ export async function createPendingOrder(db: D1Database, o: NewOrder): Promise<s
     .prepare(
       `INSERT INTO orders (id, stripe_session_id, status, customer_email, school_name, performances,
          performance_details, items_json, amount_total, currency, existing_licence_number, perusal_musical,
+         contact_name, how_heard, how_heard_other, performance_dates, performance_venue,
          created_at, updated_at)
-       VALUES (?, ?, 'pending', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+       VALUES (?, ?, 'pending', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     )
     .bind(id, o.stripeSessionId, o.customerEmail, o.schoolName, o.performances,
       o.performanceDetails ?? null, JSON.stringify(o.items), o.amountTotal, o.currency ?? 'aud',
-      o.existingLicenceNumber ?? null, o.perusalMusical ?? null, t, t)
+      o.existingLicenceNumber ?? null, o.perusalMusical ?? null,
+      o.contactName ?? null, o.howHeard ?? null, o.howHeardOther ?? null, o.performanceDates ?? null,
+      o.performanceVenue ?? null, t, t)
     .run();
   return id;
 }
@@ -136,6 +152,12 @@ export interface OrderDetails {
   schoolName?: string | null;
   performances?: number | null;
   performanceDetails?: string | null;
+  /** C-17: answers to the checkout questions (null/undefined leaves a stored value unchanged). */
+  contactName?: string | null;
+  howHeard?: string | null;
+  howHeardOther?: string | null;
+  performanceDates?: string | null;
+  performanceVenue?: string | null;
   paymentIntentId?: string | null;
   /** Only stored when the order has no invoice id yet. */
   invoiceId?: string | null;
@@ -156,6 +178,11 @@ export async function updateOrderDetails(db: D1Database, orderId: string, d: Ord
          school_name = COALESCE(NULLIF(?, ''), school_name),
          performances = COALESCE(?, performances),
          performance_details = COALESCE(NULLIF(?, ''), performance_details),
+         contact_name = COALESCE(NULLIF(?, ''), contact_name),
+         how_heard = COALESCE(NULLIF(?, ''), how_heard),
+         how_heard_other = COALESCE(NULLIF(?, ''), how_heard_other),
+         performance_dates = COALESCE(NULLIF(?, ''), performance_dates),
+         performance_venue = COALESCE(NULLIF(?, ''), performance_venue),
          stripe_payment_intent_id = COALESCE(?, stripe_payment_intent_id),
          stripe_invoice_id = COALESCE(stripe_invoice_id, ?),
          amount_total = COALESCE(?, amount_total),
@@ -165,7 +192,8 @@ export async function updateOrderDetails(db: D1Database, orderId: string, d: Ord
        WHERE id = ? AND status IN ('pending','failed','paid')`,
     )
     .bind(d.customerEmail ?? null, d.schoolName ?? null, perf ?? null, d.performanceDetails ?? null,
-      d.paymentIntentId ?? null, d.invoiceId ?? null, amount ?? null, d.currency?.toLowerCase() ?? null,
+      d.contactName ?? null, d.howHeard ?? null, d.howHeardOther ?? null, d.performanceDates ?? null,
+      d.performanceVenue ?? null, d.paymentIntentId ?? null, d.invoiceId ?? null, amount ?? null, d.currency?.toLowerCase() ?? null,
       d.existingLicenceNumber ?? null, now(), orderId)
     .run();
   return (r.meta.changes ?? 0) > 0;

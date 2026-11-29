@@ -2,7 +2,7 @@
 // env and a fake fetch. The route supplies the real Worker env.
 import type Stripe from 'stripe';
 import { getCatalogue, type Catalogue } from './catalogue';
-import { assertKeyAllowed, buildCheckout, CheckoutInputError } from './checkout';
+import { assertKeyAllowed, buildCheckout, CheckoutFieldErrors, CheckoutInputError } from './checkout';
 import { createPendingOrder, type D1Database } from './db';
 import { createStripe } from './test-overrides';
 
@@ -51,7 +51,9 @@ export async function handleCheckout(request: Request, env: CheckoutEnv, deps: C
     return text('Checkout is not available right now.', 500);
   }
 
-  const wantsJson = (request.headers.get('content-type') ?? '').includes('application/json');
+  // JSON in, or a script asking for JSON back (the buy page posts the form and sends `accept: application/json`).
+  const wantsJson = (request.headers.get('content-type') ?? '').includes('application/json')
+    || (request.headers.get('accept') ?? '').includes('application/json');
   const catalogue = deps.catalogue ?? getCatalogue();
   try {
     const orderId = crypto.randomUUID();
@@ -65,12 +67,19 @@ export async function handleCheckout(request: Request, env: CheckoutEnv, deps: C
     if (!session.url) throw new Error('Stripe returned no session URL');
 
     try {
-      // Email and school are unknown until the customer pays; the webhook fills them in.
+      // C-17: the answers are known now; the webhook writes the same values again from the session metadata.
+      const a = built.answers;
       await createPendingOrder(env.DB, {
         id: orderId,
         stripeSessionId: session.id,
-        customerEmail: '',
-        schoolName: '',
+        customerEmail: a.email,
+        schoolName: a.school,
+        contactName: a.contactName,
+        howHeard: a.howHeard,
+        howHeardOther: a.howHeardOther,
+        performanceDates: a.performanceDates,
+        performanceVenue: a.performanceVenue,
+        performanceDetails: built.performanceDetails,
         performances: built.performances,
         items: built.items,
         amountTotal: built.amountTotal,
@@ -86,6 +95,12 @@ export async function handleCheckout(request: Request, env: CheckoutEnv, deps: C
       ? new Response(JSON.stringify({ url: session.url }), { headers: { 'content-type': 'application/json' } })
       : new Response(null, { status: 303, headers: { location: session.url } });
   } catch (e) {
+    // C-17: a message per field. JSON callers (the buy page script) get them by field name; others get one line each.
+    if (e instanceof CheckoutFieldErrors) {
+      return wantsJson
+        ? new Response(JSON.stringify({ error: e.message, errors: e.errors }), { status: 400, headers: { 'content-type': 'application/json' } })
+        : text(e.message, 400);
+    }
     if (e instanceof CheckoutInputError) return text(e.message, 400);
     console.error('[checkout] failed', (e as Error).message);
     return text('Checkout is not available right now.', 500);
