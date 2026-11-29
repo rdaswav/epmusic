@@ -4,7 +4,7 @@ price: 100
 kind: "choreography"
 musical: "content/musicals/whenigrowup.md"
 shopLabel: "Optional extra!"
-order: 4
+order: 2
 image: "/uploads/04d64a_da96c9278a4449d0b0ec1170199f536b~mv2.jpg"
 imageAlt: "When I Grow Up choreography videos artwork"
 available: true

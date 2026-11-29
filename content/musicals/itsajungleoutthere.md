@@ -1,6 +1,6 @@
 ---
 title: "It's A Jungle Out There"
-order: 1
+order: 3
 tagline: "It's A Jungle Out There is a funny and powerful musical with an anti-bullying message."
 poster: "/uploads/04d64a_e76c7d7d127b4cf88fc1609db0edb8a9~mv2.jpeg"
 posterAlt: "It's A Jungle Out There poster artwork"

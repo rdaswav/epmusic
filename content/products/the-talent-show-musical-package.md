@@ -3,7 +3,7 @@ name: "The Talent Show - Musical Package"
 price: 250
 kind: "package"
 musical: "content/musicals/the-talent-show.md"
-order: 1
+order: 3
 image: "/uploads/04d64a_00af61b110cf4a76aa3200d5acefa36c~mv2.jpg"
 imageAlt: "The Talent Show musical package artwork"
 available: true

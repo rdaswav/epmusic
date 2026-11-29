@@ -62,6 +62,8 @@
     { "match": "If you are planning to give more than (INSERT NUMBER) performances of this musical you will require an additional performing rights licence per extra performance at AU$35.00 each.", "reason": "Replaced by the client's licence template wording (owner approved 2026-11-27, C-15): more than TWO performances (token {PERFORMANCES}); see golden/allowlist.json." },
     { "match": "If you decide to perform this show again (with the same school/theatre group) more than 12 months later than the date the PRL was issued, you will be required to pay $70.00 per performance.", "reason": "Replaced by the client's licence template wording (owner approved 2026-11-27, C-15): template wording; see golden/allowlist.json." },
     { "match": "The endorsement “An EPmusic Musical” must be displayed on all forms of advertising and promotional material including posters, programmes, leaflets, websites, and in reviews;", "reason": "Replaced by the client's licence template wording (owner approved 2026-11-27, C-15): adds 'Produced in association with EPmusic'; see golden/allowlist.json." },
-    { "match": "This licence entitles you to record the performance and sell the DVDs without royalty payments applying;", "reason": "Replaced by the client's licence template wording (owner approved 2026-11-27, C-15): 'sell copies'; see golden/allowlist.json." }
+    { "match": "This licence entitles you to record the performance and sell the DVDs without royalty payments applying;", "reason": "Replaced by the client's licence template wording (owner approved 2026-11-27, C-15): 'sell copies'; see golden/allowlist.json." },
+    { "match": "Warmest wishes,", "reason": "client asked to remove, 2026-11-29 (A-22): home page sign-off under the gallery; the field is kept, empty." },
+    { "match": "From the team at EPmusic.", "reason": "client asked to remove, 2026-11-29 (A-22): home page sign-off under the gallery; the field is kept, empty." }
   ]
 }

@@ -36,6 +36,7 @@ export const settings: Collection = {
         text('performancesLabel', 'Buy panel: label above the number of performances'),
         text('perusalMusicalLabel', 'Buy panel: label above the musical choice on a perusal script (optional; has a built-in wording)'),
         text('extraPerformanceLabel', 'Buy panel: text after the extra performance price (e.g. "per extra performance")'),
+        text('includedInPackageLabel', 'Buy panel: text after the included number of performances (optional; default "Included in package")'),
         text('requestInvoiceLabel', 'Buy panel: link text for requesting an invoice'),
         text('breadcrumbLabel', 'Screen-reader name of the breadcrumb trail'),
       ],

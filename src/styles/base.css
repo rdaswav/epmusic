@@ -117,6 +117,13 @@ a:hover { text-decoration-thickness: 2px; }
 
 /* Display headings (lowercase page and section titles ending in a full stop): Fraunces, deep teal.
    --display-size sets the size; the trailing full stop sits in .display__dot (a lighter teal). */
+/* Large headings use a fixed optical size (--display-opsz, 48) instead of auto: at display sizes auto gives the
+   very high-contrast, wobbly cut of Fraunces. Applies to .display and the page titles (band, show title). */
+:root { --display-opsz: 48; }
+.display, .band__heading, .show-hero__title {
+  font-optical-sizing: none;
+  font-variation-settings: 'opsz' var(--display-opsz);
+}
 .display {
   font-family: var(--font-display);
   font-weight: 400;

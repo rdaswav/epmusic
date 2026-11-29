@@ -17,6 +17,7 @@ const home: Template = {
     text('heroHeading', 'Main heading'), longText('heroLead', 'Intro under the heading'),
     text('heroPriceLine', 'Price line in the opening section'),
     ...image('heroImage', 'Opening photo'),
+    text('heroImagePosition', 'Opening photo: focal point, e.g. "50% 20%" (optional; blank = centred)'),
     text('musicalsHeading', 'Heading above the musicals'), longText('musicalsIntro', 'Line under it'),
     text('reviewsHeading', 'Heading above the reviews'),
     text('aboutHeading', 'About heading'), section as never,

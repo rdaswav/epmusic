@@ -4,7 +4,7 @@ price: 100
 kind: "choreography"
 musical: "content/musicals/the-talent-show.md"
 shopLabel: "Optional extra!"
-order: 2
+order: 4
 image: "/uploads/04d64a_00af61b110cf4a76aa3200d5acefa36c~mv2.jpg"
 imageAlt: "The Talent Show choreography videos artwork"
 available: true

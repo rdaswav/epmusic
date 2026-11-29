@@ -5,10 +5,13 @@ import Picture from '../components/Picture.astro';
 // beside her bio; the others as cards on mint).
 import TinaMarkdown from '@tinacms/astro/TinaMarkdown.astro';
 import { tf } from './field';
+import { safeObjectPosition } from '../lib/object-position';
 const { page, team } = Astro.props as { page: any; team: any[] };
 const lead = team.find((m) => m.founder) ?? team[0];
 const others = team.filter((m) => m !== lead);
 const initial = (name: string | null | undefined) => (name ?? '').trim().charAt(0).toUpperCase();
+// The circle's focal point from the member's document (optional); undefined leaves the CSS default.
+const photoStyle = (p: string | null | undefined) => (safeObjectPosition(p) ? `--photo-position: ${safeObjectPosition(p)}` : undefined);
 ---
 <PageBand heading={page.heading} headingField={tf(page, 'heading')} />
 {lead && (
@@ -32,7 +35,7 @@ const initial = (name: string | null | undefined) => (name ?? '').trim().charAt(
     <div class="container">
       <ul class="others">
         {others.map((m) => (
-          <li class="others__item card" data-component="team-member" data-variant="card">
+          <li class="others__item card" data-component="team-member" data-variant="card" style={photoStyle(m.photoPosition)}>
             {m.photo
               ? <Picture class="others__photo" tinaField={tf(m, 'photo')} src={m.photo} alt={m.photoAlt} sizes="96px" />
               : <div class="others__photo others__initial" aria-hidden="true">{initial(m.name)}</div>}
@@ -70,7 +73,7 @@ const initial = (name: string | null | undefined) => (name ?? '').trim().charAt(
   /* The others: white cards on mint. */
   .others { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 20px; }
   .others__item { display: flex; flex-direction: column; gap: 16px; padding: 24px 20px; }
-  .others :global(.others__photo), .others__initial { flex: none; width: 96px; height: 96px; border-radius: 50%; object-fit: cover; object-position: center top; background: var(--color-surface-alt); }
+  .others :global(.others__photo), .others__initial { flex: none; width: 96px; height: 96px; border-radius: 50%; object-fit: cover; object-position: var(--photo-position, center top); background: var(--color-surface-alt); }
   .others__initial { display: flex; align-items: center; justify-content: center; background: var(--color-mint); color: var(--color-accent); font-family: var(--font-display); font-size: 40px; }
   .others__name { margin-top: 2px; font-size: 30px; line-height: 1.1; }
   .others__bio { display: grid; gap: 12px; color: var(--color-text-muted); }

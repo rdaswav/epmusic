@@ -3,7 +3,7 @@ name: "When I Grow Up - Musical Package"
 price: 250
 kind: "package"
 musical: "content/musicals/whenigrowup.md"
-order: 3
+order: 1
 image: "/uploads/04d64a_da96c9278a4449d0b0ec1170199f536b~mv2.jpg"
 imageAlt: "When I Grow Up musical package artwork"
 available: true
