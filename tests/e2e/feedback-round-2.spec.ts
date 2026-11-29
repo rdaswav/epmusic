@@ -73,8 +73,8 @@ test.describe("Elisa's circle photo shows her face", () => {
     await page.goto('/');
     const card = page.locator('[data-component="founder-card"]').first();
     const style = (await card.getAttribute('style')) ?? '';
-    expect(style).toContain('--photo-position: 87% 44%');
-    expect(style).toContain('--photo-zoom: 1.8');
+    expect(style).toContain('--photo-position: 53% 30%');
+    expect(style).toContain('--photo-zoom: 1.15');
     const transform = await card.locator('.founder__photo').evaluate((el) => getComputedStyle(el).transform);
     expect(transform).toMatch(/^matrix\(1\.8, 0, 0, 1\.8/);
   });
