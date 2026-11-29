@@ -6,6 +6,7 @@ order: 10
 image: "/uploads/04d64a_b05aa52221ce489283f9886d8de1b503~mv2.png"
 imageAlt: "Additional Performing Rights Licence artwork"
 available: true
+hideFromBuyPage: true
 conditions:
   - "Purchasing this licence implies full compliance with its terms and conditions;"
   - "This licence is valid for EIGHTEEN MONTHS from the date of issue;"

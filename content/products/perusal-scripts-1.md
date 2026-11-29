@@ -6,6 +6,7 @@ order: 11
 image: "/uploads/04d64a_b05aa52221ce489283f9886d8de1b503~mv2.png"
 imageAlt: "Perusal Scripts artwork"
 available: true
+hideFromBuyPage: true
 purchaseNote: "Please note: due to the non-returnable nature of digital products, there are no refunds.
 
 

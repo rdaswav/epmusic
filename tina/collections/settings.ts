@@ -35,6 +35,7 @@ export const settings: Collection = {
         text('buyLabel', 'Default buy button text (when a product has none of its own)'),
         text('moreLabel', 'Header menu: label of the drop-down that holds the footer-only links (default "more")'),
         text('performancesLabel', 'Buy panel: label above the number of performances'),
+        text('buyPerusalLabel', 'Musical page: button that opens the perusal script form (optional; has a built-in wording)'),
         text('perusalMusicalLabel', 'Buy panel: label above the musical choice on a perusal script (optional; has a built-in wording)'),
         text('extraPerformanceLabel', 'Buy panel: text after the extra performance price (e.g. "per extra performance")'),
         text('includedInPackageLabel', 'Buy panel: text after the included number of performances (optional; default "Included in package")'),

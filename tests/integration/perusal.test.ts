@@ -10,7 +10,7 @@ import { handleResend, type ResendEnv } from '../../src/lib/resend-handler';
 import { signToken } from '../../src/lib/links';
 import { checkDownloads } from './support/downloads';
 import {
-  buy, completedEvent, downloadLinks, emailsTo, isMock, json, mockStripe, orderBySession, postWebhook, skuOf, sql, stack, startCheckout, tokenOf, worker,
+  buy, buyerAnswers, completedEvent, downloadLinks, emailsTo, isMock, json, mockStripe, orderBySession, postWebhook, skuOf, sql, stack, startCheckout, tokenOf, uniq, worker,
 } from './support/helpers';
 
 const TALENT = 'The Talent Show - Perusal Script.pdf';
@@ -100,6 +100,44 @@ describe('perusal script for The Talent Show', () => {
       expect(co.session._params.custom_fields).toBeUndefined(); // C-17: no Stripe custom fields on a perusal purchase
     }
     expect(orderBySession(co.session.id)).toMatchObject({ status: 'pending', perusal_musical: 'the-talent-show' });
+  });
+
+  // C-18: the same purchase as the musical page's perusal block makes it: the reduced answers, this page's musical in a hidden field.
+  it('bought from The Talent Show page: the reduced answers, that PDF only, the credit code, and the cancel address returns to the page', async () => {
+    const perusal = skuOf('perusal');
+    const email = `${uniq('perusal')}@school.test`;
+    const school = uniq('St Perusal ');
+    const form = { sku: perusal.sku, musical: 'the-talent-show', school, contactName: 'Pat Teacher', email, howHeard: 'school' };
+    const b = await buy(form);
+    expect(b.webhook.status).toBe(200);
+    expect(b.order).toMatchObject({
+      status: 'fulfilled', perusal_musical: 'the-talent-show', customer_email: email, school_name: school, contact_name: 'Pat Teacher',
+      how_heard: 'school', performance_dates: null, performance_venue: null, amount_total: perusal.unitAmount,
+    });
+    if (isMock()) {
+      expect(b.session._params.customer_email).toBe(email);
+      expect(b.session._params.cancel_url).toMatch(/\/the-talent-show\/#perusal$/);
+      expect(b.session._params.custom_fields).toBeUndefined();
+      expect(b.session._params.metadata).toMatchObject({ perusalMusical: 'the-talent-show', howHeard: 'school' });
+    }
+    const links = downloadLinks(b.buyerEmail!);
+    expect(links.map((l) => l.label)).toEqual([TALENT]);
+    await checkDownloads(perusal.sku, links, undefined, [TALENT]);
+    if (isMock()) {
+      const promos = (await mockStripe()).promotionCodes.filter((p: any) => p.metadata?.orderId === b.order.id);
+      expect(promos).toHaveLength(1);
+      expect(b.buyerEmail!.text).toContain(promos[0].code);
+    }
+  });
+
+  it('a form that was tampered with (another musical, or none) is refused and never reaches Stripe', async () => {
+    const perusal = skuOf('perusal');
+    const before = isMock() ? (await mockStripe()).sessions.length : 0;
+    for (const musical of ['the-prize', 'christmasmusical', 'itsajungleoutthere', undefined]) {
+      const res = await worker('/api/checkout', json({ ...buyerAnswers(), sku: perusal.sku, ...(musical ? { musical } : {}) }));
+      expect(res.status, String(musical)).toBe(400);
+    }
+    if (isMock()) expect((await mockStripe()).sessions.length).toBe(before);
   });
 
   describe('admin resend (handler level, real data)', () => {

@@ -2,7 +2,7 @@
 import type { Product, Settings } from '../lib/data';
 import { formatPrice } from '../lib/format';
 import { tf } from '../islands/field';
-import { perusalOptions, PERUSAL_MUSICAL_LABEL_DEFAULT } from '../lib/perusal-options';
+import { perusalOptions, BUY_PERUSAL_LABEL_DEFAULT, PERUSAL_MUSICAL_LABEL_DEFAULT } from '../lib/perusal-options';
 import { fillLicenceWording } from '../lib/licence-wording';
 import { asksDatesAndVenue, EMAIL_RE, formText, FORM_LIMITS, howHeardOptions } from '../lib/checkout-form';
 import { CHECKOUT_TEXT } from '../lib/checkout';
@@ -22,12 +22,23 @@ interface Props {
   showName?: boolean;
   /** Show the price in the panel (default). The product page passes false when its own header shows it. */
   showPrice?: boolean;
+  /**
+   * C-18: the perusal block on a musical's page. The musical is this page's (a hidden field, checked by the server
+   * against the catalogue mapping), the form opens from a button, and the panel is smaller than the package panel.
+   */
+  fixedMusical?: { slug: string; title: string } | null;
+  /** C-18: the perusal product's own sentence about the cost credit, read from its content (perusalExplanation). */
+  explanation?: string | null;
+  /** The data-component name (default buy-panel). The perusal block on a musical's page is its own component. */
+  component?: string;
 }
-const { product, settings, extraLicencePrice, buyLabel, invoiceHref, id = 'buy', showName = true, showPrice = true } = Astro.props;
+const { product, settings, extraLicencePrice, buyLabel, invoiceHref, id = 'buy', showName = true, showPrice = true, fixedMusical = null, explanation, component = 'buy-panel' } = Astro.props;
 const invoiceLink = invoiceHref ?? `/request-invoice?sku=${encodeURIComponent(product._sys.filename)}`;
 const ui = settings.ui ?? {};
 const lic = settings.licence ?? {};
-const label = buyLabel || ui.buyLabel;
+// C-18: on a musical's page the perusal block's button reads settings.ui.buyPerusalLabel (built-in default).
+const reveal = !!fixedMusical;
+const label = reveal ? ((ui as { buyPerusalLabel?: string | null }).buyPerusalLabel || BUY_PERUSAL_LABEL_DEFAULT) : (buyLabel || ui.buyLabel);
 const showPerformances = product.kind === 'package' && !!lic.performanceCount;
 const included = Math.max(1, lic.includedPerformances ?? 1);
 const max = Math.max(included, lic.maxPerformances ?? included);
@@ -52,14 +63,20 @@ const notes = (product.purchaseNote ?? '').split(/\n\s*\n/).map((s) => s.trim())
 // C-15: the conditions hold number tokens ({PERFORMANCES}, {TIMES}); buyers see the standard licence (the included count, TWO and TWICE).
 const conditions = (product.conditions ?? []).filter(Boolean).map((c) => fillLicenceWording(c as string, lic.includedPerformances)) as string[];
 const extra = extraLicencePrice != null ? formatPrice(extraLicencePrice) : '';
+// The form sits in a <details> on the perusal block (its button opens it); elsewhere in a plain wrapper that takes no space.
+const Wrap = reveal ? 'details' : 'div';
 ---
-<section class="buy" id={id} data-component="buy-panel" data-sku={product._sys.filename} aria-labelledby={showName ? `${id}-name` : undefined}>
+<section class:list={['buy', { 'buy--perusal': reveal }]} id={id} data-component={component} data-sku={product._sys.filename} data-musical={fixedMusical?.slug} data-hides-sticky={reveal ? '' : undefined} aria-labelledby={showName ? `${id}-name` : undefined}>
   {showName && <h2 class="buy__name" id={`${id}-name`} data-tina-field={tf(product, 'name')}>{product.name}</h2>}
   {showPrice && <p class="buy__price" data-zone="price" data-tina-field={tf(product, 'price')}>{formatPrice(product.price)}</p>}
+  {reveal && explanation && <p class="buy__explain" data-tina-field={tf(product, 'body')}>{explanation}</p>}
   {buyable && (
+    <Wrap class="buy__reveal" data-reveal={reveal ? '' : undefined}>
+    {reveal && <summary class="btn btn--soft buy__submit buy__open">{label}</summary>}
     <form class="buy__form" method="post" action="/api/checkout" data-checkout data-messages={JSON.stringify(messages)} data-email-pattern={EMAIL_RE.source}>
       <input type="hidden" name="sku" value={product._sys.filename} />
-      {product.kind === 'perusal' && (
+      {reveal && <input type="hidden" name="musical" value={fixedMusical!.slug} />}
+      {product.kind === 'perusal' && !reveal && (
         <p class="buy__field">
           <label for={`${id}-musical`}>{perusalLabel}</label>
           <select id={`${id}-musical`} name="musical" required data-field="perusal-musical" aria-describedby={`${id}-musical-error`}>
@@ -127,15 +144,17 @@ const extra = extraLicencePrice != null ? formatPrice(extraLicencePrice) : '';
       <p class="buy__error buy__error--form" role="alert" data-zone="form-error"></p>
       {label && <button class="btn btn--accent buy__submit" type="submit">{label}</button>}
     </form>
+    {reveal && notes.map((n) => <p class="buy__note" data-tina-field={tf(product, 'purchaseNote')}>{n}</p>)}
+    </Wrap>
   )}
-  {ui.requestInvoiceLabel && <p class="buy__invoice"><a class="buy__invoice-link" href={invoiceLink}>{ui.requestInvoiceLabel}</a></p>}
+  {ui.requestInvoiceLabel && !reveal && <p class="buy__invoice"><a class="buy__invoice-link" href={invoiceLink}>{ui.requestInvoiceLabel}</a></p>}
   {conditions.length > 0 && <ul class="buy__conditions" data-tina-field={tf(product, 'conditions')}>{conditions.map((c) => <li>{c}</li>)}</ul>}
-  {notes.map((n) => <p class="buy__note" data-tina-field={tf(product, 'purchaseNote')}>{n}</p>)}
+  {!reveal && notes.map((n) => <p class="buy__note" data-tina-field={tf(product, 'purchaseNote')}>{n}</p>)}
 </section>
 <script>
   // C-17: checks the questions with plain messages tied to each field, then posts the form and follows the Stripe
   // address. Without JavaScript the form posts normally (the browser's own checks, the server's answers).
-  document.querySelectorAll<HTMLFormElement>('[data-component="buy-panel"] form[data-checkout]').forEach((form) => {
+  document.querySelectorAll<HTMLFormElement>('form[data-checkout]').forEach((form) => {
     form.noValidate = true;
     const msg = JSON.parse(form.dataset.messages || '{}') as Record<string, string>;
     const emailRe = new RegExp(form.dataset.emailPattern || '.');
@@ -229,6 +248,23 @@ const extra = extraLicencePrice != null ? formatPrice(extraLicencePrice) : '';
     });
   });
 </script>
+<script>
+  // C-18: the perusal block on a musical's page. Its button opens the form and the first question gets the focus. While
+  // the block is on screen the phone's fixed buy bar (which is for the package) steps aside, so it never covers the form.
+  document.querySelectorAll<HTMLDetailsElement>('details[data-reveal]').forEach((d) => {
+    d.addEventListener('toggle', () => { if (d.open) d.querySelector<HTMLElement>('input:not([type="hidden"]), select')?.focus(); });
+  });
+  const away = document.querySelectorAll<HTMLElement>('[data-hides-sticky]');
+  const bar = document.querySelector<HTMLElement>('[data-component="sticky-cta"]');
+  if (bar && away.length && 'IntersectionObserver' in window) {
+    const seen = new Set<Element>();
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) (e.isIntersecting ? seen.add(e.target) : seen.delete(e.target));
+      bar.toggleAttribute('data-away', seen.size > 0);
+    });
+    away.forEach((el) => io.observe(el));
+  }
+</script>
 <style>
   /* A white card: sits on white or on the mint ground. */
   .buy { display: grid; gap: 16px; padding: 24px 20px; background: var(--color-bg); border: 1px solid var(--color-line); border-radius: var(--radius-card); }
@@ -244,6 +280,18 @@ const extra = extraLicencePrice != null ? formatPrice(extraLicencePrice) : '';
   .buy__error { margin: 0; max-width: none; font-size: 14px; font-weight: 600; color: var(--color-error); }
   .buy__error:empty { display: none; }
   .buy__submit { width: 100%; }
+  /* C-18: the perusal block is the secondary option: the same card, smaller name and price. */
+  .buy--perusal .buy__name { font-size: 22px; }
+  .buy--perusal .buy__price { font-size: 28px; }
+  .buy__explain { margin: 0; max-width: none; font-size: 15px; line-height: 1.5; color: var(--color-text-muted); }
+  .buy__reveal { display: grid; gap: 16px; min-width: 0; }
+  .buy__reveal:not(details) { display: contents; }
+  .buy__reveal > form + .buy__note { margin-block-start: 16px; }
+  .buy__open { list-style: none; }
+  .buy__open::-webkit-details-marker { display: none; }
+  details.buy__reveal[open] > .buy__open { display: none; }
+  /* The phone's fixed buy bar must not cover a field the browser scrolls into view. */
+  .buy__reveal :is(input, select, button) { scroll-margin-block-end: 96px; }
   .buy__invoice { margin: 0; max-width: none; }
   .buy__invoice-link { display: inline-flex; align-items: center; min-height: var(--tap-target); }
   .buy__conditions { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--color-line); font-size: 15px; line-height: 1.5; color: var(--color-text-muted); }

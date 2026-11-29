@@ -8,6 +8,7 @@
  * Order inside a primary region's `load` matters: the first document it reads is the form the editor opens.
  */
 import { invoiceWording } from '../lib/invoice-request';
+import { perusalFor } from '../lib/perusal-options';
 import { bodyText, pageMeta, productDescription } from '../lib/seo';
 import {
   cardDocs, clientsDoc, listMusicals, listPosts, listProducts, listReviews, listTeam,
@@ -111,9 +112,16 @@ export const defs = {
     load: async () => {
       const page = await pageDoc('shopprimaryschoolmusicals');
       const settings = await settingsDoc();
+      // C-18: products the editor has hidden (the generic perusal script, the extra licence) are not listed. The perusal
+      // product is still handed over: each musical with a mapped PDF gets its own perusal row.
       const products = [];
-      for (const p of (await listProducts()).filter((p) => p.available !== false)) products.push(await productDoc(p._sys.filename));
-      return { page, products, meta: seo(page, settings.siteName) };
+      let perusal: Awaited<ReturnType<typeof productDoc>> | null = null;
+      for (const p of (await listProducts()).filter((p) => p.available !== false)) {
+        const doc = await productDoc(p._sys.filename);
+        if (doc.kind === 'perusal' && !perusal) perusal = doc;
+        if (!doc.hideFromBuyPage) products.push(doc);
+      }
+      return { page, products, perusal, meta: seo(page, settings.siteName) };
     },
   },
   product: {
@@ -154,7 +162,11 @@ export const defs = {
       const meta = pageMeta({
         seo: musical.seo, name: musical.title, description: musical.tagline, image: musical.poster, imageAlt: musical.posterAlt,
       });
-      return { musical, settings, pkg, licence, founder, writers, choreoProductSlug, meta };
+      // C-18: the perusal script is offered on a musical's page only when that musical has a mapped PDF.
+      const perusalRef = products.find((x) => x.kind === 'perusal' && x.available !== false);
+      const perusalDoc = perusalRef ? await productDoc(perusalRef._sys.filename) : null;
+      const perusal = perusalFor(perusalDoc, p.slug!) ? perusalDoc : null;
+      return { musical, settings, pkg, licence, founder, writers, choreoProductSlug, perusal, meta };
     },
   },
 

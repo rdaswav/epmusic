@@ -2,6 +2,8 @@
 // A-13 product pages (/product-page/<sku>). One page per product file: Stripe's cancel_url returns
 // here (src/lib/checkout.ts), so every sku must have a page. A-14: the body is the "product" island
 // (the product document is primary, so the price is editable there and the buy panel follows it).
+// C-18: a product hidden from the buy page (hideFromBuyPage) keeps its page for old links, but it is noindex and out of
+// the sitemap (astro.config.mjs).
 import Site from '../../layouts/Site.astro';
 import Island from '../../islands/Island.astro';
 import ProductPage from '../../islands/ProductPage.astro';
@@ -22,6 +24,6 @@ const product = (data as any).product;
 const jsonLd = [productSchema(String(Astro.site), { ...product, filename: `${sku}` }, canonicalPath(Astro.url.pathname), meta.description ?? '')]
   .filter((x): x is NonNullable<typeof x> => x !== null);
 ---
-<Site {...meta} ogType="product" jsonLd={jsonLd}>
+<Site {...meta} ogType="product" jsonLd={jsonLd} noindex={!!product.hideFromBuyPage}>
   <Island name="product" component={ProductPage} params={{ sku: `${sku}` }} data={data} primary />
 </Site>

@@ -162,6 +162,8 @@ for (const url of pages) {
 // credits, blog, posts, thank-you, 404, and the DRAFT privacy and terms pages (noindex, unlinked).
 const listNames = (dir: string) => readdirSync(dir).filter((f) => f.endsWith('.md')).map((f) => f.replace(/\.md$/, ''));
 const productSkus = listNames('content/products');
+// C-18: the buy page lists only the products not hidden with hideFromBuyPage.
+const listedSkus = productSkus.filter((s) => !/^hideFromBuyPage:\s*true/m.test(readFileSync(`content/products/${s}.md`, 'utf8')));
 const postSlugs = listNames('content/posts');
 const newPages = [
   '/shopprimaryschoolmusicals',
@@ -186,7 +188,7 @@ test.describe('A-13 pages', () => {
     await setFirstViewport(page, info);
     await page.goto('/shopprimaryschoolmusicals');
     const cards = page.locator('[data-component="product-card"]');
-    await expect(cards).toHaveCount(productSkus.length);
+    await expect(cards).toHaveCount(listedSkus.length);
     for (const card of await cards.all()) {
       await expect(card.locator('[data-zone="price"]')).toHaveText(/\$\d/);
       const sku = await card.getAttribute('data-sku');

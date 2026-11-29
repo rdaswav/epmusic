@@ -25,6 +25,7 @@ export const products: Collection = {
     { type: 'image', name: 'image', label: 'Image' },
     text('imageAlt', 'Image description'),
     { type: 'boolean', name: 'available', label: 'Available to buy' },
+    { type: 'boolean', name: 'hideFromBuyPage', label: 'Hide from the buy page and its list (the product can still be bought; its page stays for old links but is not indexed)' },
     textList('conditions', 'Licence conditions (licence products only)', {
       description: 'The wording printed on every licence, one condition per row, in order. Where the number of performances belongs, type {PERFORMANCES} (prints TWO performances on a standard licence, THREE performances on a licence for three) or {TIMES} (prints TWICE, THREE TIMES). Leave those two as they are.',
     }),
