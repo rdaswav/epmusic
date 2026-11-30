@@ -78,6 +78,9 @@ describe('JSON-LD builders', () => {
     const o = organizationJsonLd({ name: 'EPmusic', url: SITE, telephone: '+61 414 697 761', email: 'a@b.c', sameAs: ['https://x', null, undefined] });
     expect(o).toMatchObject({ '@context': 'https://schema.org', '@type': 'Organization', name: 'EPmusic', url: SITE, telephone: '+61 414 697 761', sameAs: ['https://x'] });
     expect(organizationJsonLd({ name: 'EPmusic', url: SITE, sameAs: [] })).not.toHaveProperty('sameAs');
+    expect(organizationJsonLd({ name: 'EPmusic', url: SITE, foundingYear: '2017' })).toMatchObject({ foundingDate: '2017' });
+    expect(organizationJsonLd({ name: 'EPmusic', url: SITE, foundingYear: 'about 2017' })).not.toHaveProperty('foundingDate');
+    expect(organizationJsonLd({ name: 'EPmusic', url: SITE })).not.toHaveProperty('foundingDate');
   });
   it('Product carries an AUD offer with a numeric price and no ratings', () => {
     const p = productJsonLd({ name: 'N', url: SITE, price: 250, available: true, offerUrl: SITE, image: 'https://i/x.jpg' });

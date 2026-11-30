@@ -152,7 +152,7 @@ Tick the matching `H` line below when each is done. `detect:` checks tick H1 ite
 - [x] **H4-01** (DONE 2026-11-27, Claude paired them from the live Wix page markup; Elisa to confirm) Match the 6 home-gallery captions and 2 workshop captions to photos.
 - [ ] **H4-02** Supply the two blog-post PDFs: the audition form and the rehearsal schedule example.
 - [ ] **H4-03** Supply the song-sample audio (MP3) for the show pages; today they show titles only.
-- [ ] **H4-04** Confirm the founding year (2017) and supply a logo file if she has one, for search-engine data; check the redrafted blog photo descriptions.
+- [ ] **H4-04** (founding year 2017 confirmed and added 2026-11-30; logo file and blog photo descriptions still open) Confirm the founding year (2017) and supply a logo file if she has one, for search-engine data; check the redrafted blog photo descriptions.
 
 **Step 5: launch (after Claude reports the preview and the real-service test pass)**
 - [ ] **H3-01 to H3-07** as listed below. The client approving the preview (S-05) comes first.

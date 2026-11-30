@@ -159,6 +159,8 @@ export function organizationJsonLd(o: {
   url: string;
   telephone?: string | null;
   email?: string | null;
+  /** Year the business was founded (four digits); anything else is left out. */
+  foundingYear?: string | null;
   sameAs?: Array<string | null | undefined>;
 }): JsonLd {
   const sameAs = (o.sameAs ?? []).filter((s): s is string => !!s);
@@ -169,6 +171,7 @@ export function organizationJsonLd(o: {
     url: o.url,
     ...(o.telephone ? { telephone: o.telephone } : {}),
     ...(o.email ? { email: o.email } : {}),
+    ...(o.foundingYear && /^\d{4}$/.test(o.foundingYear.trim()) ? { foundingDate: o.foundingYear.trim() } : {}),
     areaServed: 'AU',
     ...(sameAs.length ? { sameAs } : {}),
   };

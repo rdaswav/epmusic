@@ -10,6 +10,7 @@ export const settings: Collection = {
   fields: [
     text('siteName', 'Site name', { required: true }),
     text('tagline', 'Tagline under the name'),
+    text('foundingYear', 'Year EPmusic was founded, four digits (search-engine data only, not shown on the site)'),
     {
       type: 'object', name: 'contact', label: 'Phone, email and social links',
       fields: [
