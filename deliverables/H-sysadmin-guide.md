@@ -83,13 +83,15 @@ npx wrangler d1 execute epmusic --remote --command \
 
 Order status values: `pending` (checkout started), `paid`, `fulfilled`, `refunded`, `failed`. `amount_total` is in cents.
 
+Carts (C-20): one order can hold up to 8 products. `items_json` lists them (see `deliverables/H-cart-api.md`); each package has its own row in `licences` (its own number and performances) and its PDF at `licences/<order id>/<licence number>.pdf`; `orders.licence_number` is only the first. Per-item steps appear in `fulfilment_steps` as `perusal-credit:<musical>` when a cart has several perusal scripts; the buyer and owner emails stay one each (`buyer-email`, `owner-email`).
+
 ### Resend download links
 
 The simplest way is the Orders API of the client administration (section 13): `POST /api/manage/orders/<id>/resend`, after signing in with an emailed code (no Cloudflare account needed); the `/manage/` Orders page (task A-20) puts a button on it. The older route: `POST /api/admin/resend` re-issues links for an order. It needs a Cloudflare Access login and the handler checks the Access JWT itself, so it answers 401/403 until Access is set up (not yet: see section 8). There is no user interface for it. Until Access exists, a link problem is fixed by querying the order, then signing a new link through the Worker once Access is in place.
 
 ### Refunds
 
-Refund in the Stripe Dashboard (Payments > the payment > Refund). Stripe sends `charge.refunded`; the Worker marks the order `refunded` and `/dl/` then answers 410 for that order. Partial refunds change nothing. Checked end to end on the preview (C-11).
+Refund in the Stripe Dashboard (Payments > the payment > Refund). Stripe sends `charge.refunded`; the Worker marks the order `refunded` and `/dl/` then answers 410 for that order. Partial refunds change nothing. Checked end to end on the preview (C-11). A cart is one payment, so a full refund refuses every link of every product in it; to refund one product of a cart, refund part of the payment in Stripe (nothing changes on the order) and handle that product by hand.
 
 ### Invoice requests
 

@@ -2,7 +2,7 @@
 // perusal script), its redemption tracking, and the school check for amended
 // licences. Stripe is reached only through ctx.stripe (test-mode checked).
 import type Stripe from 'stripe';
-import type { Catalogue } from './catalogue';
+import type { Catalogue, CatalogueProduct } from './catalogue';
 import {
   createPromoCredit, getPromoCredit, getPromoCreditByOrder, redeemPromoCredit,
   type D1Database, type LicenceRow,
@@ -73,43 +73,116 @@ export const perusalCreditStep: FulfilmentStep = {
   async run(job: FulfilmentJob) {
     const { order, ctx, product } = job;
     const cfg = ctx.catalogue.licence;
-    if (product.kind !== 'perusal' || cfg.perusalCredit !== true) return;
-
-    const existing = await getPromoCreditByOrder(ctx.db, order.id);
-    if (existing) { job.outputs.promoCode = existing.code; job.outputs.promoAmount = existing.amount; return; }
-
-    const stripe = ctx.stripe;
-    if (!stripe) throw new Error(`order ${order.id}: Stripe client missing for perusal credit`);
-    const min = cheapestPackageCents(ctx.catalogue);
-    if (min === null) {
-      ctx.log?.({ orderId: order.id, step: 'perusal-credit', outcome: 'no_package_for_credit' });
+    if (cfg.perusalCredit !== true) return;
+    // C-20: a cart may hold perusal scripts for several musicals (and its first line need not be one).
+    const perusalLines = (job.lines?.length ?? 0) > 1 ? (job.lines ?? []).filter((l) => l.product.kind === 'perusal') : [];
+    if (perusalLines.length > 1) {
+      // One code per perusal line, each recorded as its own sub-step so a retry never issues it twice.
+      for (const line of perusalLines) {
+        const sub = `perusal-credit:${line.musical ?? ''}`;
+        if (job.completed?.has(sub)) continue;
+        const c = await issueCredit(job, line.product, line.musical);
+        if (c) creditsOut(job).set(line.musical ?? '', c);
+        if (!job.record) throw new Error('fulfilment job cannot record sub-steps');
+        await job.record(sub);
+      }
       return;
     }
-    const amount = product.unitAmount;
-    const currency = ctx.catalogue.currency;
-    const secret = String(ctx.env.DOWNLOAD_SIGNING_KEY ?? ctx.env.STRIPE_SECRET_KEY ?? '');
-    const code = await perusalCodeFor(order.id, secret);
-
-    const coupon = await ensureCoupon(stripe, order.id, amount, currency);
-    const months = Number(cfg.perusalCreditMonths);
-    // Expiry counts from the order's creation so a retry sends identical parameters.
-    const expiresAt = Number.isFinite(months) && months > 0
-      ? Math.floor(addMonthsUtc(new Date(order.created_at), Math.floor(months)).getTime() / 1000) : undefined;
-    await stripe.promotionCodes.create({
-      promotion: { type: 'coupon', coupon },
-      code,
-      max_redemptions: 1,
-      restrictions: { minimum_amount: min, minimum_amount_currency: currency },
-      metadata: { orderId: order.id },
-      ...(expiresAt ? { expires_at: expiresAt } : {}),
-    }, { idempotencyKey: `${order.id}:perusal-promo` });
-
-    await createPromoCredit(ctx.db, code, order.id, amount);
-    job.outputs.promoCode = code;
-    job.outputs.promoAmount = amount;
-    ctx.log?.({ orderId: order.id, step: 'perusal-credit', outcome: 'issued' });
+    // One perusal line (alone, or in a cart): exactly the C-07 code, keys and stored row.
+    const p = perusalLines[0]?.product ?? product;
+    if (p.kind !== 'perusal') return;
+    const c = await issueCredit(job, p, null);
+    if (!c) return;
+    job.outputs.promoCode = c.code;
+    job.outputs.promoAmount = c.amount;
+    if (perusalLines[0]) creditsOut(job).set(perusalLines[0].musical ?? '', c);
   },
 };
+
+/** C-20: the codes issued in this run, by perusal musical. */
+function creditsOut(job: FulfilmentJob): Map<string, { code: string; amount: number }> {
+  let m = job.outputs.promoCodes as Map<string, { code: string; amount: number }> | undefined;
+  if (!(m instanceof Map)) { m = new Map(); job.outputs.promoCodes = m; }
+  return m;
+}
+
+const secretOf = (job: Pick<FulfilmentJob, 'ctx'>) => String(job.ctx.env.DOWNLOAD_SIGNING_KEY ?? job.ctx.env.STRIPE_SECRET_KEY ?? '');
+
+/**
+ * The code a perusal line earns. `musical` null: the C-07 code (HMAC of the order id), used whenever the order has
+ * one perusal line; each line of a cart with several perusal lines gets its own code from the order id and its musical.
+ */
+export function perusalCodeForLine(orderId: string, musical: string | null, secret: string): Promise<string> {
+  return perusalCodeFor(musical ? `${orderId}.${musical}` : orderId, secret);
+}
+
+/** Issues (or finds again) one perusal credit. Null when no package is on sale to spend it on. */
+async function issueCredit(
+  job: FulfilmentJob, product: CatalogueProduct, musical: string | null,
+): Promise<{ code: string; amount: number } | null> {
+  const { order, ctx } = job;
+  const cfg = ctx.catalogue.licence;
+  // A retry reuses the stored credit rather than asking Stripe for a second code.
+  if (musical === null) {
+    const existing = await getPromoCreditByOrder(ctx.db, order.id);
+    if (existing) return { code: existing.code, amount: existing.amount };
+  }
+  const code = await perusalCodeForLine(order.id, musical, secretOf(job));
+  if (musical !== null) {
+    const existing = await getPromoCredit(ctx.db, code);
+    if (existing && existing.earned_order_id === order.id) return { code: existing.code, amount: existing.amount };
+    if (existing) throw new Error(`order ${order.id}: perusal code already belongs to another order`);
+  }
+
+  const stripe = ctx.stripe;
+  if (!stripe) throw new Error(`order ${order.id}: Stripe client missing for perusal credit`);
+  const min = cheapestPackageCents(ctx.catalogue);
+  if (min === null) {
+    ctx.log?.({ orderId: order.id, step: 'perusal-credit', outcome: 'no_package_for_credit' });
+    return null;
+  }
+  const amount = product.unitAmount;
+  const currency = ctx.catalogue.currency;
+  const suffix = musical !== null ? `:${musical}` : '';
+
+  const coupon = await ensureCoupon(stripe, order.id, amount, currency);
+  const months = Number(cfg.perusalCreditMonths);
+  // Expiry counts from the order's creation so a retry sends identical parameters.
+  const expiresAt = Number.isFinite(months) && months > 0
+    ? Math.floor(addMonthsUtc(new Date(order.created_at), Math.floor(months)).getTime() / 1000) : undefined;
+  await stripe.promotionCodes.create({
+    promotion: { type: 'coupon', coupon },
+    code,
+    max_redemptions: 1,
+    restrictions: { minimum_amount: min, minimum_amount_currency: currency },
+    metadata: { orderId: order.id },
+    ...(expiresAt ? { expires_at: expiresAt } : {}),
+  }, { idempotencyKey: `${order.id}:perusal-promo${suffix}` });
+
+  await createPromoCredit(ctx.db, code, order.id, amount);
+  ctx.log?.({ orderId: order.id, step: 'perusal-credit', outcome: 'issued' });
+  return { code, amount };
+}
+
+/**
+ * C-20: the code each perusal line of a cart earned, by musical: this run's output, else promo_credits (the step and
+ * its sub-steps are recorded, so a retry has nothing in job.outputs).
+ */
+export async function issuedCredits(job: FulfilmentJob): Promise<Map<string, { code: string; amount: number }>> {
+  const out = new Map<string, { code: string; amount: number }>();
+  const lines = (job.lines ?? []).filter((l) => l.product.kind === 'perusal');
+  const ran = job.outputs.promoCodes instanceof Map ? job.outputs.promoCodes as Map<string, { code: string; amount: number }> : new Map();
+  for (const line of lines) {
+    const key = line.musical ?? '';
+    const hit = ran.get(key);
+    if (hit) { out.set(key, hit); continue; }
+    const row = lines.length > 1
+      ? await getPromoCredit(job.ctx.db, await perusalCodeForLine(job.order.id, line.musical, secretOf(job)))
+      : await getPromoCreditByOrder(job.ctx.db, job.order.id);
+    if (row && row.earned_order_id === job.order.id) out.set(key, { code: row.code, amount: row.amount });
+  }
+  return out;
+}
 
 /**
  * The code this order earned, for the emails. The step is recorded once done,

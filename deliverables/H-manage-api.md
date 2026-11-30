@@ -147,7 +147,7 @@ Streams the file as an attachment (deliverables only; samples have public URLs).
 
 ### `GET /api/manage/orders?status=&q=&cursor=&limit=`
 
-`status`: `pending`, `paid`, `fulfilled`, `refunded`, `failed` (optional). `q` (optional, up to 100 characters): part of the buyer email or school name (any case), or an exact licence number or order id. `limit` 1 to 100 (default 100). `cursor`: the previous answer's `nextCursor`.
+`status`: `pending`, `paid`, `fulfilled`, `refunded`, `failed` (optional). `q` (optional, up to 100 characters): part of the buyer email or school name (any case), or an exact licence number (any of the order's licences, C-20) or order id. `limit` 1 to 100 (default 100). `cursor`: the previous answer's `nextCursor`.
 
 ```jsonc
 { "ok": true, "nextCursor": null,   // a string when there are more
@@ -156,6 +156,7 @@ Streams the file as an attachment (deliverables only; samples have public URLs).
     "productNames": ["The Prize - Musical Package", "Additional Performing Rights Licence"],
     "amount": 28500, "currency": "aud",   // cents
     "licenceNumber": "EP-2026-0001",      // or null
+    "licenceNumbers": ["EP-2026-0001", "EP-2026-0002"],  // C-20: every licence of the order (one per package), the first one first; [] when none
     "perusalMusical": { "slug": "the-talent-show", "title": "The Talent Show" },  // or null
     "steps": [{ "step": "buyer-email", "completedAt": "<ISO>" }],               // recorded fulfilment steps
     "stripeDashboardUrl": "https://dashboard.stripe.com/test/payments/pi_...",   // or null
@@ -167,7 +168,7 @@ Errors: 400 `bad_request` with "Unknown order status." / "The search is too long
 
 ### `GET /api/manage/orders/<id>`
 
-`{ "ok": true, "order": { ...the summary above, "updated", "performances", "performanceDetails", "contactName", "howHeard", "howHeardOther", "performanceDates", "performanceVenue", "answers": [{ "label", "value" }] (C-17, read-only lines for the page), "existingLicenceNumber", "items": [{ "sku", "name", "kind", "quantity", "unitAmount" }], "licences": [{ "licenceNumber", "musical", "school", "performances", "issuedAt", "expiresAt", "amends" }] } }`. 404 `not_found` "Order not found.".
+`{ "ok": true, "order": { ...the summary above, "updated", "performances", "performanceDetails", "contactName", "howHeard", "howHeardOther", "performanceDates", "performanceVenue", "answers": [{ "label", "value" }] (C-17, read-only lines for the page), "existingLicenceNumber", "items": [{ "sku", "name", "kind", "quantity", "unitAmount", "performances"? , "musical"?, "extraFor"? }] (C-20: the optional fields on cart orders), "lines": [{ "sku", "name", "kind", "performances", "perusalMusical": { "slug", "title" } | null, "licenceNumber" }] (C-20: one per product bought, extra performances folded into their package; show these), "licences": [{ "licenceNumber", "musical", "school", "performances", "issuedAt", "expiresAt", "amends" }] } }`. 404 `not_found` "Order not found.".
 
 ### `POST /api/manage/orders/<id>/resend`
 
@@ -175,7 +176,7 @@ Errors: 400 `bad_request` with "Unknown order status." / "The search is too long
 
 | Status | Body |
 |---|---|
-| 200 | `{ "ok": true, "message": "New download links were emailed.", "orderId", "links": [{ "label", "url" }], "expiresAt": "<ISO>", "sent": true, "to": "<address>" }` |
+| 200 | `{ "ok": true, "message": "New download links were emailed.", "orderId", "links": [{ "label", "url" }], "expiresAt": "<ISO>", "sent": true, "to": "<address>" }`; for an order of several products (C-20) also `"items": [{ "sku", "name", "musical", "licenceNumber", "links" }]` (`links` above is all of them together) |
 | 409 | `error: "not_paid"`, "Links can only be sent for a paid order. This order is refunded, failed or not paid yet." (`status` is included) |
 | 409 | `error: "no_product"`, "This order's product is no longer in the catalogue." |
 | 400 | `error: "invalid_email"`, "Please enter a valid email address." |

@@ -48,10 +48,11 @@ export const defs = {
     wrapper: block,
     load: async () => ({ settings: await settingsDoc() }),
   },
-  // The home strip: the two remaining trust lines, then the reviews chosen on the home page (A-23).
+  // The home opening strip (A-27): the quote carousel (the home page's featured reviews, in order), the
+  // performances note from the home page, and the trust lines ticked for the strip in Site settings.
   'trust-bar': {
     wrapper: block,
-    load: async (p: Params) => {
+    load: async () => {
       const home = await pageDoc('home');
       const reviews = [];
       for (const f of (home.featuredReviews ?? []) as Array<{ review?: { _sys?: { filename: string } } | null; excerpt?: string | null } | null>) {
@@ -59,7 +60,7 @@ export const defs = {
         const r = await reviewDoc(f.review._sys.filename);
         reviews.push({ quote: f.excerpt?.trim() || r.quote, attribution: r.attribution ?? [], musical: r.musical ?? null });
       }
-      return { settings: await settingsDoc(), royaltyNote: p.royaltyNote === '1', reviews };
+      return { settings: await settingsDoc(), home, reviews };
     },
   },
 

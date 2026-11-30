@@ -1063,6 +1063,62 @@
     {
       "text": "Sheldon - When I Grow Up",
       "reason": "client-supplied caption, 2026-11-30"
+    },
+    {
+      "text": "Your cart is empty.",
+      "reason": "C-20: NEW WORDING NEEDING CLIENT APPROVAL. Cart message returned by POST /api/checkout and /api/invoice-request (field error, deliverables/H-cart-api.md) for the cart page (A-26) to show. Default in CART_TEXT, src/lib/cart.ts; not editable in the editor yet. Not on the live site."
+    },
+    {
+      "text": "Sorry, we could not read your cart. Please reload the page and try again.",
+      "reason": "C-20: NEW WORDING NEEDING CLIENT APPROVAL. Cart message returned by POST /api/checkout and /api/invoice-request (field error, deliverables/H-cart-api.md) for the cart page (A-26) to show. Default in CART_TEXT, src/lib/cart.ts; not editable in the editor yet. Not on the live site."
+    },
+    {
+      "text": "Your cart can hold up to {max} items.",
+      "reason": "C-20: NEW WORDING NEEDING CLIENT APPROVAL. Cart message returned by POST /api/checkout and /api/invoice-request (field error, deliverables/H-cart-api.md) for the cart page (A-26) to show. Default in CART_TEXT, src/lib/cart.ts; not editable in the editor yet. Not on the live site. {max} is 8."
+    },
+    {
+      "text": "That product cannot be bought from the cart.",
+      "reason": "C-20: NEW WORDING NEEDING CLIENT APPROVAL. Cart message returned by POST /api/checkout and /api/invoice-request (field error, deliverables/H-cart-api.md) for the cart page (A-26) to show. Default in CART_TEXT, src/lib/cart.ts; not editable in the editor yet. Not on the live site. Shown for the Additional Performing Rights Licence, which is bought as extra performances on a package."
+    },
+    {
+      "text": "That product is already in your cart.",
+      "reason": "C-20: NEW WORDING NEEDING CLIENT APPROVAL. Cart message returned by POST /api/checkout and /api/invoice-request (field error, deliverables/H-cart-api.md) for the cart page (A-26) to show. Default in CART_TEXT, src/lib/cart.ts; not editable in the editor yet. Not on the live site."
+    },
+    {
+      "text": "Your cart already has a package for {musical}.",
+      "reason": "C-20: NEW WORDING NEEDING CLIENT APPROVAL. Cart message returned by POST /api/checkout and /api/invoice-request (field error, deliverables/H-cart-api.md) for the cart page (A-26) to show. Default in CART_TEXT, src/lib/cart.ts; not editable in the editor yet. Not on the live site. {musical} is the musical's title from content."
+    },
+    {
+      "text": "The perusal script for {musical} is not needed because its package is in your cart (the perusal fee is credited against the package). Please remove the perusal script.",
+      "reason": "C-20: NEW WORDING NEEDING CLIENT APPROVAL. Cart message returned by POST /api/checkout and /api/invoice-request (field error, deliverables/H-cart-api.md) for the cart page (A-26) to show. Default in CART_TEXT, src/lib/cart.ts; not editable in the editor yet. Not on the live site. {musical} is the musical's title from content."
+    },
+    {
+      "text": "Our musicals have been performed by schools and theatre groups all over Australia, New Zealand and India!",
+      "reason": "client-supplied wording, 2026-11-30 (A-27, feedback round 2b): the note in the home opening strip, content/pages/home.json performedNote."
+    },
+    {
+      "text": "Featured quotes",
+      "reason": "A-27 NEW WORDING NEEDING CLIENT APPROVAL: screen-reader name of the quote carousel in the home opening strip. Default in src/components/TrustBar.astro; editable as ui.quotesLabel in Site settings. Not visible."
+    },
+    {
+      "text": "Pause",
+      "reason": "A-27 NEW WORDING NEEDING CLIENT APPROVAL: button that pauses the quote carousel in the home opening strip. Default in src/components/TrustBar.astro; editable as ui.quotesPauseLabel."
+    },
+    {
+      "text": "Play",
+      "reason": "A-27 NEW WORDING NEEDING CLIENT APPROVAL: button that restarts the quote carousel. Default in src/components/TrustBar.astro; editable as ui.quotesPlayLabel."
+    },
+    {
+      "text": "Previous quote",
+      "reason": "A-27 NEW WORDING NEEDING CLIENT APPROVAL: screen-reader name of the previous-quote button. Default in src/components/TrustBar.astro; editable as ui.quotesPreviousLabel. Not visible."
+    },
+    {
+      "text": "Next quote",
+      "reason": "A-27 NEW WORDING NEEDING CLIENT APPROVAL: screen-reader name of the next-quote button. Default in src/components/TrustBar.astro; editable as ui.quotesNextLabel. Not visible."
+    },
+    {
+      "text": "of",
+      "reason": "A-27 NEW WORDING NEEDING CLIENT APPROVAL: the word in the carousel position, '1 of 3' (status line and screen readers). Default in src/components/TrustBar.astro; editable as ui.quotesOfLabel."
     }
   ]
 }

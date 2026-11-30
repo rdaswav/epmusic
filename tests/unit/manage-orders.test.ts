@@ -83,6 +83,8 @@ describe('GET /api/manage/orders', () => {
     expect(a).toEqual({
       id: 'ord_a', created: '2026-11-01T00:00:00.000Z', status: 'fulfilled', customerEmail: 'Alice@School.test', school: 'Alpha Primary',
       productNames: [pkg.name, lic.name], amount: 1234, currency: 'aud', licenceNumber: 'EP-2026-0001', perusalMusical: null,
+      // C-20: every licence number of the order (additive field).
+      licenceNumbers: ['EP-2026-0001'],
       steps: [{ step: 'buyer-email', completedAt: '2026-11-01T00:00:05.000Z' }, { step: 'owner-email', completedAt: '2026-11-01T00:00:06.000Z' }],
       stripeDashboardUrl: 'https://dashboard.stripe.com/test/payments/pi_ord_a', canResend: true,
     });

@@ -15,7 +15,7 @@
 // this Worker signed for that order.
 import { getCatalogue, type Catalogue } from './catalogue';
 import { getOrderById, type D1Database } from './db';
-import { basename, isReportClaim, LinkConfigError, listingSourceOf, orderObjectKeys, verifyToken, type LinkEnv } from './links';
+import { basename, isReportClaim, LinkConfigError, listingSourceOf, orderLicenceNumbers, orderObjectKeys, verifyToken, type LinkEnv } from './links';
 import { hasBody, type R2Bucket, type R2Object } from './r2';
 
 /**
@@ -174,7 +174,8 @@ export async function handleDownload(
     const catalogue = deps.catalogue ?? getCatalogue();
     let allowed: Set<string>;
     try {
-      allowed = await orderObjectKeys(order, catalogue, listingSourceOf(env));
+      // C-20: an order may hold one licence per package; their PDFs are allowed too.
+      allowed = await orderObjectKeys(order, catalogue, listingSourceOf(env), await orderLicenceNumbers(env.DB, order.id));
     } catch (e) {
       if (!(e instanceof LinkConfigError)) throw e;
       logLine({ orderId, outcome: 'config_error', error: e.message });
