@@ -278,6 +278,6 @@ describe('A-29: Home groups', () => {
     expect(groupTiles([])).toEqual([]);
   });
   it('lists every menu view once', () => {
-    expect(MANAGE_GROUPS.flatMap((g) => g.tabs)).toEqual(['files', 'orders', 'reports', 'changes']);
+    expect(MANAGE_GROUPS.flatMap((g) => g.tabs)).toEqual(['files', 'orders', 'assistant', 'reports', 'changes']);
   });
 });

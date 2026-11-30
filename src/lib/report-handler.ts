@@ -280,6 +280,61 @@ async function sendReceipt(env: ReportEnv, to: string, r: ReportRecord, referenc
   }
 }
 
+/** What a filed report returns to the caller (and the JSON body of POST /api/report, after `ok: true`). */
+export interface FiledReport { filed: boolean; emailed: boolean; id: string; reference: string; tracked: boolean; message: string }
+
+/**
+ * Steps 7 to 11 of the handler: the D1 row, the GitHub issue, the owner's email and the reporter's receipt. Shared with the
+ * signed-in report assistant (manage-assistant.ts), which has already checked the session. Null when neither the issue nor the
+ * email worked, so the caller can ask the visitor to retry.
+ */
+export async function fileReport(
+  env: ReportEnv, record: ReportRecord, screenshot: { key: string | null; url: string | null }, f: typeof fetch, now: Date, catalogueOverride?: Catalogue,
+): Promise<FiledReport | null> {
+  const { id, reporter } = record;
+  const githubOn = !!env.GITHUB_ISSUES_TOKEN?.trim();
+  const emailOn = !!(typeof env.RESEND_API_KEY === 'string' && env.RESEND_API_KEY.trim());
+  // The row first, so the screenshot link (which checks it) works as soon as anyone has it.
+  let stored = true;
+  try {
+    await env.DB.prepare(
+      'INSERT INTO reports (id, type, message, page, viewport, name, screenshot_key, issue_url, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, NULL, ?)',
+    ).bind(id, record.type, record.message, record.page, record.viewport || null, record.name || null, screenshot.key, record.createdAt).run();
+  } catch (e) {
+    stored = false;
+    console.error('[report] could not store the report row', id, (e as Error).message);
+  }
+
+  const issueUrl = githubOn
+    ? await createGithubIssue(env, { title: issueTitle(record.type, record.message), body: issueBody(record, screenshot.url), labels: [ISSUE_LABEL, record.type, STATUS_LABELS.received] }, f)
+    : null;
+  const filed = issueUrl !== null;
+  if (filed && issueUrl && stored) {
+    await env.DB.prepare('UPDATE reports SET issue_url = ? WHERE id = ?').bind(issueUrl, id).run()
+      .catch((e) => console.error('[report] could not save the issue url', id, (e as Error).message));
+  }
+
+  let emailed = false;
+  try {
+    const catalogue = catalogueOverride ?? getCatalogue();
+    const to = env.OWNER_EMAIL?.trim() || emailSettingsOf(catalogue).contactEmail;
+    await sendEmail(env, { to, ...ownerEmailFor(record, screenshot.url, { url: issueUrl || null, reason: githubOn ? 'error' : 'no_token' }) },
+      { idempotencyKey: `report_${id}`, fetch: f });
+    emailed = true;
+  } catch (e) {
+    console.error('[report] owner email failed', id, (e as Error).message);
+  }
+
+  if (!filed && !emailed) {
+    console.error('[report] neither the issue nor the email worked; the visitor is asked to retry', id, stored ? '(row kept in D1)' : '(not stored)');
+    return null;
+  }
+  const n = issueNumberOf(issueUrl);
+  const reference = n ? `#${n}` : id;
+  if (reporter && emailOn) await sendReceipt(env, reporter, record, reference, f, now);
+  return { filed, emailed, id, reference, tracked: !!reporter, message: filed ? REPORT_TEXT.received : REPORT_TEXT.receivedNotFiled };
+}
+
 export async function handleReport(request: Request, env: ReportEnv, deps: ReportDeps = {}): Promise<Response> {
   if (request.method !== 'POST') {
     return new Response(REPORT_TEXT.method, { status: 405, headers: { allow: 'POST', 'content-type': 'text/plain; charset=utf-8', 'x-robots-tag': 'noindex' } });
@@ -340,45 +395,9 @@ export async function handleReport(request: Request, env: ReportEnv, deps: Repor
       }
     }
 
-    // The row first, so the screenshot link (which checks it) works as soon as anyone has it.
-    let stored = true;
-    try {
-      await env.DB.prepare(
-        'INSERT INTO reports (id, type, message, page, viewport, name, screenshot_key, issue_url, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, NULL, ?)',
-      ).bind(id, record.type, record.message, record.page, record.viewport || null, record.name || null, screenshotKey, record.createdAt).run();
-    } catch (e) {
-      stored = false;
-      console.error('[report] could not store the report row', id, (e as Error).message);
-    }
-
-    const issueUrl = githubOn
-      ? await createGithubIssue(env, { title: issueTitle(record.type, record.message), body: issueBody(record, screenshotUrl), labels: [ISSUE_LABEL, record.type, STATUS_LABELS.received] }, f)
-      : null;
-    const filed = issueUrl !== null;
-    if (filed && issueUrl && stored) {
-      await env.DB.prepare('UPDATE reports SET issue_url = ? WHERE id = ?').bind(issueUrl, id).run()
-        .catch((e) => console.error('[report] could not save the issue url', id, (e as Error).message));
-    }
-
-    let emailed = false;
-    try {
-      const catalogue = deps.catalogue ?? getCatalogue();
-      const to = env.OWNER_EMAIL?.trim() || emailSettingsOf(catalogue).contactEmail;
-      await sendEmail(env, { to, ...ownerEmailFor(record, screenshotUrl, { url: issueUrl || null, reason: githubOn ? 'error' : 'no_token' }) },
-        { idempotencyKey: `report_${id}`, fetch: f });
-      emailed = true;
-    } catch (e) {
-      console.error('[report] owner email failed', id, (e as Error).message);
-    }
-
-    if (!filed && !emailed) {
-      console.error('[report] neither the issue nor the email worked; the visitor is asked to retry', id, stored ? '(row kept in D1)' : '(not stored)');
-      return fail(REPORT_TEXT.notSent, 502);
-    }
-    const n = issueNumberOf(issueUrl);
-    const reference = n ? `#${n}` : id;
-    if (reporter && emailOn) await sendReceipt(env, reporter, record, reference, f, now);
-    return json({ ok: true, filed, emailed, id, reference, tracked: !!reporter, message: filed ? REPORT_TEXT.received : REPORT_TEXT.receivedNotFiled });
+    const result = await fileReport(env, record, { key: screenshotKey, url: screenshotUrl }, f, now, deps.catalogue);
+    if (!result) return fail(REPORT_TEXT.notSent, 502);
+    return json({ ok: true, ...result });
   } catch (e) {
     if (e instanceof ReportInputError) return fail(e.message, e.status);
     console.error('[report] failed', id ?? '', (e as Error).message);
