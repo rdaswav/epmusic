@@ -1,10 +1,11 @@
 // C-16: client administration over HTTP on the built Worker (mock stack): sign in with the code from the mock
 // Resend inbox, upload a multi-part file, see it delivered to the next buyer, delete it to the trash, resend an
 // order, and check that every /api/manage/ route refuses an unauthenticated request.
+import { createHmac } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { LISTING_FILES } from './support/stack';
 import { FIXTURE_FILES } from './support/constants';
-import { buy, downloadLinks, emailsTo, freshIp, isMock, skuOf, sql, stack, tokenOf, uniq } from './support/helpers';
+import { buy, downloadLinks, emailsTo, freshIp, isMock, mockIssues, skuOf, sql, stack, tokenOf, uniq } from './support/helpers';
 
 const MiB = 1024 * 1024;
 const COOKIE = '__Host-epm_manage';
@@ -226,6 +227,52 @@ describe('client administration (/api/manage/)', () => {
 
     const links = await (await manage('links', { cookie })).json() as { stripeDashboardUrl: string };
     expect(links.stripeDashboardUrl).toBe('https://dashboard.stripe.com/test/');
+  });
+
+  it('C-21: a signed-in report records the reporter; the signed GitHub webhook emails her once, from Claude', async () => {
+    if (!isMock()) return;
+    const cookie = await session();
+    const message = uniq('Feedback loop report ');
+    const fd = new FormData();
+    for (const [k, v] of Object.entries({ type: 'design', message, page: '/musicals', 'cf-turnstile-response': 'XXXX.DUMMY.TOKEN.XXXX' })) fd.set(k, v);
+    const sent = await fetch(`${base()}/api/report`, { method: 'POST', redirect: 'manual', headers: { 'cf-connecting-ip': freshIp(), origin: base(), cookie: `${COOKIE}=${cookie}` }, body: fd });
+    expect(sent.status).toBe(200);
+    const j = await sent.json() as { id: string; reference: string; tracked: boolean };
+    expect(j.tracked).toBe(true);
+    const issue = (await mockIssues()).find((i) => i.body.includes(message))!;
+    expect(issue.body.split('\n')[0]).toBe(`<!-- epmusic-report {"id":"${j.id}","reporter":"${admin()}"} -->`);
+    expect(issue.labels).toEqual(['from-elisa', 'design', 'status:received']);
+    expect(j.reference).toBe(`#${issue.number}`);
+    const receipt = await emailsTo(admin(), `Your report #${issue.number} has arrived`);
+    expect(receipt).toHaveLength(1);
+    expect(receipt[0]!.from).toBe('"Claude, the EPmusic website assistant (AI)" <orders@epmusic.test>');
+
+    // The reports list reads the issue back from GitHub (mocked): status in plain words, no GitHub address.
+    const list = await (await manage('reports', { cookie })).json() as any;
+    expect(list.github).toBe('ok');
+    expect(list.reports.find((r: any) => r.id === j.id)).toMatchObject({ reference: `#${issue.number}`, status: 'received', issueUrl: null, canReply: true });
+    expect(JSON.stringify(list)).not.toContain('github.com');
+
+    // GitHub says the issue now has a question for her.
+    const payload = JSON.stringify({
+      action: 'labeled', label: { name: 'status:needs-info' }, repository: { full_name: 'rdaswav/epmusic' },
+      issue: { number: issue.number, state: 'open', body: issue.body, labels: [...issue.labels, 'status:needs-info'].map((name) => ({ name })) },
+    });
+    const hook = (o: { sig?: string; delivery?: string } = {}) => fetch(`${base()}/api/github-webhook`, {
+      method: 'POST', redirect: 'manual', body: payload,
+      headers: {
+        'content-type': 'application/json', 'x-github-event': 'issues', 'x-github-delivery': o.delivery ?? 'integration-delivery-1',
+        'x-hub-signature-256': o.sig ?? `sha256=${createHmac('sha256', stack().secrets.githubWebhook).update(payload).digest('hex')}`,
+      },
+    });
+    expect((await hook({ sig: `sha256=${'0'.repeat(64)}` })).status).toBe(401);
+    expect((await hook()).status).toBe(200);
+    expect((await hook()).status).toBe(200); // the same delivery again: nothing more
+    const questions = await emailsTo(admin(), `A question about your report #${issue.number}`);
+    expect(questions).toHaveLength(1);
+    expect(questions[0]!.text).toContain('this is Claude, the AI assistant');
+    expect(questions[0]!.text).toContain(`${base()}/manage/#reports`);
+    expect(sql("SELECT detail FROM admin_audit WHERE action = 'status-email' AND detail LIKE ?", `delivery integration-delivery-1 #${issue.number} %`)).toHaveLength(1);
   });
 
   it('a song sample goes to the public samples bucket, with its public address', async () => {

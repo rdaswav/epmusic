@@ -1,4 +1,4 @@
-# Deliverable H (part): the client administration API (`/api/manage/*`, task C-16)
+# Deliverable H (part): the client administration API (`/api/manage/*`, tasks C-16 and C-21)
 
 For the `/manage/` pages (task A-20). Every route is handled by `src/lib/manage-handler.ts`; the code is the source of truth and the tests in `tests/unit/manage-*.test.ts` pin these shapes. All message texts below are **new wording that needs the client's approval** (DECISIONS.md `[C-16]`); show the `message` the API returns rather than copying the strings into the page, so a wording change happens in one place (`MANAGE_TEXT` in `src/lib/admin-auth.ts`, `FILES_TEXT` in `src/lib/manage-files.ts`, `ORDERS_TEXT` in `src/lib/manage-orders.ts`).
 
@@ -60,7 +60,7 @@ Request: `{}`. Always `200 { "ok": true, "message": "You are signed out." }` and
 
 ### `GET /api/manage/audit`
 
-`200 { "ok": true, "entries": [{ "id": 12, "at": "<ISO>", "email": "...", "action": "upload", "detail": "deliverables:products/<sku>/<file> (12582912 bytes)" }] }`, newest first, at most 100. Actions: `sign-in-code-sent`, `sign-in-code-failed`, `sign-in-refused`, `sign-in`, `sign-in-failed`, `sign-out`, `session-refused`, `upload-start`, `upload`, `replace`, `upload-abort`, `delete`, `download`, `order-resend`.
+`200 { "ok": true, "entries": [{ "id": 12, "at": "<ISO>", "email": "...", "action": "upload", "detail": "deliverables:products/<sku>/<file> (12582912 bytes)" }] }`, newest first, at most 100. Actions: `sign-in-code-sent`, `sign-in-code-failed`, `sign-in-refused`, `sign-in`, `sign-in-failed`, `sign-out`, `session-refused`, `upload-start`, `upload`, `replace`, `upload-abort`, `delete`, `download`, `order-resend`, and (C-21) `report-decision`, `report-reply`, `status-email` (a status email sent to the reporter; its `email` is the reporter's address) and `github-webhook` (a label change the GitHub webhook made). The page's "Recent changes" labels for the four C-21 actions come with A-28; until then they show the generic label.
 
 ## Files
 
@@ -194,24 +194,123 @@ There is no refund action: link to `stripeDashboardUrl`.
 
 ### `GET /api/manage/reports?cursor=`
 
-Read-only. Sent reports from `POST /api/report` (the `reports` table), newest first by `created_at` then `id`, 25 a page.
+Read-only. Sent reports from `POST /api/report` (the `reports` table), newest first by `created_at` then `id`, 25 a page. Since C-21 each report also carries the feedback loop's fields, read from GitHub by the Worker with `GITHUB_ISSUES_TOKEN` (never by the browser).
 
 ```jsonc
 { "ok": true, "nextCursor": null,   // a string when there are more; pass it back as ?cursor=
+  "github": "ok",                   // "ok"; "off" (no token: status from D1 only); "unavailable" (GitHub failed: same)
+  "waiting": 2,                     // report issues waiting for her (a question, or a change to look at), all of them; null unless github is "ok"
   "reports": [{
+    "id": "rpt_...",                // for the decision and reply routes below
     "created": "<ISO>",             // shown in Australia/Melbourne time by the page
     "type": "design",               // design, wording, order or broken
     "page": "/musicals/the-prize/",
     "message": "...",               // trimmed, at most 400 characters (the page shows the first 160)
     "hasScreenshot": true,          // a yes or no only: no key, no R2 path, no link
-    "issueUrl": "https://github.com/rdaswav/epmusic/issues/12"   // or null: then the report was received by email
+    "issueUrl": null,               // C-21: always null (Elisa is never sent to GitHub); kept so the A-21 page does not break
+    "reference": "#12",             // the report's reference (the issue number), or null when it was sent by email only
+    "status": "ready",              // see the table below
+    "statusText": "Ready for you to look at.",
+    "waiting": true,                // status is needs-info or ready
+    "previewUrl": "https://fix-issue-12-epmusic.<sub>.workers.dev/",  // "Look at the change", or null
+    "forElisa": "The cast photo now shows faces.",                     // the pull request's "For Elisa:" text, or null
+    "thread": [                     // client-visible comments and her own replies only, oldest first, plain text
+      { "from": "team", "at": "<ISO>", "text": "Which phone was it on?" },
+      { "from": "you", "at": "<ISO>", "text": "My iPhone." },
+      { "from": "you", "at": "<ISO>", "text": "", "decision": "approve" }   // decision: "approve" or "changes"
+    ],
+    "canDecide": true,              // show Looks good / Needs more work (status ready, approved or changes-requested)
+    "canReply": true                // show the reply box (filed, and GitHub answered)
   }] }
 ```
 
-The server never returns `screenshot_key`, any `reports/` path, the viewport or the name. `issueUrl` is passed on only when it is an `https://github.com/` address. Session and allowlist checks and the errors are the same as the other routes (401 `unauthenticated` when signed out or the address was removed from `ADMIN_EMAILS`; 405 for POST).
+| `status` | `statusText` | From |
+|---|---|---|
+| `not-filed` | Received. The owner has it by email. | no issue (GitHub was not configured or failed when it was sent) |
+| `received` | Received. We will look at it soon. | label `status:received`, no status label, or GitHub not reachable |
+| `working` | We are working on it. | `status:working` |
+| `needs-info` | We have a question for you. | `status:needs-info` |
+| `ready` | Ready for you to look at. | `status:preview` |
+| `approved` | You said it looks good. It will go live soon. | `status:approved` |
+| `changes-requested` | You asked for more work. We are on it. | `status:changes-requested` |
+| `live` | Done. It is live on the website. | `status:live` |
+| `closed` | Closed. | the issue is closed without `status:live` |
+
+Precedence when several labels are set: live, closed, approved, changes-requested, ready, needs-info, working, received.
+
+The server never returns `screenshot_key`, any `reports/` path, the viewport, the name, a GitHub address (issue or pull request; also removed from comment text and the "For Elisa:" text) or an internal comment. A comment is in `thread` only if it starts with `<!-- client -->` (shown as `team`) or `<!-- from-client -->` (shown as `you`) **and** its author is an owner, member or collaborator of the repository. `previewUrl` is only ever an `https://` address on `*.workers.dev` or the site's own host: the newest one in a client-visible comment, else one in the open pull request's body. Session and allowlist checks and the errors are the same as the other routes (401 `unauthenticated` when signed out or the address was removed from `ADMIN_EMAILS`; 405 for POST).
+
+GitHub calls per request: one for the latest 100 report issues, one for recent pull requests, one per report on the page that has comments (and one per issue older than the latest 100): at most about 28, under Cloudflare's 50 subrequests on the free plan.
 
 | Status | `error` | `message` | When |
 |---|---|---|---|
 | 400 | `bad_request` | That page of results is not valid any more. Please start again. | a cursor that was not made by this API |
 
-Wording: new, needs the client's approval (DECISIONS.md `[A-21]`). Implemented in `src/lib/manage-reports.ts`; tests in `tests/unit/manage-reports.test.ts`.
+Wording: new, needs the client's approval (DECISIONS.md `[A-21]` and `[C-21]`). Implemented in `src/lib/manage-reports.ts` and `src/lib/manage-feedback.ts`; tests in `tests/unit/manage-reports.test.ts` and `tests/unit/manage-feedback.test.ts`.
+
+## Feedback loop (C-21)
+
+The rest of `deliverables/I-feedback-loop.md` section 3 piece 4. All behind the same gate as every route (session, `ADMIN_EMAILS`, same origin, JSON). Writes are also limited to 30 an hour per signed-in address (`429 rate_limited`, "Too many attempts. Please wait a while and try again.") and each one is audited. GitHub is reached only by the Worker, with `GITHUB_ISSUES_TOKEN`; the browser never talks to GitHub and no answer points there.
+
+### `POST /api/manage/reports/<id>/decision`
+
+Request: `{ "decision": "approve" | "changes", "note": "..." }`. `note` is optional for `approve`, required for `changes`, at most 2000 characters, no control characters.
+
+`200 { "ok": true, "message": "Thank you. You said it looks good.", "status": "approved", "statusText": "You said it looks good. It will go live soon.", "decision": "Looks good" }` (for `changes`: "Thank you. Your note has been sent.", `changes-requested`, "Needs more work").
+
+What it does, in order: checks that the report has an issue, that the issue is a `from-elisa` issue naming this report on its first line, and that a change is on offer (status `ready`, `approved` or `changes-requested`); on the issue removes the other decision label and adds `status:approved` or `status:changes-requested`; posts her comment
+
+```
+<!-- from-client -->
+<!-- epmusic-decision approve -->
+**Looks good**
+
+````text
+her note, exactly as typed (in a fence, so nothing in it can mention anyone, link, or pose as a marker)
+````
+```
+
+then labels every open pull request that closes the issue the same way (so `.github/workflows/merge-approved.yml` sees it; a failure there is recorded in the audit for the owner and does not fail the request), and audits `report-decision` (for example `rpt_... #12 looks good with a note (26 characters); pull requests #9`; never the note itself).
+
+| Status | `error` | `message` | When |
+|---|---|---|---|
+| 400 | `decision_invalid` | Please choose Looks good or Needs more work. | `decision` missing or another value |
+| 400 | `text_required` | Please say what needs more work. | `changes` without a note |
+| 400 | `text_too_long` | Your note is too long. Please keep it under 2000 characters. | |
+| 400 | `text_invalid` | Your text has characters that cannot be sent. Please remove them and try again. | control characters |
+| 404 | `not_found` | That report was not found. | |
+| 409 | `not_filed` | This report was sent by email only, so it cannot be answered here. | no issue, or the issue is not this report's |
+| 409 | `not_ready` | There is no change to look at yet for this report. | status is not ready, approved or changes-requested |
+| 503 | `feedback_unavailable` | This is not available right now. Please try again later. | `GITHUB_ISSUES_TOKEN` not set |
+| 502 | `github_unavailable` | This could not be sent just now. Please try again in a few minutes. | GitHub failed (a retry is safe) |
+| 429 | `rate_limited` | Too many attempts. Please wait a while and try again. | 30 writes an hour |
+
+### `POST /api/manage/reports/<id>/reply`
+
+Request: `{ "message": "..." }`, 1 to 4000 characters, no control characters. Posts `<!-- from-client -->` then her message in a fence. When the issue had `status:needs-info`, that label goes and `status:working` comes (the question is answered, so it no longer waits for her). Audits `report-reply` (for example `rpt_... #12 (38 characters); question answered`).
+
+`200 { "ok": true, "message": "Thank you. Your message has been sent.", "status": "working", "statusText": "We are working on it." }`. Errors as for the decision (`text_required` "Please write a message.", `text_too_long` "Your message is too long. Please keep it under 4000 characters.", `text_invalid`, `not_found`, `not_filed`, `feedback_unavailable`, `github_unavailable`, `rate_limited`). A reply is accepted whatever the status, also on a closed report.
+
+### `GET /api/manage/changes`
+
+"What's changed": merged pull requests that have a "For Elisa:" section, newest merge first, at most 50 (from the latest 100 closed pull requests), with the reports each one answered.
+
+```jsonc
+{ "ok": true, "github": "ok",       // "off" without the token, then "changes" is []
+  "changes": [{ "mergedAt": "<ISO>", "summary": "The cast photo now shows faces.", "reports": [{ "id": "rpt_...", "reference": "#12" }] }] }
+```
+
+`502 github_unavailable` "The list of changes is not available right now. Please try again later." when GitHub fails. Pull requests without a "For Elisa:" section are internal and never listed. Changes Elisa makes herself in the editor go straight to `main` without a pull request and are **not** in this list yet (reading commits would need the token's Contents permission; DECISIONS.md `[C-21]`).
+
+### Status emails and `POST /api/github-webhook`
+
+Not a manage route; listed here for the page's sake. GitHub calls `POST /api/github-webhook` (signature `X-Hub-Signature-256` with the Worker secret `GITHUB_WEBHOOK_SECRET`, compared in constant time; unsigned or wrong: 401; secret unset: 503; body over 1 MiB: 413; another repository or an event it does not handle: 202). Each delivery acts at most once per issue (the delivery id starts the audit detail, `delivery <id> #<n> ...`). It emails the reporter as from Claude, the AI assistant (sender name "Claude, the EPmusic website assistant (AI)" at the usual sending address, reply-to `OWNER_EMAIL`):
+
+| When | Email |
+|---|---|
+| a report is sent while signed in (sent by `/api/report` itself) | "Your report #12 has arrived" |
+| label `status:needs-info`, or a new client-visible comment while it is set (not twice within 15 minutes) | "A question about your report #12" |
+| label `status:preview` | "Ready to look at: your report #12", with the newest client-visible preview address |
+| a merged pull request that closes the issue, label `status:live`, or the issue closed as completed (once per issue) | "It is live: your report #12", with the "For Elisa:" text; the merge also adds `status:live` |
+
+New commits on a pull request that carries `status:approved` or `status:changes-requested` remove both from the pull request and the issue and put `status:preview` back, so she is asked to look again; `merge-approved.yml` turns auto-merge off on new commits. Emails go only to the reporter recorded on the issue's first line, and only while that address is in `ADMIN_EMAILS`; reports sent while signed out have no reporter and get no emails. Every link in them is to the site (`/manage/#reports`) or a preview address. Implemented in `src/lib/github-webhook.ts` and `src/lib/feedback-email.ts`; tests in `tests/unit/github-webhook.test.ts`, `tests/unit/feedback.test.ts` and `tests/integration/manage.test.ts`.

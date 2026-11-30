@@ -2,21 +2,37 @@ name: Merge approved safe changes
 # Turns on auto-merge for a pull request that is labelled both class:safe and status:approved.
 # GitHub then merges it only after every required check (the CI job build-and-test) is green.
 # Anything labelled class:decision is never touched here: the owner merges those.
+# C-21: Elisa's approval is about the version she looked at. New commits (synchronize) or the approval being taken
+# away (status:approved removed, for example when she presses "Needs more work") turn auto-merge off again; the site's
+# GitHub webhook clears the decision labels on new commits and asks her to look again.
 on:
   pull_request:
-    types: [labeled, synchronize, reopened]
+    types: [labeled, unlabeled, synchronize, reopened]
 permissions:
   contents: write
   pull-requests: write
 jobs:
   enable-auto-merge:
     if: >-
+      (github.event.action == 'labeled' || github.event.action == 'reopened') &&
       contains(github.event.pull_request.labels.*.name, 'class:safe') &&
       contains(github.event.pull_request.labels.*.name, 'status:approved') &&
       !contains(github.event.pull_request.labels.*.name, 'class:decision')
     runs-on: ubuntu-latest
     steps:
       - run: gh pr merge --auto --squash "$PR_URL"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+  disable-auto-merge:
+    if: >-
+      github.event.action == 'synchronize' ||
+      (github.event.action == 'unlabeled' && (github.event.label.name == 'status:approved' || github.event.label.name == 'class:safe')) ||
+      (github.event.action == 'labeled' && (github.event.label.name == 'class:decision' || github.event.label.name == 'status:changes-requested'))
+    runs-on: ubuntu-latest
+    steps:
+      # Harmless when auto-merge was not on.
+      - run: gh pr merge --disable-auto "$PR_URL" || true
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_URL: ${{ github.event.pull_request.html_url }}

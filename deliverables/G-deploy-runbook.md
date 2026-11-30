@@ -92,7 +92,8 @@ None of these may be committed. The scripts also read a git-ignored `.env.previe
 | `STRIPE_TEST_WEBHOOK_SECRET` (or `STRIPE_WEBHOOK_SECRET`) | written as `STRIPE_WEBHOOK_SECRET` | "secret already known" | | normally unset: `setup:stripe` stores it itself |
 | `STRIPE_WEBHOOK_API_VERSION` | | optional | | default: the version `stripe` in `package.json` is pinned to; `default` = the account's |
 | `RESEND_API_KEY` | written | | | |
-| `GITHUB_ISSUES_TOKEN` | not written by the script: set by hand with `wrangler secret put GITHUB_ISSUES_TOKEN` (never in the repo) | | | optional. Fine-grained GitHub token, Issues write on `rdaswav/epmusic` only. Without it `/api/report` still stores and emails the report and the page says it was not filed |
+| `GITHUB_ISSUES_TOKEN` | not written by the script: set by hand with `wrangler secret put GITHUB_ISSUES_TOKEN` (never in the repo) | | | optional. Fine-grained GitHub token on `rdaswav/epmusic` only: Issues read and write and (C-21, L-02) Pull requests read. Without it `/api/report` still stores and emails the report and the page says it was not filed, and the feedback loop in `/manage/` shows the status from D1 only |
+| `GITHUB_WEBHOOK_SECRET` | not written by the script: set by hand, e.g. `openssl rand -hex 32 \| npx wrangler secret put GITHUB_WEBHOOK_SECRET`, and the same value in the GitHub webhook (L-02) | | | C-21, optional. Verifies `X-Hub-Signature-256` on `POST /api/github-webhook`. Unset: the webhook answers 503 and no status emails are sent after the first one (reports and the admin area still work) |
 | `TURNSTILE_SECRET_KEY`, `PUBLIC_TURNSTILE_SITE_KEY` | if both are set no widget is created; else the widget's values are used | | the site key is a build variable | |
 | `TURNSTILE_EXTRA_DOMAINS` | optional | | | comma-separated, besides the preview host |
 | `DOWNLOAD_SIGNING_KEY` | written if set; else generated once, never replaced | | | at least 32 bytes |
@@ -197,7 +198,8 @@ Rotation is: change the value at the provider, then `VAR=new pnpm setup:cloudfla
 | `STRIPE_SECRET_KEY` | Stripe Dashboard (test mode) > Developers > API keys > roll; then `STRIPE_TEST_SECRET_KEY=... pnpm setup:cloudflare --only secrets` | none for buyers |
 | `STRIPE_WEBHOOK_SECRET` | `pnpm setup:stripe --rotate` | the new endpoint's secret replaces the old one; the old endpoint is deleted |
 | `RESEND_API_KEY` | Resend dashboard > API keys > create new, delete old; then `RESEND_API_KEY=... pnpm setup:cloudflare --only secrets` | emails fail between delete and update: set the new one first |
-| `GITHUB_ISSUES_TOKEN` | GitHub > Settings > Developer settings > fine-grained tokens > regenerate (repository `rdaswav/epmusic` only, permission Issues: read and write, nothing else); then `wrangler secret put GITHUB_ISSUES_TOKEN` | reports are not filed as issues between expiry and update; they are still emailed |
+| `GITHUB_ISSUES_TOKEN` | GitHub > Settings > Developer settings > fine-grained tokens > regenerate (repository `rdaswav/epmusic` only, permissions Issues: read and write and Pull requests: read, nothing else); then `wrangler secret put GITHUB_ISSUES_TOKEN` | reports are not filed as issues between expiry and update (they are still emailed); the admin area cannot show status or take decisions and replies |
+| `GITHUB_WEBHOOK_SECRET` | `openssl rand -hex 32`, then `npx wrangler secret put GITHUB_WEBHOOK_SECRET` and paste the same value in GitHub > repository Settings > Webhooks > the site's webhook > Secret | deliveries in between fail with 401 (no status emails); redeliver them from the webhook's Recent Deliveries tab afterwards, each is acted on once |
 | `TURNSTILE_SECRET_KEY` | Turnstile dashboard > widget > rotate secret; then `TURNSTILE_SECRET_KEY=... pnpm setup:cloudflare --only secrets` | forms fail in between |
 | `ACCESS_AUD`, `ACCESS_TEAM_DOMAIN` | change only if the Access application is recreated; re-run `--only access,secrets` | admin resend 403s until updated |
 | `ADMIN_SESSION_SECRET` | `openssl rand -base64 48 \| npx wrangler secret put ADMIN_SESSION_SECRET` | everyone signed in to `/manage/` is signed out and any sign-in code already emailed stops working; they sign in again. Nothing rotates it automatically |
@@ -212,6 +214,18 @@ Rotation is: change the value at the provider, then `VAR=new pnpm setup:cloudfla
 ### Abandoned uploads
 
 `/api/manage/files/upload/abort` aborts an upload the page cancels, and the Worker aborts uploads left open for more than a day when the next upload starts. As a backstop add an R2 lifecycle rule to both buckets: R2 > bucket > Settings > Object lifecycle rules > "Abort incomplete multipart uploads" after 1 day (or `npx wrangler r2 bucket lifecycle add epmusic-deliverables` and the same for `epmusic-samples`, choosing the abort-multipart option). Do not add an expiry rule for `trash/` without asking the client: the trash is the only undo for a delete.
+
+### The feedback loop's GitHub webhook (C-21, set up in L-02)
+
+Owner only; a Claude session cannot store either secret.
+
+1. **Token.** Edit the fine-grained token behind `GITHUB_ISSUES_TOKEN` (repository `rdaswav/epmusic` only): Issues read and write (already there), add **Pull requests: read**. Nothing else. If labelling a pull request is refused with this token (GitHub's rules for the issues-labels endpoint on a pull request), the decision still works on the issue, the audit says "the pull request labels could not be changed", and `merge-approved.yml` will not see it: then also add Pull requests: write, or label the pull request by hand.
+2. **Labels.** Create on the repo (Issues > Labels), if not there: `status:received`, `status:working`, `status:needs-info`, `status:preview`, `status:approved`, `status:changes-requested`, `status:live`, `class:safe`, `class:decision`.
+3. **Secret.** `openssl rand -hex 32 | tee /dev/tty | npx wrangler secret put GITHUB_WEBHOOK_SECRET` (copy the printed value once, for the next step; never into chat, an issue or the repo). Do it while no build is running.
+4. **Webhook.** GitHub > repository Settings > Webhooks > Add webhook: Payload URL `https://<site>/api/github-webhook`, Content type **application/json** (a form-encoded delivery is refused before the handler), Secret = the value from step 3, SSL verification on, "Let me select individual events": **Issues**, **Pull requests**, **Issue comments**, nothing else. Save: GitHub sends a ping, which must show 200 under Recent Deliveries.
+5. **Check.** Signed in to `/manage/`, send a report from `/report`: an issue with `status:received` and, if Resend's domain is verified, the "has arrived" email from Claude. Add `status:needs-info` to that issue by hand: the delivery shows 200 and the question email arrives once. Redeliver it: 200, no second email.
+
+No migration: the loop stores nothing new in D1 (the reporter is on the issue's first line; the delivery ids are in `admin_audit`). Without `GITHUB_WEBHOOK_SECRET` the webhook answers 503 and nothing else changes; reports still reach the owner by email.
 
 ## 11. What a real run may trip over
 

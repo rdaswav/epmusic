@@ -35,6 +35,8 @@ The agent chooses the class and says why in the issue; when unsure it chooses `c
 6. **Previews** (task L-02, owner and orchestrator): Cloudflare Workers Builds non-production branch builds with the deploy command `npx wrangler versions upload`, so each pull request gets its own preview address and nothing live is touched; GitHub branch protection on `main` (pull request required, the CI check `build-and-test` required); `.github/workflows/merge-approved.yml` turns on auto-merge for pull requests labelled `class:safe` + `status:approved`. Before live Stripe keys exist, add a separate staging environment so previews never run on live data.
 7. **Triage** (`/triage`, updated): follows this lifecycle: labels, the "For Elisa:" section, client-visible comments, and the preview address in the pull request.
 
+**As built (C-21, DECISIONS.md `[C-21]`).** Pieces 1 to 4 differ from the text above in three ways, all to store nothing new (no migration): the reporter's address is her **signed-in** `/manage/` address (no field on the form, so nobody can aim status emails at a stranger), recorded on the issue's first line as an HTML comment (`<!-- epmusic-report {"id":…,"reporter":…} -->`) rather than in a `reporter_email` column; the status is read from GitHub's labels when the admin area asks, not cached in D1; and "one delivery handled once" uses the existing `admin_audit` table (each side effect's detail starts `delivery <id> #<n>`), not a delivery table. The "we've got it" email is sent by `/api/report` itself. API shapes: `deliverables/H-manage-api.md`, "Feedback loop (C-21)".
+
 ## 4. Guardrails
 
 - Everything the agent writes for Elisa is plain language, no jargon, no internal paths, no secrets.

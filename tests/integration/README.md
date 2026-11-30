@@ -17,7 +17,7 @@ INTEGRATION_REUSE_BUILD=1 pnpm test:integration   # reuse the existing dist/ (CI
 | Stripe | `tests/integration/support/mock-server.ts`, reached through `STRIPE_API_BASE` (only with an `sk_test_` key) |
 | Resend | same server, `RESEND_API_BASE` (only with an `re_test_` key). Records every email, can inject failures |
 | Turnstile | same server, `TURNSTILE_VERIFY_URL` (only with Cloudflare's dummy secrets) |
-| GitHub issues | same server (`/github/repos/<owner>/<repo>/issues`), `GITHUB_API_BASE` (only with a `gh_test_` token). Records issues, can inject failures |
+| GitHub issues | same server (`/github/repos/<owner>/<repo>/issues`), `GITHUB_API_BASE` (only with a `gh_test_` token). Records issues, can inject failures. C-21: also answers the reads of the manage API (the recorded issues with their labels; no comments, no pull requests). The GitHub webhook is called by the test itself, signed with the stack's test `GITHUB_WEBHOOK_SECRET` |
 | Webhooks | built from the mock's stored sessions, signed with `stripe.webhooks.generateTestHeaderString` |
 
 No network beyond localhost is needed. The harness patches a **copy** of the built catalogue chunk (see `support/stack.ts`);

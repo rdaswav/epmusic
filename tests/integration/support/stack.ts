@@ -24,7 +24,7 @@ export interface StackInfo {
   mockOrigin: string;
   main: InstanceInfo;
   restricted: InstanceInfo;
-  secrets: { stripeWebhook: string; downloadKey: string; downloadDays: number; ownerEmail: string };
+  secrets: { stripeWebhook: string; downloadKey: string; downloadDays: number; ownerEmail: string; githubWebhook: string };
   skus: { sku: string; kind: string; unitAmount: number; name: string; musicalTitle: string | null; perusalScripts?: { musical: string; musicalTitle: string; file: string }[] }[];
   /** Fixture bytes by R2 key. */
   fixtures: Record<string, string>;
@@ -124,7 +124,7 @@ export async function startStack(mockOrigin: string): Promise<Running> {
   const { skus, listingSkus } = patchedCatalogueChunk(serverDir);
 
   const downloadKey = 'integration-signing-key-0123456789-abcdefghijklmnop';
-  const secrets = { stripeWebhook: process.env.STRIPE_WEBHOOK_SECRET || 'whsec_integration_test_secret', downloadKey, downloadDays: 7, ownerEmail: 'owner@epmusic.test' };
+  const secrets = { stripeWebhook: process.env.STRIPE_WEBHOOK_SECRET || 'whsec_integration_test_secret', downloadKey, downloadDays: 7, ownerEmail: 'owner@epmusic.test', githubWebhook: 'integration-github-webhook-secret-0123456789' };
   const fixtures: Record<string, string> = {};
   for (const { sku, perusalScripts } of skus) {
     for (const f of FIXTURE_FILES) fixtures[`products/${sku}/${f}`] = fixtureBytes(`products/${sku}/${f}`).toString('base64');
@@ -173,6 +173,8 @@ export async function startStack(mockOrigin: string): Promise<Running> {
     // C-16: client administration. A test-only secret; the listing cache is off so every request sees the bucket.
     ADMIN_EMAILS: adminEmails.join(','), ADMIN_SESSION_SECRET: 'integration-admin-session-secret-0123456789',
     PRODUCT_LISTING_CACHE_SECONDS: '0',
+    // C-21: the feedback loop's GitHub webhook (a test-only secret).
+    GITHUB_WEBHOOK_SECRET: secrets.githubWebhook,
   };
   const stripeMock: Record<string, string> = target === 'mock' ? { STRIPE_API_BASE: mockOrigin } : {};
   const main = await mkInstance('main', {
