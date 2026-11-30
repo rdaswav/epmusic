@@ -26,6 +26,17 @@
   --color-label: #297a72;              /* small uppercase labels on white or mint */
   --color-focus: #0f4a49;              /* 10:1 on white, 9:1 on mint */
   --color-focus-on-dark: #ffffff;      /* on the teal header, the deep-teal band and the footer */
+
+  /* fact chips (A-27): one fixed colour per fact, the same on every musical. Dark text on each (4.5:1 or better);
+     neighbours differ in lightness as well as hue (greyscale and deuteranopia). */
+  --color-fact-text: #1b2422;
+  --color-fact-neutral: #e3e7e5;       /* a fact with no colour of its own */
+  --color-fact-ages: #9fdcb8;          /* mint green */
+  --color-fact-duration: #7fb9e8;      /* sky blue */
+  --color-fact-featured-roles: #fbc9dd; /* pink */
+  --color-fact-ensemble-size: #b9a6ea; /* lavender */
+  --color-fact-songs: #fbe98a;         /* yellow */
+  --color-fact-cost: #f7b48a;          /* peach */
   --color-success: #1a7f37;
   --color-error: #c62828;
 

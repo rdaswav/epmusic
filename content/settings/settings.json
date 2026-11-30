@@ -88,6 +88,10 @@
     },
     {
       "text": "Our musicals have been performed by primary schools and theatre groups all around Australia, in New Zealand and India!"
+    },
+    {
+      "text": "We do NOT charge royalties.",
+      "inStrip": true
     }
   ],
   "factLabels": {

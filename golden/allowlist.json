@@ -1063,6 +1063,34 @@
     {
       "text": "Sheldon - When I Grow Up",
       "reason": "client-supplied caption, 2026-11-30"
+    },
+    {
+      "text": "Our musicals have been performed by schools and theatre groups all over Australia, New Zealand and India!",
+      "reason": "client-supplied wording, 2026-11-30 (A-27, feedback round 2b): the note in the home opening strip, content/pages/home.json performedNote."
+    },
+    {
+      "text": "Featured quotes",
+      "reason": "A-27 NEW WORDING NEEDING CLIENT APPROVAL: screen-reader name of the quote carousel in the home opening strip. Default in src/components/TrustBar.astro; editable as ui.quotesLabel in Site settings. Not visible."
+    },
+    {
+      "text": "Pause",
+      "reason": "A-27 NEW WORDING NEEDING CLIENT APPROVAL: button that pauses the quote carousel in the home opening strip. Default in src/components/TrustBar.astro; editable as ui.quotesPauseLabel."
+    },
+    {
+      "text": "Play",
+      "reason": "A-27 NEW WORDING NEEDING CLIENT APPROVAL: button that restarts the quote carousel. Default in src/components/TrustBar.astro; editable as ui.quotesPlayLabel."
+    },
+    {
+      "text": "Previous quote",
+      "reason": "A-27 NEW WORDING NEEDING CLIENT APPROVAL: screen-reader name of the previous-quote button. Default in src/components/TrustBar.astro; editable as ui.quotesPreviousLabel. Not visible."
+    },
+    {
+      "text": "Next quote",
+      "reason": "A-27 NEW WORDING NEEDING CLIENT APPROVAL: screen-reader name of the next-quote button. Default in src/components/TrustBar.astro; editable as ui.quotesNextLabel. Not visible."
+    },
+    {
+      "text": "of",
+      "reason": "A-27 NEW WORDING NEEDING CLIENT APPROVAL: the word in the carousel position, '1 of 3' (status line and screen readers). Default in src/components/TrustBar.astro; editable as ui.quotesOfLabel."
     }
   ]
 }

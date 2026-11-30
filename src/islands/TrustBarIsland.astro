@@ -1,6 +1,6 @@
 ---
-// Trust strip (and optional royalty note): Site settings.
+// Home opening strip (A-27): the quote carousel, the performances note and the royalty note. Home page + Site settings.
 import TrustBar from '../components/TrustBar.astro';
-const { settings, royaltyNote = false, reviews = [] } = Astro.props as { settings: any; royaltyNote?: boolean; reviews?: any[] };
+const { settings, home = null, reviews = [] } = Astro.props as { settings: any; home?: any; reviews?: any[] };
 ---
-<TrustBar settings={settings} royaltyNote={royaltyNote} reviews={reviews} />
+<TrustBar settings={settings} home={home} reviews={reviews} />

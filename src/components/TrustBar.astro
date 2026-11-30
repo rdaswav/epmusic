@@ -1,50 +1,163 @@
 ---
+// A-27: the dark strip under the home hero, one line of three on desktop: the quote carousel (the home page's
+// featured reviews), the performances note (home page) and the trust lines ticked for the strip (Site settings).
 import type { Settings } from '../lib/data';
 import { tf } from '../islands/field';
 import Testimonial from './Testimonial.astro';
 interface Props {
-  settings: Pick<Settings, 'trust' | 'royaltyNote'>;
-  /** Also show the royalty note. */
-  royaltyNote?: boolean;
-  /** A-23: quote cards under the lines (the home page's chosen reviews). */
+  settings: Pick<Settings, 'trust' | 'ui'>;
+  /** The home page document (for the performances note and its editing field). */
+  home?: { performedNote?: string | null } | null;
+  /** The home page's featured reviews, in order (1 to 6 entries). */
   reviews?: Array<{ quote: string; attribution: string[]; musical: string | null }>;
 }
-const { settings, royaltyNote = false, reviews = [] } = Astro.props;
-const lines = (settings.trust ?? []).flatMap((t) => (t?.text ? [{ text: t.text, field: tf(t, 'text') }] : []));
-const note = royaltyNote ? settings.royaltyNote : null;
+const { settings, home = null, reviews = [] } = Astro.props;
+const ui = (settings.ui ?? {}) as Record<string, string | null | undefined>;
+// Built-in wording for the carousel (the editor can change each in Site settings).
+const labels = {
+  region: ui.quotesLabel || 'Featured quotes',
+  pause: ui.quotesPauseLabel || 'Pause',
+  play: ui.quotesPlayLabel || 'Play',
+  previous: ui.quotesPreviousLabel || 'Previous quote',
+  next: ui.quotesNextLabel || 'Next quote',
+  of: ui.quotesOfLabel || 'of',
+};
+const count = reviews.length;
+const positionOf = (i: number) => `${i + 1} ${labels.of} ${count}`;
+// Trust lines ticked for the strip (the others stay in Site settings but are not shown here).
+const notes = (settings.trust ?? []).flatMap((t) => {
+  const item = t as { text?: string | null; inStrip?: boolean | null } | null;
+  return item?.inStrip && item.text ? [{ text: item.text, field: tf(t, 'text') }] : [];
+});
+const performedNote = home?.performedNote?.trim() ? home.performedNote : null;
 ---
-{(lines.length > 0 || note || reviews.length > 0) && (
+{(count > 0 || performedNote || notes.length > 0) && (
   <section class="trust" data-component="trust-bar">
-    <div class="container">
-      {lines.length > 0 && <ul class="trust__list">{lines.map((t) => <li class="trust__item" data-tina-field={t.field}>{t.text}</li>)}</ul>}
-      {note && <p class="trust__note" data-tina-field={tf(settings, 'royaltyNote')}>{note}</p>}
-      {reviews.length > 0 && (
-        <ul class="trust__reviews">
-          {reviews.map((r) => <li><Testimonial review={r as any} /></li>)}
-        </ul>
+    <div class="container trust__row">
+      {count > 0 && (
+        <div class="quotes" data-quotes data-count={count}
+          role="region" aria-label={labels.region} aria-roledescription={count > 1 ? 'carousel' : undefined}>
+          <div class="quotes__slides">
+            {reviews.map((r, i) => (
+              <div class="quotes__slide" data-quote-slide role={count > 1 ? 'group' : undefined}
+                aria-roledescription={count > 1 ? 'slide' : undefined} aria-label={count > 1 ? positionOf(i) : undefined}>
+                <Testimonial review={r as any} />
+              </div>
+            ))}
+          </div>
+          {count > 1 && (
+            <div class="quotes__controls" data-quotes-controls hidden>
+              <button type="button" class="btn btn--mint quotes__btn quotes__btn--icon" data-quotes-prev aria-label={labels.previous}>
+                <span aria-hidden="true">‹</span>
+              </button>
+              <button type="button" class="btn btn--mint quotes__btn" data-quotes-toggle
+                data-pause-label={labels.pause} data-play-label={labels.play}>{labels.pause}</button>
+              <button type="button" class="btn btn--mint quotes__btn quotes__btn--icon" data-quotes-next aria-label={labels.next}>
+                <span aria-hidden="true">›</span>
+              </button>
+              <p class="quotes__status" data-quotes-status data-of-label={labels.of} aria-live="off">{positionOf(0)}</p>
+            </div>
+          )}
+        </div>
       )}
+      {performedNote && <p class="trust__note" data-tina-field={tf(home, 'performedNote')}>{performedNote}</p>}
+      {notes.map((n) => <p class="trust__note" data-tina-field={n.field}>{n.text}</p>)}
     </div>
   </section>
 )}
+<script>
+  // Quote carousel: advances every 7 seconds; paused by hover, by focus inside, or by the Pause button.
+  // Reduced motion: no timer, no pause button, previous and next still work. Without JavaScript the
+  // controls stay hidden and every quote is shown stacked (the markup is already that).
+  const INTERVAL = 7000;
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  document.querySelectorAll<HTMLElement>('[data-quotes]').forEach((root) => {
+    const slides = [...root.querySelectorAll<HTMLElement>('[data-quote-slide]')];
+    const controls = root.querySelector<HTMLElement>('[data-quotes-controls]');
+    if (slides.length < 2 || !controls) return;
+    const prev = root.querySelector<HTMLButtonElement>('[data-quotes-prev]');
+    const next = root.querySelector<HTMLButtonElement>('[data-quotes-next]');
+    const toggle = root.querySelector<HTMLButtonElement>('[data-quotes-toggle]');
+    const status = root.querySelector<HTMLElement>('[data-quotes-status]');
+    const of = status?.dataset.ofLabel ?? 'of';
+    let index = 0;
+    let userPaused = false;
+    let hovered = false;
+    let focused = false;
+    let timer: number | undefined;
+
+    const show = (i: number, manual: boolean) => {
+      index = (i + slides.length) % slides.length;
+      slides.forEach((s, k) => s.toggleAttribute('data-current', k === index));
+      if (status) {
+        status.textContent = `${index + 1} ${of} ${slides.length}`;
+        // Announced only when the reader moves it; the timed change stays silent.
+        status.setAttribute('aria-live', manual ? 'polite' : 'off');
+      }
+    };
+    const stop = () => {
+      if (timer !== undefined) window.clearInterval(timer);
+      timer = undefined;
+    };
+    const start = () => {
+      stop();
+      if (reduce.matches || userPaused || hovered || focused) return;
+      timer = window.setInterval(() => show(index + 1, false), INTERVAL);
+    };
+    const paint = () => {
+      if (toggle) {
+        toggle.hidden = reduce.matches;
+        toggle.textContent = userPaused ? toggle.dataset.playLabel ?? 'Play' : toggle.dataset.pauseLabel ?? 'Pause';
+      }
+    };
+
+    controls.hidden = false;
+    root.dataset.js = '';
+    show(0, false);
+    paint();
+    start();
+
+    prev?.addEventListener('click', () => { show(index - 1, true); start(); });
+    next?.addEventListener('click', () => { show(index + 1, true); start(); });
+    toggle?.addEventListener('click', () => { userPaused = !userPaused; paint(); start(); });
+    root.addEventListener('pointerenter', () => { hovered = true; stop(); });
+    root.addEventListener('pointerleave', () => { hovered = false; start(); });
+    root.addEventListener('focusin', () => { focused = true; stop(); });
+    root.addEventListener('focusout', (e) => {
+      if (e.relatedTarget instanceof Node && root.contains(e.relatedTarget)) return;
+      focused = false;
+      start();
+    });
+    reduce.addEventListener('change', () => { paint(); start(); });
+  });
+</script>
 <style>
-  /* Deep-teal strip under the hero: the trust lines in a row, the royalty note below. */
-  .trust { padding-block: 20px; background: var(--color-band); color: var(--color-band-text); font-size: 15px; }
-  .trust__list { list-style: none; padding: 0; display: grid; }
-  .trust__item { padding-block: var(--space-3); }
-  .trust__item + .trust__item { border-block-start: 1px solid rgb(255 255 255 / 0.22); }
-  .trust__note { max-width: none; margin-block-start: var(--space-2); padding-block-start: var(--space-3); border-block-start: 1px solid rgb(255 255 255 / 0.22); }
-  .trust__list + .trust__note { margin-block-start: 0; }
-  /* A-23: the quote cards keep their own text colour and alignment */
-  .trust__reviews { list-style: none; margin: var(--space-4) 0 0; padding: 0; display: grid; gap: var(--space-4); text-align: start; color: var(--color-text); }
-  .trust__list + .trust__reviews { margin-block-start: var(--space-5); }
-  .trust__reviews :global(.testimonial__by) { color: var(--color-text-muted); }
-  @media (min-width: 48rem) {
-    .trust { padding-block: 22px; text-align: center; }
-    .trust__list { grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 12px 48px; }
-    .trust__item { padding-block: 0; }
-    .trust__item + .trust__item { border-block-start: 0; }
-    .trust__note { margin-inline: auto; margin-block-start: var(--space-3); padding-block-start: 0; border-block-start: 0; font-weight: 600; }
-    .trust__list + .trust__note { margin-block-start: var(--space-4); }
-    .trust__reviews { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-5); }
+  /* Deep-teal strip under the hero. Phone and tablet: the three items stacked. Desktop (64rem and up): one row,
+     the quotes wider than the two notes. The quotes are white cards on the band (as before, A-23). */
+  .trust { padding-block: 20px; background: var(--color-band); color: var(--color-band-text); font-size: 15px; --color-focus: var(--color-focus-on-dark); }
+  .trust__row { display: grid; gap: 20px; }
+  .trust__note { margin: 0; max-width: none; font-weight: 600; text-align: start; }
+
+  /* The carousel: every quote sits in one grid cell, so the strip is as tall as the tallest quote and never jumps. */
+  .quotes { color: var(--color-text); text-align: start; }
+  .quotes__slides { display: grid; gap: var(--space-4); }
+  .quotes__slide { min-width: 0; }
+  .quotes[data-js] .quotes__slides { display: grid; }
+  .quotes[data-js] .quotes__slide { grid-area: 1 / 1; visibility: hidden; opacity: 0; transition: opacity var(--duration-base), visibility var(--duration-base); }
+  .quotes[data-js] .quotes__slide[data-current] { visibility: visible; opacity: 1; }
+  .quotes__slide :global(.testimonial__by) { color: var(--color-text-muted); }
+  .quotes__controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-block-start: var(--space-3); color: var(--color-band-text); }
+  .quotes__btn { min-width: var(--tap-target); }
+  .quotes__btn--icon { padding-inline: 0; font-size: 1.5rem; line-height: 1; }
+  .quotes__status { margin: 0 0 0 var(--space-2); font-size: var(--step--1); }
+  .quotes__controls[hidden], .quotes__btn[hidden] { display: none; }
+  @media (prefers-reduced-motion: reduce) {
+    .quotes[data-js] .quotes__slide { transition: none; }
+  }
+
+  @media (min-width: 64rem) {
+    .trust { padding-block: 22px; }
+    .trust__row { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: center; }
+    .trust__note { text-align: center; }
   }
 </style>

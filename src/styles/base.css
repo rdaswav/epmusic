@@ -134,20 +134,20 @@ a:hover { text-decoration-thickness: 2px; }
 }
 .display__dot { color: var(--color-link); }
 
-/* Fact pills: the coloured label chips on cards and show pages. Colours are the mockup's, one per fact
-   (the pairs are all 5.7:1 or better). They live here because tokens.css and the theme are frozen for S-02a. */
-[data-fact='ages'] { --pill-bg: #e3f3e8; --pill-fg: #0d6b35; }
-[data-fact='duration'] { --pill-bg: #e4ece6; --pill-fg: #1f4a2a; }
-[data-fact='featuredRoles'] { --pill-bg: #f6e9e8; --pill-fg: #7a3f3c; }
-[data-fact='ensembleSize'] { --pill-bg: #e6eef3; --pill-fg: #24506b; }
-[data-fact='songs'] { --pill-bg: #fbf0d9; --pill-fg: #7a5300; }
-[data-fact='cost'] { --pill-bg: #f1e8dc; --pill-fg: #5b3b12; }
+/* Fact pills: the coloured label chips on cards and show pages. One fixed colour per fact, from the theme's
+   fact tokens (A-27, familiar.css), the same on every musical. A fact with no colour gets the neutral chip. */
+[data-fact='ages'] { --pill-bg: var(--color-fact-ages); --pill-fg: var(--color-fact-text); }
+[data-fact='duration'] { --pill-bg: var(--color-fact-duration); --pill-fg: var(--color-fact-text); }
+[data-fact='featuredRoles'] { --pill-bg: var(--color-fact-featured-roles); --pill-fg: var(--color-fact-text); }
+[data-fact='ensembleSize'] { --pill-bg: var(--color-fact-ensemble-size); --pill-fg: var(--color-fact-text); }
+[data-fact='songs'] { --pill-bg: var(--color-fact-songs); --pill-fg: var(--color-fact-text); }
+[data-fact='cost'] { --pill-bg: var(--color-fact-cost); --pill-fg: var(--color-fact-text); }
 .fact-pill {
   display: inline-block;
   padding: 3px 10px;
   border-radius: var(--radius-pill);
-  background: var(--pill-bg, var(--color-surface));
-  color: var(--pill-fg, var(--color-accent));
+  background: var(--pill-bg, var(--color-fact-neutral));
+  color: var(--pill-fg, var(--color-fact-text));
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.04em;
