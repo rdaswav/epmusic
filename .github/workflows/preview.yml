@@ -1,0 +1,61 @@
+name: Preview
+# L-02: a preview of every pull request on its own address, without Cloudflare's branch builds.
+# Builds the site as a preview (noindex) and uploads it as a Worker VERSION with the alias pr-<number>; a version
+# upload never changes what is live. The address is posted on the pull request.
+# Needs the repository secret CLOUDFLARE_API_TOKEN (Workers Scripts: Edit). Without it this workflow does nothing.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: read
+  pull-requests: write
+concurrency:
+  group: preview-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+env:
+  CLOUDFLARE_ACCOUNT_ID: ccc80a427da5928aafef065ea678ca33
+jobs:
+  preview:
+    # Not for pull requests from forks (no secrets there), and not when the token is not set up yet.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the token exists
+        id: gate
+        env:
+          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ -z "$TOKEN" ]; then echo "ready=no" >> "$GITHUB_OUTPUT"; echo "CLOUDFLARE_API_TOKEN is not set; skipping the preview."; else echo "ready=yes" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/checkout@v4
+        if: steps.gate.outputs.ready == 'yes'
+      - uses: pnpm/action-setup@v4
+        if: steps.gate.outputs.ready == 'yes'
+      - uses: actions/setup-node@v4
+        if: steps.gate.outputs.ready == 'yes'
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+        if: steps.gate.outputs.ready == 'yes'
+      - name: Build as a preview
+        if: steps.gate.outputs.ready == 'yes'
+        env:
+          PREVIEW_NOINDEX: '1'
+        run: pnpm build
+      - name: Upload the preview version
+        if: steps.gate.outputs.ready == 'yes'
+        id: upload
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          ALIAS: pr-${{ github.event.pull_request.number }}
+        run: |
+          npx wrangler versions upload --preview-alias "$ALIAS" --message "Preview of pull request ${{ github.event.pull_request.number }}" | tee upload.txt
+          URL=$(grep -oE 'https://[A-Za-z0-9.-]+\.workers\.dev' upload.txt | grep -i "^https://$ALIAS-" | head -n1 || true)
+          echo "url=$URL" >> "$GITHUB_OUTPUT"
+      - name: Post the address on the pull request
+        if: steps.gate.outputs.ready == 'yes' && steps.upload.outputs.url != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          URL: ${{ steps.upload.outputs.url }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          gh pr comment "${{ github.event.pull_request.number }}" --repo "${{ github.repository }}" \
+            --body "Preview of commit ${SHA:0:7}: $URL (not live; for looking at this change only. Do not buy anything from it.)"
