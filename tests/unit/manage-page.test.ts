@@ -3,7 +3,7 @@ import {
   auditLine, changeKey, extensionOf, formatMelbourne, formatMoney, formatSize, isAllowedExtension, isRetryableStatus,
   isSafeHttpUrl, isSixDigitCode, isSongFolder, isValidFileName, looksLikeEmail, MANAGE_MAX_FILE_BYTES, MANAGE_MB,
   MANAGE_PART_BYTES, messageFrom, needsSignIn, ordersQuery, planParts, reportPreview, reportsQuery, helpLink, stepKey, titleFromSlug,
-  uploadProblem,
+  uploadProblem, groupTiles, MANAGE_GROUPS,
 } from '../../src/lib/manage-page';
 
 describe('manage page: Sent reports and Home helpers', () => {
@@ -256,5 +256,28 @@ describe('manage page: copy and API messages', () => {
     expect(FILES_TEXT.tooLarge).toContain('500 MB');
     expect(ORDERS_TEXT.notPaid).toContain('paid order');
     expect(manage.refused.tooLarge).toContain('500 MB');
+  });
+});
+
+describe('A-29: Home groups', () => {
+  const keys = ['edit', 'files', 'orders', 'reports', 'changes', 'report', 'payments', 'mailing', 'help'];
+  const all = keys.map((key) => ({ key }));
+  it('puts every tile in one of four groups, in the agreed order', () => {
+    const g = groupTiles(all);
+    expect(g.map((x) => x.heading)).toEqual(['Your website', 'Orders and payments', 'Support', 'Email']);
+    expect(g.map((x) => x.tiles.map((t) => t.key))).toEqual([
+      ['edit', 'files'], ['orders', 'payments'], ['report', 'reports', 'changes', 'help'], ['mailing'],
+    ]);
+    expect(g.flatMap((x) => x.tiles).length).toBe(keys.length);
+  });
+  it('leaves Help out without a help link, and drops a group whose tiles are all hidden', () => {
+    const g = groupTiles(all.filter((t) => t.key !== 'help' && t.key !== 'mailing'));
+    expect(g.map((x) => x.heading)).toEqual(['Your website', 'Orders and payments', 'Support']);
+    expect(g[2]!.tiles.map((t) => t.key)).toEqual(['report', 'reports', 'changes']);
+    expect(groupTiles(all.filter((t) => !['orders', 'payments'].includes(t.key))).map((x) => x.key)).toEqual(['website', 'support', 'email']);
+    expect(groupTiles([])).toEqual([]);
+  });
+  it('lists every menu view once', () => {
+    expect(MANAGE_GROUPS.flatMap((g) => g.tabs)).toEqual(['files', 'orders', 'reports', 'changes']);
   });
 });

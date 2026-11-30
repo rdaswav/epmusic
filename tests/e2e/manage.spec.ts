@@ -692,24 +692,85 @@ test('the Stripe tile keeps its safe address when the links answer fails', async
   await expect(page.locator('[data-tile="payments"]')).toHaveAttribute('href', 'https://dashboard.stripe.com/');
 });
 
-test('Home tiles sit in a grid: three across at 1280 px, one column at 390 px, with no sideways scroll', async ({ page }) => {
+test('Home tiles sit in a grid inside each group: three across at 1280 px, one column at 390 px, with no sideways scroll', async ({ page }) => {
   for (const width of WIDTHS) {
     await page.setViewportSize({ width, height: 900 });
     await signInHome(page, { 'GET links': LINKS });
+    // The Support group has three tiles here (no Help link): three across at 1280; one column at 390.
     const boxes = [];
-    for (let i = 0; i < 7; i++) boxes.push(await page.locator('[data-tile]').nth(i).boundingBox());
+    for (let i = 0; i < 3; i++) boxes.push(await page.locator('[data-group="support"] [data-tile]').nth(i).boundingBox());
     if (width === 1280) {
       expect(boxes[0]!.y).toBeCloseTo(boxes[1]!.y, 0);
       expect(boxes[1]!.y).toBeCloseTo(boxes[2]!.y, 0);
-      expect(boxes[3]!.y).toBeGreaterThan(boxes[0]!.y);
+      // The next group starts below the last row.
+      const next = await page.locator('[data-group="email"] [data-tile]').boundingBox();
+      expect(next!.y).toBeGreaterThan(boxes[0]!.y);
     } else {
       expect(boxes[0]!.x).toBeCloseTo(boxes[1]!.x, 0);
       expect(boxes[1]!.y).toBeGreaterThan(boxes[0]!.y);
     }
-    for (const box of boxes) expect(box!.height, `${width}px tile height`).toBeGreaterThanOrEqual(44);
+    const all = await page.locator('[data-tile]').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height));
+    expect(all).toHaveLength(8);
+    for (const height of all) expect(height, `${width}px tile height`).toBeGreaterThanOrEqual(44);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow, `${width}px: sideways scroll (home)`).toBeLessThanOrEqual(0);
   }
+});
+
+// A-29: the groups.
+const GROUP_PLAN = [
+  { heading: 'Your website', tiles: ['edit', 'files'] },
+  { heading: 'Orders and payments', tiles: ['orders', 'payments'] },
+  { heading: 'Support', tiles: ['report', 'reports', 'changes'] },
+  { heading: 'Email', tiles: ['mailing'] },
+];
+
+test('Home groups its tiles under four headings, in order, each heading above its own tiles', async ({ page }) => {
+  await signInHome(page, { 'GET links': LINKS, 'GET reports': reportsHandler });
+  await expect(page.locator('#home > h2')).toHaveText('Home');
+  const headings = page.locator('#home h3');
+  await expect(headings).toHaveText(GROUP_PLAN.map((g) => g.heading));
+  const groups = page.locator('#home .manage__group');
+  await expect(groups).toHaveCount(4);
+  for (const [i, g] of GROUP_PLAN.entries()) {
+    const group = groups.nth(i);
+    await expect(group.locator('h3')).toHaveText(g.heading);
+    await expect(group.locator('[data-tile]')).toHaveCount(g.tiles.length);
+    for (const [j, key] of g.tiles.entries()) await expect(group.locator('[data-tile]').nth(j)).toHaveAttribute('data-tile', key);
+    await expect(group).toHaveAccessibleName(g.heading);
+  }
+  // Tile wording is unchanged by the grouping.
+  await expect(page.locator('[data-tile="orders"]')).toContainText('Orders');
+  await expect(page.locator('[data-tile="reports"]')).toContainText('Sent reports');
+  // The groups sit top to bottom in the same order on the page.
+  const ys = await headings.evaluateAll((els) => els.map((e) => e.getBoundingClientRect().top));
+  expect([...ys].sort((x, y) => x - y)).toEqual(ys);
+});
+
+test('the menu follows the same grouping, and the deep links still open their views', async ({ page }) => {
+  await signInHome(page, { 'GET links': LINKS, 'GET reports': reportsHandler });
+  const tabs = page.locator('.manage__tabs a');
+  await expect(tabs).toHaveText(['Home', 'Files', 'Orders', 'Sent reports', "What's changed"]);
+  const names = ['Your website', 'Orders and payments', 'Support'];
+  for (const name of names) await expect(page.getByRole('list', { name })).toHaveCount(1);
+  await expect(page.getByRole('list', { name: 'Support' }).getByRole('link')).toHaveText(['Sent reports', "What's changed"]);
+  for (const hash of ['files', 'orders', 'reports', 'changes']) {
+    await page.evaluate((h) => { location.hash = h; }, hash);
+    await expect(page.locator(`#${hash}`)).toBeVisible();
+    await expect(page.locator(`.manage__tabs a[data-tab="${hash}"]`)).toHaveAttribute('aria-current', 'page');
+  }
+});
+
+test('the waiting badge stays on the Sent reports tile inside the Support group', async ({ page }) => {
+  await signInHome(page, { 'GET links': LINKS, 'GET reports': feedbackList() });
+  const badge = page.locator('[data-group="support"] [data-tile="reports"] [data-zone="reports-waiting"]');
+  await expect(badge).toHaveText('2 waiting for you');
+});
+
+test('without a Help link (the content has none) the Support group has three tiles and no Help tile', async ({ page }) => {
+  await signInHome(page, { 'GET links': LINKS });
+  await expect(page.locator('[data-group="support"] [data-tile]')).toHaveCount(3);
+  await expect(page.locator('[data-tile="help"]')).toHaveCount(0);
 });
 
 test('Sent reports: the list, the message cut at 160 characters, a status in plain words, no link to the issue tracker and Load more', async ({ page }) => {
