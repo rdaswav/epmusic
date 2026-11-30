@@ -1,0 +1,86 @@
+---
+import PageBand from '../components/PageBand.astro';
+import CartLines from '../components/CartLines.astro';
+// A-26 cart page body: the lines of the browser's cart (drawn by src/lib/cart-lines.ts), a performances choice per
+// package, a remove button per line, the order total (shown only: the Worker prices the order again from the
+// catalogue) and the link to the checkout page. Wording: Site settings > Cart and checkout (defaults in src/lib/cart-text.ts).
+import { CART_TEXT } from '../lib/cart';
+import type { CartPageText } from '../lib/cart-text';
+import { tf } from './field';
+const { settings, text, display } = Astro.props as { settings: any; text: CartPageText; display: unknown };
+const cart = settings.cart ?? {};
+const BUY_HREF = '/shopprimaryschoolmusicals/';
+---
+<PageBand heading={text.cartHeading} headingField={tf(cart, 'cartHeading')} />
+<section class="section section--mint" data-component="cart-page" data-display={JSON.stringify(display)}>
+  <div class="container">
+    <div class="cart card">
+      <div class="cart__empty" data-zone="empty" hidden>
+        <p class="cart__empty-text">{CART_TEXT.empty}</p>
+        <a class="btn btn--accent" href={BUY_HREF} data-tina-field={tf(cart, 'continueLabel')}>{text.continueLabel}</a>
+      </div>
+      <div class="cart__full" data-zone="full" hidden>
+        <CartLines text={text} ui={settings.ui} editable />
+        <p class="cart__total"><span class="cart__total-label" data-tina-field={tf(cart, 'totalLabel')}>{text.totalLabel}</span> <strong class="cart__total-amount" data-zone="total"></strong></p>
+        <div class="cart__actions">
+          <a class="btn btn--accent cart__checkout" href="/checkout/" data-zone="checkout-link" data-tina-field={tf(cart, 'checkoutLinkLabel')}>{text.checkoutLinkLabel}</a>
+          <a class="cart__continue" href={BUY_HREF} data-tina-field={tf(cart, 'continueLabel')}>{text.continueLabel}</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<script>
+  import { announce, lineProblems, money, onCartChange, orderAmount, readCart, removeLine, setPerformances, writeCart, type CartDisplay } from '../lib/cart-client';
+  import { renderLines } from '../lib/cart-lines';
+  const root = document.querySelector<HTMLElement>('[data-component="cart-page"]');
+  if (root) {
+    const display = JSON.parse(root.dataset.display || '{}') as CartDisplay;
+    const empty = root.querySelector<HTMLElement>('[data-zone="empty"]')!;
+    const full = root.querySelector<HTMLElement>('[data-zone="full"]')!;
+    const list = root.querySelector<HTMLElement>('[data-zone="lines"]')!;
+    const total = root.querySelector<HTMLElement>('[data-zone="total"]')!;
+    const link = root.querySelector<HTMLAnchorElement>('[data-zone="checkout-link"]')!;
+    const render = () => {
+      const lines = readCart();
+      empty.hidden = lines.length > 0;
+      full.hidden = lines.length === 0;
+      if (lines.length === 0) return;
+      renderLines(list, lines, {
+        display, editable: true,
+        onRemove: (i) => {
+          writeCart(removeLine(readCart(), i));
+          announce(); // draws the list again (synchronously)
+          // The keyboard stays near the line: the next remove button, else the way back to the buy page.
+          const buttons = list.querySelectorAll<HTMLElement>('[data-f="remove"]');
+          (buttons[Math.min(i, buttons.length - 1)] ?? empty.querySelector<HTMLElement>('a'))?.focus();
+        },
+        onPerformances: (i, n) => {
+          writeCart(setPerformances(readCart(), i, n, display));
+          announce();
+          list.querySelectorAll<HTMLElement>('select')[i]?.focus();
+        },
+      });
+      total.textContent = money(orderAmount(lines, display));
+      // A cart the Worker would refuse cannot go on to the checkout page until the lines are fixed.
+      if (Object.keys(lineProblems(lines, display)).length > 0) { link.setAttribute('aria-disabled', 'true'); link.removeAttribute('href'); }
+      else { link.removeAttribute('aria-disabled'); link.setAttribute('href', '/checkout/'); }
+    };
+    onCartChange(render);
+    render();
+  }
+</script>
+<style>
+  .cart { display: grid; gap: 20px; max-width: 880px; padding: 20px; }
+  .cart__empty { display: grid; gap: 16px; justify-items: start; }
+  .cart__empty[hidden], .cart__full[hidden] { display: none; }
+  .cart__empty-text { margin: 0; max-width: none; font-size: var(--step-1); }
+  .cart__full { display: grid; gap: 16px; }
+  .cart__total { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin: 0; max-width: none; padding-block-start: 16px; border-block-start: 2px solid var(--color-line); }
+  .cart__total-label { font-size: 18px; font-weight: 500; }
+  .cart__total-amount { font-family: var(--font-display); font-size: 32px; font-weight: 400; color: var(--color-accent); }
+  .cart__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
+  .cart__checkout[aria-disabled='true'] { opacity: 0.5; cursor: not-allowed; }
+  .cart__continue { display: inline-flex; align-items: center; min-height: var(--tap-target); }
+  @media (min-width: 48rem) { .cart { padding: 28px; } }
+</style>

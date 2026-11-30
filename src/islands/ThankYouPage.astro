@@ -20,3 +20,9 @@ const ty = settings.thankYou ?? {};
   .thanks__body { font-size: var(--step-1); }
   .thanks__help { color: var(--color-text-muted); }
 </style>
+<script>
+  // A-26: the order is paid, so the browser's cart is emptied (the page has no order data of its own).
+  import { announce, clearCart } from '../lib/cart-client';
+  clearCart();
+  announce();
+</script>

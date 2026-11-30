@@ -11,6 +11,8 @@ import {
 } from '../../src/lib/report-handler';
 import { TURNSTILE_VERIFY_URL } from '../../src/lib/turnstile';
 import { resetDb } from './helpers/d1';
+import { COOKIE_NAME, signSession } from '../../src/lib/admin-auth';
+import { parseReportMeta } from '../../src/lib/feedback';
 
 // The generated catalogue.json only exists after a build; tests inject the catalogue.
 vi.mock('../../src/lib/catalogue', () => ({ getCatalogue: () => { throw new Error('use deps.catalogue'); } }));
@@ -109,7 +111,7 @@ describe('POST /api/report: success', () => {
     const [issue, ...more] = issues();
     expect(more).toEqual([]);
     expect(issue.title).toBe('[design] The heading is too close to the photo.');
-    expect(issue.labels).toEqual(['from-elisa', 'design']);
+    expect(issue.labels).toEqual(['from-elisa', 'design', 'status:received']);
     expect(issue.headers.authorization).toBe(`Bearer ${GH_TOKEN}`);
     expect(issue.body).toContain('The heading is too close to the photo.');
     expect(issue.body).toContain('`/musicals`');
@@ -144,7 +146,7 @@ describe('POST /api/report: success', () => {
   it('every type is accepted and becomes the second label', async () => {
     for (const [i, type] of (['design', 'wording', 'order', 'broken'] as const).entries()) {
       expect((await run(post(form({ ...valid, type })), env())).status, type).toBe(200);
-      expect(issues()[i].labels).toEqual(['from-elisa', type]);
+      expect(issues()[i].labels).toEqual(['from-elisa', type, 'status:received']);
       expect(sentMail()[i].subject).toBe(`Site report: ${type}`);
     }
   });
@@ -334,7 +336,10 @@ describe('POST /api/report: escaping', () => {
   it('fences the message so it cannot mention people, add headings or close the block', async () => {
     const j = await body(await send({ ...valid, message: nasty, name: '@octocat `x` ``y``', page: 'https://www.example.test/a?b=`c`' }));
     expect(j.ok).toBe(true);
-    const text = issues()[0].body;
+    const all = issues()[0].body.split('\n');
+    // C-21: the first line is the report metadata (an HTML comment GitHub does not show); the fence follows.
+    expect(all[0]).toMatch(/^<!-- epmusic-report \{"id":"rpt_[0-9a-f-]+","reporter":null\} -->$/);
+    const text = all.slice(1).join('\n');
     const lines = text.split('\n');
     const open = lines[0];
     expect(open).toMatch(/^`{7}text$/); // longer than the longest backtick run (6)
@@ -534,5 +539,69 @@ describe('POST /api/report: checks before the work', () => {
   it('invalid posts do not use up the allowance', async () => {
     for (let i = 0; i < MAX_PER_HOUR + 2; i++) expect((await send({ ...valid, type: 'x' })).status).toBe(400);
     expect((await send()).status).toBe(200);
+  });
+});
+
+// ---------------------------------------------------------------- C-21: the reporter
+
+describe('POST /api/report: the signed-in reporter (C-21)', () => {
+  const ADMIN_SECRET = 'manage-session-secret-0123456789-abcdefghij';
+  const ELISA = 'elisa@example.test';
+  const adminEnv = (over: Partial<ReportEnv> = {}) => env({ ADMIN_EMAILS: `${ELISA}, ${OWNER}`, ADMIN_SESSION_SECRET: ADMIN_SECRET, ...over });
+  async function cookieFor(email: string, o: { revoked?: boolean; secret?: string } = {}) {
+    const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(o.secret ?? ADMIN_SECRET), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+    const iat = Math.floor(NOW.getTime() / 1000);
+    const sid = `sid${'x'.repeat(19)}${Math.random().toString(36).slice(2, 8)}`;
+    await db.prepare('INSERT INTO admin_sessions (sid, email, created_at, expires_at, revoked_at) VALUES (?, ?, ?, ?, ?)')
+      .bind(sid, email, NOW.toISOString(), new Date((iat + 3600) * 1000).toISOString(), o.revoked ? NOW.toISOString() : null).run();
+    return `${COOKIE_NAME}=${await signSession(key, { sid, email, iat, exp: iat + 3600 })}`;
+  }
+  let ip = 0;
+  // A fresh address each time: these tests send more than the hourly allowance from one address.
+  const sendAs = async (cookie: string | null, e = adminEnv()) =>
+    run(post(form(valid), { 'cf-connecting-ip': `198.51.100.${++ip}`, ...(cookie ? { cookie } : {}) }), e);
+
+  it('records her address in the issue (first line and details) and the owner email, and sends her the receipt from Claude', async () => {
+    const res = await sendAs(await cookieFor(ELISA));
+    const j = await body(res);
+    expect(j).toMatchObject({ ok: true, filed: true, tracked: true, reference: '#7' });
+    const issue = issues()[0]!;
+    expect(parseReportMeta(issue.body)).toEqual({ id: j.id, reporter: ELISA });
+    expect(issue.body).toContain(`- Reporter email: \`${ELISA}\``);
+    const [owner, receipt] = sentMail();
+    expect(owner!.to).toEqual([OWNER]);
+    expect(owner!.text).toContain(`Reporter email: ${ELISA}`);
+    expect(receipt!.to).toEqual([ELISA]);
+    expect(receipt!.subject).toBe('Your report #7 has arrived');
+    expect(receipt!.text).toContain('this is Claude, the AI assistant');
+    expect(receipt!.text).toContain(`${SITE}/manage/#reports`);
+    expect((receipt as any).from).toBe('"Claude, the EPmusic website assistant (AI)" <orders@epmusic.com.au>');
+    expect(receipt!.text + receipt!.html).not.toMatch(/github/i);
+    const a = await db.prepare("SELECT email, detail FROM admin_audit WHERE action = 'status-email'").all<any>();
+    expect(a.results).toEqual([{ email: ELISA, detail: `${j.id} #7 received` }]);
+  });
+
+  it('an anonymous report, a forged, ended or foreign session records nobody and sends no receipt', async () => {
+    const forged = await cookieFor(ELISA, { secret: 'another-secret-0123456789-abcdefghijklmnop' });
+    const ended = await cookieFor(ELISA, { revoked: true });
+    const removed = await cookieFor('former@example.test');
+    for (const c of [null, forged, ended, removed, `${COOKIE_NAME}=garbage`]) {
+      calls = [];
+      const j = await body(await sendAs(c));
+      expect(j).toMatchObject({ ok: true, tracked: false });
+      expect(parseReportMeta(issues()[0]!.body)!.reporter).toBeNull();
+      expect(sentMail().map((m) => m.to[0])).toEqual([OWNER]);
+    }
+    // Without the admin secrets a cookie is simply ignored.
+    calls = [];
+    expect(await body(await sendAs(await cookieFor(ELISA), env()))).toMatchObject({ ok: true, tracked: false });
+  });
+
+  it('a failed receipt does not fail the report', async () => {
+    const cookie = await cookieFor(ELISA);
+    let n = 0;
+    const flaky = (async (url: any, init: any) => (String(url) === RESEND && ++n === 2 ? new Response('no', { status: 500 }) : mockFetch(url, init))) as typeof fetch;
+    const res = await handleReport(post(form(valid), { cookie }), adminEnv(), { catalogue, fetch: flaky, now: () => NOW });
+    expect(await body(res)).toMatchObject({ ok: true, emailed: true, tracked: true });
   });
 });

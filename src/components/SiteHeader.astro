@@ -1,6 +1,7 @@
 ---
 import type { Settings } from '../lib/data';
 import { tf } from '../islands/field';
+import { cartPageText } from '../lib/cart-text';
 /** `path`: the current page's path (the island route cannot see it from the request). */
 interface Props { settings: Settings; sticky?: boolean; path?: string; }
 const { settings, sticky = false, path: pathProp } = Astro.props;
@@ -11,6 +12,9 @@ const items = (settings.nav ?? []).filter((n) => n && !n.inFooter);
 const moreItems = (settings.nav ?? []).filter((n) => n && n.inFooter);
 /** New wording (DECISIONS.md, [A-23]): the default label; the editable one is ui.moreLabel in Site settings. */
 const moreLabel = ui.moreLabel || 'more';
+/** A-26: the cart link (wording: settings.cart.cartLinkLabel, default in src/lib/cart-text.ts). */
+const cartSettings = (settings as { cart?: Record<string, string | null> | null }).cart;
+const cartLabel = cartPageText(cartSettings).cartLinkLabel;
 /** The header button goes to the buy page. */
 const BUY_HREF = '/shopprimaryschoolmusicals';
 ---
@@ -22,6 +26,7 @@ const BUY_HREF = '/shopprimaryschoolmusicals';
     </a>
     <div class="site-header__actions">
       <slot name="strip" />
+      <a class="btn btn--light site-header__cart" href="/cart/" data-cart-link><span data-tina-field={tf(cartSettings, 'cartLinkLabel')}>{cartLabel}</span><span class="site-header__count" data-cart-count hidden></span></a>
       {ui.buyLabel && <a class="btn btn--light site-header__buy" href={BUY_HREF} data-tina-field={tf(ui, 'buyLabel')}>{ui.buyLabel}</a>}
     </div>
   </div>
@@ -51,6 +56,18 @@ const BUY_HREF = '/shopprimaryschoolmusicals';
   </div>
 </header>
 <script>
+  import { onCartChange, readCart } from '../lib/cart-client';
+  // A-26: the number of products in the cart, beside the cart link (nothing when the cart is empty).
+  const countEl = document.querySelector<HTMLElement>('[data-cart-count]');
+  if (countEl) {
+    const show = () => {
+      const n = readCart().length;
+      countEl.textContent = n > 0 ? `(${n})` : '';
+      countEl.hidden = n === 0;
+    };
+    show();
+    onCartChange(show);
+  }
   const header = document.querySelector<HTMLElement>('[data-component="site-header"]');
   const btn = header?.querySelector<HTMLButtonElement>('.site-header__toggle');
   const nav = header?.querySelector<HTMLElement>('#site-nav');
@@ -108,7 +125,9 @@ const BUY_HREF = '/shopprimaryschoolmusicals';
   .site-header__name { background: var(--color-wordmark-bg); color: var(--color-wordmark-text); font: 600 26px/1 var(--font-wordmark); padding: 8px 12px; }
   .site-header__tagline { max-width: 7.5em; font-family: var(--font-display); font-size: 16px; line-height: 1.2; }
   .site-header__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-5); }
-  .site-header__buy { padding-inline: 20px; font-size: 1rem; }
+  .site-header__buy, .site-header__cart { padding-inline: 20px; font-size: 1rem; }
+  .site-header__count { margin-inline-start: 0.4em; }
+  .site-header__count[hidden] { display: none; }
   .site-header__bar { display: flex; flex-wrap: wrap; align-items: center; margin-block-start: 12px; border-block-start: 1px solid var(--color-header-rule); }
   .site-header__toggle { min-height: var(--tap-target); min-width: var(--tap-target); margin-block: 4px; padding: var(--space-2) var(--space-4); background: transparent; color: inherit; border: 1px solid currentColor; border-radius: var(--radius-button); font-weight: 600; cursor: pointer; }
   .site-header__nav { flex-basis: 100%; font-family: var(--font-display); }

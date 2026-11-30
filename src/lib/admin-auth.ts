@@ -281,6 +281,9 @@ export function guardWrite(request: Request, env: AdminEnv, types: readonly stri
 export const AUDIT_ACTIONS = [
   'sign-in-code-sent', 'sign-in-code-failed', 'sign-in-refused', 'sign-in', 'sign-in-failed', 'sign-out', 'session-refused',
   'upload-start', 'upload', 'replace', 'upload-abort', 'delete', 'download', 'order-resend',
+  // C-21, the feedback loop: Elisa's decisions and replies, every status email, and GitHub webhook deliveries that
+  // changed labels (the detail starts "delivery <id>" so a redelivery is recognised and not acted on twice).
+  'report-decision', 'report-reply', 'status-email', 'github-webhook',
 ] as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
 
@@ -327,6 +330,17 @@ export async function requireSession(request: Request, env: AdminEnv, now: Date 
     return deny('address_not_allowed');
   }
   return { ok: true, session: claims, config };
+}
+
+/**
+ * The signed-in admin's address for a request outside /api/manage/ (C-21: /api/report records it), or null.
+ * Quiet: no cookie means no work and no log line; a cookie that fails any check of requireSession gives null.
+ */
+export async function sessionEmail(request: Request, env: AdminEnv, now: Date = new Date()): Promise<string | null> {
+  if (!readCookie(request, COOKIE_NAME)) return null;
+  if (!env.DB || adminEmails(env).size === 0 || !hmacKey(env.ADMIN_SESSION_SECRET)) return null;
+  const s = await requireSession(request, env, now);
+  return s.ok ? s.session.email : null;
 }
 
 // ---------------------------------------------------------------- handlers

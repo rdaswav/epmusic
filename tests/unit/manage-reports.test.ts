@@ -62,12 +62,18 @@ describe('GET /api/manage/reports', () => {
     const res = await list();
     expect(res.status).toBe(200);
     const body = await res.json() as any;
+    // Without GITHUB_ISSUES_TOKEN the list comes from D1 alone (C-21): github "off", no waiting count, no thread.
+    const none = { previewUrl: null, forElisa: null, thread: [], canDecide: false, canReply: false, waiting: false };
     expect(body).toEqual({
       ok: true,
       nextCursor: null,
+      github: 'off',
+      waiting: null,
       reports: [
-        { created: at(5), type: 'broken', page: '/the-prize/', message: 'New one', hasScreenshot: true, issueUrl: null },
-        { created: at(1), type: 'wording', page: '/contact/', message: 'Old one', hasScreenshot: false, issueUrl: 'https://github.com/rdaswav/epmusic/issues/4' },
+        { id: 'rpt_new', created: at(5), type: 'broken', page: '/the-prize/', message: 'New one', hasScreenshot: true, issueUrl: null,
+          reference: null, status: 'not-filed', statusText: 'Received. The owner has it by email.', ...none },
+        { id: 'rpt_old', created: at(1), type: 'wording', page: '/contact/', message: 'Old one', hasScreenshot: false, issueUrl: null,
+          reference: '#4', status: 'received', statusText: 'Received. We will look at it soon.', ...none },
       ],
     });
   });
@@ -82,13 +88,17 @@ describe('GET /api/manage/reports', () => {
     expect(text).toContain('"hasScreenshot":true');
   });
 
-  it('gives an issue link only for a GitHub https address; anything else is not passed on', async () => {
+  it('never passes on an issue address (C-21: Elisa is never sent to GitHub), whatever is stored', async () => {
+    await report({ id: 'rpt_e', message: 'e', at: at(0), issue: 'https://github.com/rdaswav/epmusic/issues/1' });
     await report({ id: 'rpt_a', message: 'a', at: at(1), issue: 'http://github.com/rdaswav/epmusic/issues/1' });
     await report({ id: 'rpt_b', message: 'b', at: at(2), issue: 'javascript:alert(1)' });
     await report({ id: 'rpt_c', message: 'c', at: at(3), issue: 'https://example.com/x' });
     await report({ id: 'rpt_d', message: 'd', at: at(4), issue: '' });
     const body = await (await list()).json() as any;
-    expect(body.reports.map((r: any) => r.issueUrl)).toEqual([null, null, null, null]);
+    expect(body.reports.map((r: any) => r.issueUrl)).toEqual([null, null, null, null, null]);
+    expect(JSON.stringify(body)).not.toContain('github.com');
+    // Only a real issue address of this repository gives a reference.
+    expect(body.reports.map((r: any) => r.reference)).toEqual([null, null, null, null, '#1']);
   });
 
   it('trims the message to 400 characters on the server, by characters not bytes', async () => {
@@ -144,7 +154,7 @@ describe('GET /api/manage/reports', () => {
   });
 
   it('an empty table gives an empty list and no cursor', async () => {
-    expect(await (await list()).json()).toEqual({ ok: true, nextCursor: null, reports: [] });
+    expect(await (await list()).json()).toEqual({ ok: true, nextCursor: null, github: 'off', waiting: null, reports: [] });
   });
 });
 

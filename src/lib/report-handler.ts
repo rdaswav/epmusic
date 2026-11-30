@@ -10,11 +10,20 @@
 //   8. create a GitHub issue (skipped without GITHUB_ISSUES_TOKEN; a failure is not fatal)
 //   9. email the owner through Resend (a failure is not fatal when the issue exists)
 //  10. neither the issue nor the email worked                                                -> 502, so the visitor retries
-// Responses are always JSON: { ok: true, filed, emailed, id, message } or { ok: false, error }.
+//  11. C-21: when the reporter is signed in to /manage/ (the session cookie), their address is the report's
+//      reporter: it goes in the issue's first line (an HTML comment, see feedback.ts) and on the owner's email,
+//      and they get the "your report has arrived" status email. Anonymous reports have no reporter and no emails.
+// Responses are always JSON: { ok: true, filed, emailed, id, reference, tracked, message } or { ok: false, error }
+// (C-21: reference is "#<issue>" or the id; tracked says whether a signed-in reporter was recorded).
 // The token, the R2 key and the owner's address never appear in an issue, an email or a response.
 import { getCatalogue, type Catalogue } from './catalogue';
 import type { D1Database } from './db';
+import { audit, sessionEmail } from './admin-auth';
 import { emailSettingsOf, renderBlocks, sendEmail, type Block, type EmailEnv } from './email';
+import { ISSUE_LABEL, reportMeta, STATUS_LABELS } from './feedback';
+import { sendStatusEmail } from './feedback-email';
+import { GITHUB_REPO, issueNumberOf } from './github';
+import { siteOrigin } from './links';
 import { REPORT_ID_PREFIX, REPORT_LINK_DAYS, reportKey, signReportLink } from './links';
 import type { R2WritableBucket } from './r2';
 import { isLimited, recordHits, sha256Hex } from './rate-limit';
@@ -30,6 +39,9 @@ export interface ReportEnv extends EmailEnv {
   DOWNLOAD_SIGNING_KEY?: string;
   /** Fine-grained token, Issues write on this repository only. Unset: reports are stored and emailed, not filed. */
   GITHUB_ISSUES_TOKEN?: string;
+  /** C-21: a signed-in /manage/ session (these two, as for /api/manage/) records the reporter's address. */
+  ADMIN_EMAILS?: string;
+  ADMIN_SESSION_SECRET?: string;
   /** Test-only overrides, guarded in test-overrides.ts. */
   TURNSTILE_VERIFY_URL?: string;
   GITHUB_API_BASE?: string;
@@ -42,10 +54,9 @@ export interface ReportDeps {
   now?: () => Date;
 }
 
-export const GITHUB_REPO = 'rdaswav/epmusic';
+export { GITHUB_REPO, ISSUE_LABEL };
 export const REPORT_TYPES = ['design', 'wording', 'order', 'broken'] as const;
 export type ReportType = (typeof REPORT_TYPES)[number];
-export const ISSUE_LABEL = 'from-elisa';
 export const RATE_SCOPE = 'report';
 export const MAX_PER_HOUR = 5;
 export const LIMITS = { message: 4000, page: 300, name: 100, viewport: 15 } as const;
@@ -73,7 +84,7 @@ export const REPORT_TEXT = {
 export const REPORT_LABELS = {
   intro: 'New report from the website report form.',
   type: 'Type', page: 'Page', viewport: 'Viewport', name: 'Name', screenshot: 'Screenshot', issue: 'Issue',
-  id: 'Report id', received: 'Received', message: 'Message', details: 'Details',
+  id: 'Report id', received: 'Received', message: 'Message', details: 'Details', reporter: 'Reporter email',
   notFiledNoToken: 'This report was not filed as an issue because no GitHub token is set.',
   notFiledError: 'This report was not filed as an issue because GitHub returned an error.',
   screenshotNote: `private link, valid ${REPORT_LINK_DAYS} days`,
@@ -181,14 +192,22 @@ export function issueTitle(type: ReportType, message: string): string {
   return `[${type}] ${head}`.replace(/@/g, '@​');
 }
 
-export interface ReportRecord { id: string; type: ReportType; message: string; page: string; viewport: string; name: string; createdAt: string }
+export interface ReportRecord {
+  id: string; type: ReportType; message: string; page: string; viewport: string; name: string; createdAt: string;
+  /** C-21: the signed-in reporter's address (an ADMIN_EMAILS address), or null for an anonymous report. */
+  reporter?: string | null;
+}
 
-/** Issue body: the message in a code fence (no mentions, no headings, no links), then a short details list. */
+/**
+ * Issue body: the report metadata (an HTML comment GitHub does not show: report id and reporter, C-21), the message
+ * in a code fence (no mentions, no headings, no links), then a short details list.
+ */
 export function issueBody(r: ReportRecord, screenshotUrl: string | null): string {
   const L = REPORT_LABELS;
-  const lines = [fenceBlock(r.message), '', `**${L.details}**`, '', `- ${L.page}: ${codeSpan(r.page)}`];
+  const lines = [reportMeta(r.id, r.reporter ?? null), fenceBlock(r.message), '', `**${L.details}**`, '', `- ${L.page}: ${codeSpan(r.page)}`];
   if (r.viewport) lines.push(`- ${L.viewport}: ${codeSpan(r.viewport)}`);
   if (r.name) lines.push(`- ${L.name}: ${codeSpan(r.name)}`);
+  if (r.reporter) lines.push(`- ${L.reporter}: ${codeSpan(r.reporter)}`);
   if (screenshotUrl) lines.push(`- ${L.screenshot}: [${L.screenshotNote}](${screenshotUrl})`);
   lines.push(`- ${L.id}: ${codeSpan(r.id)}`, `- ${L.received}: ${codeSpan(r.createdAt)}`);
   return lines.join('\n');
@@ -199,6 +218,7 @@ export function ownerEmailFor(r: ReportRecord, screenshotUrl: string | null, iss
   const rows: [string, string][] = [[L.type, r.type], [L.page, r.page]];
   if (r.viewport) rows.push([L.viewport, r.viewport]);
   if (r.name) rows.push([L.name, r.name]);
+  if (r.reporter) rows.push([L.reporter, r.reporter]);
   rows.push([L.id, r.id], [L.received, r.createdAt]);
   const links: { label: string; url: string }[] = [];
   if (issue.url) links.push({ label: L.issue, url: issue.url });
@@ -249,6 +269,17 @@ const json = (body: unknown, status = 200, headers: Record<string, string> = {})
   });
 const fail = (error: string, status: number, headers: Record<string, string> = {}) => json({ ok: false, error }, status, headers);
 
+/** C-21: the "your report has arrived" status email to the signed-in reporter. Best effort; audited when sent. */
+async function sendReceipt(env: ReportEnv, to: string, r: ReportRecord, reference: string, f: typeof fetch, now: Date): Promise<void> {
+  try {
+    await sendStatusEmail(env, to, 'received', { reference, manageUrl: `${siteOrigin(env)}/manage/#reports`, excerpt: r.message },
+      { idempotencyKey: `report-receipt_${r.id}`, fetch: f });
+    await audit(env.DB, to, 'status-email', `${r.id} ${reference} received`, now);
+  } catch (e) {
+    console.error('[report] receipt email failed', r.id, (e as Error).message);
+  }
+}
+
 export async function handleReport(request: Request, env: ReportEnv, deps: ReportDeps = {}): Promise<Response> {
   if (request.method !== 'POST') {
     return new Response(REPORT_TEXT.method, { status: 405, headers: { allow: 'POST', 'content-type': 'text/plain; charset=utf-8', 'x-robots-tag': 'noindex' } });
@@ -287,7 +318,11 @@ export async function handleReport(request: Request, env: ReportEnv, deps: Repor
     await recordHits(env.DB, RATE_SCOPE, hashes);
 
     id = `${REPORT_ID_PREFIX}${crypto.randomUUID()}`;
-    const record: ReportRecord = { id, type: input.type, message: input.message, page: input.page, viewport: input.viewport, name: input.name, createdAt: now.toISOString() };
+    // The reporter is only ever a signed-in admin (never an address typed into the form), so status emails cannot be aimed at anyone else.
+    const reporter = await sessionEmail(request, env, now).catch(() => null);
+    const record: ReportRecord = {
+      id, type: input.type, message: input.message, page: input.page, viewport: input.viewport, name: input.name, createdAt: now.toISOString(), reporter,
+    };
 
     // Screenshot: private R2 object plus a signed link. Any failure here is an error, so nobody thinks it was saved.
     let screenshotUrl: string | null = null;
@@ -317,7 +352,7 @@ export async function handleReport(request: Request, env: ReportEnv, deps: Repor
     }
 
     const issueUrl = githubOn
-      ? await createGithubIssue(env, { title: issueTitle(record.type, record.message), body: issueBody(record, screenshotUrl), labels: [ISSUE_LABEL, record.type] }, f)
+      ? await createGithubIssue(env, { title: issueTitle(record.type, record.message), body: issueBody(record, screenshotUrl), labels: [ISSUE_LABEL, record.type, STATUS_LABELS.received] }, f)
       : null;
     const filed = issueUrl !== null;
     if (filed && issueUrl && stored) {
@@ -340,7 +375,10 @@ export async function handleReport(request: Request, env: ReportEnv, deps: Repor
       console.error('[report] neither the issue nor the email worked; the visitor is asked to retry', id, stored ? '(row kept in D1)' : '(not stored)');
       return fail(REPORT_TEXT.notSent, 502);
     }
-    return json({ ok: true, filed, emailed, id, message: filed ? REPORT_TEXT.received : REPORT_TEXT.receivedNotFiled });
+    const n = issueNumberOf(issueUrl);
+    const reference = n ? `#${n}` : id;
+    if (reporter && emailOn) await sendReceipt(env, reporter, record, reference, f, now);
+    return json({ ok: true, filed, emailed, id, reference, tracked: !!reporter, message: filed ? REPORT_TEXT.received : REPORT_TEXT.receivedNotFiled });
   } catch (e) {
     if (e instanceof ReportInputError) return fail(e.message, e.status);
     console.error('[report] failed', id ?? '', (e as Error).message);

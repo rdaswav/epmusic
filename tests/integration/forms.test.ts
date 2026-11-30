@@ -253,7 +253,7 @@ describe('site report', () => {
     expect(j).toMatchObject({ ok: true, filed: true, emailed: true });
 
     const issue = await issueFor(f.message);
-    expect(issue).toMatchObject({ owner: 'rdaswav', repo: 'epmusic', title: `[design] ${f.message.slice(0, 70)}`.trim(), labels: ['from-elisa', 'design'] });
+    expect(issue).toMatchObject({ owner: 'rdaswav', repo: 'epmusic', title: `[design] ${f.message.slice(0, 70)}`.trim(), labels: ['from-elisa', 'design', 'status:received'] });
     expect(issue.authorization).toBe('Bearer gh_test_integration');
     for (const v of ['`/musicals`', '`390x844`', '`Elisa`', j.id]) expect(issue.body).toContain(v);
     expect(issue.body).not.toContain(stack().secrets.ownerEmail);

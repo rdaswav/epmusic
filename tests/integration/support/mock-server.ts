@@ -223,6 +223,16 @@ export async function startMockServer(): Promise<MockServer> {
       } else if (path === '/resend/emails' && method === 'POST') {
         requests.push({ n: ++n, service: 'resend', method, path, body: { to: body.to, subject: body.subject }, idempotencyKey: String(req.headers['idempotency-key'] ?? '') || undefined });
         out = resend(req.headers, body);
+      } else if (method === 'GET' && /^\/github\/repos\/[^/]+\/[^/]+\/(issues|pulls|issues\/\d+\/comments)$/.test(path)) {
+        // C-21: the reads the manage API makes. Recorded issues with their labels; no comments, no pull requests.
+        requests.push({ n: ++n, service: 'github', method, path, body: {} });
+        if (!/^Bearer gh_test_/.test(String(req.headers.authorization ?? ''))) out = reply(401, { message: 'Bad credentials' });
+        else if (path.endsWith('/issues')) {
+          out = reply(200, [...issues].reverse().map((i) => ({
+            number: i.number, state: 'open', body: i.body, labels: i.labels.map((name: string) => ({ name })), comments: 0,
+            html_url: `https://github.com/${i.owner}/${i.repo}/issues/${i.number}`,
+          })));
+        } else out = reply(200, []);
       } else if (method === 'POST' && /^\/github\/repos\/[^/]+\/[^/]+\/issues$/.test(path)) {
         const [, , , owner, repo] = path.split('/'); // /github/repos/<owner>/<repo>/issues
         requests.push({ n: ++n, service: 'github', method, path, body: { title: body.title, labels: body.labels } });

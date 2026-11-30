@@ -17,12 +17,13 @@ import {
   type FilesEnv,
 } from './manage-files';
 import { handleListOrders, handleOrderDetail, handleOrderResend, stripeDashboardHome, type OrdersEnv } from './manage-orders';
+import { handleChanges, handleDecision, handleReply, type FeedbackEnv } from './manage-feedback';
 import { handleListReports, type ReportsEnv } from './manage-reports';
 import type { SendLinksArgs } from './resend-handler';
 
 export const MANAGE_PREFIX = '/api/manage/';
 
-export type ManageEnv = FilesEnv & OrdersEnv & ReportsEnv;
+export type ManageEnv = FilesEnv & OrdersEnv & ReportsEnv & FeedbackEnv;
 export interface ManageDeps extends AuthDeps {
   catalogue?: Catalogue;
   sendLinks?: (args: SendLinksArgs) => Promise<void>;
@@ -41,7 +42,11 @@ const ROUTES: { re: RegExp; route: Route }[] = [
   { re: /^files\/upload\/abort$/, route: { method: 'POST', run: (r, env, m, deps) => handleUploadAbort(r, env, m, deps) } },
   { re: /^files\/delete$/, route: { method: 'POST', run: (r, env, m, deps) => handleDeleteFile(r, env, m, deps) } },
   { re: /^links$/, route: { method: 'GET', run: async (_r, env) => json({ ok: true, stripeDashboardUrl: stripeDashboardHome(env.STRIPE_SECRET_KEY) }) } },
-  { re: /^reports$/, route: { method: 'GET', run: (r, env) => handleListReports(r, env) } },
+  { re: /^reports$/, route: { method: 'GET', run: (r, env, _m, deps) => handleListReports(r, env, deps) } },
+  // C-21, the feedback loop (manage-feedback.ts): Elisa's decision on a change, her replies, and what has gone live.
+  { re: /^reports\/(rpt_[A-Za-z0-9-]{1,80})\/decision$/, route: { method: 'POST', run: (r, env, m, deps, id) => handleDecision(r, id, env, m, deps) } },
+  { re: /^reports\/(rpt_[A-Za-z0-9-]{1,80})\/reply$/, route: { method: 'POST', run: (r, env, m, deps, id) => handleReply(r, id, env, m, deps) } },
+  { re: /^changes$/, route: { method: 'GET', run: (_r, env, _m, deps) => handleChanges(env, deps) } },
   { re: /^orders$/, route: { method: 'GET', run: (r, env, _m, deps) => handleListOrders(r, env, deps) } },
   { re: /^orders\/([A-Za-z0-9_-]{1,255})$/, route: { method: 'GET', run: (_r, env, _m, deps, id) => handleOrderDetail(id, env, deps) } },
   { re: /^orders\/([A-Za-z0-9_-]{1,255})\/resend$/, route: { method: 'POST', run: (r, env, m, deps, id) => handleOrderResend(r, id, env, m, deps) } },

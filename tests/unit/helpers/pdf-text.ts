@@ -21,11 +21,17 @@ const decodeHex = (hex: string) => {
 export function pdfPageLines(bytes: Uint8Array): string[][] {
   const raw = Buffer.from(bytes).toString('latin1');
   const pages: string[][] = [];
-  const re = /stream\r?\n([\s\S]*?)\r?\nendstream/g;
+  // pdf-lib writes "\nendstream" with no CR. The compressed data may itself end in 0x0d (about 1 in 256), so the
+  // data is taken whole first and only then without a trailing CR; stripping the CR up front dropped a page at random.
+  const re = /stream\r?\n([\s\S]*?)\nendstream/g;
   let m: RegExpExecArray | null;
   while ((m = re.exec(raw))) {
     let content: string;
-    try { content = inflateSync(Buffer.from(m[1], 'latin1')).toString('latin1'); } catch { continue; }
+    const data = Buffer.from(m[1], 'latin1');
+    try { content = inflateSync(data).toString('latin1'); } catch {
+      if (data.at(-1) !== 0x0d) continue;
+      try { content = inflateSync(data.subarray(0, -1)).toString('latin1'); } catch { continue; }
+    }
     const lines = [...content.matchAll(/<([0-9A-Fa-f]*)>\s*Tj/g)].map((t) => decodeHex(t[1]));
     if (lines.length) pages.push(lines);
   }

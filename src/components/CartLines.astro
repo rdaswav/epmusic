@@ -1,0 +1,65 @@
+---
+// A-26: the cart's lines, drawn by src/lib/cart-lines.ts from the browser's cart. Used by the cart page (editable: a
+// performances choice and a remove button per line) and by the order summary on the checkout page (read only).
+// The markup and every word come from here (Site settings and the cart wording); the script only fills names and amounts.
+import type { CartPageText } from '../lib/cart-text';
+import { CART_TEXT } from '../lib/cart';
+import { tf } from '../islands/field';
+// Default wording for the included count's option (settings ui.includedInPackageLabel overrides it), as on the old buy panel.
+const INCLUDED_IN_PACKAGE_LABEL_DEFAULT = 'Included in package';
+interface Props {
+  text: CartPageText;
+  ui: Record<string, string | null | undefined> | null | undefined;
+  editable?: boolean;
+}
+const { text, ui, editable = false } = Astro.props;
+const u = (ui ?? {}) as Record<string, string | null | undefined>;
+const messages = {
+  duplicate: CART_TEXT.duplicate, notAvailable: CART_TEXT.notAvailable,
+  packagePerMusical: CART_TEXT.packagePerMusical, perusalWithPackage: CART_TEXT.perusalWithPackage,
+};
+---
+<ul class="cart-lines" data-zone="lines" data-messages={JSON.stringify(messages)} data-remove-label={text.removeLabel}
+  data-included-label={u.includedInPackageLabel || INCLUDED_IN_PACKAGE_LABEL_DEFAULT}></ul>
+<template data-zone="line-template">
+  <li class="cart-line" data-line>
+    <div class="cart-line__main">
+      <p class="cart-line__name" data-f="name"></p>
+      <p class="cart-line__detail" data-f="detail" hidden></p>
+      <div class="cart-line__field" data-f="performances-field">
+        {editable ? (
+          <>
+            <label data-tina-field={tf(u, 'performancesLabel')}>{u.performancesLabel}</label>
+            <select name="performances"></select>
+          </>
+        ) : (
+          <p class="cart-line__fact"><span>{u.performancesLabel}</span> <strong data-f="performances-value"></strong></p>
+        )}
+      </div>
+      <p class="cart-line__extra" data-f="extra" data-suffix={u.extraPerformanceLabel} hidden></p>
+      <p class="cart-line__error" role="alert" data-f="error"></p>
+    </div>
+    <p class="cart-line__amount" data-zone="price" data-f="amount"></p>
+    {editable && <button type="button" class="btn btn--soft cart-line__remove" data-f="remove">{text.removeLabel}</button>}
+  </li>
+</template>
+<style>
+  .cart-lines { list-style: none; margin: 0; padding: 0; }
+  .cart-line { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'main amount' 'remove remove'; gap: 8px 16px; align-items: start; padding: 16px 0; border-block-start: 1px solid var(--color-line); }
+  .cart-line:first-child { border-block-start: 0; }
+  .cart-line__main { grid-area: main; display: grid; gap: 6px; min-width: 0; }
+  .cart-line__name { margin: 0; max-width: none; font-size: 18px; font-weight: 500; line-height: 1.3; overflow-wrap: anywhere; }
+  .cart-line__detail, .cart-line__extra, .cart-line__fact { margin: 0; max-width: none; font-size: var(--step--1); color: var(--color-text-muted); }
+  .cart-line__fact strong { color: var(--color-text); }
+  .cart-line__field { display: grid; gap: 6px; justify-items: start; }
+  .cart-line__field label { font-size: 14px; font-weight: 500; }
+  .cart-line__field select { min-height: var(--tap-target); padding: 8px 12px; background: var(--color-bg); color: var(--color-text); border: 1px solid var(--color-border); border-radius: var(--radius-button); font: inherit; font-size: 16px; max-width: 100%; }
+  .cart-line__error { margin: 0; max-width: none; font-size: 14px; font-weight: 600; color: var(--color-error); }
+  .cart-line__error:empty { display: none; }
+  .cart-line__amount { grid-area: amount; margin: 0; max-width: none; font-family: var(--font-display); font-size: 26px; line-height: 1.2; color: var(--color-accent); text-align: right; }
+  .cart-line__remove { grid-area: remove; justify-self: start; }
+  @media (min-width: 48rem) {
+    .cart-line { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: 'main amount remove'; gap: 8px 24px; align-items: center; }
+    .cart-line__amount { min-width: 96px; }
+  }
+</style>

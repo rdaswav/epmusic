@@ -1,0 +1,14 @@
+---
+// A-26: the single purchase form page (/checkout). Noindex. The questions are asked once for the whole cart; the page
+// posts the cart as `items` to /api/checkout (card) or /api/invoice-request (bank transfer).
+import Site from '../layouts/Site.astro';
+import Island from '../islands/Island.astro';
+import CheckoutPage from '../islands/CheckoutPage.astro';
+import { loadIsland } from '../islands/loaders';
+
+const data = await loadIsland('checkout');
+const meta = (data as any).meta;
+---
+<Site {...meta} noindex>
+  <Island name="checkout" component={CheckoutPage} data={data} primary />
+</Site>
