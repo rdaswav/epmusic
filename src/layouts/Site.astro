@@ -35,6 +35,7 @@ const org = organizationJsonLd({
   url: site,
   telephone: contact.phone,
   email: contact.email,
+  foundingYear: settings.foundingYear,
   sameAs: [contact.instagram, contact.facebook, contact.youtube],
 });
 const canonical = absoluteUrl(canonicalPath(path ?? Astro.url.pathname), site);
