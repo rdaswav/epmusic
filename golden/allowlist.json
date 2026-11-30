@@ -1283,6 +1283,130 @@
     {
       "text": "To answer, please use the reply box under Sent reports in the admin area.",
       "reason": "C-21: NEW WORDING NEEDING CLIENT APPROVAL. FEEDBACK_EMAIL_TEXT in src/lib/feedback-email.ts: the status emails to the signed-in reporter, written as from Claude, the AI assistant. {reference} is the report reference (#12). Code default; not editable in the editor yet (no schema change). Not on the live site."
+    },
+    {
+      "text": "What's changed",
+      "reason": "A-28: NEW WORDING NEEDING CLIENT APPROVAL. FEEDBACK_PAGE_TEXT in src/lib/manage-feedback-page.ts: the feedback loop pages inside /manage/ (Sent reports status area, Look at the change, Looks good / Needs more work, messages and reply, the Home waiting count, What's changed) and the signed-in / signed-out line on /report. {count}, {email}, {reference} and {decision} are filled in by the page. Code default; not editable in the editor yet (no schema change). Not on the live site."
+    },
+    {
+      "text": "See the changes made to the website because of your reports.",
+      "reason": "A-28: NEW WORDING NEEDING CLIENT APPROVAL. FEEDBACK_PAGE_TEXT in src/lib/manage-feedback-page.ts: the feedback loop pages inside /manage/ (Sent reports status area, Look at the change, Looks good / Needs more work, messages and reply, the Home waiting count, What's changed) and the signed-in / signed-out line on /report. {count}, {email}, {reference} and {decision} are filled in by the page. Code default; not editable in the editor yet (no schema change). Not on the live site."
+    },
+    {
+      "text": "1 waiting for you",
+      "reason": "A-28: NEW WORDING NEEDING CLIENT APPROVAL. FEEDBACK_PAGE_TEXT in src/lib/manage-feedback-page.ts: the feedback loop pages inside /manage/ (Sent reports status area, Look at the change, Looks good / Needs more work, messages and reply, the Home waiting count, What's changed) and the signed-in / signed-out line on /report. {count}, {email}, {reference} and {decision} are filled in by the page. Code default; not editable in the editor yet (no schema change). Not on the live site."
+    },
+    {
+      "text": "{count} waiting for you",
+      "reason": "A-28: NEW WORDING NEEDING CLIENT APPROVAL. FEEDBACK_PAGE_TEXT in src/lib/manage-feedback-page.ts: the feedback loop pages inside /manage/ (Sent reports status area, Look at the change, Looks good / Needs more work, messages and reply, the Home waiting count, What's changed) and the signed-in / signed-out line on /report. {count}, {email}, {reference} and {decision} are filled in by the page. Code default; not editable in the editor yet (no schema change). Not on the live site."
+    },
+    {
+      "text": "Sign in so your reports can be answered here, and so we have your email address to tell you when something is ready.",
+      "reason": "A-28: NEW WORDING NEEDING CLIENT APPROVAL. FEEDBACK_PAGE_TEXT in src/lib/manage-feedback-page.ts: the feedback loop pages inside /manage/ (Sent reports status area, Look at the change, Looks good / Needs more work, messages and reply, the Home waiting count, What's changed) and the signed-in / signed-out line on /report. {count}, {email}, {reference} and {decision} are filled in by the page. Code default; not editable in the editor yet (no schema change). Not on the live site."
+    },
+    {
+      "text": "Reference",
+      "reason": "A-28: NEW WORDING NEEDING CLIENT APPROVAL. FEEDBACK_PAGE_TEXT in src/lib/manage-feedback-page.ts: the feedback loop pages inside /manage/ (Sent reports status area, Look at the change, Looks good / Needs more work, messages and reply, the Home waiting count, What's changed) and the signed-in / signed-out line on /report. {count}, {email}, {reference} and {decision} are filled in by the page. Code default; not editable in the editor yet (no schema change). Not on the live site."
+    },
+    {
+      "text": "What we changed",
+      "reason": "A-28: NEW WORDING NEEDING CLIENT APPROVAL. FEEDBACK_PAGE_TEXT in src/lib/manage-feedback-page.ts: the feedback loop pages inside /manage/ (Sent reports status area, Look at the change, Looks good / Needs more work, messages and reply, the Home waiting count, What's changed) and the signed-in / signed-out line on /report. {count}, {email}, {reference} and {decision} are filled in by the page. Code default; not editable in the editor yet (no schema change). Not on the live site."
+    },
+    {
+      "text": "What needs more work?",
+      "reason": "A-28: NEW WORDING NEEDING CLIENT APPROVAL. FEEDBACK_PAGE_TEXT in src/lib/manage-feedback-page.ts: the feedback loop pages inside /manage/ (Sent reports status area, Look at the change, Looks good / Needs more work, messages and reply, the Home waiting count, What's changed) and the signed-in / signed-out line on /report. {count}, {email}, {reference} and {decision} are filled in by the page. Code default; not editable in the editor yet (no schema change). Not on the live site."
+    },
+    {
+      "text": "Tell us what is not right yet. We will look at it again.",
+      "reason": "A-28: NEW WORDING NEEDING CLIENT APPROVAL. FEEDBACK_PAGE_TEXT in src/lib/manage-feedback-page.ts: the feedback loop pages inside /manage/ (Sent reports status area, Look at the change, Looks good / Needs more work, messages and reply, the Home waiting count, What's changed) and the signed-in / signed-out line on /report. {count}, {email}, {reference} and {decision} are filled in by the page. Code default; not editable in the editor yet (no schema change). Not on the live site."
+    },
+    {
+      "text": "Send note",
+      "reason": "A-28: NEW WORDING NEEDING CLIENT APPROVAL. FEEDBACK_PAGE_TEXT in src/lib/manage-feedback-page.ts: the feedback loop pages inside /manage/ (Sent reports status area, Look at the change, Looks good / Needs more work, messages and reply, the Home waiting count, What's changed) and the signed-in / signed-out line on /report. {count}, {email}, {reference} and {decision} are filled in by the page. Code default; not editable in the editor yet (no schema change). Not on the live site."
+    },
+    {
+      "text": "Show messages",
+      "reason": "A-28: NEW WORDING NEEDING CLIENT APPROVAL. FEEDBACK_PAGE_TEXT in src/lib/manage-feedback-page.ts: the feedback loop pages inside /manage/ (Sent reports status area, Look at the change, Looks good / Needs more work, messages and reply, the Home waiting count, What's changed) and the signed-in / signed-out line on /report. {count}, {email}, {reference} and {decision} are filled in by the page. Code default; not editable in the editor yet (no schema change). Not on the live site."
+    },
+    {
+      "text": "Hide messages",
+      "reason": "A-28: NEW WORDING NEEDING CLIENT APPROVAL. FEEDBACK_PAGE_TEXT in src/lib/manage-feedback-page.ts: the feedback loop pages inside /manage/ (Sent reports status area, Look at the change, Looks good / Needs more work, messages and reply, the Home waiting count, What's changed) and the signed-in / signed-out line on /report. {count}, {email}, {reference} and {decision} are filled in by the page. Code default; not editable in the editor yet (no schema change). Not on the live site."
+    },
+    {
+      "text": "No messages yet.",
+      "reason": "A-28: NEW WORDING NEEDING CLIENT APPROVAL. FEEDBACK_PAGE_TEXT in src/lib/manage-feedback-page.ts: the feedback loop pages inside /manage/ (Sent reports status area, Look at the change, Looks good / Needs more work, messages and reply, the Home waiting count, What's changed) and the signed-in / signed-out line on /report. {count}, {email}, {reference} and {decision} are filled in by the page. Code default; not editable in the editor yet (no schema change). Not on the live site."
+    },
+    {
+      "text": "From the team",
+      "reason": "A-28: NEW WORDING NEEDING CLIENT APPROVAL. FEEDBACK_PAGE_TEXT in src/lib/manage-feedback-page.ts: the feedback loop pages inside /manage/ (Sent reports status area, Look at the change, Looks good / Needs more work, messages and reply, the Home waiting count, What's changed) and the signed-in / signed-out line on /report. {count}, {email}, {reference} and {decision} are filled in by the page. Code default; not editable in the editor yet (no schema change). Not on the live site."
+    },
+    {
+      "text": "From you",
+      "reason": "A-28: NEW WORDING NEEDING CLIENT APPROVAL. FEEDBACK_PAGE_TEXT in src/lib/manage-feedback-page.ts: the feedback loop pages inside /manage/ (Sent reports status area, Look at the change, Looks good / Needs more work, messages and reply, the Home waiting count, What's changed) and the signed-in / signed-out line on /report. {count}, {email}, {reference} and {decision} are filled in by the page. Code default; not editable in the editor yet (no schema change). Not on the live site."
+    },
+    {
+      "text": "You pressed {decision}.",
+      "reason": "A-28: NEW WORDING NEEDING CLIENT APPROVAL. FEEDBACK_PAGE_TEXT in src/lib/manage-feedback-page.ts: the feedback loop pages inside /manage/ (Sent reports status area, Look at the change, Looks good / Needs more work, messages and reply, the Home waiting count, What's changed) and the signed-in / signed-out line on /report. {count}, {email}, {reference} and {decision} are filled in by the page. Code default; not editable in the editor yet (no schema change). Not on the live site."
+    },
+    {
+      "text": "Write to us",
+      "reason": "A-28: NEW WORDING NEEDING CLIENT APPROVAL. FEEDBACK_PAGE_TEXT in src/lib/manage-feedback-page.ts: the feedback loop pages inside /manage/ (Sent reports status area, Look at the change, Looks good / Needs more work, messages and reply, the Home waiting count, What's changed) and the signed-in / signed-out line on /report. {count}, {email}, {reference} and {decision} are filled in by the page. Code default; not editable in the editor yet (no schema change). Not on the live site."
+    },
+    {
+      "text": "We read every message.",
+      "reason": "A-28: NEW WORDING NEEDING CLIENT APPROVAL. FEEDBACK_PAGE_TEXT in src/lib/manage-feedback-page.ts: the feedback loop pages inside /manage/ (Sent reports status area, Look at the change, Looks good / Needs more work, messages and reply, the Home waiting count, What's changed) and the signed-in / signed-out line on /report. {count}, {email}, {reference} and {decision} are filled in by the page. Code default; not editable in the editor yet (no schema change). Not on the live site."
+    },
+    {
+      "text": "Send message",
+      "reason": "A-28: NEW WORDING NEEDING CLIENT APPROVAL. FEEDBACK_PAGE_TEXT in src/lib/manage-feedback-page.ts: the feedback loop pages inside /manage/ (Sent reports status area, Look at the change, Looks good / Needs more work, messages and reply, the Home waiting count, What's changed) and the signed-in / signed-out line on /report. {count}, {email}, {reference} and {decision} are filled in by the page. Code default; not editable in the editor yet (no schema change). Not on the live site."
+    },
+    {
+      "text": "The latest progress is not available right now, so a status may be out of date. Please check again later.",
+      "reason": "A-28: NEW WORDING NEEDING CLIENT APPROVAL. FEEDBACK_PAGE_TEXT in src/lib/manage-feedback-page.ts: the feedback loop pages inside /manage/ (Sent reports status area, Look at the change, Looks good / Needs more work, messages and reply, the Home waiting count, What's changed) and the signed-in / signed-out line on /report. {count}, {email}, {reference} and {decision} are filled in by the page. Code default; not editable in the editor yet (no schema change). Not on the live site."
+    },
+    {
+      "text": "Changes made to the website because of your reports, newest first.",
+      "reason": "A-28: NEW WORDING NEEDING CLIENT APPROVAL. FEEDBACK_PAGE_TEXT in src/lib/manage-feedback-page.ts: the feedback loop pages inside /manage/ (Sent reports status area, Look at the change, Looks good / Needs more work, messages and reply, the Home waiting count, What's changed) and the signed-in / signed-out line on /report. {count}, {email}, {reference} and {decision} are filled in by the page. Code default; not editable in the editor yet (no schema change). Not on the live site."
+    },
+    {
+      "text": "Nothing has changed yet.",
+      "reason": "A-28: NEW WORDING NEEDING CLIENT APPROVAL. FEEDBACK_PAGE_TEXT in src/lib/manage-feedback-page.ts: the feedback loop pages inside /manage/ (Sent reports status area, Look at the change, Looks good / Needs more work, messages and reply, the Home waiting count, What's changed) and the signed-in / signed-out line on /report. {count}, {email}, {reference} and {decision} are filled in by the page. Code default; not editable in the editor yet (no schema change). Not on the live site."
+    },
+    {
+      "text": "For your report {reference}",
+      "reason": "A-28: NEW WORDING NEEDING CLIENT APPROVAL. FEEDBACK_PAGE_TEXT in src/lib/manage-feedback-page.ts: the feedback loop pages inside /manage/ (Sent reports status area, Look at the change, Looks good / Needs more work, messages and reply, the Home waiting count, What's changed) and the signed-in / signed-out line on /report. {count}, {email}, {reference} and {decision} are filled in by the page. Code default; not editable in the editor yet (no schema change). Not on the live site."
+    },
+    {
+      "text": "Changed on",
+      "reason": "A-28: NEW WORDING NEEDING CLIENT APPROVAL. FEEDBACK_PAGE_TEXT in src/lib/manage-feedback-page.ts: the feedback loop pages inside /manage/ (Sent reports status area, Look at the change, Looks good / Needs more work, messages and reply, the Home waiting count, What's changed) and the signed-in / signed-out line on /report. {count}, {email}, {reference} and {decision} are filled in by the page. Code default; not editable in the editor yet (no schema change). Not on the live site."
+    },
+    {
+      "text": "You are signed in as {email}. We will email you about this report when something is ready.",
+      "reason": "A-28: NEW WORDING NEEDING CLIENT APPROVAL. FEEDBACK_PAGE_TEXT in src/lib/manage-feedback-page.ts: the feedback loop pages inside /manage/ (Sent reports status area, Look at the change, Looks good / Needs more work, messages and reply, the Home waiting count, What's changed) and the signed-in / signed-out line on /report. {count}, {email}, {reference} and {decision} are filled in by the page. Code default; not editable in the editor yet (no schema change). Not on the live site."
+    },
+    {
+      "text": "You are not signed in, so we cannot email you updates about this report.",
+      "reason": "A-28: NEW WORDING NEEDING CLIENT APPROVAL. FEEDBACK_PAGE_TEXT in src/lib/manage-feedback-page.ts: the feedback loop pages inside /manage/ (Sent reports status area, Look at the change, Looks good / Needs more work, messages and reply, the Home waiting count, What's changed) and the signed-in / signed-out line on /report. {count}, {email}, {reference} and {decision} are filled in by the page. Code default; not editable in the editor yet (no schema change). Not on the live site."
+    },
+    {
+      "text": "Sign in first to get updates",
+      "reason": "A-28: NEW WORDING NEEDING CLIENT APPROVAL. FEEDBACK_PAGE_TEXT in src/lib/manage-feedback-page.ts: the feedback loop pages inside /manage/ (Sent reports status area, Look at the change, Looks good / Needs more work, messages and reply, the Home waiting count, What's changed) and the signed-in / signed-out line on /report. {count}, {email}, {reference} and {decision} are filled in by the page. Code default; not editable in the editor yet (no schema change). Not on the live site."
+    },
+    {
+      "text": "Said whether a change looks good",
+      "reason": "A-28: NEW WORDING NEEDING CLIENT APPROVAL. FEEDBACK_CHANGE_TEXT in src/lib/manage-page.ts: the Recent changes labels for the four audit actions C-21 added (report-decision, report-reply, status-email and the webhook). Code default; not editable in the editor yet (no schema change). Not on the live site."
+    },
+    {
+      "text": "Wrote about a report",
+      "reason": "A-28: NEW WORDING NEEDING CLIENT APPROVAL. FEEDBACK_CHANGE_TEXT in src/lib/manage-page.ts: the Recent changes labels for the four audit actions C-21 added (report-decision, report-reply, status-email and the webhook). Code default; not editable in the editor yet (no schema change). Not on the live site."
+    },
+    {
+      "text": "Sent a report update by email",
+      "reason": "A-28: NEW WORDING NEEDING CLIENT APPROVAL. FEEDBACK_CHANGE_TEXT in src/lib/manage-page.ts: the Recent changes labels for the four audit actions C-21 added (report-decision, report-reply, status-email and the webhook). Code default; not editable in the editor yet (no schema change). Not on the live site."
+    },
+    {
+      "text": "Report progress updated",
+      "reason": "A-28: NEW WORDING NEEDING CLIENT APPROVAL. FEEDBACK_CHANGE_TEXT in src/lib/manage-page.ts: the Recent changes labels for the four audit actions C-21 added (report-decision, report-reply, status-email and the webhook). Code default; not editable in the editor yet (no schema change). Not on the live site."
     }
   ]
 }

@@ -153,6 +153,23 @@ const CHANGE_KEYS: Record<string, string> = {
   delete: 'delete',
   download: 'download',
   'order-resend': 'orderResend',
+  // C-21 (labels added in A-28): the feedback loop's four audit actions.
+  'report-decision': 'reportDecision',
+  'report-reply': 'reportReply',
+  'status-email': 'statusEmail',
+  'github-webhook': 'githubWebhook',
+};
+
+/**
+ * Labels for the four C-21 audit actions. NEW WORDING NEEDING CLIENT APPROVAL (DECISIONS.md [A-28], golden/allowlist.json):
+ * a code default, used when the page's `changes` copy (content/pages/manage.json) has no entry for the key, so the
+ * editor's schema does not change.
+ */
+export const FEEDBACK_CHANGE_TEXT: Record<string, string> = {
+  reportDecision: 'Said whether a change looks good',
+  reportReply: 'Wrote about a report',
+  statusEmail: 'Sent a report update by email',
+  githubWebhook: 'Report progress updated',
 };
 export function changeKey(action: string): string {
   return CHANGE_KEYS[action] ?? 'other';
@@ -161,7 +178,8 @@ export function changeKey(action: string): string {
 export interface AuditEntry { at?: string; email?: string; action?: string }
 /** One line of "Recent changes": what, who and when. */
 export function auditLine(entry: AuditEntry, whats: Record<string, string>): { what: string; who: string; when: string } {
-  const what = whats[changeKey(String(entry.action ?? ''))] ?? whats.other ?? '';
+  const key = changeKey(String(entry.action ?? ''));
+  const what = whats[key] ?? FEEDBACK_CHANGE_TEXT[key] ?? whats.other ?? '';
   return { what, who: String(entry.email ?? ''), when: formatMelbourne(entry.at) };
 }
 
