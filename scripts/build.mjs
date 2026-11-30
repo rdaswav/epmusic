@@ -29,6 +29,27 @@ const tina = cloud ? 'tinacms build --content=local' : 'tinacms build --local --
 console.log(`[build] Tina ${cloud ? 'cloud' : 'local'} mode`);
 execSync(`npx ${tina} --port ${gqlPort} --datalayer-port ${dataPort} -c "astro build"`, { stdio: 'inherit' });
 
+// Broken-image guard: a built page must never point at TinaCloud's CDN or its staging folders (they do not exist on
+// this site; the live site once lost every image this way). Failing here keeps the previous deployment live.
+{
+  const { readdirSync, readFileSync, statSync } = await import('node:fs');
+  const { join } = await import('node:path');
+  const bad = /(?:src|srcset|href|poster|content)="(?:https:\/\/assets\.tina\.io|\/uploads\/__staging)/;
+  const offenders = [];
+  const walk = (dir) => {
+    for (const name of readdirSync(dir)) {
+      const path = join(dir, name);
+      if (statSync(path).isDirectory()) walk(path);
+      else if (name.endsWith('.html') && bad.test(readFileSync(path, 'utf8'))) offenders.push(path);
+    }
+  };
+  walk('dist/client');
+  if (offenders.length) {
+    console.error(`[build] ${offenders.length} page(s) point at TinaCloud asset addresses that do not exist here: ${offenders.slice(0, 5).join(', ')}`);
+    process.exit(1);
+  }
+}
+
 // Preview deployments (a *.workers.dev SITE_URL, or PREVIEW_NOINDEX=1): robots.txt, headers and no
 // sitemap. A no-op for production builds. See scripts/lib/preview.mjs (S-04p).
 const { applyPreviewOutput, isPreviewBuild } = await import('./lib/preview.mjs');

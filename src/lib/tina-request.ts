@@ -6,7 +6,9 @@
  */
 import { requestWithMetadata as tinaRequest } from '@tinacms/astro/data';
 
-const TINA_ASSET = /^https:\/\/assets\.tina\.io\/[^/]+\/(.+)$/;
+// TinaCloud can also serve a file from a staging area: `assets.tina.io/<id>/__staging/<branch>/__file/<file>`. The
+// `__staging/<branch>/__file/` part is not part of the file's path, so it is dropped too.
+const TINA_ASSET = /^https:\/\/assets\.tina\.io\/[^/]+\/(?:__staging\/[^/]+\/__file\/)?(.+)$/;
 
 export function localAsset(value: string): string {
   const m = TINA_ASSET.exec(value);

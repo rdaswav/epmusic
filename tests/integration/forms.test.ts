@@ -42,7 +42,7 @@ describe('invoice request', () => {
     const { stripe, customer, invoice } = await invoiceFor(body.email);
     expect(customer).toMatchObject({ email: body.email, name: body.school });
     expect(invoice).toMatchObject({ status: 'draft', collection_method: 'send_invoice', auto_advance: 'false' }); // owner reviews and sends it
-    expect(stripe.invoiceItems.filter((i: any) => i.invoice === invoice.id).map((i: any) => [Number(i.quantity), Number(i.price_data.unit_amount)]))
+    expect(stripe.invoiceItems.filter((i: any) => i.invoice === invoice.id).map((i: any) => [Number(i.quantity), Number(i.unit_amount_decimal)]))
       .toEqual([[1, pkg.unitAmount], [1, lic.unitAmount]]);
     const sent = (await mockStripeRequests()).filter((r) => r.path.startsWith(`/v1/invoices/${invoice.id}/`));
     expect(sent).toEqual([]); // not finalised or sent: autoSend is off
@@ -99,7 +99,7 @@ describe('invoice request', () => {
     expect(invoice.payment_settings).toBeUndefined();
     expect(invoice.metadata).toMatchObject({ source: 'invoice-request', payment: 'bank', licenceNumber: original.licence_number });
     expect(invoice.custom_fields.map((f: any) => [f.name, f.value])).toContainEqual(['Existing licence number', original.licence_number]);
-    expect(stripe.invoiceItems.filter((i: any) => i.invoice === invoice.id).map((i: any) => [Number(i.quantity), Number(i.price_data.unit_amount)]))
+    expect(stripe.invoiceItems.filter((i: any) => i.invoice === invoice.id).map((i: any) => [Number(i.quantity), Number(i.unit_amount_decimal)]))
       .toEqual([[2, lic.unitAmount]]);
     // No bank details are in Site settings yet: the invoice carries none and Elisa is told plainly.
     expect(invoice.footer).toBe('No GST has been charged.');
