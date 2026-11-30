@@ -4,7 +4,7 @@
 // HttpOnly cookie that this script never reads or stores. Wording comes from content/pages/manage.json (passed in
 // as `copy`); the API's own messages are shown as the server sent them. Pure helpers: src/lib/manage-page.ts.
 // Without JavaScript the page shows only its heading and the checking line (the console needs the script).
-import { ORDER_STATUSES, helpLink } from '../lib/manage-page';
+import { MANAGE_GROUPS, ORDER_STATUSES, groupTiles, helpLink } from '../lib/manage-page';
 import { tf } from '../islands/field';
 import { FEEDBACK_PAGE_TEXT as ft } from '../lib/manage-feedback-page';
 
@@ -39,6 +39,11 @@ const tiles: Tile[] = [
   ...(helpHref ? [{ key: 'help', href: helpHref, external: true, copy: tc.help ?? {} }] : []),
 ];
 // Unset (local builds): Cloudflare's always-pass test key, as the other forms do. The Worker verifies with its own secret.
+// A-29: Home tiles in labelled groups; the menu follows the same order (a group with no tiles has no heading).
+const groups = groupTiles(tiles);
+const tabGroups = MANAGE_GROUPS.filter((g) => g.tabs.length > 0);
+const tabLabel: Record<string, string> = { files: n.files, orders: n.orders, reports: n.reports, changes: ft.nav.changes };
+const tabField: Record<string, boolean> = { files: true, orders: true, reports: true, changes: false };
 const turnstileKey = sitekey || import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '1x00000000000000000000AA';
 const copyJson = JSON.stringify(c);
 const feedbackJson = JSON.stringify(ft);
@@ -84,10 +89,15 @@ const feedbackJson = JSON.stringify(ft);
         <p class="manage__who">{n.signedInAs} <strong data-zone="email"></strong></p>
         <ul class="manage__tabs">
           <li><a class="btn btn--soft" href="#home" data-tab="home" data-tina-field={tf(n, 'home')}>{n.home}</a></li>
-          <li><a class="btn btn--soft" href="#files" data-tab="files" data-tina-field={tf(n, 'files')}>{n.files}</a></li>
-          <li><a class="btn btn--soft" href="#orders" data-tab="orders" data-tina-field={tf(n, 'orders')}>{n.orders}</a></li>
-          <li><a class="btn btn--soft" href="#reports" data-tab="reports" data-tina-field={tf(n, 'reports')}>{n.reports}</a></li>
-          <li><a class="btn btn--soft" href="#changes" data-tab="changes">{ft.nav.changes}</a></li>
+          {tabGroups.map((g) => (
+            <li>
+              <ul class="manage__tabgroup" aria-label={g.heading}>
+                {g.tabs.map((k) => (
+                  <li><a class="btn btn--soft" href={`#${k}`} data-tab={k} data-tina-field={tabField[k] ? tf(n, k) : undefined}>{tabLabel[k]}</a></li>
+                ))}
+              </ul>
+            </li>
+          ))}
           <li><button class="btn btn--soft" type="button" data-action="sign-out" data-tina-field={tf(n, 'signOut')}>{n.signOut}</button></li>
         </ul>
       </nav>
@@ -96,8 +106,11 @@ const feedbackJson = JSON.stringify(ft);
 
       <section id="home" class="manage__view" data-view="home" aria-labelledby="mg-home-heading">
         <h2 id="mg-home-heading" data-tina-field={tf(h, 'heading')}>{h.heading}</h2>
+        {groups.map((g) => (
+        <section class="manage__group" data-group={g.key} aria-labelledby={`mg-group-${g.key}`}>
+        <h3 id={`mg-group-${g.key}`}>{g.heading}</h3>
         <ul class="manage__tiles">
-          {tiles.map((t) => (
+          {g.tiles.map((t) => (
             <li>
               <a class="card manage__tile" href={t.href} data-tile={t.key}
                 target={t.external ? '_blank' : undefined} rel={t.external ? 'noopener noreferrer' : undefined}>
@@ -112,6 +125,8 @@ const feedbackJson = JSON.stringify(ft);
             </li>
           ))}
         </ul>
+        </section>
+        ))}
       </section>
 
       <section id="files" class="manage__view" data-view="files" aria-labelledby="mg-files-heading">
@@ -1399,7 +1414,9 @@ const feedbackJson = JSON.stringify(ft);
   .manage__error { margin: 0; font-weight: 600; color: var(--color-error); }
   .manage__ok:empty, .manage__error:empty, .manage__note:empty { display: none; }
   .manage__actions { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; min-width: 0; }
-  .manage__tabs { display: flex; flex-wrap: wrap; gap: var(--space-3); list-style: none; margin: 0; padding: 0; }
+  .manage__tabs, .manage__tabgroup { display: flex; flex-wrap: wrap; gap: var(--space-3); list-style: none; margin: 0; padding: 0; }
+  .manage__group { display: grid; gap: var(--space-4); min-width: 0; }
+  .manage__group > h3 { font-size: var(--step-1); margin: 0; }
   .manage__who { margin: 0; overflow-wrap: anywhere; }
   .manage__drop {
     margin: 0; padding: var(--space-4); border: 2px dashed var(--color-border); border-radius: var(--radius-card);
