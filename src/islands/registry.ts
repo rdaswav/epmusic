@@ -32,6 +32,8 @@ import LegalPage from './LegalPage.astro';
 import ThankYouPage from './ThankYouPage.astro';
 import NotFoundPage from './NotFoundPage.astro';
 import InvoicePage from './InvoicePage.astro';
+import CartPage from './CartPage.astro';
+import CheckoutPage from './CheckoutPage.astro';
 import ReportPage from './ReportPage.astro';
 import ManagePage from './ManagePage.astro';
 
@@ -63,6 +65,8 @@ const components: Record<keyof typeof defs, any> = {
   'thank-you': ThankYouPage,
   'not-found': NotFoundPage,
   'invoice-request': InvoicePage,
+  cart: CartPage,
+  checkout: CheckoutPage,
   report: ReportPage,
   manage: ManagePage,
 };

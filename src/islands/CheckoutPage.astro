@@ -1,0 +1,19 @@
+---
+import PageBand from '../components/PageBand.astro';
+import CartLines from '../components/CartLines.astro';
+import CheckoutForm from '../components/CheckoutForm.astro';
+// A-26 purchase form page body: the order (the browser's cart, read only), then the questions once for the whole
+// order. Wording: Site settings > Cart and checkout (defaults in src/lib/cart-text.ts) and the existing checkout questions.
+import type { CartPageText } from '../lib/cart-text';
+import { tf } from './field';
+const { settings, text, display } = Astro.props as { settings: any; text: CartPageText; display: unknown };
+const cart = settings.cart ?? {};
+---
+<PageBand heading={text.checkoutHeading} headingField={tf(cart, 'checkoutHeading')} />
+<section class="section section--mint">
+  <div class="container">
+    <CheckoutForm settings={settings} text={text} display={display} siteKey={import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? ''}>
+      <CartLines text={text} ui={settings.ui} />
+    </CheckoutForm>
+  </div>
+</section>

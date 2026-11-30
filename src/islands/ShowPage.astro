@@ -1,6 +1,6 @@
 ---
 // Musical show page body. Sections come from the musical document; the buy panel, the sticky bar and the price
-// come from the package product document (and the licence product for the extra-performance hint).
+// come from the package product document (A-26: the Buy button goes to the buy page; there is no purchase form here).
 // Layout follows the chosen design (Option A): breadcrumb strip, mint hero (poster, title, Elisa, facts, buy panel),
 // synopsis beside the numbered songs, samples, cost box, choreography card, reviews band, trailer.
 import TinaMarkdown from '@tinacms/astro/TinaMarkdown.astro';
@@ -15,14 +15,14 @@ import VideoFacade from '../components/VideoFacade.astro';
 import Testimonial from '../components/Testimonial.astro';
 import Breadcrumb from '../components/Breadcrumb.astro';
 import { formatPrice, musicalPrice, splitTrailingPeriod } from '../lib/format';
-import { perusalExplanation, perusalFor } from '../lib/perusal-options';
 import { tf } from './field';
 
-const { musical, settings, pkg, licence, founder, writers, choreoProductSlug, perusal } = Astro.props as {
-  musical: any; settings: any; pkg: any; licence: any; founder?: any; writers?: any[]; choreoProductSlug?: string | null; perusal?: any;
+const { musical, settings, pkg, founder, writers, choreoProductSlug } = Astro.props as {
+  musical: any; settings: any; pkg: any; founder?: any; writers?: any[]; choreoProductSlug?: string | null;
 };
-// C-18: the perusal script is a second, smaller option below the package, only when this musical has a mapped PDF.
-const perusalOption = perusalFor(perusal, musical._sys?.filename);
+// A-26: no purchase form on a musical's page. The Buy button goes to the buy page, where the package is added to the cart.
+const BUY_PAGE = '/shopprimaryschoolmusicals/';
+const buyHref = pkg ? `${BUY_PAGE}#${encodeURIComponent(pkg._sys.filename)}` : BUY_PAGE;
 // A-23: the musical's listed writers (in order) when set; otherwise the founder card alone.
 const founderCards = (writers ?? []).length > 0 ? (writers as any[]) : founder ? [founder] : [];
 const musicalsNav = settings.nav?.find((n: any) => n?.href === '/musicals');
@@ -72,13 +72,7 @@ const royaltyInCost = !!(musical.included?.heading && settings.royaltyNote);
       {musical.included?.intro && <p class="show-hero__lead" data-tina-field={tf(musical.included, 'intro')}>{musical.included.intro}</p>}
       {pkg && (
         <div class="show-hero__buy">
-          <BuyPanel product={pkg} settings={settings} extraLicencePrice={licence?.price} buyLabel={musical.buyLabel} />
-        </div>
-      )}
-      {pkg && perusalOption && (
-        <div class="show-hero__perusal">
-          <BuyPanel product={perusal} settings={settings} id="perusal" component="perusal-buy" fixedMusical={perusalOption}
-            explanation={perusalExplanation(perusal.body)} />
+          <BuyPanel product={pkg} settings={settings} buyLabel={musical.buyLabel} buyHref={buyHref} />
         </div>
       )}
       {settings.royaltyNote && !royaltyInCost && <p class="show__note" data-tina-field={tf(settings, 'royaltyNote')}>{settings.royaltyNote}</p>}
@@ -162,7 +156,7 @@ const royaltyInCost = !!(musical.included?.heading && settings.royaltyNote);
             {paragraphs(choreo.priceNote).map((p) => <p data-tina-field={tf(choreo, 'priceNote')}>{p}</p>)}
           </div>
           {choreoProductSlug && choreo.buyLabel && (
-            <a class="btn btn--light show-choreo__buy" href={`/product-page/${choreoProductSlug}`} data-tina-field={tf(choreo, 'buyLabel')}>{choreo.buyLabel}</a>
+            <a class="btn btn--light show-choreo__buy" href={`${BUY_PAGE}#${encodeURIComponent(choreoProductSlug)}`} data-tina-field={tf(choreo, 'buyLabel')}>{choreo.buyLabel}</a>
           )}
         </div>
         <VideoFacade youtubeId={choreo.youtubeId} title={choreo.heading} />
@@ -209,7 +203,7 @@ const royaltyInCost = !!(musical.included?.heading && settings.royaltyNote);
 )}
 
 {pkg && (
-  <StickyCta price={price} label={musical.buyLabel || settings.ui?.buyLabel || ''} href="#buy" name={musical.title} />
+  <StickyCta price={price} label={musical.buyLabel || settings.ui?.buyLabel || ''} href={buyHref} name={musical.title} />
 )}
 <style>
   /* breadcrumb strip */
@@ -231,7 +225,6 @@ const royaltyInCost = !!(musical.included?.heading && settings.royaltyNote);
   .show-hero__details { display: grid; gap: 20px; min-width: 0; }
   .show-hero__lead { max-width: none; font-size: 18px; line-height: 1.3; color: var(--color-text); }
   .show-hero__buy { background: var(--color-bg); border-radius: var(--radius-card); padding: 8px; }
-  .show-hero__perusal { background: var(--color-bg); border-radius: var(--radius-card); padding: 8px; }
   .show-hero__details .show__note { color: var(--color-text); }
   /* A-22: the sentence above the buy panel is one line more, so the desktop spacing is a little tighter: the price stays in the first viewport at 1280 by 900. */
   @media (min-width: 48rem) {

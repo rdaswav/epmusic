@@ -1,0 +1,14 @@
+---
+// A-26: the cart page (/cart). Noindex. The cart itself is in the browser (src/lib/cart-client.ts); the page body is the
+// "cart" island (Site settings > Cart and checkout for the wording).
+import Site from '../layouts/Site.astro';
+import Island from '../islands/Island.astro';
+import CartPage from '../islands/CartPage.astro';
+import { loadIsland } from '../islands/loaders';
+
+const data = await loadIsland('cart');
+const meta = (data as any).meta;
+---
+<Site {...meta} noindex>
+  <Island name="cart" component={CartPage} data={data} primary />
+</Site>

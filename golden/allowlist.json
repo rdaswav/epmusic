@@ -1119,6 +1119,62 @@
     {
       "text": "of",
       "reason": "A-27 NEW WORDING NEEDING CLIENT APPROVAL: the word in the carousel position, '1 of 3' (status line and screen readers). Default in src/components/TrustBar.astro; editable as ui.quotesOfLabel."
+    },
+    {
+      "text": "Cart",
+      "reason": "A-26 NEW WORDING NEEDING CLIENT APPROVAL: header link to the cart. Default in src/lib/cart-text.ts; editable as settings.cart.cartLinkLabel."
+    },
+    {
+      "text": "Add to cart",
+      "reason": "A-26 NEW WORDING NEEDING CLIENT APPROVAL: buy page: button on each product (Elisa asked for an \"Add to cart\" button). Default in src/lib/cart-text.ts; editable as settings.cart.addToCartLabel."
+    },
+    {
+      "text": "View the full-size poster",
+      "reason": "A-26 NEW WORDING NEEDING CLIENT APPROVAL: buy page: screen-reader name of the picture link that opens the full-size poster (the product name follows). Default in src/lib/cart-text.ts; editable as settings.cart.viewPosterLabel."
+    },
+    {
+      "text": "Added to your cart.",
+      "reason": "A-26 NEW WORDING NEEDING CLIENT APPROVAL: buy page: message after adding a product. Default in src/lib/cart-text.ts; editable as settings.cart.addedLabel."
+    },
+    {
+      "text": "View your cart",
+      "reason": "A-26 NEW WORDING NEEDING CLIENT APPROVAL: buy page: link to the cart after adding. Default in src/lib/cart-text.ts; editable as settings.cart.viewCartLabel."
+    },
+    {
+      "text": "Your cart",
+      "reason": "A-26 NEW WORDING NEEDING CLIENT APPROVAL: cart page heading (h1) and page title. Default in src/lib/cart-text.ts; editable as settings.cart.cartHeading."
+    },
+    {
+      "text": "Continue shopping",
+      "reason": "A-26 NEW WORDING NEEDING CLIENT APPROVAL: cart and checkout pages: link back to the buy page. Default in src/lib/cart-text.ts; editable as settings.cart.continueLabel."
+    },
+    {
+      "text": "Remove",
+      "reason": "A-26 NEW WORDING NEEDING CLIENT APPROVAL: cart page: button that removes a line. Default in src/lib/cart-text.ts; editable as settings.cart.removeLabel."
+    },
+    {
+      "text": "Total",
+      "reason": "A-26 NEW WORDING NEEDING CLIENT APPROVAL: cart and checkout pages: label for the order total. Default in src/lib/cart-text.ts; editable as settings.cart.totalLabel."
+    },
+    {
+      "text": "Continue to checkout",
+      "reason": "A-26 NEW WORDING NEEDING CLIENT APPROVAL: cart page: link to the checkout page. Default in src/lib/cart-text.ts; editable as settings.cart.checkoutLinkLabel."
+    },
+    {
+      "text": "Checkout",
+      "reason": "A-26 NEW WORDING NEEDING CLIENT APPROVAL: checkout page heading (h1) and page title. Default in src/lib/cart-text.ts; editable as settings.cart.checkoutHeading."
+    },
+    {
+      "text": "Your order",
+      "reason": "A-26 NEW WORDING NEEDING CLIENT APPROVAL: checkout page: heading above the order summary. Default in src/lib/cart-text.ts; editable as settings.cart.orderHeading."
+    },
+    {
+      "text": "Change your cart",
+      "reason": "A-26 NEW WORDING NEEDING CLIENT APPROVAL: checkout page: link back to the cart. Default in src/lib/cart-text.ts; editable as settings.cart.changeCartLabel."
+    },
+    {
+      "text": "Pay by card",
+      "reason": "A-26 NEW WORDING NEEDING CLIENT APPROVAL: checkout page: button that goes to the card payment. Default in src/lib/cart-text.ts; editable as settings.cart.payByCardLabel."
     }
   ]
 }

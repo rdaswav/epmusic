@@ -38,8 +38,8 @@ test('?sent=1 shows the success message instead of the form', async ({ page }) =
   await expect(page.locator('[data-component="invoice-request"] form')).toBeHidden();
 });
 
-test('BuyPanel links to the form with its sku', async ({ page }) => {
-  await page.goto('/product-page/the-prize-complete-musical-package/');
+test('A-26: the licence product\'s panel links to the form with its sku (the other products are bought through the cart)', async ({ page }) => {
+  await page.goto('/product-page/additional-performing-rights-licence/');
   const panel = page.locator('[data-component="buy-panel"]');
   const sku = await panel.getAttribute('data-sku');
   await expect(panel.locator('.buy__invoice-link')).toHaveAttribute('href', `/request-invoice?sku=${sku}`);
@@ -83,13 +83,13 @@ test('C-19: the form posts without any payment field', async ({ page }) => {
   expect(posted).not.toContain('payment=');
 });
 
-test('C-19: the buy panel says "Prefer to pay by bank transfer?" before the Request an invoice link', async ({ page }, info) => {
+test('C-19: the licence panel says "Prefer to pay by bank transfer?" before the Request an invoice link', async ({ page }, info) => {
   await size(page, info);
-  await page.goto('/product-page/the-prize-complete-musical-package/');
+  await page.goto('/product-page/additional-performing-rights-licence/');
   const line = page.locator('[data-component="buy-panel"] .buy__invoice');
   await expect(line).toHaveText('Prefer to pay by bank transfer? Request an invoice');
   await expect(line.locator('a')).toHaveText('Request an invoice');
-  await expect(line.locator('a')).toHaveAttribute('href', '/request-invoice?sku=the-prize-complete-musical-package');
+  await expect(line.locator('a')).toHaveAttribute('href', '/request-invoice?sku=additional-performing-rights-licence');
   const order = await line.evaluate((el) => [...el.children].map((c) => c.className));
   expect(order).toEqual(['buy__invoice-note', 'buy__invoice-link']);
 });
@@ -103,7 +103,7 @@ test('C-19: no accessibility violations on the invoice page and the buy pages', 
   }
 });
 
-test("C-19: the perusal rows on the buy list show the musical's own poster, with the same crop as the other rows", async ({ page }, info) => {
+test("C-19/A-26: the perusal rows on the buy list show the musical's own poster, the same size and uncropped like the other rows", async ({ page }, info) => {
   await size(page, info);
   await page.goto('/shopprimaryschoolmusicals');
   const rows = page.locator('[data-component="perusal-row"]');
@@ -119,7 +119,7 @@ test("C-19: the perusal rows on the buy list show the musical's own poster, with
     const stem = /^poster:\s*"?([^"\n]+)"?/m.exec(md)![1].split('/').pop()!.replace(/\.[a-z]+$/i, '');
     const srcs = await row.locator('picture source, img').evaluateAll((els) => els.map((e) => e.getAttribute('srcset') ?? e.getAttribute('src') ?? ''));
     expect(srcs.join(' '), slug!).toContain(stem);
-    expect(await img.evaluate((e) => getComputedStyle(e).objectFit)).toBe('cover');
+    expect(await img.evaluate((e) => getComputedStyle(e).objectFit)).not.toBe('cover');
     expect(await img.evaluate(box)).toEqual(await sibling.evaluate(box));
   }
 });
