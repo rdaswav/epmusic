@@ -620,25 +620,33 @@ const REPORTS_PAGE_1 = [
   {
     created: '2026-11-26T03:00:00Z', type: 'broken', page: '/musicals/the-prize/',
     message: 'The buy button hides on my phone when I scroll down the page quickly, and it does not come back.',
-    hasScreenshot: true, issueUrl: 'https://github.com/rdaswav/epmusic/issues/12',
+    hasScreenshot: true, issueUrl: null, id: 'rpt_a1', reference: '#12', status: 'working', statusText: 'We are working on it.',
+    waiting: false, previewUrl: null, forElisa: null, thread: [], canDecide: false, canReply: true,
   },
   {
     created: '2026-11-25T03:00:00Z', type: 'design', page: '/',
     message: 'Spacing under the heading is much too big on a phone. '.repeat(5),
-    hasScreenshot: false, issueUrl: 'https://github.com/rdaswav/epmusic/issues/11',
+    hasScreenshot: false, issueUrl: 'https://github.com/rdaswav/epmusic/issues/11', id: 'rpt_a2', reference: '#11', status: 'received',
+    statusText: 'Received. We will look at it soon.', waiting: false, previewUrl: null, forElisa: null, thread: [], canDecide: false, canReply: true,
   },
   {
     created: '2026-11-24T03:00:00Z', type: 'wording', page: '/contact/',
-    message: 'Please check the wording of the price line.', hasScreenshot: false, issueUrl: null,
+    message: 'Please check the wording of the price line.', hasScreenshot: false, issueUrl: null, id: 'rpt_a3', reference: null,
+    status: 'not-filed', statusText: 'Received. The owner has it by email.', waiting: false, previewUrl: null, forElisa: null, thread: [],
+    canDecide: false, canReply: false,
   },
 ];
 const REPORTS_PAGE_2 = [
-  { created: '2026-11-20T03:00:00Z', type: 'order', page: '/shop/', message: 'An order looks wrong.', hasScreenshot: false, issueUrl: null },
+  {
+    created: '2026-11-20T03:00:00Z', type: 'order', page: '/shop/', message: 'An order looks wrong.', hasScreenshot: false, issueUrl: null, id: 'rpt_a4',
+    reference: '#9', status: 'live', statusText: 'Done. It is live on the website.', waiting: false, previewUrl: null, forElisa: null, thread: [],
+    canDecide: false, canReply: true,
+  },
 ];
 const LONG_REPORT = 'Spacing under the heading is much too big on a phone. '.repeat(5);
 const reportsHandler: Handler = (r, url) => {
   if (url.searchParams.get('cursor') === 'rc1') return reply(r, 200, { ok: true, nextCursor: null, reports: REPORTS_PAGE_2 });
-  return reply(r, 200, { ok: true, nextCursor: 'rc1', reports: REPORTS_PAGE_1 });
+  return reply(r, 200, { ok: true, github: 'ok', waiting: 0, nextCursor: 'rc1', reports: REPORTS_PAGE_1 });
 };
 const LINKS: Handler = (r) => reply(r, 200, { ok: true, stripeDashboardUrl: 'https://dashboard.stripe.com/test/' });
 
@@ -704,7 +712,7 @@ test('Home tiles sit in a grid: three across at 1280 px, one column at 390 px, w
   }
 });
 
-test('Sent reports: the list, the message cut at 160 characters, issue links, the email-only wording and Load more', async ({ page }) => {
+test('Sent reports: the list, the message cut at 160 characters, a status in plain words, no link to the issue tracker and Load more', async ({ page }) => {
   await signIn(page, { 'GET reports': reportsHandler, 'GET links': LINKS });
   await page.getByRole('link', { name: 'Sent reports', exact: true }).click();
   await expect(page.locator('#reports')).toBeVisible();
@@ -717,19 +725,21 @@ test('Sent reports: the list, the message cut at 160 characters, issue links, th
   await expect(first).toContainText('Broken');
   await expect(first).toContainText('/musicals/the-prize/');
   await expect(first).toContainText('Screenshot attached');
-  const issue = first.getByRole('link', { name: /Open issue \(opens in a new tab\)/ });
-  await expect(issue).toHaveAttribute('href', 'https://github.com/rdaswav/epmusic/issues/12');
-  await expect(issue).toHaveAttribute('target', '_blank');
-  await expect(issue).toHaveAttribute('rel', 'noopener noreferrer');
+  await expect(first).toContainText('We are working on it.');
+  await expect(first).toContainText('#12');
 
   const long = list.locator(':scope > li').nth(1);
   await expect(long).toContainText(`${LONG_REPORT.slice(0, 160)}…`);
   await expect(long).not.toContainText(LONG_REPORT.slice(0, 200));
   await expect(long).toContainText('No screenshot');
+  await expect(long).toContainText('Received. We will look at it soon.');
+  // Elisa is never sent to the issue tracker, even when an older answer still carries its address.
+  await expect(list.locator('a[href*="github"]')).toHaveCount(0);
 
   const emailOnly = list.locator(':scope > li').nth(2);
-  await expect(emailOnly).toContainText('Received by email');
+  await expect(emailOnly).toContainText('Received. The owner has it by email.');
   await expect(emailOnly.getByRole('link')).toHaveCount(0);
+  await expect(emailOnly.getByRole('button', { name: /Show messages/ })).toHaveCount(0);
   await expect(emailOnly).toContainText('Wording');
 
   await expect(page.locator('[data-zone="reports-more"]')).toBeVisible();
@@ -747,8 +757,9 @@ test('Sent reports: an empty list says so, with no Load more', async ({ page }) 
 });
 
 test('Sent reports: a 401 sends the person back to sign-in with the message', async ({ page }) => {
-  await signIn(page, { 'GET reports': signedOut });
-  await page.getByRole('link', { name: 'Sent reports', exact: true }).click();
+  // The reports are read as soon as she is signed in (for the Home count), so the 401 comes straight away.
+  await mockApi(page, signedInHandlers({ 'GET reports': signedOut }));
+  await page.goto('/manage/');
   await expect(page.getByLabel('Email address', { exact: true })).toBeVisible();
   await expect(page.locator('[data-zone="signin-error"]')).toHaveText(SIGNED_OUT_MSG);
   await expect(page.getByRole('link', { name: 'Files', exact: true })).toBeHidden();
@@ -782,5 +793,425 @@ test('no axe violations on Home and Sent reports at 390 and 1280 px', async ({ p
     expect(reports.violations.map((v) => v.id), `Sent reports ${width}px`).toEqual([]);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow, `${width}px: sideways scroll (reports)`).toBeLessThanOrEqual(0);
+  }
+});
+
+// ------------------------------------------------------------------ A-28: the feedback loop pages
+// Every answer is a mock shaped like deliverables/H-manage-api.md "Feedback loop (C-21)"; nothing reaches the Worker or the issue tracker.
+
+const PREVIEW = 'https://fix-issue-12-epmusic.example.workers.dev/';
+const FB_READY = {
+  id: 'rpt_ready', created: '2026-11-29T03:00:00Z', type: 'design', page: '/musicals/the-prize/', message: 'The cast photo cuts off the faces.',
+  hasScreenshot: true, issueUrl: null, reference: '#12', status: 'ready', statusText: 'Ready for you to look at.', waiting: true,
+  previewUrl: PREVIEW, forElisa: 'The cast photo now shows faces.\nIt looks the same on a phone.',
+  thread: [
+    { from: 'team', at: '2026-11-29T04:00:00Z', text: 'Which phone was it on?' },
+    { from: 'you', at: '2026-11-29T05:00:00Z', text: 'My iPhone.' },
+  ],
+  canDecide: true, canReply: true,
+};
+const FB_QUESTION = {
+  id: 'rpt_question', created: '2026-11-28T03:00:00Z', type: 'broken', page: '/', message: 'A button does not work.', hasScreenshot: false,
+  issueUrl: null, reference: '#13', status: 'needs-info', statusText: 'We have a question for you.', waiting: true, previewUrl: null, forElisa: null,
+  thread: [{ from: 'team', at: '2026-11-28T04:00:00Z', text: 'Which button was it?' }], canDecide: false, canReply: true,
+};
+const FB_WORKING = {
+  id: 'rpt_working', created: '2026-11-27T03:00:00Z', type: 'wording', page: '/contact/', message: 'A typo.', hasScreenshot: false, issueUrl: null,
+  reference: '#11', status: 'working', statusText: 'We are working on it.', waiting: false, previewUrl: null, forElisa: null, thread: [],
+  canDecide: false, canReply: true,
+};
+const FB_EMAIL = {
+  id: 'rpt_email', created: '2026-11-26T03:00:00Z', type: 'order', page: '/shop/', message: 'Sent by email only.', hasScreenshot: false, issueUrl: null,
+  reference: null, status: 'not-filed', statusText: 'Received. The owner has it by email.', waiting: false, previewUrl: null, forElisa: null,
+  thread: [], canDecide: false, canReply: false,
+};
+const ANY_URL = new URL('http://x/');
+const feedbackList = (over: Record<string, unknown> = {}, reports: unknown[] = [FB_READY, FB_QUESTION, FB_WORKING, FB_EMAIL]): Handler =>
+  (r) => reply(r, 200, { ok: true, github: 'ok', waiting: 2, nextCursor: null, reports, ...over });
+
+async function openReports(page: Page, handlers: Record<string, Handler> = {}) {
+  await signInHome(page, { 'GET links': LINKS, 'GET reports': feedbackList(), ...handlers });
+  await page.getByRole('link', { name: 'Sent reports', exact: true }).click();
+  await expect(page.locator('#reports')).toBeVisible();
+  await expect(page.locator('[data-zone="reports-list"] > li')).not.toHaveCount(0);
+}
+const card = (page: Page, n: number) => page.locator('[data-zone="reports-list"] > li').nth(n);
+const LOOKS_GOOD = { name: 'Looks good', exact: true } as const;
+const NEEDS_WORK = { name: 'Needs more work', exact: true } as const;
+
+test("Home shows how many reports wait for her, on the Sent reports tile, and a What's changed tile", async ({ page }) => {
+  await signInHome(page, { 'GET links': LINKS, 'GET reports': feedbackList() });
+  const tile = page.locator('[data-tile="reports"]');
+  await expect(tile.locator('[data-zone="reports-waiting"]')).toHaveText('2 waiting for you');
+  await expect(tile).toHaveAccessibleName(/Sent reports.*2 waiting for you/);
+  await expect(page.locator('[data-tile="changes"]')).toHaveAttribute('href', '#changes');
+  await expect(page.locator('[data-tile="changes"]')).toContainText("What's changed");
+  await expect(page.locator('.manage__tabs a[data-tab="changes"]')).toHaveText("What's changed");
+});
+
+test('Home shows "1 waiting for you" for one, and nothing for none or when the count is not known', async ({ page }) => {
+  await signInHome(page, { 'GET reports': feedbackList({ waiting: 1 }) });
+  await expect(page.locator('[data-zone="reports-waiting"]')).toHaveText('1 waiting for you');
+  const none = await page.context().newPage();
+  await signInHome(none, { 'GET reports': feedbackList({ waiting: 0 }) });
+  await expect(none.locator('[data-zone="reports-list"] > li')).toHaveCount(4);
+  await expect(none.locator('[data-zone="reports-waiting"]')).toBeHidden();
+  const unknown = await page.context().newPage();
+  await signInHome(unknown, { 'GET reports': feedbackList({ waiting: null, github: 'unavailable' }) });
+  await expect(unknown.locator('[data-zone="reports-list"] > li')).toHaveCount(4);
+  await expect(unknown.locator('[data-zone="reports-waiting"]')).toBeHidden();
+});
+
+test('each report shows its status in plain words, the change to look at, and the "For Elisa" text; email-only reports are plain', async ({ page }) => {
+  await openReports(page);
+  const ready = card(page, 0);
+  await expect(ready).toContainText('Ready for you to look at.');
+  await expect(ready).toContainText('#12');
+  await expect(ready).toContainText('What we changed');
+  await expect(ready).toContainText('The cast photo now shows faces.');
+  const look = ready.getByRole('link', { name: 'Look at the change (opens in a new tab)' });
+  await expect(look).toHaveAttribute('href', PREVIEW);
+  await expect(look).toHaveAttribute('target', '_blank');
+  await expect(look).toHaveAttribute('rel', 'noopener noreferrer');
+  await expect(ready.getByRole('button', LOOKS_GOOD)).toBeVisible();
+  await expect(ready.getByRole('button', NEEDS_WORK)).toBeVisible();
+
+  await expect(card(page, 1)).toContainText('We have a question for you.');
+  await expect(card(page, 1).getByRole('link', { name: /Look at the change/ })).toHaveCount(0);
+  await expect(card(page, 1).getByRole('button', LOOKS_GOOD)).toBeHidden();
+  await expect(card(page, 2)).toContainText('We are working on it.');
+  await expect(card(page, 3)).toContainText('Received. The owner has it by email.');
+  await expect(card(page, 3).getByRole('textbox')).toHaveCount(0);
+  // Never a link to the issue tracker or anything outside the site except the preview.
+  await expect(page.locator('#reports a[href*="github"]')).toHaveCount(0);
+});
+
+test('a question waiting for her opens its messages and the reply box; the others start closed', async ({ page }) => {
+  await openReports(page);
+  await expect(card(page, 1).getByText('Which button was it?')).toBeVisible();
+  await expect(card(page, 1).getByText('From the team')).toBeVisible();
+  await expect(card(page, 1).getByLabel('Write to us')).toBeVisible();
+  await expect(card(page, 0).getByText('Which phone was it on?')).toBeHidden();
+  await card(page, 0).getByRole('button', { name: 'Show messages (2)' }).click();
+  await expect(card(page, 0).getByText('Which phone was it on?')).toBeVisible();
+  await expect(card(page, 0).getByText('My iPhone.')).toBeVisible();
+  await expect(card(page, 0).getByText('From you').first()).toBeVisible();
+  await card(page, 0).getByRole('button', { name: 'Hide messages (2)' }).click();
+  await expect(card(page, 0).getByText('My iPhone.')).toBeHidden();
+});
+
+test('Looks good: sends the decision once, shows the thanks and the new status, and the waiting count goes down', async ({ page }) => {
+  const posts: unknown[] = [];
+  await openReports(page, {
+    'POST reports/rpt_ready/decision': async (r) => {
+      posts.push(r.request().postDataJSON());
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      await reply(r, 200, { ok: true, message: 'Thank you. You said it looks good.', status: 'approved', statusText: 'You said it looks good. It will go live soon.', decision: 'Looks good' });
+    },
+  });
+  const ready = card(page, 0);
+  await ready.getByRole('button', LOOKS_GOOD).dblclick();
+  await expect(ready.getByText('Thank you. You said it looks good.')).toBeVisible();
+  expect(posts).toEqual([{ decision: 'approve' }]);
+  await expect(ready).toContainText('You said it looks good. It will go live soon.');
+  await expect(ready.getByRole('button', LOOKS_GOOD)).toBeHidden();
+  await expect(ready.getByRole('button', NEEDS_WORK)).toBeVisible();
+  await page.getByRole('link', { name: 'Home', exact: true }).click();
+  await expect(page.locator('[data-zone="reports-waiting"]')).toHaveText('1 waiting for you');
+  // The thread shows what she pressed.
+  await page.getByRole('link', { name: 'Sent reports', exact: true }).click();
+  await ready.getByRole('button', { name: /Show messages/ }).click();
+  await expect(ready.getByText('You pressed Looks good.')).toBeVisible();
+});
+
+test('Needs more work: a note is needed first; it is sent with the note, and the status changes', async ({ page }) => {
+  const posts: unknown[] = [];
+  await openReports(page, {
+    'POST reports/rpt_ready/decision': async (r) => {
+      posts.push(r.request().postDataJSON());
+      await reply(r, 200, { ok: true, message: 'Thank you. Your note has been sent.', status: 'changes-requested', statusText: 'You asked for more work. We are on it.', decision: 'Needs more work' });
+    },
+  });
+  const ready = card(page, 0);
+  await ready.getByRole('button', NEEDS_WORK).click();
+  await expect(ready.getByLabel('What needs more work?')).toBeFocused();
+  await ready.getByRole('button', { name: 'Send note' }).click();
+  await expect(ready.getByText('Please say what needs more work.')).toBeVisible();
+  expect(posts).toEqual([]);
+  await ready.getByLabel('What needs more work?').fill('The faces are still cut off on my phone.');
+  await ready.getByRole('button', { name: 'Send note' }).click();
+  await expect(ready.getByText('Thank you. Your note has been sent.')).toBeVisible();
+  expect(posts).toEqual([{ decision: 'changes', note: 'The faces are still cut off on my phone.' }]);
+  await expect(ready).toContainText('You asked for more work. We are on it.');
+  await expect(ready.getByLabel('What needs more work?')).toBeHidden();
+  await expect(ready.getByRole('button', LOOKS_GOOD)).toBeVisible();
+  await expect(ready.getByRole('button', NEEDS_WORK)).toBeHidden();
+});
+
+test("a decision that fails shows the server's words, keeps her note, and can be tried again", async ({ page }) => {
+  let calls = 0;
+  await openReports(page, {
+    'POST reports/rpt_ready/decision': async (r) => {
+      calls++;
+      if (calls === 1) return reply(r, 502, { ok: false, error: 'github_unavailable', message: 'This could not be sent just now. Please try again in a few minutes.' });
+      if (calls === 2) return reply(r, 429, { ok: false, error: 'rate_limited', message: 'Too many attempts. Please wait a while and try again.' });
+      return reply(r, 200, { ok: true, message: 'Thank you. Your note has been sent.', status: 'changes-requested', statusText: 'You asked for more work. We are on it.', decision: 'Needs more work' });
+    },
+  });
+  const ready = card(page, 0);
+  await ready.getByRole('button', NEEDS_WORK).click();
+  await ready.getByLabel('What needs more work?').fill('Still too dark.');
+  await ready.getByRole('button', { name: 'Send note' }).click();
+  await expect(ready.getByText('This could not be sent just now. Please try again in a few minutes.')).toBeVisible();
+  await expect(ready.getByLabel('What needs more work?')).toHaveValue('Still too dark.');
+  await expect(ready.getByRole('button', { name: 'Send note' })).toBeEnabled();
+  await ready.getByRole('button', { name: 'Send note' }).click();
+  await expect(ready.getByText('Too many attempts. Please wait a while and try again.')).toBeVisible();
+  await ready.getByRole('button', { name: 'Send note' }).click();
+  await expect(ready.getByText('Thank you. Your note has been sent.')).toBeVisible();
+  expect(calls).toBe(3);
+});
+
+test('Looks good that fails shows the message in the card and leaves the buttons working', async ({ page }) => {
+  await openReports(page, {
+    'POST reports/rpt_ready/decision': (r) => reply(r, 502, { ok: false, error: 'github_unavailable', message: 'This could not be sent just now. Please try again in a few minutes.' }),
+  });
+  const ready = card(page, 0);
+  await ready.getByRole('button', LOOKS_GOOD).click();
+  await expect(ready.getByText('This could not be sent just now. Please try again in a few minutes.')).toBeVisible();
+  await expect(ready.getByRole('button', LOOKS_GOOD)).toBeEnabled();
+  await expect(ready).toContainText('Ready for you to look at.');
+});
+
+test('a change that is no longer on offer reloads the list and says so', async ({ page }) => {
+  let lists = 0;
+  const stale = { ...FB_READY, status: 'working', statusText: 'We are working on it.', canDecide: false, previewUrl: null };
+  await openReports(page, {
+    'GET reports': (r) => { lists++; return feedbackList({}, lists === 1 ? [FB_READY, FB_QUESTION] : [stale, FB_QUESTION])(r, ANY_URL); },
+    'POST reports/rpt_ready/decision': (r) => reply(r, 409, { ok: false, error: 'not_ready', message: 'There is no change to look at yet for this report.' }),
+  });
+  await card(page, 0).getByRole('button', LOOKS_GOOD).click();
+  await expect(page.locator('[data-zone="reports-error"]')).toHaveText('There is no change to look at yet for this report.');
+  await expect(card(page, 0)).toContainText('We are working on it.');
+  await expect(card(page, 0).getByRole('button', LOOKS_GOOD)).toBeHidden();
+});
+
+test('a decision when the session has ended sends her back to sign-in with the message', async ({ page }) => {
+  await openReports(page, { 'POST reports/rpt_ready/decision': signedOut });
+  await card(page, 0).getByRole('button', LOOKS_GOOD).click();
+  await expect(page.getByLabel('Email address', { exact: true })).toBeVisible();
+  await expect(page.locator('[data-zone="signin-error"]')).toHaveText(SIGNED_OUT_MSG);
+});
+
+test('a reply is sent once, shown in the thread, clears the box, and answers the question (the count goes down)', async ({ page }) => {
+  const posts: unknown[] = [];
+  await openReports(page, {
+    'POST reports/rpt_question/reply': async (r) => {
+      posts.push(r.request().postDataJSON());
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      await reply(r, 200, { ok: true, message: 'Thank you. Your message has been sent.', status: 'working', statusText: 'We are working on it.' });
+    },
+  });
+  const q = card(page, 1);
+  await q.getByRole('button', { name: 'Send message' }).click();
+  await expect(q.getByText('Please write a message.')).toBeVisible();
+  expect(posts).toEqual([]);
+  await q.getByLabel('Write to us').fill('It was the Buy now button.\nOn the home page.');
+  await q.getByRole('button', { name: 'Send message' }).dblclick();
+  await expect(q.getByText('Thank you. Your message has been sent.')).toBeVisible();
+  expect(posts).toEqual([{ message: 'It was the Buy now button.\nOn the home page.' }]);
+  await expect(q.getByLabel('Write to us')).toHaveValue('');
+  await expect(q.getByText('It was the Buy now button.')).toBeVisible();
+  await expect(q).toContainText('We are working on it.');
+  await page.getByRole('link', { name: 'Home', exact: true }).click();
+  await expect(page.locator('[data-zone="reports-waiting"]')).toHaveText('1 waiting for you');
+});
+
+test("a reply that fails shows the server's words and keeps what she wrote", async ({ page }) => {
+  await openReports(page, {
+    'POST reports/rpt_question/reply': (r) => reply(r, 400, { ok: false, error: 'text_invalid', message: 'Your text has characters that cannot be sent. Please remove them and try again.' }),
+  });
+  const q = card(page, 1);
+  await q.getByLabel('Write to us').fill('A careful answer');
+  await q.getByRole('button', { name: 'Send message' }).click();
+  await expect(q.getByText('Your text has characters that cannot be sent. Please remove them and try again.')).toBeVisible();
+  await expect(q.getByLabel('Write to us')).toHaveValue('A careful answer');
+  await expect(q.getByRole('button', { name: 'Send message' })).toBeEnabled();
+});
+
+test('a reply too long is refused in the browser before anything is sent', async ({ page }) => {
+  const posts: unknown[] = [];
+  await openReports(page, { 'POST reports/rpt_question/reply': (r) => { posts.push(1); return reply(r, 200, { ok: true }); } });
+  const q = card(page, 1);
+  await q.getByLabel('Write to us').fill('a'.repeat(4001));
+  await q.getByRole('button', { name: 'Send message' }).click();
+  await expect(q.getByText('Your message is too long. Please keep it under 4000 characters.')).toBeVisible();
+  expect(posts).toEqual([]);
+});
+
+test('Sent reports: a note shows when the latest status could not be read, and an error has Try again', async ({ page }) => {
+  await openReports(page, { 'GET reports': feedbackList({ github: 'unavailable', waiting: null }, [FB_WORKING]) });
+  await expect(page.locator('[data-zone="reports-note"]')).toContainText('The latest progress is not available right now');
+  await expect(card(page, 0)).toContainText('We are working on it.');
+
+  const failing = await page.context().newPage();
+  let n = 0;
+  await signInHome(failing, {
+    'GET reports': (r) => {
+      n++;
+      return n <= 2 ? reply(r, 500, { ok: false, error: 'server', message: 'Something went wrong. Please try again.' }) : feedbackList({}, [FB_WORKING])(r, ANY_URL);
+    },
+  });
+  await failing.getByRole('link', { name: 'Sent reports', exact: true }).click();
+  await expect(failing.locator('[data-zone="reports-error"]')).toHaveText('Something went wrong. Please try again.');
+  await failing.getByRole('button', { name: 'Try again' }).click();
+  await expect(failing.locator('[data-zone="reports-list"] > li')).toHaveCount(1);
+  await expect(failing.locator('[data-zone="reports-error"]')).toHaveText('');
+});
+
+test('signed out: the sign-in step says why to sign in, and a link to #reports comes back to the reports after sign-in', async ({ page }) => {
+  let signedInNow = false;
+  await mockApi(page, {
+    ...signedInHandlers({ 'GET reports': feedbackList(), 'GET links': LINKS }),
+    'GET session': (r) => (signedInNow ? reply(r, 200, { ok: true, email: EMAIL }) : signedOut(r, ANY_URL)),
+    'POST login': (r) => reply(r, 200, { ok: true, message: CODE_SENT }),
+    'POST verify': (r) => { signedInNow = true; return reply(r, 200, { ok: true, message: SIGNED_IN, email: EMAIL, expiresAt: '2026-11-27T12:00:00Z' }); },
+  });
+  await page.goto('/manage/#reports');
+  await expect(page.locator('[data-zone="signin-note"]')).toHaveText(/Sign in so your reports can be answered here/);
+  await page.getByLabel('Email address', { exact: true }).fill(EMAIL);
+  await page.getByRole('button', { name: 'Send me a code' }).click();
+  await page.getByLabel('Six-digit code').fill('123456');
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await expect(page.locator('#reports')).toBeVisible();
+  await expect(page.locator('[data-zone="reports-list"] > li')).toHaveCount(4);
+});
+
+test("What's changed: the list newest first, each with its date and the reports it answered", async ({ page }) => {
+  await signInHome(page, {
+    'GET links': LINKS, 'GET reports': feedbackList(),
+    'GET changes': (r) => reply(r, 200, {
+      ok: true, github: 'ok',
+      changes: [
+        { mergedAt: '2026-11-29T01:00:00Z', summary: 'The cast photo now shows faces.', reports: [{ id: 'rpt_ready', reference: '#12' }, { id: 'rpt_question', reference: '#13' }] },
+        { mergedAt: '2026-11-20T01:00:00Z', summary: 'The price line now reads clearly.', reports: [] },
+      ],
+    }),
+  });
+  await page.locator('[data-tile="changes"]').click();
+  await expect(page.locator('#changes')).toBeVisible();
+  await expect(page.getByRole('heading', { name: "What's changed", level: 2 })).toBeVisible();
+  const items = page.locator('[data-zone="changes-list"] > li');
+  await expect(items).toHaveCount(2);
+  await expect(items.nth(0)).toContainText('The cast photo now shows faces.');
+  await expect(items.nth(0)).toContainText('29 Nov 2026');
+  await expect(items.nth(0)).toContainText('For your report #12, For your report #13');
+  await expect(items.nth(1)).toContainText('The price line now reads clearly.');
+  await expect(items.nth(1)).not.toContainText('For your report');
+  await expect(page.locator('[data-zone="changes-none"]')).toBeHidden();
+  await expect(page.locator('.manage__tabs a[data-tab="changes"]')).toHaveAttribute('aria-current', 'page');
+});
+
+test("What's changed: an empty list says so", async ({ page }) => {
+  await mockApi(page, signedInHandlers({ 'GET reports': feedbackList(), 'GET changes': (r) => reply(r, 200, { ok: true, github: 'ok', changes: [] }) }));
+  await page.goto('/manage/#changes');
+  await expect(page.locator('[data-zone="changes-none"]')).toHaveText('Nothing has changed yet.');
+  await expect(page.locator('[data-zone="changes-error"]')).toHaveText('');
+});
+
+test("What's changed: a failure shows the server's words with Try again", async ({ page }) => {
+  let n = 0;
+  await mockApi(page, signedInHandlers({
+    'GET reports': feedbackList(),
+    'GET changes': (r) => {
+      n++;
+      if (n === 1) return reply(r, 502, { ok: false, error: 'github_unavailable', message: 'The list of changes is not available right now. Please try again later.' });
+      return reply(r, 200, { ok: true, github: 'ok', changes: [{ mergedAt: '2026-11-29T01:00:00Z', summary: 'Done.', reports: [] }] });
+    },
+  }));
+  await page.goto('/manage/#changes');
+  await expect(page.locator('[data-zone="changes-error"]')).toHaveText('The list of changes is not available right now. Please try again later.');
+  await page.locator('[data-zone="changes-retry"]').click();
+  await expect(page.locator('[data-zone="changes-list"] > li')).toHaveCount(1);
+  await expect(page.locator('[data-zone="changes-error"]')).toHaveText('');
+});
+
+test("What's changed: when the list is switched off it says it is not available, not that nothing changed", async ({ page }) => {
+  await mockApi(page, signedInHandlers({ 'GET reports': feedbackList(), 'GET changes': (r) => reply(r, 200, { ok: true, github: 'off', changes: [] }) }));
+  await page.goto('/manage/#changes');
+  await expect(page.locator('[data-zone="changes-error"]')).toHaveText('The list of changes is not available right now. Please try again later.');
+  await expect(page.locator('[data-zone="changes-none"]')).toBeHidden();
+});
+
+test("What's changed: a 401 sends her back to sign-in", async ({ page }) => {
+  await mockApi(page, signedInHandlers({ 'GET reports': feedbackList(), 'GET changes': signedOut }));
+  await page.goto('/manage/#changes');
+  await expect(page.getByLabel('Email address', { exact: true })).toBeVisible();
+  await expect(page.locator('[data-zone="signin-error"]')).toHaveText(SIGNED_OUT_MSG);
+});
+
+test('Recent changes names the four feedback loop actions', async ({ page }) => {
+  await signIn(page, {
+    'GET reports': feedbackList(),
+    'GET audit': (r) => reply(r, 200, {
+      ok: true,
+      entries: [
+        { id: 4, at: '2026-11-30T04:00:00Z', email: EMAIL, action: 'report-decision', detail: 'rpt_1 #12 looks good' },
+        { id: 3, at: '2026-11-30T03:00:00Z', email: EMAIL, action: 'report-reply', detail: 'rpt_1 #12 (5 characters)' },
+        { id: 2, at: '2026-11-30T02:00:00Z', email: EMAIL, action: 'status-email', detail: 'rpt_1 #12 ready' },
+        { id: 1, at: '2026-11-30T01:00:00Z', email: EMAIL, action: 'github-webhook', detail: 'delivery d1 #12' },
+      ],
+    }),
+  });
+  await page.getByText('Recent changes').click();
+  const recent = page.locator('[data-zone="recent-list"]');
+  await expect(recent).toContainText('Said whether a change looks good');
+  await expect(recent).toContainText('Wrote about a report');
+  await expect(recent).toContainText('Sent a report update by email');
+  await expect(recent).toContainText('Report progress updated');
+  await expect(recent).not.toContainText('Another change');
+  await expect(recent).not.toContainText('rpt_1');
+});
+
+test("no axe violations or sideways scroll on Sent reports (every part open) and What's changed at 390 and 1280 px", async ({ page }) => {
+  for (const width of WIDTHS) {
+    await page.setViewportSize({ width, height: 900 });
+    await signInHome(page, {
+      'GET links': LINKS, 'GET reports': feedbackList(),
+      'GET changes': (r) => reply(r, 200, { ok: true, github: 'ok', changes: [{ mergedAt: '2026-11-29T01:00:00Z', summary: 'The cast photo now shows faces.', reports: [{ id: 'rpt_ready', reference: '#12' }] }] }),
+    });
+    const home = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+    expect(home.violations.map((v) => v.id), `Home ${width}px`).toEqual([]);
+    await page.getByRole('link', { name: 'Sent reports', exact: true }).click();
+    await expect(card(page, 0)).toBeVisible();
+    await card(page, 0).getByRole('button', NEEDS_WORK).click();
+    await card(page, 0).getByRole('button', { name: /Show messages/ }).click();
+    await expect(card(page, 0).getByLabel('Write to us')).toBeVisible();
+    await card(page, 0).getByRole('button', { name: 'Send note' }).click();
+    await expect(card(page, 0).getByText('Please say what needs more work.')).toBeVisible();
+    const reports = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+    expect(reports.violations.map((v) => v.id), `Sent reports ${width}px`).toEqual([]);
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow, `${width}px: sideways scroll (reports)`).toBeLessThanOrEqual(0);
+    for (const b of await card(page, 0).getByRole('button').all()) {
+      if (await b.isVisible()) expect((await b.boundingBox())!.height, `${width}px button height`).toBeGreaterThanOrEqual(44);
+    }
+    await page.locator('.manage__tabs a[data-tab="changes"]').click();
+    await expect(page.locator('[data-zone="changes-list"] > li').first()).toBeVisible();
+    const changes = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+    expect(changes.violations.map((v) => v.id), `What's changed ${width}px`).toEqual([]);
+    const overflow2 = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow2, `${width}px: sideways scroll (changes)`).toBeLessThanOrEqual(0);
+  }
+});
+
+test('the signed-out sign-in step has no axe violations with the new line', async ({ page }) => {
+  await mockApi(page, { 'GET session': signedOut });
+  for (const width of WIDTHS) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/manage/');
+    await expect(page.locator('[data-zone="signin-note"]')).toBeVisible();
+    const res = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+    expect(res.violations.map((v) => v.id), `sign-in ${width}px`).toEqual([]);
   }
 });

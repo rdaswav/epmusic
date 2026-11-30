@@ -60,7 +60,7 @@ Request: `{}`. Always `200 { "ok": true, "message": "You are signed out." }` and
 
 ### `GET /api/manage/audit`
 
-`200 { "ok": true, "entries": [{ "id": 12, "at": "<ISO>", "email": "...", "action": "upload", "detail": "deliverables:products/<sku>/<file> (12582912 bytes)" }] }`, newest first, at most 100. Actions: `sign-in-code-sent`, `sign-in-code-failed`, `sign-in-refused`, `sign-in`, `sign-in-failed`, `sign-out`, `session-refused`, `upload-start`, `upload`, `replace`, `upload-abort`, `delete`, `download`, `order-resend`, and (C-21) `report-decision`, `report-reply`, `status-email` (a status email sent to the reporter; its `email` is the reporter's address) and `github-webhook` (a label change the GitHub webhook made). The page's "Recent changes" labels for the four C-21 actions come with A-28; until then they show the generic label.
+`200 { "ok": true, "entries": [{ "id": 12, "at": "<ISO>", "email": "...", "action": "upload", "detail": "deliverables:products/<sku>/<file> (12582912 bytes)" }] }`, newest first, at most 100. Actions: `sign-in-code-sent`, `sign-in-code-failed`, `sign-in-refused`, `sign-in`, `sign-in-failed`, `sign-out`, `session-refused`, `upload-start`, `upload`, `replace`, `upload-abort`, `delete`, `download`, `order-resend`, and (C-21) `report-decision`, `report-reply`, `status-email` (a status email sent to the reporter; its `email` is the reporter's address) and `github-webhook` (a label change the GitHub webhook made). The page's "Recent changes" labels for the four C-21 actions are code defaults in `src/lib/manage-page.ts` (A-28).
 
 ## Files
 

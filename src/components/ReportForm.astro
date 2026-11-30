@@ -5,6 +5,7 @@
 // src/lib/report-page.ts. Without JavaScript the fields still show and can be filled in; the post itself
 // needs the script and Turnstile.
 import { tf } from '../islands/field';
+import { FEEDBACK_PAGE_TEXT } from '../lib/manage-feedback-page';
 interface Labels { [k: string]: string | null | undefined }
 interface Props {
   labels?: Labels | null;
@@ -24,9 +25,16 @@ const TYPES = [
 const sitekey = siteKey || import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '1x00000000000000000000AA';
 // The messages the script shows, passed as data (escaped by Astro).
 const messages = JSON.stringify(M);
+// A-28: the line about being signed in (a status email goes only to a signed-in reporter). Code default: src/lib/manage-feedback-page.ts.
+const account = JSON.stringify({
+  signedIn: FEEDBACK_PAGE_TEXT.reportSignedIn, signedOut: FEEDBACK_PAGE_TEXT.reportSignedOut, link: FEEDBACK_PAGE_TEXT.reportSignInLink,
+});
 ---
-<section class="report" data-component="report-form" data-messages={messages}>
+<section class="report" data-component="report-form" data-messages={messages} data-account={account}>
   <form class="report__form" method="post" action="/api/report" enctype="multipart/form-data">
+    {/* Filled by the script once the session answers: signed in (updates by email) or not. Empty and hidden until then. */}
+    <p class="report__help report__account" data-zone="account" hidden></p>
+
     <fieldset class="report__field report__types">
       <legend data-tina-field={tf(L, 'typeQuestion')}>{L.typeQuestion}</legend>
       {TYPES.map((t) => (
@@ -88,6 +96,28 @@ const messages = JSON.stringify(M);
     const shot = form.elements.namedItem('screenshot') as HTMLInputElement;
     const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
 
+    // A-28: say whether updates will be emailed. Only a clear answer is shown: a 200 (signed in) or a 401 (signed out).
+    const account = root.querySelector<HTMLElement>('[data-zone="account"]')!;
+    const accountText = JSON.parse(root.dataset.account || '{}') as Record<string, string>;
+    void (async () => {
+      try {
+        const res = await fetch('/api/manage/session', { credentials: 'same-origin', headers: { Accept: 'application/json' } });
+        const body = (await res.json().catch(() => null)) as { ok?: boolean; email?: string } | null;
+        if (res.ok && body?.ok === true && typeof body.email === 'string') {
+          account.textContent = (accountText.signedIn || '').split('{email}').join(body.email);
+          account.hidden = false;
+        } else if (res.status === 401) {
+          const link = document.createElement('a');
+          link.href = '/manage/';
+          link.textContent = accountText.link || '';
+          account.replaceChildren(`${accountText.signedOut || ''} `, link);
+          account.hidden = false;
+        }
+      } catch {
+        // No answer: say nothing rather than guess.
+      }
+    })();
+
     // Pre-fill the page from ?page= or the same-site referrer; the visitor can change it.
     if (!page.value) page.value = prefillPage(location.search, document.referrer, location.origin);
 
@@ -147,6 +177,8 @@ const messages = JSON.stringify(M);
   .report__field { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; margin: 0; padding: 0; border: 0; min-width: 0; max-width: none; }
   .report__field label, .report__types legend { font-size: 14px; font-weight: 500; padding: 0; }
   .report__help { font-size: 14px; color: var(--color-text-muted); }
+  .report__account { margin: 0; max-width: none; }
+  .report__account a { text-decoration: underline; font-weight: 600; }
   .report__error:empty, .report__status:empty { display: none; }
   .report__error { font-size: 14px; font-weight: 600; color: var(--color-error); }
   .report__types { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; margin: 0; padding: 0; border: 0; min-width: 0; }

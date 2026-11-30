@@ -197,3 +197,58 @@ for (const width of WIDTHS) {
     expect(overflow).toBeLessThanOrEqual(0);
   });
 }
+
+// A-28: the line that says whether updates will be emailed. A status email goes only to a signed-in reporter, so
+// the page asks the session (GET /api/manage/session) and says so. Answered by mocks here.
+const NOT_SIGNED_IN = 'You are not signed in, so we cannot email you updates about this report.';
+const sessionAnswer = (status: number, body: unknown) => (r: import('@playwright/test').Route) =>
+  r.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) });
+
+test('signed in: the page says updates will be emailed to the signed-in address', async ({ page }) => {
+  await page.route('**/api/manage/session', sessionAnswer(200, { ok: true, email: 'elisa@example.com' }));
+  await page.goto('/report');
+  const note = page.locator('[data-zone="account"]');
+  await expect(note).toHaveText('You are signed in as elisa@example.com. We will email you about this report when something is ready.');
+  await expect(note.getByRole('link')).toHaveCount(0);
+});
+
+test('signed out: the page says no updates will be emailed and links to sign in; the form still works', async ({ page }) => {
+  await page.route('**/api/manage/session', sessionAnswer(401, { ok: false, error: 'unauthenticated', message: 'Please sign in again.' }));
+  await page.goto('/report');
+  const note = page.locator('[data-zone="account"]');
+  await expect(note).toContainText(NOT_SIGNED_IN);
+  await expect(note.getByRole('link', { name: 'Sign in first to get updates' })).toHaveAttribute('href', '/manage/');
+  const posts = await interceptReport(page, 200, { ok: true, filed: true, emailed: true, id: 'rpt_test', message: SUCCESS });
+  await fillReport(page);
+  await page.getByRole('button', { name: 'Send report' }).click();
+  await expect(page.locator('[data-zone="success"]')).toHaveText(SUCCESS);
+  expect(posts).toHaveLength(1);
+});
+
+test('when the session cannot be read the page says nothing about email rather than guess', async ({ page }) => {
+  await page.route('**/api/manage/session', sessionAnswer(500, { ok: false, error: 'server' }));
+  await page.goto('/report');
+  await page.waitForLoadState('networkidle');
+  await expect(page.locator('[data-zone="account"]')).toBeHidden();
+  await page.unroute('**/api/manage/session');
+  await page.route('**/api/manage/session', (r) => r.abort());
+  await page.goto('/report');
+  await page.waitForLoadState('networkidle');
+  await expect(page.locator('[data-zone="account"]')).toBeHidden();
+});
+
+test('no axe violations or sideways scroll with the signed-in or signed-out line', async ({ page }) => {
+  for (const [status, body] of [[200, { ok: true, email: 'elisa.long.address.for.testing@example.com' }], [401, { ok: false, error: 'unauthenticated' }]] as const) {
+    await page.route('**/api/manage/session', sessionAnswer(status, body));
+    for (const width of WIDTHS) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('/report');
+      await expect(page.locator('[data-zone="account"]')).toBeVisible();
+      const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+      expect(results.violations.map((v) => v.id), `${status} ${width}px`).toEqual([]);
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      expect(overflow, `${status} ${width}px: sideways scroll`).toBeLessThanOrEqual(0);
+    }
+    await page.unroute('**/api/manage/session');
+  }
+});

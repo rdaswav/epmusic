@@ -6,6 +6,7 @@
 // Without JavaScript the page shows only its heading and the checking line (the console needs the script).
 import { ORDER_STATUSES, helpLink } from '../lib/manage-page';
 import { tf } from '../islands/field';
+import { FEEDBACK_PAGE_TEXT as ft } from '../lib/manage-feedback-page';
 
 interface Props {
   copy: Record<string, any>;
@@ -29,6 +30,8 @@ const tiles: Tile[] = [
   { key: 'files', href: '#files', external: false, copy: tc.files ?? {} },
   { key: 'orders', href: '#orders', external: false, copy: tc.orders ?? {} },
   { key: 'reports', href: '#reports', external: false, copy: tc.reports ?? {} },
+  // A-28: the feedback loop's "What's changed" view (wording: src/lib/manage-feedback-page.ts).
+  { key: 'changes', href: '#changes', external: false, copy: ft.tiles.changes },
   { key: 'report', href: '/report/', external: false, copy: tc.report ?? {} },
   // The browser script replaces this with the Stripe address for the key mode (GET /api/manage/links).
   { key: 'payments', href: 'https://dashboard.stripe.com/', external: true, copy: tc.payments ?? {} },
@@ -38,12 +41,14 @@ const tiles: Tile[] = [
 // Unset (local builds): Cloudflare's always-pass test key, as the other forms do. The Worker verifies with its own secret.
 const turnstileKey = sitekey || import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '1x00000000000000000000AA';
 const copyJson = JSON.stringify(c);
+const feedbackJson = JSON.stringify(ft);
 ---
-<section class="section section--mint manage" data-component="manage" data-copy={copyJson}>
+<section class="section section--mint manage" data-component="manage" data-copy={copyJson} data-feedback-copy={feedbackJson}>
   <div class="container manage__wrap">
     <p class="manage__checking" data-zone="checking" role="status">{s.checking}</p>
 
     <div class="card manage__panel" data-zone="signin" hidden>
+      <p class="manage__help" data-zone="signin-note">{ft.signInNote}</p>
       <form class="manage__form" data-form="login" data-zone="step-email">
         <p class="manage__field">
           <label for="mg-email" data-tina-field={tf(s, 'emailLabel')}>{s.emailLabel}</label>
@@ -82,6 +87,7 @@ const copyJson = JSON.stringify(c);
           <li><a class="btn btn--soft" href="#files" data-tab="files" data-tina-field={tf(n, 'files')}>{n.files}</a></li>
           <li><a class="btn btn--soft" href="#orders" data-tab="orders" data-tina-field={tf(n, 'orders')}>{n.orders}</a></li>
           <li><a class="btn btn--soft" href="#reports" data-tab="reports" data-tina-field={tf(n, 'reports')}>{n.reports}</a></li>
+          <li><a class="btn btn--soft" href="#changes" data-tab="changes">{ft.nav.changes}</a></li>
           <li><button class="btn btn--soft" type="button" data-action="sign-out" data-tina-field={tf(n, 'signOut')}>{n.signOut}</button></li>
         </ul>
       </nav>
@@ -101,6 +107,7 @@ const copyJson = JSON.stringify(c);
                 </span>
                 <span class="manage__tile-text" data-tina-field={tf(t.copy, 'text')}>{t.copy.text}</span>
                 {t.copy.note && <span class="manage__tile-note" data-tina-field={tf(t.copy, 'note')}>{t.copy.note}</span>}
+                {t.key === 'reports' && <span class="chip manage__pill manage__badge" data-zone="reports-waiting" hidden></span>}
               </a>
             </li>
           ))}
@@ -192,12 +199,27 @@ const copyJson = JSON.stringify(c);
       <section id="reports" class="manage__view" data-view="reports" aria-labelledby="mg-reports-heading" hidden>
         <h2 id="mg-reports-heading" data-tina-field={tf(rp, 'heading')}>{rp.heading}</h2>
         <p class="manage__help" data-tina-field={tf(rp, 'intro')}>{rp.intro}</p>
+        <p class="manage__help" data-zone="reports-note" hidden>{ft.progressUnavailable}</p>
         <p class="manage__error" data-zone="reports-error" role="alert"></p>
+        <div class="manage__actions">
+          <button class="btn btn--soft" type="button" data-action="reports-retry" data-zone="reports-retry" hidden>{ft.retry}</button>
+        </div>
         <ul class="manage__orders" data-zone="reports-list"></ul>
         <p class="manage__help" data-zone="reports-none" hidden data-tina-field={tf(rp, 'none')}>{rp.none}</p>
         <div class="manage__actions">
           <button class="btn btn--soft" type="button" data-action="reports-more" data-zone="reports-more" hidden data-tina-field={tf(rp, 'loadMore')}>{rp.loadMore}</button>
         </div>
+      </section>
+
+      <section id="changes" class="manage__view" data-view="changes" aria-labelledby="mg-changes-heading" hidden>
+        <h2 id="mg-changes-heading">{ft.changesHeading}</h2>
+        <p class="manage__help">{ft.changesIntro}</p>
+        <p class="manage__error" data-zone="changes-error" role="alert"></p>
+        <div class="manage__actions">
+          <button class="btn btn--soft" type="button" data-action="changes-retry" data-zone="changes-retry" hidden>{ft.retry}</button>
+        </div>
+        <ul class="manage__orders" data-zone="changes-list"></ul>
+        <p class="manage__help" data-zone="changes-none" hidden>{ft.changesNone}</p>
       </section>
     </div>
   </div>
@@ -208,11 +230,17 @@ const copyJson = JSON.stringify(c);
     MANAGE_PART_BYTES, MANAGE_PART_RETRIES, messageFrom, needsSignIn, ordersQuery, planParts, reportPreview, reportsQuery, stepKey,
     uploadProblem, type PartPlan,
   } from '../lib/manage-page';
+  import {
+    decisionChoices, fillText, isWaiting, noteProblem, previewLink, replyProblem, shownChanges, shownThread, threadLine, waitingBadge,
+    waitingFrom, type ThreadEntryView,
+  } from '../lib/manage-feedback-page';
 
   // ------------------------------------------------------------------ setup
   const root = document.querySelector<HTMLElement>('[data-component="manage"]');
   if (root) {
     const C = JSON.parse(root.dataset.copy || '{}') as Record<string, any>;
+    // A-28: the feedback loop's wording (code defaults, src/lib/manage-feedback-page.ts).
+    const FT = JSON.parse(root.dataset.feedbackCopy || '{}') as Record<string, any>;
     const z = (name: string) => root.querySelector<HTMLElement>(`[data-zone="${name}"]`)!;
     const zi = <T extends HTMLElement = HTMLElement>(name: string) => root.querySelector<T>(`[data-zone="${name}"]`)!;
     const sec = (id: string) => document.getElementById(id) as HTMLElement;
@@ -257,6 +285,10 @@ const copyJson = JSON.stringify(c);
     let ordersCursor: string | null = null;
     let reportsLoaded = false;
     let reportsCursor: string | null = null;
+    let reportsLoading = false;
+    let changesLoaded = false;
+    /** Reports waiting for her (the API's count over all of them), or null when it is not known. */
+    let waitingCount: number | null = null;
     let listing: any = null;
     let chosenFile: File | null = null;
     let activeUpload: AbortController | null = null;
@@ -310,6 +342,8 @@ const copyJson = JSON.stringify(c);
       ordersLoaded = false;
       reportsLoaded = false;
       reportsCursor = null;
+      changesLoaded = false;
+      setWaiting(null);
       listing = null;
       z('products').replaceChildren();
       z('perusal').replaceChildren();
@@ -318,6 +352,12 @@ const copyJson = JSON.stringify(c);
       z('orders-list').replaceChildren();
       z('reports-list').replaceChildren();
       z('reports-error').textContent = '';
+      z('reports-note').hidden = true;
+      z('reports-retry').hidden = true;
+      z('changes-list').replaceChildren();
+      z('changes-error').textContent = '';
+      z('changes-retry').hidden = true;
+      z('changes-none').hidden = true;
       z('reports-more').hidden = true;
       z('reports-none').hidden = true;
       for (const tile of root!.querySelectorAll<HTMLAnchorElement>('[data-tile="payments"]')) tile.setAttribute('href', 'https://dashboard.stripe.com/');
@@ -423,14 +463,16 @@ const copyJson = JSON.stringify(c);
       z('app-error').textContent = '';
       showView();
       void loadLinks();
+      // The Home tile's "waiting for you" count comes with the first page of reports (also the list's first load).
+      if (!reportsLoaded) void loadReports(false);
     }
 
     const tabs = Array.from(root!.querySelectorAll<HTMLAnchorElement>('[data-tab]'));
-    /** Home is the default view: any hash other than #files, #orders or #reports (or none) shows Home. */
-    const VIEW_HASHES: Record<string, string> = { '#files': 'files', '#orders': 'orders', '#reports': 'reports' };
+    /** Home is the default view: any hash other than #files, #orders, #reports or #changes (or none) shows Home. */
+    const VIEW_HASHES: Record<string, string> = { '#files': 'files', '#orders': 'orders', '#reports': 'reports', '#changes': 'changes' };
     function showView() {
       const view = VIEW_HASHES[location.hash] ?? 'home';
-      for (const name of ['home', 'files', 'orders', 'reports']) sec(name).hidden = name !== view;
+      for (const name of ['home', 'files', 'orders', 'reports', 'changes']) sec(name).hidden = name !== view;
       for (const a of tabs) {
         if (a.dataset.tab === view) a.setAttribute('aria-current', 'page');
         else a.removeAttribute('aria-current');
@@ -439,6 +481,7 @@ const copyJson = JSON.stringify(c);
       if (view === 'files' && !filesLoaded) void loadFiles();
       if (view === 'orders' && !ordersLoaded) void loadOrders(false);
       if (view === 'reports' && !reportsLoaded) void loadReports(false);
+      if (view === 'changes' && !changesLoaded) void loadChanges();
     }
     window.addEventListener('hashchange', showView);
 
@@ -1027,49 +1070,287 @@ const copyJson = JSON.stringify(c);
       return { toggle, panel };
     }
 
-    // ------------------------------------------------------------------ Sent reports (read-only)
+    // ------------------------------------------------------------------ Sent reports and the feedback loop (A-28)
     const reportsList = z('reports-list');
     const reportsMore = z('reports-more') as HTMLButtonElement;
+    const reportsRetry = z('reports-retry') as HTMLButtonElement;
     reportsMore.addEventListener('click', () => { void loadReports(true); });
+    reportsRetry.addEventListener('click', () => { void loadReports(false); });
+
+    /** The Home tile's count: "3 waiting for you", or nothing when none is waiting or the count is not known. */
+    function setWaiting(n: number | null) {
+      waitingCount = n;
+      const badge = root!.querySelector<HTMLElement>('[data-zone="reports-waiting"]');
+      if (!badge) return;
+      const text = waitingBadge(n, FT as { waitingOne: string; waitingMany: string });
+      badge.textContent = text;
+      badge.hidden = text === '';
+    }
+    function adjustWaiting(delta: number) {
+      if (waitingCount !== null) setWaiting(Math.max(0, waitingCount + delta));
+    }
 
     async function loadReports(append: boolean) {
+      if (reportsLoading) return;
+      reportsLoading = true;
       if (!append) { reportsCursor = null; reportsList.replaceChildren(); }
       z('reports-error').textContent = '';
+      reportsRetry.hidden = true;
       reportsMore.disabled = true;
       let r: Result;
       try {
         r = await call('GET', `reports${reportsQuery(append ? reportsCursor : null)}`);
       } finally {
         reportsMore.disabled = false;
+        reportsLoading = false;
       }
       if (needsSignIn(r.status ?? 0)) return;
-      if (!r.ok) { z('reports-error').textContent = failText(r); return; }
+      if (!r.ok) { z('reports-error').textContent = failText(r); reportsRetry.hidden = false; return; }
       reportsLoaded = true;
       for (const report of r.body.reports ?? []) reportsList.append(reportCard(report));
       reportsCursor = typeof r.body.nextCursor === 'string' ? r.body.nextCursor : null;
       reportsMore.hidden = !reportsCursor;
       z('reports-none').hidden = reportsList.children.length > 0;
+      // The first page carries the count for every report; the note says when the statuses may be out of date.
+      if (!append) {
+        setWaiting(waitingFrom(r.body));
+        z('reports-note').hidden = !(r.body.github === 'off' || r.body.github === 'unavailable');
+      }
     }
 
     const reportTypeName = (type: string) => (C.reports?.types?.[type] as string | undefined) ?? type;
+    const safeId = (v: unknown) => String(v ?? '').replace(/[^A-Za-z0-9_-]/g, '');
+    const textArea = (id: string, max: number) => el('textarea', { id, rows: 4, maxlength: max, autocomplete: 'off' });
 
-    /** One report: date and type, the page, the message (first 160 characters), the screenshot, and the issue or the email. */
+    /** One report: what was sent, where it stands in plain words, the change to look at, the decision and the messages. */
     function reportCard(report: any): HTMLElement {
-      const issue = isSafeHttpUrl(report.issueUrl) ? report.issueUrl : null;
-      const action = issue
-        ? el('a', { class: 'btn btn--soft', href: issue, target: '_blank', rel: 'noopener noreferrer', text: `${C.reports.openIssue} ${C.reports.newTab}` })
-        : el('p', { class: 'manage__note', text: C.reports.receivedByEmail });
-      return el('li', { class: 'card manage__order manage__report' },
-        el('dl', { class: 'manage__facts' },
-          el('div', { class: 'manage__fact' }, el('dt', { text: C.reports.received }), el('dd', { text: formatMelbourne(report.created) })),
-          el('div', { class: 'manage__fact' }, el('dt', { text: C.reports.type }), el('dd', { text: reportTypeName(String(report.type ?? '')) })),
-          el('div', { class: 'manage__fact' }, el('dt', { text: C.reports.page }), el('dd', { text: String(report.page ?? '') })),
-          el('div', { class: 'manage__fact' }, el('dt', { text: C.reports.message }), el('dd', { text: reportPreview(report.message, 160) })),
-          el('div', { class: 'manage__fact' }, el('dt', { text: C.reports.screenshot }),
-            el('dd', { text: report.hasScreenshot === true ? C.reports.screenshotYes : C.reports.noScreenshot })),
-        ),
-        el('div', { class: 'manage__actions' }, action),
+      const rid = String(report.id ?? '');
+      const uid = safeId(rid) || String(Math.random()).slice(2, 10);
+      const st = {
+        status: String(report.status ?? ''),
+        statusText: typeof report.statusText === 'string' && report.statusText ? report.statusText : String(C.reports.receivedByEmail),
+        canDecide: report.canDecide === true,
+        canReply: report.canReply === true,
+        thread: shownThread(report.thread) as ThreadEntryView[],
+        open: report.status === 'needs-info',
+        waiting: isWaiting(report.status),
+      };
+      let busy = false;
+
+      const fact = (label: string, value: Child) => el('div', { class: 'manage__fact' }, el('dt', { text: label }), el('dd', {}, value));
+      const statusDd = el('span', {});
+      const reference = typeof report.reference === 'string' && report.reference ? report.reference : '';
+      const forElisa = typeof report.forElisa === 'string' ? report.forElisa.trim() : '';
+      const preview = previewLink(report.previewUrl);
+
+      const facts = el('dl', { class: 'manage__facts' },
+        fact(FT.status, statusDd),
+        fact(C.reports.received, formatMelbourne(report.created)),
+        fact(C.reports.type, reportTypeName(String(report.type ?? ''))),
+        fact(C.reports.page, String(report.page ?? '')),
+        reference ? fact(FT.reference, reference) : null,
+        fact(C.reports.screenshot, report.hasScreenshot === true ? C.reports.screenshotYes : C.reports.noScreenshot),
+        fact(C.reports.message, reportPreview(report.message, 160)),
       );
+      const changed = forElisa
+        ? el('div', { class: 'manage__question' }, el('p', {}, el('strong', { text: FT.changed })), el('p', { class: 'manage__message', text: forElisa }))
+        : null;
+
+      const lookBtn = preview
+        ? el('a', { class: 'btn btn--soft', href: preview, target: '_blank', rel: 'noopener noreferrer', text: `${FT.lookAtChange} ${FT.newTab}` })
+        : null;
+      const goodBtn = el('button', { class: 'btn btn--accent', type: 'button', text: FT.looksGood });
+      const moreBtn = el('button', { class: 'btn btn--soft', type: 'button', 'aria-expanded': 'false', 'aria-controls': `mg-note-${uid}`, text: FT.needsMoreWork });
+      const toggle = el('button', { class: 'btn btn--soft', type: 'button', 'aria-expanded': 'false', 'aria-controls': `mg-msgs-${uid}` });
+
+      // "Needs more work" asks for a note first.
+      const noteBox = textArea(`mg-note-text-${uid}`, 2400);
+      const noteError = el('p', { class: 'manage__error', role: 'alert' });
+      const noteSend = el('button', { class: 'btn btn--primary', type: 'button', text: FT.sendNote });
+      const noteCancel = el('button', { class: 'btn btn--soft', type: 'button', text: FT.cancel });
+      const notePanel = el('div', { class: 'manage__question', id: `mg-note-${uid}`, hidden: true },
+        el('p', { class: 'manage__field' }, el('label', { for: noteBox.id, text: FT.noteLabel }), noteBox),
+        el('p', { class: 'manage__help', text: FT.noteHelp }),
+        noteError,
+        el('div', { class: 'manage__actions' }, noteSend, noteCancel),
+      );
+
+      // Messages: her thread with the team, and the reply box.
+      const threadList = el('ul', { class: 'manage__list' });
+      const threadNone = el('p', { class: 'manage__note', text: FT.noMessages });
+      const replyBox = textArea(`mg-reply-text-${uid}`, 4800);
+      const replyError = el('p', { class: 'manage__error', role: 'alert' });
+      const replySend = el('button', { class: 'btn btn--accent', type: 'button', text: FT.sendReply });
+      const replyForm = el('div', { class: 'manage__form' },
+        el('p', { class: 'manage__field' }, el('label', { for: replyBox.id, text: FT.replyLabel }), replyBox),
+        el('p', { class: 'manage__help', text: FT.replyHelp }),
+        replyError,
+        el('div', { class: 'manage__actions' }, replySend),
+      );
+      const messages = el('div', { class: 'manage__question', id: `mg-msgs-${uid}`, hidden: true }, threadNone, threadList, replyForm);
+
+      const okMsg = el('p', { class: 'manage__ok', role: 'status', tabindex: '-1' });
+      const errMsg = el('p', { class: 'manage__error', role: 'alert' });
+      const actions = el('div', { class: 'manage__actions' }, lookBtn, goodBtn, moreBtn, toggle);
+      const card = el('li', { class: 'card manage__order manage__report' }, facts, changed, actions, notePanel, okMsg, errMsg, messages);
+
+      function renderThread() {
+        threadList.replaceChildren(...st.thread.map((entry) => {
+          const line = threadLine(entry, FT as Parameters<typeof threadLine>[1]);
+          const when = formatMelbourne(entry.at);
+          return el('li', {},
+            el('p', { class: 'manage__note', text: when ? `${line.who} · ${when}` : line.who }),
+            line.decision ? el('p', {}, el('strong', { text: line.decision })) : null,
+            line.body ? el('p', { class: 'manage__message', text: line.body }) : null,
+          );
+        }));
+        threadNone.hidden = st.thread.length > 0;
+      }
+
+      /** Brings every changing part in line with `st` (the text boxes are kept, so nothing she typed is lost). */
+      function sync() {
+        statusDd.textContent = st.statusText;
+        const choices = decisionChoices(st.status, st.canDecide);
+        goodBtn.hidden = !choices.includes('approve');
+        moreBtn.hidden = !choices.includes('changes');
+        if (moreBtn.hidden) notePanel.hidden = true;
+        moreBtn.setAttribute('aria-expanded', String(!notePanel.hidden));
+        const hasMessages = st.canReply || st.thread.length > 0;
+        toggle.hidden = !hasMessages;
+        messages.hidden = !hasMessages || !st.open;
+        replyForm.hidden = !st.canReply;
+        toggle.setAttribute('aria-expanded', String(!messages.hidden));
+        toggle.textContent = `${st.open ? FT.hideMessages : FT.showMessages}${st.thread.length ? ` (${st.thread.length})` : ''}`;
+        renderThread();
+        const now = isWaiting(st.status);
+        if (now !== st.waiting) { adjustWaiting(now ? 1 : -1); st.waiting = now; }
+      }
+
+      /** Disables every control while one request is in flight, so a second click or tap sends nothing. */
+      function lock(on: boolean) {
+        busy = on;
+        card.setAttribute('aria-busy', String(on));
+        for (const b of [goodBtn, moreBtn, noteSend, noteCancel, replySend]) b.disabled = on;
+      }
+
+      /** A refused or failed write shows the server's own words in the card. A stale report (gone, not filed, no change to look at) reloads the list. */
+      async function failed(r: Result, into: HTMLElement) {
+        const text = failText(r);
+        if (r.status === 404 || r.status === 409) {
+          await loadReports(false);
+          z('reports-error').textContent = text;
+          return;
+        }
+        errMsg.textContent = '';
+        into.textContent = text;
+      }
+
+      async function decide(decision: 'approve' | 'changes') {
+        if (busy) return;
+        const note = decision === 'changes' ? noteBox.value.trim() : '';
+        if (decision === 'changes') {
+          const problem = noteProblem(noteBox.value);
+          if (problem) { noteError.textContent = problem === 'empty' ? FT.noteRequired : FT.noteTooLong; noteBox.focus(); return; }
+        }
+        noteError.textContent = '';
+        errMsg.textContent = '';
+        okMsg.textContent = '';
+        lock(true);
+        const sending = decision === 'changes' ? noteSend : goodBtn;
+        const label = sending.textContent;
+        sending.textContent = FT.sending;
+        let r: Result;
+        try {
+          r = await call('POST', `reports/${encodeURIComponent(rid)}/decision`, { json: decision === 'changes' ? { decision, note } : { decision } });
+        } finally {
+          sending.textContent = label;
+          lock(false);
+        }
+        if (needsSignIn(r.status ?? 0)) return;
+        if (!r.ok) { await failed(r, decision === 'changes' ? noteError : errMsg); return; }
+        st.status = String(r.body.status ?? st.status);
+        st.statusText = typeof r.body.statusText === 'string' && r.body.statusText ? r.body.statusText : st.statusText;
+        st.thread.push({ from: 'you', at: new Date().toISOString(), text: note, decision });
+        noteBox.value = '';
+        notePanel.hidden = true;
+        sync();
+        okMsg.textContent = messageFrom(r.body, '');
+        okMsg.focus();
+        void refreshRecent();
+      }
+
+      async function reply() {
+        if (busy) return;
+        const problem = replyProblem(replyBox.value);
+        if (problem) { replyError.textContent = problem === 'empty' ? FT.replyRequired : FT.replyTooLong; replyBox.focus(); return; }
+        const message = replyBox.value.trim();
+        replyError.textContent = '';
+        errMsg.textContent = '';
+        okMsg.textContent = '';
+        lock(true);
+        replySend.textContent = FT.sending;
+        let r: Result;
+        try {
+          r = await call('POST', `reports/${encodeURIComponent(rid)}/reply`, { json: { message } });
+        } finally {
+          replySend.textContent = FT.sendReply;
+          lock(false);
+        }
+        if (needsSignIn(r.status ?? 0)) return;
+        if (!r.ok) { await failed(r, replyError); return; }
+        st.status = String(r.body.status ?? st.status);
+        st.statusText = typeof r.body.statusText === 'string' && r.body.statusText ? r.body.statusText : st.statusText;
+        st.thread.push({ from: 'you', at: new Date().toISOString(), text: message });
+        replyBox.value = '';
+        st.open = true;
+        sync();
+        okMsg.textContent = messageFrom(r.body, '');
+        okMsg.focus();
+        void refreshRecent();
+      }
+
+      goodBtn.addEventListener('click', () => { notePanel.hidden = true; void decide('approve'); });
+      moreBtn.addEventListener('click', () => {
+        if (busy) return;
+        notePanel.hidden = !notePanel.hidden;
+        moreBtn.setAttribute('aria-expanded', String(!notePanel.hidden));
+        if (!notePanel.hidden) noteBox.focus();
+      });
+      noteSend.addEventListener('click', () => { void decide('changes'); });
+      noteCancel.addEventListener('click', () => { notePanel.hidden = true; noteError.textContent = ''; moreBtn.setAttribute('aria-expanded', 'false'); moreBtn.focus(); });
+      replySend.addEventListener('click', () => { void reply(); });
+      toggle.addEventListener('click', () => { st.open = !st.open; sync(); });
+      sync();
+      return card;
+    }
+
+    // ------------------------------------------------------------------ What's changed (A-28)
+    const changesRetry = z('changes-retry') as HTMLButtonElement;
+    changesRetry.addEventListener('click', () => { void loadChanges(); });
+
+    async function loadChanges() {
+      const list = z('changes-list');
+      list.replaceChildren();
+      z('changes-error').textContent = '';
+      z('changes-none').hidden = true;
+      changesRetry.hidden = true;
+      const r = await call('GET', 'changes');
+      if (needsSignIn(r.status ?? 0)) return;
+      if (!r.ok) { z('changes-error').textContent = failText(r); changesRetry.hidden = false; return; }
+      // "off": the list cannot be read at all (no access to the report tracker), so say so rather than "nothing changed".
+      if (r.body.github === 'off') { z('changes-error').textContent = FT.changesOff; changesRetry.hidden = false; return; }
+      changesLoaded = true;
+      const changes = shownChanges(r.body);
+      for (const c of changes) {
+        list.append(el('li', { class: 'card manage__order manage__change' },
+          el('p', { class: 'manage__message manage__change-summary', text: c.summary }),
+          el('dl', { class: 'manage__facts' },
+            el('div', { class: 'manage__fact' }, el('dt', { text: FT.changesDate }), el('dd', { text: formatMelbourne(c.mergedAt) })),
+          ),
+          c.references.length ? el('p', { class: 'manage__note', text: c.references.map((ref) => fillText(FT.changesFor, { reference: ref })).join(', ') }) : null,
+        ));
+      }
+      z('changes-none').hidden = changes.length > 0;
     }
 
     // Initial state: is the person already signed in? Only a 401 means "show sign-in".
@@ -1104,12 +1385,15 @@ const copyJson = JSON.stringify(c);
   .manage__form, .manage__search { display: grid; gap: var(--space-4); min-width: 0; }
   .manage__field { display: grid; gap: var(--space-2); margin: 0; min-width: 0; }
   .manage__field label { font-size: var(--step--1); font-weight: 600; }
-  .manage__field input, .manage__field select {
+  .manage__field input, .manage__field select, .manage__field textarea {
     width: 100%; max-width: 100%; min-height: var(--tap-target); padding: var(--space-3) var(--space-4);
     background: var(--color-bg); color: var(--color-text); border: 1px solid var(--color-border);
     border-radius: var(--radius-button); font: inherit; font-size: 16px;
   }
+  .manage__field textarea { resize: vertical; }
   .manage__field input[type='file'] { padding: var(--space-2) var(--space-3); }
+  /* Her words and the team's keep their line breaks. */
+  .manage__message { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
   .manage__help, .manage__note { margin: 0; font-size: var(--step--1); color: var(--color-text-muted); }
   .manage__ok { margin: 0; font-weight: 600; }
   .manage__error { margin: 0; font-weight: 600; color: var(--color-error); }
