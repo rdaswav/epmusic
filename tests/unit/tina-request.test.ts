@@ -5,6 +5,10 @@ describe('TinaCloud asset URLs', () => {
   it('maps assets.tina.io URLs back to /uploads', () => {
     expect(localAsset('https://assets.tina.io/85601b39-a257-4bfa-9775-d129803b4a1e/04d64a_abc~mv2.png')).toBe('/uploads/04d64a_abc~mv2.png');
   });
+  it('also drops the staging folders TinaCloud can put in the address', () => {
+    expect(localAsset('https://assets.tina.io/85601b39-a257-4bfa-9775-d129803b4a1e/__staging/main/__file/04d64a_abc~mv2.png')).toBe('/uploads/04d64a_abc~mv2.png');
+    expect(localAsset('https://assets.tina.io/x/__staging/some-branch/__file/files/script.pdf')).toBe('/uploads/files/script.pdf');
+  });
   it('leaves local paths, PDFs paths and other URLs alone', () => {
     expect(localAsset('/uploads/04d64a_abc~mv2.png')).toBe('/uploads/04d64a_abc~mv2.png');
     expect(localAsset('/uploads/files/script.pdf')).toBe('/uploads/files/script.pdf');

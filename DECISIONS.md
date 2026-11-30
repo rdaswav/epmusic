@@ -670,3 +670,5 @@ See `phase1/content-inventory.md` §8 for the 23 flags found in the audit.
 
 
 - [H4-04] 2026-11-30, owner confirmed the founding year is 2017. New optional settings field `foundingYear` (search-engine data only, not shown on the page; a new optional field, so not a schema break) holds "2017"; the Organization JSON-LD on every page now carries `foundingDate` when it is a four-digit year. This closes the [A-15] copy flag. The logo is still missing (H4-05).
+
+- [images] 2026-11-30, hotfix: every image on the live site was broken. On the production build TinaCloud returns image addresses as `assets.tina.io/<id>/__staging/main/__file/<file>`; `localAsset` kept `__staging/main/__file/` in the path (`/uploads/__staging/main/__file/<file>`, 404). `src/lib/tina-request.ts` now drops that prefix (unit test added). Local builds and the GitHub preview build use local content, so neither reproduced it. New guard in `scripts/build.mjs`: the build fails if any built page points at `assets.tina.io` or `/uploads/__staging`, so a bad build can no longer replace a good deployment.
