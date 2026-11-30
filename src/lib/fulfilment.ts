@@ -9,6 +9,7 @@ import {
   type D1Database, type LicenceRow, type OrderDetails, type OrderItem, type OrderRow,
 } from './db';
 import { checkAmendedLicence, type LicenceCheck, type RedeemedPromo } from './perusal';
+import { orderLines, type OrderLine } from './cart';
 
 /** Seconds a fulfilment run holds the order before another run may take over. */
 export const FULFIL_LOCK_SECONDS = 120;
@@ -37,6 +38,11 @@ export interface FulfilmentContext {
   log?: (fields: Record<string, unknown>) => void;
 }
 
+/** C-20: one product line of the order, with the licence issued for it (packages and the licence product). */
+export interface JobLine extends OrderLine {
+  licence: LicenceRow | null;
+}
+
 /** What every step receives. */
 export interface FulfilmentJob {
   /** The order as stored: status 'paid', details applied, licence_number set when a licence exists. */
@@ -55,6 +61,15 @@ export interface FulfilmentJob {
   /** In-memory hand-off between steps in this run (e.g. C-05 puts the PDF bytes here for C-06). */
   outputs: Record<string, unknown>;
   ctx: FulfilmentContext;
+  /**
+   * C-20: every product line of the order, in order (one line for a single-product order: `lines[0].product` is
+   * `product` and `lines[0].licence` is `licence`). Extra-performance lines are folded into their package.
+   */
+  lines?: JobLine[];
+  /** C-20: names recorded in fulfilment_steps for this order (steps and per-item sub-steps). Set by fulfilOrder. */
+  completed?: Set<string>;
+  /** C-20: records a per-item sub-step (e.g. `perusal-credit:<musical>`) once its side effect is done. Set by fulfilOrder. */
+  record?(name: string): Promise<void>;
 }
 
 export interface FulfilmentStep {
@@ -109,6 +124,27 @@ async function reread(db: D1Database, id: string): Promise<OrderRow> {
   return o;
 }
 
+/**
+ * C-20: an order's product lines with the licence issued for each, read back from D1 (for resends and the admin
+ * pages). The same rule as fulfilment: the first line that needs a licence has the order's licence_number; every later
+ * package has the licence of the order with its musical.
+ */
+export async function orderJobLines(db: D1Database, order: OrderRow, catalogue: Catalogue): Promise<{ lines: JobLine[]; unknown: string[] }> {
+  const parsed = orderLines(order, catalogue);
+  const rows = (await db.prepare('SELECT * FROM licences WHERE order_id = ?').bind(order.id).all<LicenceRow>()).results;
+  let first = true;
+  const lines = parsed.lines.map((l): JobLine => {
+    if (!needsLicence(l.product)) return { ...l, licence: null };
+    if (first) {
+      first = false;
+      return { ...l, licence: rows.find((r) => r.licence_number === order.licence_number) ?? null };
+    }
+    const musical = l.product.musical ?? '';
+    return { ...l, licence: musical ? rows.find((r) => r.musical_slug === musical && r.licence_number !== order.licence_number) ?? null : null };
+  });
+  return { lines, unknown: parsed.unknown };
+}
+
 export async function fulfilOrder(order: OrderRow, ctx: FulfilmentContext): Promise<FulfilmentResult> {
   const { db } = ctx;
   const now = ctx.now?.() ?? new Date();
@@ -136,6 +172,11 @@ export async function fulfilOrder(order: OrderRow, ctx: FulfilmentContext): Prom
   const items = parseItems(cur);
   const product = findProduct(ctx.catalogue, items[0].sku);
   if (!product) throw new Error(`order ${cur.id}: sku not in catalogue`);
+  // C-20: the product lines (one for a single-product order). A line whose product left the catalogue fails the run
+  // (Stripe retries) rather than fulfilling part of a paid order.
+  const parsed = orderLines(cur, ctx.catalogue);
+  if (parsed.unknown.length || parsed.lines.length === 0) throw new Error(`order ${cur.id}: sku not in catalogue`);
+  const lines: JobLine[] = parsed.lines.map((l) => ({ ...l, licence: null }));
 
   // Record what Stripe charged; compare with the catalogue total of the stored items.
   const catalogueTotal = items.reduce((s, i) => s + i.unitAmount * i.quantity, 0);
@@ -166,11 +207,17 @@ export async function fulfilOrder(order: OrderRow, ctx: FulfilmentContext): Prom
     const licenceCheck = checkAmendedLicence(existingLicenceNumber, foundLicence, cur.school_name);
     const amendedLicence = licenceCheck?.result === 'matched' ? foundLicence : null;
     let licence: LicenceRow | null = null;
+    // C-20: one licence per package. The FIRST line that needs a licence uses the order's own licence_number slot
+    // (exactly as a single-product order always has); every later package gets its own row, found again on a retry
+    // by (order, musical): a cart holds at most one package per musical, so the pair names the package.
+    const licenceLines = lines.filter((l) => needsLicence(l.product));
+    const firstLine = licenceLines[0];
+    const firstProduct = firstLine?.product;
 
-    if (needsLicence(product)) {
+    if (firstLine && firstProduct) {
       if (!cur.licence_number) {
         const n = await nextLicenceNumber(db, now.getUTCFullYear());
-        const musical = product.kind === 'package' ? product.musical ?? '' : amendedLicence?.musical_slug ?? '';
+        const musical = firstProduct.kind === 'package' ? firstProduct.musical ?? '' : amendedLicence?.musical_slug ?? '';
         if (licenceCheck?.result === 'unknown-number') log({ outcome: 'amend_target_unknown' });
         if (licenceCheck?.result === 'school-mismatch') log({ outcome: 'amend_school_mismatch' });
         if (!musical) log({ outcome: 'licence_musical_unknown' });
@@ -186,7 +233,7 @@ export async function fulfilOrder(order: OrderRow, ctx: FulfilmentContext): Prom
                issued_at, expires_at, amends_licence_number)
              SELECT ?, ?, ?, ?, ?, ?, ?, ?
              WHERE EXISTS (SELECT 1 FROM orders WHERE id = ? AND licence_number = ?)`,
-          ).bind(n, cur.id, musical, cur.school_name, cur.performances, issued, expires,
+          ).bind(n, cur.id, musical, cur.school_name, firstLine.performances ?? cur.performances, issued, expires,
             amendedLicence?.licence_number ?? null, cur.id, n),
         ]);
         cur = await reread(db, cur.id);
@@ -194,6 +241,33 @@ export async function fulfilOrder(order: OrderRow, ctx: FulfilmentContext): Prom
       }
       licence = await getLicence(db, cur.licence_number!);
       if (!licence) throw new Error(`order ${cur.id}: licence row missing`);
+      firstLine.licence = licence;
+    }
+
+    for (const line of licenceLines.slice(1)) {
+      // Only packages reach here (the licence product is never a cart line).
+      const musical = line.product.musical ?? '';
+      if (!musical) throw new Error(`order ${cur.id}: package ${line.sku} has no musical to key its licence`);
+      const first = cur.licence_number ?? '';
+      const find = () => db.prepare('SELECT * FROM licences WHERE order_id = ? AND musical_slug = ? AND licence_number != ?')
+        .bind(cur.id, musical, first).first<LicenceRow>();
+      let row = await find();
+      if (!row) {
+        const n = await nextLicenceNumber(db, now.getUTCFullYear());
+        const issued = now.toISOString();
+        const expires = addMonthsUtc(now, ctx.catalogue.licence.validityMonths).toISOString();
+        // One statement: written only if this package has no licence yet (a lost race burns the number, as above).
+        await db.prepare(
+          `INSERT INTO licences (licence_number, order_id, musical_slug, school_name, performances,
+             issued_at, expires_at, amends_licence_number)
+           SELECT ?, ?, ?, ?, ?, ?, ?, NULL
+           WHERE NOT EXISTS (SELECT 1 FROM licences WHERE order_id = ? AND musical_slug = ? AND licence_number != ?)`,
+        ).bind(n, cur.id, musical, cur.school_name, line.performances ?? cur.performances, issued, expires, cur.id, musical, first).run();
+        row = await find();
+        if (row?.licence_number === n) log({ outcome: 'licence_issued', licenceNumber: n });
+      }
+      if (!row) throw new Error(`order ${cur.id}: licence row missing for ${line.sku}`);
+      line.licence = row;
     }
 
     const completed = new Set(
@@ -202,15 +276,18 @@ export async function fulfilOrder(order: OrderRow, ctx: FulfilmentContext): Prom
     );
     const job: FulfilmentJob = {
       order: cur, product, items, licence, amendedLicence, existingLicenceNumber, licenceCheck, outputs: {}, ctx,
+      lines, completed,
+      async record(name: string) {
+        await db.prepare('INSERT OR IGNORE INTO fulfilment_steps (order_id, step, completed_at) VALUES (?, ?, ?)')
+          .bind(cur.id, name, new Date().toISOString()).run();
+        completed.add(name);
+      },
     };
     if (licenceCheck) job.outputs.licenceCheck = licenceCheck.result;
     for (const step of ctx.steps) {
       if (!step.repeatable && completed.has(step.name)) continue;
       await step.run(job);
-      if (!step.repeatable) {
-        await db.prepare('INSERT OR IGNORE INTO fulfilment_steps (order_id, step, completed_at) VALUES (?, ?, ?)')
-          .bind(cur.id, step.name, new Date().toISOString()).run();
-      }
+      if (!step.repeatable) await job.record!(step.name);
     }
 
     await db

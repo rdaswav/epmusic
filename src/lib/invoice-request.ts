@@ -139,6 +139,10 @@ export interface BuiltInvoiceRequest {
   /** Draft invoice params without `customer`. */
   invoiceParams: Record<string, unknown>;
   input: InvoiceRequestInput;
+  /** C-20 carts: each product, for the owner email (performances for a package, the musical for a perusal script). */
+  lines?: { name: string; performances: number | null; perusalMusical: string | null }[];
+  /** The perusal musical to store on the order (the first perusal line of a cart). */
+  perusalMusical?: string | null;
 }
 
 const cut = (s: string, n: number) => (s.length > n ? s.slice(0, n) : s);
@@ -153,13 +157,22 @@ export function buildInvoiceRequest(
   const product = catalogue.products[md.sku];
   const cur = catalogue.currency;
   // Dates and venue only apply to packages and licences: buildCheckout dropped them for other products.
+  // C-20: for a cart, when any line is a package.
+  const asksDates = built.cart ? (built.lines ?? []).some((l) => asksDatesAndVenue(l.product.kind)) : asksDatesAndVenue(product.kind);
   input.answers = built.answers;
-  input.datesAndVenue = asksDatesAndVenue(product.kind) ? built.performanceDetails ?? input.datesAndVenue : null;
+  input.datesAndVenue = asksDates ? built.performanceDetails ?? input.datesAndVenue : null;
 
-  const itemParams = built.items.map((i) => {
-    const p = catalogue.products[i.sku];
-    return { quantity: i.quantity, price_data: { currency: cur, unit_amount: p.unitAmount, product_data: { name: p.name } } };
-  });
+  // C-20: a cart's invoice has the same lines as its Checkout Session would (one per product, one extra-performance
+  // line per package, each described), all at catalogue prices.
+  const itemParams = built.cart
+    ? (built.params.line_items as { quantity: number; price_data: Record<string, unknown> }[]).map((l) => ({ quantity: l.quantity, price_data: l.price_data }))
+    : built.items.map((i) => {
+      const p = catalogue.products[i.sku];
+      return { quantity: i.quantity, price_data: { currency: cur, unit_amount: p.unitAmount, product_data: { name: p.name } } };
+    });
+  const lines = built.cart
+    ? (built.lines ?? []).map((l) => ({ name: l.product.name, performances: l.performances, perusalMusical: l.musicalTitle }))
+    : undefined;
 
   const b = catalogue.business;
   const existingLicenceNumber = md.licenceNumber ?? null;
@@ -195,8 +208,9 @@ export function buildInvoiceRequest(
 
   return {
     items: built.items, amountTotal: built.amountTotal, performances: built.performances,
-    productName: product.name, productSku: product.sku, existingLicenceNumber,
-    itemParams, invoiceParams, input,
+    productName: lines ? lines.map((l) => l.name).join(', ') : product.name, productSku: product.sku, existingLicenceNumber,
+    itemParams, invoiceParams, input, lines,
+    perusalMusical: built.perusalMusical ?? null,
   };
 }
 

@@ -5,6 +5,9 @@ import type { Catalogue, CatalogueProduct } from './catalogue';
 import type { OrderItem } from './db';
 import { perusalObjectKey } from './links';
 import {
+  cartItems, encodeCartMetadata, includedPerformancesOf, isCartRequest, resolveCart, type CartErrorCode, type ResolvedLine,
+} from './cart';
+import {
   answersMetadata, asksDatesAndVenue, combinedDetails, fitMetadata, formText, validateAnswers,
   type CheckoutAnswers,
 } from './checkout-form';
@@ -37,9 +40,12 @@ export class CheckoutInputError extends Error {}
  */
 export class CheckoutFieldErrors extends CheckoutInputError {
   readonly errors: Record<string, string>;
-  constructor(errors: Record<string, string>) {
+  /** C-20: cart requests also name the reason per field (deliverables/H-cart-api.md). */
+  readonly codes?: Record<string, string>;
+  constructor(errors: Record<string, string>, codes?: Record<string, CartErrorCode | string>) {
     super(Object.values(errors).join('\n'));
     this.errors = errors;
+    if (codes && Object.keys(codes).length) this.codes = codes;
   }
 }
 
@@ -66,7 +72,14 @@ export interface BuiltCheckout {
   answers: CheckoutAnswers;
   /** The dates and venue as one text (orders.performance_details, for older readers); null when neither was given. */
   performanceDetails: string | null;
+  /** C-20: true for a cart request (`items`), false for the single-product request. */
+  cart: boolean;
+  /** C-20 cart requests: the validated lines, in the posted order. */
+  lines?: ResolvedLine[];
 }
+
+/** C-20: where a buyer who cancels a cart checkout goes back to (the buy page; A-26 may refine it). */
+export const CART_CANCEL_PATH = '/shopprimaryschoolmusicals/';
 
 /** Refuses anything but a test key unless STRIPE_LIVE_ALLOWED is "true". */
 export function assertKeyAllowed(key: string | undefined, liveAllowed: string | undefined): string {
@@ -125,6 +138,8 @@ export function buildCheckout(
   catalogue: Catalogue,
   opts: { siteUrl: string; orderId: string; answers?: CheckoutAnswers },
 ): BuiltCheckout {
+  // C-20: a cart (`items`, no `sku`). The single-product request below is unchanged.
+  if (isCartRequest(rawInput)) return buildCartCheckout(rawInput, catalogue, opts);
   const input = parseCheckoutInput(rawInput);
   const product = Object.hasOwn(catalogue.products, input.sku) ? catalogue.products[input.sku] : undefined;
   if (!product || !product.available) throw new CheckoutInputError('That product is not available.');
@@ -240,6 +255,83 @@ export function buildCheckout(
 
   return {
     params, items, amountTotal, performances, includedPerformances: included, perusalMusical,
-    answers, performanceDetails: combinedDetails(answers),
+    answers, performanceDetails: combinedDetails(answers), cart: false,
+  };
+}
+
+/** Invoice settings shared by every checkout session (C-02). */
+function invoiceCreation(catalogue: Catalogue, orderId: string) {
+  const b = catalogue.business;
+  const invoiceData: Record<string, unknown> = { metadata: { orderId } };
+  if (b.gstRegistered) invoiceData.description = CHECKOUT_TEXT.taxInvoiceDescription;
+  else invoiceData.footer = CHECKOUT_TEXT.noGstFooter;
+  if (b.abn) invoiceData.custom_fields = [{ name: CHECKOUT_TEXT.abnLabel, value: b.abn }];
+  return { enabled: true, invoice_data: invoiceData };
+}
+
+/**
+ * C-20: a cart of 1 to 8 products in one Checkout Session. Every line is validated against the catalogue and the
+ * settings (resolveCart); the answers are asked once for the order (dates and venue when any line is a package).
+ * Stripe gets one line per product plus one extra-performance line per package with extra performances, all priced
+ * from the catalogue. Every problem is reported at once as field errors with codes.
+ */
+export function buildCartCheckout(
+  rawInput: Record<string, unknown>,
+  catalogue: Catalogue,
+  opts: { siteUrl: string; orderId: string; answers?: CheckoutAnswers },
+): BuiltCheckout {
+  const r = resolveCart(rawInput.items, catalogue);
+  const errors: Record<string, string> = { ...r.errors };
+  const codes: Record<string, string> = { ...r.codes };
+  const hasPackage = r.lines.some((l) => l.product.kind === 'package');
+  // The kind decides which questions apply: dates and venue only when the cart holds a package. An unreadable cart
+  // still gets its answers checked so the page can show every message at once.
+  const answerKind = hasPackage || r.lines.length === 0 ? 'package' : r.lines[0].product.kind;
+  let answers: CheckoutAnswers | null;
+  if (opts.answers) {
+    const a = opts.answers;
+    answers = asksDatesAndVenue(answerKind) ? a : { ...a, performanceDates: null, performanceVenue: null };
+  } else {
+    const v = validateAnswers(rawInput, answerKind, formText(catalogue.checkoutForm));
+    answers = v.answers;
+    for (const [k, m] of Object.entries(v.errors)) if (m) errors[k] = m;
+  }
+  if (!answers || Object.keys(errors).length || r.lines.length === 0) {
+    throw new CheckoutFieldErrors(Object.keys(errors).length ? errors : { items: 'That product is not available.' }, codes);
+  }
+
+  const lines = r.lines;
+  const { stripeLines, items, amountTotal } = cartItems(lines, catalogue);
+  const included = includedPerformancesOf(catalogue);
+  // orders.performances (NOT NULL) for older readers: the first package's count, else 1. Each package's own count
+  // is on its order item and its licence.
+  const firstPackage = lines.find((l) => l.product.kind === 'package');
+  const performances = firstPackage?.performances ?? 1;
+  const perusalMusical = lines.find((l) => l.product.kind === 'perusal')?.musical ?? undefined;
+
+  const metadata: Record<string, string> = {
+    // `sku` is the first line, so readers that only know one product still find ours; the cart is in item_1..item_n.
+    sku: lines[0].product.sku,
+    performances: String(performances),
+    includedPerformances: String(included),
+    orderId: opts.orderId,
+    ...encodeCartMetadata(lines),
+    ...answersMetadata(answers),
+  };
+
+  const site = opts.siteUrl.replace(/\/+$/, '');
+  const params = {
+    mode: 'payment',
+    line_items: stripeLines,
+    allow_promotion_codes: true,
+    customer_email: answers.email,
+    invoice_creation: invoiceCreation(catalogue, opts.orderId),
+    metadata: fitMetadata(metadata),
+    success_url: `${site}/thank-you?session_id={CHECKOUT_SESSION_ID}`,
+    cancel_url: `${site}${CART_CANCEL_PATH}`,
+  };
+  return {
+    params, items, amountTotal, performances, includedPerformances: included, perusalMusical,
+    answers, performanceDetails: combinedDetails(answers), cart: true, lines,
   };
 }

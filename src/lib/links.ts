@@ -267,9 +267,14 @@ const SAFE_ID = /^[A-Za-z0-9_-]{1,128}$/;
  * order and signDownloadLinks links it. Null when the order has no licence.
  */
 export function licencePdfKey(order: Pick<OrderRow, 'id' | 'licence_number'>): string | null {
-  const n = order.licence_number;
-  if (!n || !SAFE_ID.test(order.id) || !SAFE_ID.test(n)) return null;
-  return `${LICENCE_PREFIX}${order.id}/${n}.pdf`;
+  return licencePdfKeyFor(order.id, order.licence_number);
+}
+
+/** C-20: the key of any licence PDF of an order (a cart has one licence per package). Null for an unsafe id or number. */
+export function licencePdfKeyFor(orderId: string, licenceNumber: string | null | undefined): string | null {
+  const n = licenceNumber;
+  if (!n || !SAFE_ID.test(orderId) || !SAFE_ID.test(n)) return null;
+  return `${LICENCE_PREFIX}${orderId}/${n}.pdf`;
 }
 
 /**
@@ -278,7 +283,9 @@ export function licencePdfKey(order: Pick<OrderRow, 'id' | 'licence_number'>): s
  * catalogue and bucket, so a file the editor removes (or the admin deletes from
  * a listing product) stops being served.
  */
-export async function orderObjectKeys(order: OrderRow, catalogue: Catalogue, source: ListingSource = {}): Promise<Set<string>> {
+export async function orderObjectKeys(
+  order: OrderRow, catalogue: Catalogue, source: ListingSource = {}, licenceNumbers: readonly string[] = [],
+): Promise<Set<string>> {
   const keys = new Set<string>();
   let items: OrderItem[] = [];
   try {
@@ -288,11 +295,25 @@ export async function orderObjectKeys(order: OrderRow, catalogue: Catalogue, sou
   for (const it of items) {
     const sku = it && typeof it.sku === 'string' ? it.sku : '';
     if (!sku || !Object.hasOwn(catalogue.products, sku)) continue;
-    for (const k of await deliverableKeys(order, catalogue.products[sku], source)) keys.add(k);
+    // C-20: a cart's perusal line carries its own musical; an older order's is on the order row.
+    const musical = typeof it.musical === 'string' && it.musical ? it.musical : order.perusal_musical;
+    for (const k of await deliverableKeys({ perusal_musical: musical }, catalogue.products[sku], source)) keys.add(k);
   }
   const lic = licencePdfKey(order);
   if (lic) keys.add(lic);
+  // C-20: every other licence of the order (one per package), as listed in the licences table by the caller.
+  for (const n of licenceNumbers) {
+    const k = licencePdfKeyFor(order.id, n);
+    if (k) keys.add(k);
+  }
   return keys;
+}
+
+/** C-20: the licence numbers issued for an order (one per package), oldest first. */
+export async function orderLicenceNumbers(db: { prepare(q: string): { bind(...v: unknown[]): { all<T>(): Promise<{ results: T[] }> } } }, orderId: string): Promise<string[]> {
+  const r = await db.prepare('SELECT licence_number FROM licences WHERE order_id = ? ORDER BY issued_at, licence_number')
+    .bind(orderId).all<{ licence_number: string }>();
+  return r.results.map((x) => x.licence_number);
 }
 
 export const basename = (key: string) => key.slice(key.lastIndexOf('/') + 1);

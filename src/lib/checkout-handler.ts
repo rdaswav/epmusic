@@ -98,7 +98,7 @@ export async function handleCheckout(request: Request, env: CheckoutEnv, deps: C
     // C-17: a message per field. JSON callers (the buy page script) get them by field name; others get one line each.
     if (e instanceof CheckoutFieldErrors) {
       return wantsJson
-        ? new Response(JSON.stringify({ error: e.message, errors: e.errors }), { status: 400, headers: { 'content-type': 'application/json' } })
+        ? new Response(JSON.stringify({ error: e.message, errors: e.errors, ...(e.codes ? { codes: e.codes } : {}) }), { status: 400, headers: { 'content-type': 'application/json' } })
         : text(e.message, 400);
     }
     if (e instanceof CheckoutInputError) return text(e.message, 400);

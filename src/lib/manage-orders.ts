@@ -7,6 +7,7 @@ import { getOrderById, type OrderItem, type OrderRow, type OrderStatus } from '.
 import { audit, EMAIL_RE, fail, json, readJson, type AdminEnv } from './admin-auth';
 import { perusalEntry } from './links';
 import { mainProduct, resendOrderLinks, type ResendEnv, type SendLinksArgs } from './resend-handler';
+import { orderJobLines } from './fulfilment';
 import { b64urlDecode, b64urlEncode } from './links';
 import { EMAIL_TEXT } from './email';
 import { formText, howHeardText } from './checkout-form';
@@ -80,7 +81,24 @@ export function answerLines(order: OrderRow, catalogue: Catalogue): { label: str
 
 interface StepRow { order_id: string; step: string; completed_at: string }
 
-function summary(order: OrderRow, catalogue: Catalogue, steps: StepRow[], stripeKey: string | undefined) {
+interface LicenceNumberRow { order_id: string; licence_number: string }
+
+/** C-20: every licence number of these orders (one per package), oldest first. */
+async function licenceNumbersFor(env: OrdersEnv, ids: string[]): Promise<LicenceNumberRow[]> {
+  if (!ids.length) return [];
+  const r = await env.DB.prepare(`SELECT order_id, licence_number FROM licences WHERE order_id IN (${ids.map(() => '?').join(',')}) ORDER BY issued_at, licence_number`)
+    .bind(...ids).all<LicenceNumberRow>();
+  return r.results;
+}
+
+/** The order's own number first (older readers know only that one), then the others. */
+function numbersOf(order: OrderRow, rows: LicenceNumberRow[]): string[] {
+  const out = order.licence_number ? [order.licence_number] : [];
+  for (const r of rows) if (r.order_id === order.id && !out.includes(r.licence_number)) out.push(r.licence_number);
+  return out;
+}
+
+function summary(order: OrderRow, catalogue: Catalogue, steps: StepRow[], stripeKey: string | undefined, licenceRows: LicenceNumberRow[] = []) {
   const items = itemsOf(order);
   const product = mainProduct(order, catalogue);
   const perusal = product ? perusalEntry(product, order.perusal_musical) : undefined;
@@ -94,6 +112,8 @@ function summary(order: OrderRow, catalogue: Catalogue, steps: StepRow[], stripe
     amount: order.amount_total,
     currency: order.currency,
     licenceNumber: order.licence_number,
+    // C-20: all of the order's licence numbers (a cart has one per package); licenceNumber stays the first.
+    licenceNumbers: numbersOf(order, licenceRows),
     perusalMusical: order.perusal_musical ? { slug: order.perusal_musical, title: perusal?.musicalTitle ?? null } : null,
     steps: steps.filter((s) => s.order_id === order.id).map((s) => ({ step: s.step, completedAt: s.completed_at })),
     stripeDashboardUrl: stripeDashboardUrl(order, stripeKey),
@@ -136,8 +156,10 @@ export async function handleListOrders(request: Request, env: OrdersEnv, deps: O
   if (status) { where.push('status = ?'); args.push(status); }
   if (q) {
     const like = `%${q.toLowerCase().replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
-    where.push(`(lower(customer_email) LIKE ? ESCAPE '\\' OR lower(school_name) LIKE ? ESCAPE '\\' OR upper(COALESCE(licence_number, '')) = ? OR id = ?)`);
-    args.push(like, like, q.toUpperCase(), q);
+    // C-20: a licence number finds its order whichever of the order's licences it is.
+    where.push(`(lower(customer_email) LIKE ? ESCAPE '\\' OR lower(school_name) LIKE ? ESCAPE '\\' OR upper(COALESCE(licence_number, '')) = ? OR id = ?
+      OR id IN (SELECT order_id FROM licences WHERE upper(licence_number) = ?))`);
+    args.push(like, like, q.toUpperCase(), q, q.toUpperCase());
   }
   if (cursor) { where.push('(created_at < ? OR (created_at = ? AND id < ?))'); args.push(cursor[0], cursor[0], cursor[1]); }
   const sql = `SELECT * FROM orders ${where.length ? `WHERE ${where.join(' AND ')}` : ''} ORDER BY created_at DESC, id DESC LIMIT ?`;
@@ -145,9 +167,10 @@ export async function handleListOrders(request: Request, env: OrdersEnv, deps: O
   const page = rows.slice(0, limit);
   const catalogue = deps.catalogue ?? getCatalogue();
   const steps = await stepsFor(env, page.map((o) => o.id));
+  const numbers = await licenceNumbersFor(env, page.map((o) => o.id));
   return json({
     ok: true,
-    orders: page.map((o) => summary(o, catalogue, steps, env.STRIPE_SECRET_KEY)),
+    orders: page.map((o) => summary(o, catalogue, steps, env.STRIPE_SECRET_KEY, numbers)),
     nextCursor: rows.length > limit ? encodeCursor(page[page.length - 1]) : null,
   });
 }
@@ -161,10 +184,12 @@ export async function handleOrderDetail(id: string, env: OrdersEnv, deps: Orders
   const steps = await stepsFor(env, [order.id]);
   const licences = (await env.DB.prepare('SELECT licence_number, musical_slug, school_name, performances, issued_at, expires_at, amends_licence_number FROM licences WHERE order_id = ?')
     .bind(order.id).all<Record<string, unknown>>()).results;
+  const { lines } = await orderJobLines(env.DB, order, catalogue);
+  const numberRows = licences.map((l) => ({ order_id: order.id, licence_number: String(l.licence_number) }));
   return json({
     ok: true,
     order: {
-      ...summary(order, catalogue, steps, env.STRIPE_SECRET_KEY),
+      ...summary(order, catalogue, steps, env.STRIPE_SECRET_KEY, numberRows),
       updated: order.updated_at,
       performances: order.performances,
       performanceDetails: order.performance_details,
@@ -180,6 +205,17 @@ export async function handleOrderDetail(id: string, env: OrdersEnv, deps: Orders
         name: Object.hasOwn(catalogue.products, i.sku) ? catalogue.products[i.sku].name : i.sku,
         kind: Object.hasOwn(catalogue.products, i.sku) ? catalogue.products[i.sku].kind : null,
         quantity: i.quantity, unitAmount: i.unitAmount,
+        // C-20 (additive): a cart's package count, perusal musical and the package an extra line belongs to.
+        ...(i.performances !== undefined ? { performances: i.performances } : {}),
+        ...(i.musical !== undefined ? { musical: i.musical } : {}),
+        ...(i.extraFor !== undefined ? { extraFor: i.extraFor } : {}),
+      })),
+      // C-20: what was bought, one entry per product (extra performances folded into their package), with its licence.
+      lines: lines.map((l) => ({
+        sku: l.sku, name: l.product.name, kind: l.product.kind,
+        performances: l.licence?.performances ?? l.performances,
+        perusalMusical: l.musical ? { slug: l.musical, title: perusalEntry(l.product, l.musical)?.musicalTitle ?? null } : null,
+        licenceNumber: l.licence?.licence_number ?? null,
       })),
       licences: licences.map((l) => ({
         licenceNumber: l.licence_number, musical: l.musical_slug, school: l.school_name, performances: l.performances,

@@ -335,3 +335,160 @@ export function renderOwnerEmail(d: OwnerEmailData, s?: EmailSettings): Rendered
   else blocks.push({ t: 'p', text: `${L.payment}: ${L.noPayment}` });
   return { subject: fill(wording(s, 'ownerSubject'), vars(d)), ...renderBlocks(blocks) };
 }
+
+// ---------------------------------------------------------------- C-20: several products in one order
+
+/** One product of a cart order, as the emails show it. */
+export interface CartMailItem {
+  productName: string;
+  /** The product's musical title, else null. */
+  musical: string | null;
+  /** Package: the performances its licence covers. */
+  performances?: number | null;
+  licence?: { number: string; expiresAt: string } | null;
+  /** Perusal: the title of the musical chosen. */
+  perusalMusical?: string | null;
+  playlistUrl?: string | null;
+  links: MailLink[];
+  /** Perusal: the credit code this line earned, with its value in cents. */
+  promoCode?: string | null;
+  promoAmountCents?: number | null;
+  /** Owner email only: names of the product files linked (C-16). Omitted: no row. */
+  files?: string[] | null;
+}
+
+/** What the subject lines call a cart: each product's musical title (else its name) once, in order. */
+export function cartTitle(items: Pick<CartMailItem, 'musical' | 'productName'>[]): string {
+  const seen: string[] = [];
+  for (const i of items) {
+    const t = i.musical || i.productName;
+    if (!seen.includes(t)) seen.push(t);
+  }
+  return seen.join(', ');
+}
+
+export interface CartBuyerEmailData {
+  orderId: string;
+  school: string;
+  contactName?: string | null;
+  performanceDates?: string | null;
+  performanceVenue?: string | null;
+  items: CartMailItem[];
+  linksExpireAt: string;
+  invoiceUrl: string | null;
+}
+
+/** The rows that describe one product (existing labels only). */
+function itemRows(i: CartMailItem): [string, string][] {
+  const L = EMAIL_TEXT.labels;
+  const rows: [string, string][] = [[L.product, i.productName]];
+  if (i.musical) rows.push([L.musical, i.musical]);
+  if (i.performances) rows.push([L.performances, String(i.performances)]);
+  if (i.perusalMusical) rows.push([L.perusalMusical, i.perusalMusical]);
+  if (i.licence) rows.push([L.licenceNumber, i.licence.number], [L.validUntil, formatDate(i.licence.expiresAt)]);
+  return rows;
+}
+
+/** Per-item wording: the existing templates, filled with this item's licence and credit code. */
+function itemVars(base: Record<string, string>, i: CartMailItem): Record<string, string> {
+  return {
+    ...base,
+    licenceNumber: i.licence?.number ?? '', expiryDate: i.licence ? formatDate(i.licence.expiresAt) : '',
+    promoCode: i.promoCode ?? '', creditAmount: i.promoAmountCents ? formatAudShort(i.promoAmountCents) : '',
+  };
+}
+
+/**
+ * The buyer email for an order of several products: the order's details once, then one section per product (its
+ * rows, playlist, download links, licence and credit-code notes), then the invoice. Only existing wording is used.
+ */
+export function renderCartBuyerEmail(d: CartBuyerEmailData, s?: EmailSettings): Rendered {
+  const L = EMAIL_TEXT.labels;
+  const base = vars({ orderId: d.orderId, musical: cartTitle(d.items), school: d.school, licence: null, linksExpireAt: d.linksExpireAt });
+  const w = (k: EmailTextKey, v: Record<string, string> = base) => fill(wording(s, k), v);
+  const blocks: Block[] = [{ t: 'p', text: w('buyerIntro') }];
+  const rows: [string, string][] = [[L.school, d.school]];
+  if (d.contactName) rows.push([L.contactPerson, d.contactName]);
+  if (d.performanceDates) rows.push([L.performanceDates, d.performanceDates]);
+  if (d.performanceVenue) rows.push([L.performanceVenue, d.performanceVenue]);
+  blocks.push({ t: 'kv', rows });
+  if (d.items.some((i) => i.links.length)) blocks.push({ t: 'p', text: w('buyerLinksNote') });
+  for (const i of d.items) {
+    const v = itemVars(base, i);
+    blocks.push({ t: 'kv', rows: itemRows(i) });
+    blocks.push(...playlistBlocks(i.playlistUrl, (k) => w(k, v)));
+    if (i.links.length) blocks.push({ t: 'links', items: i.links });
+    if (i.licence) blocks.push({ t: 'p', text: w('buyerLicenceNote', v) });
+    if (i.promoCode) blocks.push({ t: 'p', text: w('buyerPromoNote', v) });
+  }
+  if (d.invoiceUrl) blocks.push({ t: 'p', text: w('buyerInvoiceNote') }, { t: 'link', url: d.invoiceUrl });
+  else blocks.push({ t: 'p', text: w('buyerInvoiceFallback') });
+  blocks.push({ t: 'p', text: w('buyerSignoff') });
+  return { subject: w('buyerSubject'), ...renderBlocks(blocks) };
+}
+
+/** The resend email for an order of several products: fresh links per product, licences attached when stored. */
+export function renderCartResendEmail(d: Omit<CartBuyerEmailData, 'invoiceUrl'>, s?: EmailSettings): Rendered {
+  const base = vars({ orderId: d.orderId, musical: cartTitle(d.items), school: d.school, licence: null, linksExpireAt: d.linksExpireAt });
+  const w = (k: EmailTextKey, v: Record<string, string> = base) => fill(wording(s, k), v);
+  const blocks: Block[] = [{ t: 'p', text: w('resendIntro') }];
+  if (d.items.some((i) => i.links.length)) blocks.push({ t: 'p', text: w('buyerLinksNote') });
+  for (const i of d.items) {
+    const v = itemVars(base, i);
+    blocks.push({ t: 'kv', rows: itemRows(i) });
+    blocks.push(...playlistBlocks(i.playlistUrl, (k) => w(k, v)));
+    if (i.links.length) blocks.push({ t: 'links', items: i.links });
+    if (i.licence) blocks.push({ t: 'p', text: w('buyerLicenceNote', v) });
+  }
+  blocks.push({ t: 'p', text: w('buyerSignoff') });
+  return { subject: w('resendSubject'), ...renderBlocks(blocks) };
+}
+
+export interface CartOwnerEmailData {
+  orderId: string;
+  school: string;
+  buyerEmail: string;
+  contactName?: string | null;
+  howHeard?: string | null;
+  performanceDates?: string | null;
+  performanceVenue?: string | null;
+  datesAndVenue?: string | null;
+  amountCents: number;
+  catalogueTotalCents: number;
+  paymentUrl: string | null;
+  promoRedeemed?: { code: string; discountCents: number } | null;
+  items: CartMailItem[];
+}
+
+/** The owner email for an order of several products: the answers once, then every product with its licence and codes. */
+export function renderCartOwnerEmail(d: CartOwnerEmailData, s?: EmailSettings): Rendered {
+  const L = EMAIL_TEXT.labels;
+  const rows: [string, string][] = [[L.order, d.orderId], [L.school, d.school]];
+  if (d.contactName) rows.push([L.contactPerson, d.contactName]);
+  rows.push([L.buyer, d.buyerEmail]);
+  if (d.howHeard) rows.push([L.howHeard, d.howHeard]);
+  if (d.performanceDates) rows.push([L.performanceDates, d.performanceDates]);
+  if (d.performanceVenue) rows.push([L.performanceVenue, d.performanceVenue]);
+  if (!d.performanceDates && !d.performanceVenue && d.datesAndVenue) rows.push([L.datesAndVenue, d.datesAndVenue]);
+  rows.push([L.amount, formatAud(d.amountCents)]);
+  if (d.amountCents < d.catalogueTotalCents) {
+    rows.push([L.discount, `${formatAud(d.catalogueTotalCents - d.amountCents)} (catalogue total ${formatAud(d.catalogueTotalCents)})`]);
+  }
+  if (d.promoRedeemed) rows.push([L.promoRedeemed, `${d.promoRedeemed.code} (${formatAud(d.promoRedeemed.discountCents)} off)`]);
+  const blocks: Block[] = [{ t: 'kv', rows }];
+  for (const i of d.items) {
+    const r: [string, string][] = [[L.product, i.productName]];
+    if (i.musical) r.push([L.musical, i.musical]);
+    if (i.performances) r.push([L.performances, String(i.performances)]);
+    if (i.perusalMusical) r.push([L.perusalMusical, i.perusalMusical]);
+    if (i.licence) r.push([L.licenceNumber, i.licence.number]);
+    if (i.promoCode) r.push([L.promoIssued, i.promoCode]);
+    if (i.playlistUrl) r.push([L.playlist, i.playlistUrl]);
+    if (i.files) r.push([L.files, i.files.length ? i.files.join(', ') : L.noFiles]);
+    blocks.push({ t: 'kv', rows: r });
+  }
+  if (d.paymentUrl) blocks.push({ t: 'p', text: `${L.payment}:` }, { t: 'link', url: d.paymentUrl });
+  else blocks.push({ t: 'p', text: `${L.payment}: ${L.noPayment}` });
+  const v = vars({ orderId: d.orderId, musical: cartTitle(d.items), school: d.school, licence: null });
+  return { subject: fill(wording(s, 'ownerSubject'), v), ...renderBlocks(blocks) };
+}

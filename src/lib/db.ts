@@ -20,6 +20,12 @@ export interface OrderItem {
   sku: string;
   quantity: number;
   unitAmount: number;
+  /** C-20 cart orders, package lines: the performances this package's licence covers (included plus extra). */
+  performances?: number;
+  /** C-20 cart orders, perusal lines: the chosen musical's slug. */
+  musical?: string;
+  /** C-20 cart orders, extra-performance lines (the licence product): the package sku they belong to. */
+  extraFor?: string;
 }
 
 export interface OrderRow {
