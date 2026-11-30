@@ -62,7 +62,6 @@ musicSamples:
     file: "https://pub-16b9d50d6d1043efb84af75044c791e2.r2.dev/the-talent-show/The%20Talent%20Show%20Finale%20%28Sample%29.mp3"
 included:
   heading: "cost. AU$250"
-  intro: "Includes everything you need to rehearse and perform the show:"
   items:
     - text: "Script (PDF)"
     - text: "FREE editable script (Word file)"
