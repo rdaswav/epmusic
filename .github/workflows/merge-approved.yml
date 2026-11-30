@@ -1,0 +1,22 @@
+name: Merge approved safe changes
+# Turns on auto-merge for a pull request that is labelled both class:safe and status:approved.
+# GitHub then merges it only after every required check (the CI job build-and-test) is green.
+# Anything labelled class:decision is never touched here: the owner merges those.
+on:
+  pull_request:
+    types: [labeled, synchronize, reopened]
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  enable-auto-merge:
+    if: >-
+      contains(github.event.pull_request.labels.*.name, 'class:safe') &&
+      contains(github.event.pull_request.labels.*.name, 'status:approved') &&
+      !contains(github.event.pull_request.labels.*.name, 'class:decision')
+    runs-on: ubuntu-latest
+    steps:
+      - run: gh pr merge --auto --squash "$PR_URL"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
