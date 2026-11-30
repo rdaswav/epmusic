@@ -1,6 +1,6 @@
 # Deliverable I: The feedback loop (Elisa's reports to live changes)
 
-**Goal:** Elisa reports, sees progress, looks at the change and approves it without leaving the EPmusic site or using any third-party site. The owner reviews and approves only what carries risk, and that share shrinks over time. **Decided by the owner (2026-11-30):** Elisa approves inside `/manage/`; her email is recorded on each report; triage runs on demand (not scheduled); the safe class below may merge itself once Elisa approves and the checks pass.
+**Goal:** Elisa reports, sees progress, looks at the change and approves it without leaving the EPmusic site or using any third-party site. The owner reviews and approves only what carries risk, and that share shrinks over time. **Decided by the owner (2026-11-30):** Elisa approves inside `/manage/`; her email is recorded on each report; triage runs daily (scheduled task, changed 2026-11-30) and on demand; the safe class below may merge itself once Elisa approves and the checks pass.
 
 ## 1. The lifecycle
 
