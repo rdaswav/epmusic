@@ -7,20 +7,26 @@
 //   C-07 perusal-credit    (side effect: Stripe promotion code, before buyer-email)
 // The interface is FulfilmentStep in ./fulfilment.ts.
 import type { FulfilmentJob, FulfilmentStep } from './fulfilment';
-import type { Catalogue } from './catalogue';
+import type { Catalogue, CatalogueProduct } from './catalogue';
+import type { LicenceRow, OrderRow } from './db';
 import { playlistFor } from './playlist';
 import { renderLicencePdf, type LicencePdfInput } from './licence-pdf';
 import type { R2Bucket } from './r2';
-import { issuedCredit, perusalCreditStep } from './perusal';
-import { emailSettingsOf, renderBuyerEmail, renderOwnerEmail, sendEmail, type EmailEnv } from './email';
+import { issuedCredit, issuedCredits, perusalCreditStep } from './perusal';
+import {
+  emailSettingsOf, renderBuyerEmail, renderCartBuyerEmail, renderCartOwnerEmail, renderOwnerEmail, sendEmail,
+  type CartMailItem, type EmailAttachment, type EmailEnv,
+} from './email';
 import { formText, howHeardText } from './checkout-form';
-import { licencePdfKey, linkExpiry, perusalEntry, signDownloadLinks, type DownloadLink, type LinkEnv } from './links';
+import { licencePdfKey, licencePdfKeyFor, linkExpiry, perusalEntry, signDownloadLinks, type DownloadLink, type LinkEnv } from './links';
 
 /** What download-links puts in job.outputs (read by C-06). */
 export interface DownloadLinkOutputs {
   downloadLinks: DownloadLink[];
   /** ISO-8601 UTC expiry shared by every link in this run. */
   downloadLinksExpireAt: string;
+  /** C-20 carts: the links of each product line (job.lines order). */
+  lineLinks?: DownloadLink[][];
 }
 
 /**
@@ -40,12 +46,21 @@ export const downloadLinksStep: FulfilmentStep = {
   async run(job: FulfilmentJob) {
     const env = job.ctx.env as LinkEnv;
     const now = job.ctx.now?.() ?? new Date();
+    const log = (f: Record<string, unknown>) => job.ctx.log?.({ orderId: job.order.id, step: 'download-links', ...f });
+    if (isCart(job)) {
+      // C-20: links per product line, each package's own licence PDF with it.
+      const lineLinks = await signCartLinks(job, env, now, { log, storedPdfs: storedLicencePdfs(job) });
+      const out: DownloadLinkOutputs = {
+        downloadLinks: lineLinks.flat(),
+        downloadLinksExpireAt: new Date(linkExpiry(env, now) * 1000).toISOString(),
+        lineLinks,
+      };
+      Object.assign(job.outputs, out);
+      return;
+    }
     const lic = licencePdfKey(job.order);
     const stored = lic !== null && job.outputs.licencePdfKey === lic ? true : undefined;
-    const links = await signDownloadLinks(job.order, job.product, env, now, {
-      licencePdf: stored,
-      log: (f) => job.ctx.log?.({ orderId: job.order.id, step: 'download-links', ...f }),
-    });
+    const links = await signDownloadLinks(job.order, job.product, env, now, { licencePdf: stored, log });
     const out: DownloadLinkOutputs = {
       downloadLinks: links,
       downloadLinksExpireAt: new Date(linkExpiry(env, now) * 1000).toISOString(),
@@ -53,6 +68,37 @@ export const downloadLinksStep: FulfilmentStep = {
     Object.assign(job.outputs, out);
   },
 };
+
+/** C-20: an order with more than one product line. A single-product order (cart of one included) takes the old path. */
+export const isCart = (job: Pick<FulfilmentJob, 'lines'>) => (job.lines?.length ?? 0) > 1;
+
+/** Licence PDFs the licence-pdf step stored in this run, by licence number. */
+function storedLicencePdfs(job: FulfilmentJob): Map<string, Uint8Array> {
+  const m = job.outputs.licencePdfs;
+  return m instanceof Map ? m as Map<string, Uint8Array> : new Map();
+}
+
+/** One line with the product's links signed: the same rule as a single-product order, with this line's musical and licence. */
+export function lineOrder(order: OrderRow, line: { musical: string | null; licence: { licence_number: string } | null }): OrderRow {
+  return { ...order, perusal_musical: line.musical, licence_number: line.licence?.licence_number ?? null };
+}
+
+/**
+ * Signed links for each line of a cart, in line order: the product's deliverables (deliverableKeys with the line's
+ * musical) then that line's licence PDF. `storedPdfs` (this run's licence-pdf output) avoids an R2 lookup; a licence
+ * not in it is linked when DELIVERABLES has it (a resend).
+ */
+export async function signCartLinks(
+  job: Pick<FulfilmentJob, 'order' | 'lines'>, env: LinkEnv, now: Date,
+  opts: { log?: (f: Record<string, unknown>) => void; storedPdfs?: Map<string, Uint8Array> } = {},
+): Promise<DownloadLink[][]> {
+  const out: DownloadLink[][] = [];
+  for (const line of job.lines ?? []) {
+    const stored = line.licence && opts.storedPdfs?.has(line.licence.licence_number) ? true : undefined;
+    out.push(await signDownloadLinks(lineOrder(job.order, line), line.product, env, now, { licencePdf: stored, log: opts.log }));
+  }
+  return out;
+}
 
 // ---------------------------------------------------------------- licence-pdf
 
@@ -62,11 +108,11 @@ type WritableBucket = R2Bucket & {
 type AssetsBinding = { fetch(req: Request): Promise<Response> };
 
 /** Musical title for a licence: the product's own, else any product of the same musical slug. */
-function musicalTitleFor(job: FulfilmentJob): string {
-  if (job.product.musicalTitle) return job.product.musicalTitle;
-  const slug = job.licence?.musical_slug;
+function musicalTitleFor(product: CatalogueProduct, licence: LicenceRow | null, catalogue: Catalogue): string {
+  if (product.musicalTitle) return product.musicalTitle;
+  const slug = licence?.musical_slug;
   if (!slug) return '';
-  const p = Object.values(job.ctx.catalogue.products).find((x) => x.musical === slug && x.musicalTitle);
+  const p = Object.values(catalogue.products).find((x) => x.musical === slug && x.musicalTitle);
   return p?.musicalTitle ?? '';
 }
 
@@ -116,39 +162,62 @@ export const licencePdfStep: FulfilmentStep = {
   name: 'licence-pdf',
   repeatable: true,
   async run(job: FulfilmentJob) {
-    const { licence, order, ctx } = job;
-    if (!licence) return;
-    const key = licencePdfKey(order);
-    if (!key) throw new Error(`order ${order.id}: no storable licence key`);
+    const { order, ctx } = job;
+    // C-20: one licence per package (job.lines); a single-product order has at most job.licence.
+    const pairs: { product: CatalogueProduct; licence: LicenceRow }[] = isCart(job)
+      ? (job.lines ?? []).flatMap((l) => (l.licence ? [{ product: l.product, licence: l.licence }] : []))
+      : job.licence ? [{ product: job.product, licence: job.licence }] : [];
+    if (!pairs.length) return;
     const bucket = ctx.env.DELIVERABLES as WritableBucket | undefined;
     if (!bucket || typeof bucket.put !== 'function') throw new Error('DELIVERABLES bucket is not bound');
-    const cfg = ctx.catalogue.licence;
-    const bytes = await renderLicencePdf({
-      licenceNumber: licence.licence_number,
-      musicalTitle: musicalTitleFor(job),
-      schoolName: licence.school_name,
-      performances: licence.performances,
-      // C-17: dates and venue are separate answers; performance_details is the combined text for older orders.
-      performanceDates: order.performance_dates,
-      performanceVenue: order.performance_venue,
-      performanceDetails: order.performance_details,
-      issuedAt: licence.issued_at,
-      expiresAt: licence.expires_at,
-      // Unknown (Wix-era) number: shown as supplied. A school mismatch is standalone: no "Amends" line.
-      amendsLicenceNumber: licence.amends_licence_number
-        ?? (job.licenceCheck?.result === 'unknown-number' ? job.existingLicenceNumber : null),
-      conditions: conditionsFor(job.product, ctx.catalogue),
-      business: { legalName: ctx.catalogue.business.legalName, abn: ctx.catalogue.business.abn },
-      // The footer's source (settings.contact.email); the website is the template's own.
-      contact: { email: ctx.catalogue.contactEmail },
-      options: { performanceCount: cfg.performanceCount, includedPerformances: cfg.includedPerformances },
-      signature: await loadSignature(cfg.signature, ctx.env),
-    });
-    await bucket.put(key, bytes, { httpMetadata: { contentType: 'application/pdf' } });
-    job.outputs.licencePdfKey = key;
-    job.outputs.licencePdf = bytes;
+    const pdfs = new Map<string, Uint8Array>();
+    const signature = await loadSignature(ctx.catalogue.licence.signature, ctx.env);
+    const cart = isCart(job);
+    for (const { product, licence } of pairs) {
+      // A single-product order keeps its one key, licencePdfKey(order).
+      const key = cart ? licencePdfKeyFor(order.id, licence.licence_number) : licencePdfKey(order);
+      if (!key) throw new Error(`order ${order.id}: no storable licence key`);
+      const bytes = await renderLicence(job, product, licence, signature);
+      await bucket.put(key, bytes, { httpMetadata: { contentType: 'application/pdf' } });
+      pdfs.set(licence.licence_number, bytes);
+      if (!cart || (job.licence && licence.licence_number === job.licence.licence_number)) {
+        // The order's first licence: where single-product readers (buyer email, download-links) look.
+        job.outputs.licencePdfKey = key;
+        job.outputs.licencePdf = bytes;
+      }
+    }
+    job.outputs.licencePdfs = pdfs;
   },
 };
+
+/** One licence PDF: the product's musical and the conditions, this licence's number, performances and dates. */
+async function renderLicence(
+  job: FulfilmentJob, product: CatalogueProduct, licence: LicenceRow, signature: LicencePdfInput['signature'],
+): Promise<Uint8Array> {
+  const { order, ctx } = job;
+  const cfg = ctx.catalogue.licence;
+  return renderLicencePdf({
+    licenceNumber: licence.licence_number,
+    musicalTitle: musicalTitleFor(product, licence, ctx.catalogue),
+    schoolName: licence.school_name,
+    performances: licence.performances,
+    // C-17: dates and venue are separate answers; performance_details is the combined text for older orders.
+    performanceDates: order.performance_dates,
+    performanceVenue: order.performance_venue,
+    performanceDetails: order.performance_details,
+    issuedAt: licence.issued_at,
+    expiresAt: licence.expires_at,
+    // Unknown (Wix-era) number: shown as supplied. A school mismatch is standalone: no "Amends" line.
+    amendsLicenceNumber: licence.amends_licence_number
+      ?? (job.licenceCheck?.result === 'unknown-number' ? job.existingLicenceNumber : null),
+    conditions: conditionsFor(product, ctx.catalogue),
+    business: { legalName: ctx.catalogue.business.legalName, abn: ctx.catalogue.business.abn },
+    // The footer's source (settings.contact.email); the website is the template's own.
+    contact: { email: ctx.catalogue.contactEmail },
+    options: { performanceCount: cfg.performanceCount, includedPerformances: cfg.includedPerformances },
+    signature,
+  });
+}
 
 // --------------------------------------------------------------- email (C-06)
 
@@ -187,6 +256,7 @@ async function hostedInvoiceUrl(job: FulfilmentJob): Promise<string | null> {
 export const buyerEmailStep: FulfilmentStep = {
   name: 'buyer-email',
   async run(job: FulfilmentJob) {
+    if (isCart(job)) return cartBuyerEmail(job);
     const { order, ctx } = job;
     const env = ctx.env as EmailEnv;
     const { emails, contactEmail } = emailSettingsOf(ctx.catalogue);
@@ -217,6 +287,7 @@ export const buyerEmailStep: FulfilmentStep = {
 export const ownerEmailStep: FulfilmentStep = {
   name: 'owner-email',
   async run(job: FulfilmentJob) {
+    if (isCart(job)) return cartOwnerEmail(job);
     const { order, ctx } = job;
     const env = ctx.env as EmailEnv & { OWNER_EMAIL?: string; STRIPE_SECRET_KEY?: string };
     const { emails, contactEmail } = emailSettingsOf(ctx.catalogue);
@@ -251,6 +322,99 @@ export const ownerEmailStep: FulfilmentStep = {
       { idempotencyKey: `${order.id}:owner-email` });
   },
 };
+
+// ------------------------------------------------------- C-20: carts (several products in one order)
+
+/**
+ * Resend accepts up to 40 MB per email including attachments (after base64, which adds a third). A licence PDF is
+ * a few KB, so this cap (raw bytes, all licences together) is never reached by a real order; above it the buyer
+ * email fails loudly (and Stripe retries) instead of being refused by Resend.
+ */
+export const MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024;
+
+/** The licence PDFs of a cart, one per licence line, in line order. Throws when one is missing. */
+function cartAttachments(job: FulfilmentJob): EmailAttachment[] {
+  const pdfs = storedLicencePdfs(job);
+  const out: EmailAttachment[] = [];
+  for (const l of job.lines ?? []) {
+    if (!l.licence) continue;
+    const pdf = pdfs.get(l.licence.licence_number);
+    if (!(pdf instanceof Uint8Array)) throw new Error(`order ${job.order.id}: licence PDF bytes missing for buyer email`);
+    out.push({ filename: `${l.licence.licence_number}.pdf`, content: pdf, contentType: 'application/pdf' });
+  }
+  const total = out.reduce((n, a) => n + a.content.byteLength, 0);
+  if (total > MAX_ATTACHMENT_BYTES) throw new Error(`order ${job.order.id}: licence attachments too large (${total} bytes)`);
+  return out;
+}
+
+/** What the emails say about each line of a cart (links from this run's download-links output). */
+async function cartMailItems(job: FulfilmentJob): Promise<CartMailItem[]> {
+  const lineLinks = (job.outputs.lineLinks as DownloadLink[][] | undefined) ?? [];
+  const credits = await issuedCredits(job);
+  return (job.lines ?? []).map((l, i) => {
+    const credit = l.product.kind === 'perusal' ? credits.get(l.musical ?? '') : undefined;
+    return {
+      productName: l.product.name,
+      musical: l.product.musicalTitle,
+      performances: l.product.kind === 'package' ? l.licence?.performances ?? l.performances : null,
+      licence: l.licence ? { number: l.licence.licence_number, expiresAt: l.licence.expires_at } : null,
+      perusalMusical: perusalEntry(l.product, l.musical)?.musicalTitle ?? null,
+      playlistUrl: playlistFor(l.product),
+      links: lineLinks[i] ?? [],
+      promoCode: credit?.code ?? null,
+      promoAmountCents: credit?.amount ?? null,
+    };
+  });
+}
+
+/** One buyer email for the whole cart: a section per product, every licence attached. Same step and key as before. */
+async function cartBuyerEmail(job: FulfilmentJob): Promise<void> {
+  const { order, ctx } = job;
+  const env = ctx.env as EmailEnv;
+  const { emails, contactEmail } = emailSettingsOf(ctx.catalogue);
+  const attachments = cartAttachments(job);
+  const mail = renderCartBuyerEmail({
+    orderId: order.id, school: order.school_name, contactName: order.contact_name,
+    performanceDates: order.performance_dates, performanceVenue: order.performance_venue,
+    items: await cartMailItems(job),
+    linksExpireAt: (job.outputs.downloadLinksExpireAt as string | undefined) ?? '',
+    invoiceUrl: await hostedInvoiceUrl(job),
+  }, emails);
+  await sendEmail(env, {
+    to: order.customer_email, subject: mail.subject, html: mail.html, text: mail.text,
+    replyTo: contactEmail || undefined, attachments: attachments.length ? attachments : undefined,
+  }, { idempotencyKey: `${order.id}:buyer-email` });
+}
+
+/** One owner email for the whole cart: the answers once, then every line with its licence, codes and files. */
+async function cartOwnerEmail(job: FulfilmentJob): Promise<void> {
+  const { order, ctx } = job;
+  const env = ctx.env as EmailEnv & { OWNER_EMAIL?: string; STRIPE_SECRET_KEY?: string };
+  const { emails, contactEmail } = emailSettingsOf(ctx.catalogue);
+  const to = (typeof env.OWNER_EMAIL === 'string' && env.OWNER_EMAIL.trim()) || contactEmail;
+  const live = ctx.session?.livemode === true || /^(sk|rk)_live_/.test(String(env.STRIPE_SECRET_KEY ?? ''));
+  const pi = order.stripe_payment_intent_id;
+  const paymentUrl = pi && /^pi_[A-Za-z0-9_]+$/.test(pi)
+    ? `https://dashboard.stripe.com/${live ? '' : 'test/'}payments/${pi}` : null;
+  const items = (await cartMailItems(job)).map((it, i) => {
+    const l = job.lines![i];
+    const licenceLabel = l.licence ? `${l.licence.licence_number}.pdf` : null;
+    // C-16: what the buyer was actually sent, so an empty product folder is noticed.
+    return { ...it, files: l.product.kind === 'licence' ? null : it.links.map((x) => x.label).filter((x) => x !== licenceLabel) };
+  });
+  const mail = renderCartOwnerEmail({
+    orderId: order.id, school: order.school_name, buyerEmail: order.customer_email,
+    contactName: order.contact_name,
+    howHeard: howHeardText(order.how_heard, order.how_heard_other, formText(ctx.catalogue.checkoutForm)),
+    performanceDates: order.performance_dates, performanceVenue: order.performance_venue,
+    datesAndVenue: order.performance_details?.trim() || null,
+    amountCents: order.amount_total,
+    catalogueTotalCents: job.items.reduce((n, i) => n + i.unitAmount * i.quantity, 0),
+    paymentUrl, promoRedeemed: ctx.redeemedPromo ?? null, items,
+  }, emails);
+  await sendEmail(env, { to, subject: mail.subject, html: mail.html, text: mail.text },
+    { idempotencyKey: `${order.id}:owner-email` });
+}
 
 export const fulfilmentSteps: readonly FulfilmentStep[] = [
   licencePdfStep, downloadLinksStep, perusalCreditStep, buyerEmailStep, ownerEmailStep,

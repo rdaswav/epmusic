@@ -19,6 +19,7 @@ import { fulfilmentSteps } from './fulfilment-steps';
 import { trackRedemption } from './perusal';
 import { perusalEntry } from './links';
 import { answersFromMetadata, combinedDetails } from './checkout-form';
+import { cartItems, decodeCartMetadata, resolveCart } from './cart';
 
 export interface WebhookEnv {
   DB: D1Database;
@@ -176,15 +177,28 @@ async function ensureOrder(
   const other = await getOrderById(db, md.orderId);
   if (other) throw new Error('order id already belongs to another session');
 
-  const included = posInt(md.includedPerformances)
-    ?? Math.max(1, catalogue.licence.includedPerformances ?? DEFAULT_INCLUDED_PERFORMANCES);
-  const performances = posInt(md.performances) ?? (product.kind === 'package' ? included : 1);
-  const items = itemsFromMetadata(catalogue, product, performances, included);
-  // C-14: the musical chosen at checkout (our own metadata, set only after validation). It is stored once, here.
+  let items: OrderItem[];
+  let performances: number;
   let perusalMusical: string | null = null;
-  if (product.kind === 'perusal' && md.perusalMusical) {
-    if (!perusalEntry(product, md.perusalMusical)) throw new Error('cannot rebuild order: perusal musical not in catalogue');
-    perusalMusical = md.perusalMusical;
+  // C-20: a cart session lists its lines as item_1..item_n. They are resolved again with the checkout rules (a product
+  // made unavailable since is still delivered; a missing product or unmapped perusal musical fails so Stripe retries).
+  const cart = decodeCartMetadata(md);
+  if (cart) {
+    const r = resolveCart(cart, catalogue, { rebuild: true });
+    if (!r.lines.length) throw new Error(`cannot rebuild order: cart does not resolve (${Object.values(r.codes).join(',')})`);
+    items = cartItems(r.lines, catalogue, { rebuild: true }).items;
+    performances = r.lines.find((l) => l.product.kind === 'package')?.performances ?? 1;
+    perusalMusical = r.lines.find((l) => l.product.kind === 'perusal')?.musical ?? null;
+  } else {
+    const included = posInt(md.includedPerformances)
+      ?? Math.max(1, catalogue.licence.includedPerformances ?? DEFAULT_INCLUDED_PERFORMANCES);
+    performances = posInt(md.performances) ?? (product.kind === 'package' ? included : 1);
+    items = itemsFromMetadata(catalogue, product, performances, included);
+    // C-14: the musical chosen at checkout (our own metadata, set only after validation). It is stored once, here.
+    if (product.kind === 'perusal' && md.perusalMusical) {
+      if (!perusalEntry(product, md.perusalMusical)) throw new Error('cannot rebuild order: perusal musical not in catalogue');
+      perusalMusical = md.perusalMusical;
+    }
   }
   // C-17: the answers the buyer gave on our page (metadata) and the contact address Stripe was given.
   const a = answersFromMetadata(md);

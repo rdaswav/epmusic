@@ -11,7 +11,7 @@
 import type Stripe from 'stripe';
 import { createStripe, turnstileUrl } from './test-overrides';
 import { getCatalogue, type Catalogue } from './catalogue';
-import { assertKeyAllowed, CheckoutInputError } from './checkout';
+import { assertKeyAllowed, CheckoutFieldErrors, CheckoutInputError } from './checkout';
 import { readBody } from './checkout-handler';
 import {
   countInvoiceRequests, createPendingOrder, markOrderFailed, recordInvoiceRequest, setOrderInvoiceId,
@@ -59,10 +59,16 @@ function ownerEmail(
   b: BuiltInvoiceRequest, orderId: string, invoiceId: string, dashboardUrl: string, sent: boolean, c: Catalogue,
 ) {
   const i = b.input;
-  const rows: [string, string][] = [
-    [O.school, i.school], [O.contact, i.contactName], [O.email, i.email], [O.product, b.productName],
-    [O.performances, String(b.performances)],
-  ];
+  const rows: [string, string][] = [[O.school, i.school], [O.contact, i.contactName], [O.email, i.email]];
+  if (b.lines) {
+    // C-20: a cart: every product, with its performances or chosen musical.
+    for (const l of b.lines) {
+      rows.push([O.product, l.perusalMusical ? `${l.name} (${l.perusalMusical})` : l.name]);
+      if (l.performances) rows.push([O.performances, String(l.performances)]);
+    }
+  } else {
+    rows.push([O.product, b.productName], [O.performances, String(b.performances)]);
+  }
   if (b.existingLicenceNumber) rows.push([O.licenceNumber, b.existingLicenceNumber]);
   rows.push([O.howHeard, howHeardText(i.answers.howHeard, i.answers.howHeardOther, formText(c.checkoutForm)) ?? '']);
   if (i.answers.performanceDates) rows.push([O.performanceDates, i.answers.performanceDates]);
@@ -142,6 +148,8 @@ export async function handleInvoiceRequest(
       howHeardOther: built.input.answers.howHeardOther, performanceDates: built.input.answers.performanceDates,
       performanceVenue: built.input.answers.performanceVenue, items: built.items, amountTotal: built.amountTotal,
       currency: catalogue.currency, existingLicenceNumber: built.existingLicenceNumber,
+      // C-14/C-20: the perusal musical (single product or the first perusal line of a cart); each cart line has its own in items.
+      perusalMusical: built.perusalMusical ?? null,
     });
     orderId = id;
 
@@ -188,6 +196,10 @@ export async function handleInvoiceRequest(
       ? new Response(JSON.stringify({ ok: true }), { headers: { 'content-type': 'application/json' } })
       : new Response(null, { status: 303, headers: { location: '/request-invoice?sent=1' } });
   } catch (e) {
+    // C-20: a cart's problems come back per field (with codes) to a JSON caller, as on /api/checkout.
+    if (e instanceof CheckoutFieldErrors && e.codes && wantsJson) {
+      return new Response(JSON.stringify({ error: e.message, errors: e.errors, codes: e.codes }), { status: 400, headers: { 'content-type': 'application/json' } });
+    }
     if (e instanceof InvoiceInputError || e instanceof CheckoutInputError) return text(e.message, 400);
     console.error('[invoice-request] failed', orderId, (e as Error).message);
     if (orderId) {

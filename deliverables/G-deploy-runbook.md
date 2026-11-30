@@ -168,7 +168,7 @@ npx wrangler rollback <version-id> --name epmusic   # a specific version
 npx wrangler deployments status --name epmusic      # check what is live now
 ```
 
-A rollback changes the Worker code and static files only. D1 migrations are forward-only and are not undone; the 0001 to 0008 migrations are additive, so older code keeps working with the newer schema. Secret changes create their own versions, so check `deployments status` after a rollback and re-run `pnpm setup:cloudflare --only secrets` if a value is not what you expect. If the problem is content, revert the commit in Git and let TinaCloud or the next deploy rebuild.
+A rollback changes the Worker code and static files only. D1 migrations are forward-only and are not undone; the 0001 to 0008 migrations are additive, so older code keeps working with the newer schema. C-20 (carts) added no migration. Rolling back past C-20 is safe for single-product orders; a cart order paid after the rollback would be fulfilled only for its first product (older code reads only the first line), so do not roll back past C-20 while carts are on sale, or re-send those orders after rolling forward. Secret changes create their own versions, so check `deployments status` after a rollback and re-run `pnpm setup:cloudflare --only secrets` if a value is not what you expect. If the problem is content, revert the commit in Git and let TinaCloud or the next deploy rebuild.
 
 ## 8. C-11: the real-service tests
 

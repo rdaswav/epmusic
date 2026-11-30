@@ -12,7 +12,9 @@ import { getOrderById, getOrderBySession, type D1Database, type OrderItem, type 
 import {
   AccessConfigError, AccessMissingError, verifyAccessJwt, type AccessEnv, type AccessIdentity,
 } from './access';
-import { findProduct } from './fulfilment';
+import { findProduct, orderJobLines, type JobLine } from './fulfilment';
+import { signCartLinks } from './fulfilment-steps';
+import { orderLines } from './cart';
 import { linkExpiry, LinkConfigError, signDownloadLinks, siteOrigin, type DownloadLink, type LinkEnv } from './links';
 
 export interface ResendEnv extends AccessEnv, LinkEnv {
@@ -30,6 +32,18 @@ export interface SendLinksArgs {
   /** Access identity of the admin who asked (for the audit trail). */
   requestedBy: string;
   env: ResendEnv;
+  /** C-20: an order of several products: every line with its links (`links` is all of them together). */
+  lines?: ResendLine[];
+}
+
+/** C-20: one product line of a cart order with its fresh links. */
+export interface ResendLine { line: JobLine; links: DownloadLink[] }
+
+/** C-20: the per-line part of a cart resend's response (additive: single-product orders have no `items`). */
+function itemsBody(lines: ResendLine[]) {
+  return lines.map(({ line, links }) => ({
+    sku: line.sku, name: line.product.name, musical: line.musical, licenceNumber: line.licence?.licence_number ?? null, links,
+  }));
 }
 
 export interface ResendDeps {
@@ -175,14 +189,29 @@ export async function resendOrderLinks(order: OrderRow, env: ResendEnv, o: Resen
     return { status: 409, body: { error: 'Order product is not in the catalogue.' } };
   }
 
+  // C-20: an order of several products re-issues the links of every line (and its licence PDF).
+  const parsed = orderLines(order, catalogue);
+  const cart = parsed.lines.length > 1;
+  const all = cart ? (await orderJobLines(env.DB, order, catalogue)).lines : [];
+  if (cart && parsed.unknown.length) {
+    logLine({ requestedBy: o.requestedBy, orderId: order.id, outcome: 'sku_not_in_catalogue' });
+    return { status: 409, body: { error: 'Order product is not in the catalogue.' } };
+  }
+
   const now = o.now?.() ?? new Date();
   let links: DownloadLink[];
   let expiresAt: string;
+  let lines: ResendLine[] | undefined;
   try {
     expiresAt = new Date(linkExpiry(env, now) * 1000).toISOString();
-    links = await signDownloadLinks(order, product, env, now, {
-      log: (f) => logLine({ requestedBy: o.requestedBy, orderId: order.id, ...f }),
-    });
+    const log = (f: Record<string, unknown>) => logLine({ requestedBy: o.requestedBy, orderId: order.id, ...f });
+    if (cart) {
+      const signed = await signCartLinks({ order, lines: all }, env, now, { log });
+      lines = all.map((line, i) => ({ line, links: signed[i] }));
+      links = signed.flat();
+    } else {
+      links = await signDownloadLinks(order, product, env, now, { log });
+    }
   } catch (e) {
     if (!(e instanceof LinkConfigError)) throw e;
     logLine({ requestedBy: o.requestedBy, orderId: order.id, outcome: 'config_error', error: e.message });
@@ -194,13 +223,13 @@ export async function resendOrderLinks(order: OrderRow, env: ResendEnv, o: Resen
   let sent = false;
   if (o.sendLinks && to) {
     try {
-      await o.sendLinks({ order, product, to, links, expiresAt, requestedBy: o.requestedBy, env });
+      await o.sendLinks({ order, product, to, links, expiresAt, requestedBy: o.requestedBy, env, ...(lines ? { lines } : {}) });
       sent = true;
     } catch (e) {
       logLine({ ...base, outcome: 'send_failed', error: (e as Error).message });
-      return { status: 502, body: { error: 'Sending failed; the links are below.', orderId: order.id, links, expiresAt, sent, to } };
+      return { status: 502, body: { error: 'Sending failed; the links are below.', orderId: order.id, links, expiresAt, sent, to, ...(lines ? { items: itemsBody(lines) } : {}) } };
     }
   }
   logLine({ ...base, outcome: sent ? 'resent' : 'links_issued' });
-  return { status: 200, body: { orderId: order.id, links, expiresAt, sent, to: to || null } };
+  return { status: 200, body: { orderId: order.id, links, expiresAt, sent, to: to || null, ...(lines ? { items: itemsBody(lines) } : {}) } };
 }
