@@ -188,6 +188,8 @@ There is no refund action: link to `stripeDashboardUrl`.
 
 ## Home and Sent reports (A-21)
 
+(A-29: the Home tiles are shown in four labelled groups, Your website, Orders and payments, Support and Email; no API change.)
+
 ### `GET /api/manage/links`
 
 `200 { "ok": true, "stripeDashboardUrl": "https://dashboard.stripe.com/test/" }`. The Stripe dashboard root in the key's mode, the same rule as `stripeDashboardUrl` on orders (test for a test key or no key, live for `sk_live_`/`rk_live_`). Only the address: never the key. The Home tile for payments uses it and keeps its safe default if this call fails.

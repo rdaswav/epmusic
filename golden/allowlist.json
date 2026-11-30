@@ -1463,6 +1463,22 @@
     {
       "text": "Report progress updated",
       "reason": "A-28: NEW WORDING NEEDING CLIENT APPROVAL. FEEDBACK_CHANGE_TEXT in src/lib/manage-page.ts: the Recent changes labels for the four audit actions C-21 added (report-decision, report-reply, status-email and the webhook). Code default; not editable in the editor yet (no schema change). Not on the live site."
+    },
+    {
+          "text": "Your website",
+          "reason": "A-29: NEW WORDING NEEDING CLIENT APPROVAL. A group heading on the Home view and in the menu of the unlisted /manage/ page (MANAGE_GROUPS in src/lib/manage-page.ts). Code default; not editable in the editor (no schema change). Not on the live site."
+    },
+    {
+          "text": "Orders and payments",
+          "reason": "A-29: NEW WORDING NEEDING CLIENT APPROVAL. A group heading on the Home view and in the menu of the unlisted /manage/ page (MANAGE_GROUPS in src/lib/manage-page.ts). Code default; not editable in the editor (no schema change). Not on the live site."
+    },
+    {
+          "text": "Support",
+          "reason": "A-29: NEW WORDING NEEDING CLIENT APPROVAL. A group heading on the Home view and in the menu of the unlisted /manage/ page (MANAGE_GROUPS in src/lib/manage-page.ts). Code default; not editable in the editor (no schema change). Not on the live site."
+    },
+    {
+          "text": "Email",
+          "reason": "A-29: NEW WORDING NEEDING CLIENT APPROVAL. A group heading on the Home view and in the menu of the unlisted /manage/ page (MANAGE_GROUPS in src/lib/manage-page.ts). Code default; not editable in the editor (no schema change). Not on the live site."
     }
   ]
 }

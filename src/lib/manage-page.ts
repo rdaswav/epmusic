@@ -239,3 +239,24 @@ export function helpLink(url: unknown): string | null {
 
 /** The report types the list names in words (the API's values). */
 export const REPORT_TYPES = ['design', 'wording', 'order', 'broken'] as const;
+
+/**
+ * A-29: the groups on the Home view and in the menu. NEW WORDING NEEDING CLIENT APPROVAL (DECISIONS.md [A-29],
+ * golden/allowlist.json): the four headings are code defaults (no schema change). Tile and menu wording is unchanged.
+ * `tiles` are the Home tile keys, `tabs` the menu views, in the order shown.
+ */
+export const MANAGE_GROUPS = [
+  { key: 'website', heading: 'Your website', tiles: ['edit', 'files'], tabs: ['files'] },
+  { key: 'orders', heading: 'Orders and payments', tiles: ['orders', 'payments'], tabs: ['orders'] },
+  { key: 'support', heading: 'Support', tiles: ['report', 'reports', 'changes', 'help'], tabs: ['reports', 'changes'] },
+  { key: 'email', heading: 'Email', tiles: ['mailing'], tabs: [] as string[] },
+] as const;
+
+/** The groups that have at least one of the given tiles, each with only the tiles present (a group with none is dropped). */
+export function groupTiles<T extends { key: string }>(tiles: readonly T[]): Array<{ key: string; heading: string; tiles: T[] }> {
+  return MANAGE_GROUPS.map((g) => ({
+    key: g.key,
+    heading: g.heading,
+    tiles: (g.tiles as readonly string[]).map((k) => tiles.find((t) => t.key === k)).filter((t): t is T => !!t),
+  })).filter((g) => g.tiles.length > 0);
+}
