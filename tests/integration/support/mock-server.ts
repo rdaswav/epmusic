@@ -99,6 +99,14 @@ export async function startMockServer(): Promise<MockServer> {
       const ok = invoices.delete(m[1]); return ok ? reply(200, { id: m[1], deleted: true }) : notFound('invoice');
     }
     if (method === 'POST' && path === '/v1/invoiceitems') {
+      // Like Stripe: an invoice item's price_data takes a `product` id, never `product_data` (that is Checkout's shape).
+      if (body.price_data && body.price_data.product_data) {
+        return reply(400, { error: { type: 'invalid_request_error', code: 'parameter_unknown', param: 'price_data[product_data]', message: 'Received unknown parameter: price_data[product_data]. Did you mean product?' } });
+      }
+      // Also like Stripe: the unit amount of an invoice item is `unit_amount_decimal`.
+      if (body.unit_amount !== undefined) {
+        return reply(400, { error: { type: 'invalid_request_error', code: 'parameter_unknown', param: 'unit_amount', message: 'Received unknown parameter: unit_amount. Did you mean unit_amount_decimal?' } });
+      }
       const it = { ...body, id: id('ii'), object: 'invoiceitem' };
       invoiceItems.push(it);
       const inv = invoices.get(body.invoice);

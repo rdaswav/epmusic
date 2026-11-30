@@ -135,7 +135,7 @@ export interface BuiltInvoiceRequest {
   /** Licence sku only. */
   existingLicenceNumber: string | null;
   /** Invoice-item params, one per catalogue line (no customer/invoice yet). */
-  itemParams: { quantity: number; price_data: Record<string, unknown> }[];
+  itemParams: InvoiceItemParams[];
   /** Draft invoice params without `customer`. */
   invoiceParams: Record<string, unknown>;
   input: InvoiceRequestInput;
@@ -143,6 +143,24 @@ export interface BuiltInvoiceRequest {
   lines?: { name: string; performances: number | null; perusalMusical: string | null }[];
   /** The perusal musical to store on the order (the first perusal line of a cart). */
   perusalMusical?: string | null;
+}
+
+/**
+ * One invoice item (Stripe `POST /v1/invoiceitems`). NOT `price_data.product_data`: that shape is for Checkout
+ * line items, and an invoice item's `price_data` only takes an existing `product` id, so Stripe refuses it
+ * ("Received unknown parameter: price_data[product_data]"). An item with a currency, quantity, unit amount and
+ * description needs no Product object, and the description is what the invoice prints.
+ */
+export interface InvoiceItemParams { currency: string; quantity: number; unit_amount_decimal: string; description: string }
+
+type CheckoutLine = { quantity: number; price_data: Record<string, any> };
+
+/** A Checkout line's name and optional description, as one invoice item. */
+function invoiceItemOf(l: CheckoutLine): InvoiceItemParams {
+  const pd = l.price_data;
+  const name = String(pd.product_data?.name ?? '');
+  const detail = pd.product_data?.description ? String(pd.product_data.description) : '';
+  return { currency: String(pd.currency), quantity: l.quantity, unit_amount_decimal: String(pd.unit_amount), description: detail ? `${name} (${detail})` : name };
 }
 
 const cut = (s: string, n: number) => (s.length > n ? s.slice(0, n) : s);
@@ -164,11 +182,11 @@ export function buildInvoiceRequest(
 
   // C-20: a cart's invoice has the same lines as its Checkout Session would (one per product, one extra-performance
   // line per package, each described), all at catalogue prices.
-  const itemParams = built.cart
-    ? (built.params.line_items as { quantity: number; price_data: Record<string, unknown> }[]).map((l) => ({ quantity: l.quantity, price_data: l.price_data }))
+  const itemParams: InvoiceItemParams[] = built.cart
+    ? (built.params.line_items as CheckoutLine[]).map(invoiceItemOf)
     : built.items.map((i) => {
       const p = catalogue.products[i.sku];
-      return { quantity: i.quantity, price_data: { currency: cur, unit_amount: p.unitAmount, product_data: { name: p.name } } };
+      return { currency: cur, quantity: i.quantity, unit_amount_decimal: String(p.unitAmount), description: p.name };
     });
   const lines = built.cart
     ? (built.lines ?? []).map((l) => ({ name: l.product.name, performances: l.performances, perusalMusical: l.musicalTitle }))

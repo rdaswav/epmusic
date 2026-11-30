@@ -131,7 +131,7 @@ describe('POST /api/invoice-request', () => {
 
     const items = itemCalls();
     expect(items).toHaveLength(1);
-    expect(items[0].body.get('price_data[unit_amount]')).toBe(String(pkg.unitAmount));
+    expect(items[0].body.get('unit_amount_decimal')).toBe(String(pkg.unitAmount));
     expect(items[0].body.get('invoice')).toBe('in_draft_1');
     // Never finalised or sent by default.
     expect(stripeCalls().some((c) => /\/(finalize|send)$/.test(c.url))).toBe(false);
@@ -145,7 +145,7 @@ describe('POST /api/invoice-request', () => {
     expect(stripeCalls().some((c) => c.method === 'POST' && new URL(c.url).pathname === '/v1/customers')).toBe(false);
     const items = itemCalls();
     expect(items).toHaveLength(2);
-    expect(items[1].body.get('price_data[unit_amount]')).toBe(String(lic.unitAmount));
+    expect(items[1].body.get('unit_amount_decimal')).toBe(String(lic.unitAmount));
     expect(items[1].body.get('quantity')).toBe(String(4 - (base.licence.includedPerformances ?? 2)));
     expect((await orders())[0].amount_total).toBe(pkg.unitAmount + lic.unitAmount * 2);
   });
@@ -156,8 +156,8 @@ describe('POST /api/invoice-request', () => {
     const inv = invoiceCreate().body;
     expect(inv.get('days_until_due')).toBe('14');
     expect(inv.get('collection_method')).toBe('send_invoice');
-    expect(itemCalls()[0].body.get('price_data[unit_amount]')).toBe(String(pkg.unitAmount));
-    expect(itemCalls()[0].body.get('price_data[product_data][name]')).toBe(pkg.name);
+    expect(itemCalls()[0].body.get('unit_amount_decimal')).toBe(String(pkg.unitAmount));
+    expect(itemCalls()[0].body.get('description')).toBe(pkg.name);
     expect((await orders())[0].amount_total).toBe(pkg.unitAmount);
   });
 
@@ -214,7 +214,7 @@ describe('POST /api/invoice-request', () => {
     const res = await run(good({ sku: lic.sku, performances: 2, licenceNumber: 'ep-2026-0003' }), withSettings({ business: { bankDetails: 'BSB 1' } }));
     expect(res.status).toBe(200);
     expect(itemCalls()[0].body.get('quantity')).toBe('2');
-    expect(itemCalls()[0].body.get('price_data[unit_amount]')).toBe(String(lic.unitAmount));
+    expect(itemCalls()[0].body.get('unit_amount_decimal')).toBe(String(lic.unitAmount));
     expect(invoiceCreate().body.get('custom_fields[1][value]')).toBe('EP-2026-0003');
     expect(invoiceCreate().body.get('footer')).toContain('BSB 1');
     expect(emails().find((e) => e.to[0] === 'owner@example.test')!.text).toContain('Existing licence number: EP-2026-0003');

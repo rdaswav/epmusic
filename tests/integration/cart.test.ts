@@ -145,9 +145,10 @@ describe('the same cart as a bank-transfer invoice request', () => {
     expect(invoice).toMatchObject({ status: 'draft', collection_method: 'send_invoice' });
     expect(invoice.metadata).toMatchObject({ source: 'invoice-request', payment: 'bank', items: '4' });
     const lines = stripe.invoiceItems.filter((i: any) => i.invoice === invoice.id);
-    expect(lines.map((i: any) => [i.price_data.product_data.name, Number(i.quantity)])).toEqual([
-      [c.prize.name, 1], ['Additional Performing Rights Licence', 2], [c.talent.name, 1], ['Additional Performing Rights Licence', 1],
-      [c.choreo.name, 1], [c.perusal.name, 1],
+    expect(lines.map((i: any) => [i.description, Number(i.quantity)])).toEqual([
+      // C-20/C-21: an extra-performance line names its package's musical, a perusal line its musical (the item's description).
+      [c.prize.name, 1], ['Additional Performing Rights Licence (The Prize)', 2], [c.talent.name, 1], ['Additional Performing Rights Licence (The Talent Show)', 1],
+      [c.choreo.name, 1], [`${c.perusal.name} (When I Grow Up)`, 1],
     ]);
     const order = sql('SELECT * FROM orders WHERE stripe_invoice_id = ?', invoice.id)[0];
     expect(order).toMatchObject({ status: 'pending', perusal_musical: 'whenigrowup' });
