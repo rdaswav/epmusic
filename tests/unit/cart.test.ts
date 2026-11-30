@@ -301,10 +301,11 @@ describe('reading an order\'s lines', () => {
 describe('invoice requests for a cart', () => {
   it('one draft with a line per product plus the extra lines, bank wording as before', () => {
     const b = buildInvoiceRequest({ ...A, items: [{ sku: prize.sku, performances: 4 }, { sku: perusal.sku, musical: 'whenigrowup' }] }, base, { orderId: 'inv1' });
-    expect(b.itemParams.map((i) => [i.quantity, (i.price_data as any).unit_amount, (i.price_data as any).product_data])).toEqual([
-      [1, prize.unitAmount, { name: prize.name }],
-      [2, 3500, { name: licence.name, description: 'The Prize' }],
-      [1, perusal.unitAmount, { name: perusal.name, description: 'When I Grow Up' }],
+    // An invoice item is { currency, quantity, unit_amount_decimal, description } (Stripe refuses price_data.product_data).
+    expect(b.itemParams.map((i) => [i.quantity, i.unit_amount_decimal, i.description])).toEqual([
+      [1, String(prize.unitAmount), prize.name],
+      [2, '3500', `${licence.name} (The Prize)`],
+      [1, String(perusal.unitAmount), `${perusal.name} (When I Grow Up)`],
     ]);
     expect(b.amountTotal).toBe(prize.unitAmount + 7000 + perusal.unitAmount);
     expect(b.productName).toBe(`${prize.name}, ${perusal.name}`);
