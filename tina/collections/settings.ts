@@ -42,6 +42,13 @@ export const settings: Collection = {
         text('requestInvoiceLabel', 'Buy panel: link text for requesting an invoice'),
         text('bankTransferInvoiceNote', 'Buy panel: line before the invoice link (optional; has a built-in wording)'),
         text('breadcrumbLabel', 'Screen-reader name of the breadcrumb trail'),
+        // A-27: the quote carousel in the home opening strip (optional; each has a built-in wording).
+        text('quotesLabel', 'Opening strip: screen-reader name of the quotes (optional; default "Featured quotes")'),
+        text('quotesPauseLabel', 'Opening strip: button that pauses the quotes (optional; default "Pause")'),
+        text('quotesPlayLabel', 'Opening strip: button that restarts the quotes (optional; default "Play")'),
+        text('quotesPreviousLabel', 'Opening strip: screen-reader name of the previous-quote button (optional; default "Previous quote")'),
+        text('quotesNextLabel', 'Opening strip: screen-reader name of the next-quote button (optional; default "Next quote")'),
+        text('quotesOfLabel', 'Opening strip: the word between the quote numbers, e.g. "1 of 3" (optional; default "of")'),
       ],
     },
     {
@@ -51,9 +58,9 @@ export const settings: Collection = {
     },
     {
       type: 'object', name: 'trust', label: 'Trust strip', list: true,
-      description: 'Short facts shown near the top of the home page.',
+      description: 'Short facts. Only the ones ticked "Shown in the opening strip" appear on the home page (under the opening section).',
       ui: { itemProps: (item) => ({ label: item?.text }) },
-      fields: [text('text', 'Text', { required: true })],
+      fields: [text('text', 'Text', { required: true }), { type: 'boolean', name: 'inStrip', label: 'Shown in the opening strip on the home page' }],
     },
     {
       type: 'object', name: 'factLabels', label: 'Labels on the musical facts',

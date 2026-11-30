@@ -76,7 +76,8 @@ test.describe("Elisa's circle photo shows her face", () => {
     expect(style).toContain('--photo-position: 53% 30%');
     expect(style).toContain('--photo-zoom: 1.15');
     const transform = await card.locator('.founder__photo').evaluate((el) => getComputedStyle(el).transform);
-    expect(transform).toMatch(/^matrix\(1\.8, 0, 0, 1\.8/);
+    // A-25 retuned the zoom to 1.15; this assertion still expected the old 1.8.
+    expect(transform).toMatch(/^matrix\(1\.15, 0, 0, 1\.15/);
   });
 
   test('the zoomed photo stays inside its circle', async ({ page }) => {

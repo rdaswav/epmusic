@@ -219,10 +219,16 @@ test.describe('The Christmas Story: St Joey\'s photo under the synopsis', () => 
 });
 
 test.describe('home page: reviews replace the royalty-free text', () => {
-  test('the strip shows the two remaining lines and the three chosen reviews', async ({ page }) => {
+  test('the strip shows the carousel of the three chosen reviews and the two notes (A-27)', async ({ page }) => {
     await page.goto('/');
     const strip = page.locator('[data-component="trust-bar"]');
-    await expect(strip.locator('.trust__item')).toHaveCount(2);
+    // A-27: the two older trust lines are no longer in the strip; the performances note and the royalty note are.
+    await expect(strip).not.toContainText('written by experienced teachers');
+    await expect(strip.locator('.trust__note')).toHaveCount(2);
+    await expect(strip.locator('.trust__note').nth(0)).toHaveText(
+      'Our musicals have been performed by schools and theatre groups all over Australia, New Zealand and India!',
+    );
+    await expect(strip.locator('.trust__note').nth(1)).toHaveText('We do NOT charge royalties.');
     const quotes = strip.locator('.testimonial');
     await expect(quotes).toHaveCount(3);
     const texts = await quotes.locator('.testimonial__quote').allTextContents();
@@ -234,10 +240,10 @@ test.describe('home page: reviews replace the royalty-free text', () => {
     await expect(quotes.nth(2).locator('.testimonial__by')).toContainText('JESSICA LA MARI / MUSIC TEACHER');
   });
 
-  test('royalty-free text is gone from the home strip only', async ({ page }) => {
+  test('the royalty note is in the home strip (A-27) and the royalty-free wording stays off it', async ({ page }) => {
     await page.goto('/');
     const strip = page.locator('[data-component="trust-bar"]');
-    await expect(strip).not.toContainText('We do NOT charge royalties.');
+    await expect(strip).toContainText('We do NOT charge royalties.');
     await expect(strip).not.toContainText('royalty free');
     await page.goto('/whenigrowup');
     await expect(page.locator('body')).toContainText('EPmusic is royalty free!');
