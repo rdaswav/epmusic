@@ -1,17 +1,19 @@
 ---
 import Picture from '../components/Picture.astro';
 // Product page: name, image, price and body from the product document (the primary form); the buy panel and the
-// sticky bar show that same price. The licence product supplies the extra-performance hint.
+// sticky bar show that same price.
 import TinaMarkdown from '@tinacms/astro/TinaMarkdown.astro';
 import BuyPanel from '../components/BuyPanel.astro';
 import StickyCta from '../components/StickyCta.astro';
 import { formatPrice } from '../lib/format';
 import { perusalOptions } from '../lib/perusal-options';
 import { tf } from './field';
-const { product, settings, licence, buyLabel } = Astro.props as { product: any; settings: any; licence: any; buyLabel?: string | null };
+const { product, settings, buyLabel } = Astro.props as { product: any; settings: any; buyLabel?: string | null };
 const price = formatPrice(product.price);
-// A perusal script with no musical to choose is shown as unavailable (no form, no sticky bar).
-const available = product.available !== false && (product.kind !== 'perusal' || perusalOptions(product).length > 0);
+// A-26: the Buy button (and the phone's sticky bar) go to this product's place on the buy page, where it is added to
+// the cart. The extra licence cannot be bought from the cart, and a perusal script with no musical to choose is unavailable.
+const available = product.available !== false && product.kind !== 'licence' && (product.kind !== 'perusal' || perusalOptions(product).length > 0);
+const buyHref = product.kind === 'perusal' ? '/shopprimaryschoolmusicals/' : `/shopprimaryschoolmusicals/#${encodeURIComponent(product._sys.filename)}`;
 ---
 <section class="section section--mint product-section">
 <div class="container product">
@@ -33,13 +35,12 @@ const available = product.available !== false && (product.kind !== 'perusal' || 
   </div>
 
   {/* The panel lists the licence conditions and the purchase note (as a list and as notes). */}
-  <BuyPanel product={product} settings={settings} extraLicencePrice={licence?.price} buyLabel={buyLabel}
-    showName={false} showPrice={false} />
+  <BuyPanel product={product} settings={settings} buyLabel={buyLabel} showName={false} showPrice={false} />
 </div>
 </section>
 
 {available && (
-  <StickyCta price={price} label={buyLabel || settings.ui?.buyLabel || ''} href="#buy" name={null} />
+  <StickyCta price={price} label={buyLabel || settings.ui?.buyLabel || ''} href={buyHref} name={null} />
 )}
 <style>
   .product-section { padding-block: clamp(32px, 5vw, 56px) clamp(48px, 7vw, 80px); }

@@ -7,8 +7,9 @@
  *
  * Order inside a primary region's `load` matters: the first document it reads is the form the editor opens.
  */
+import { buildCartDisplay } from '../lib/cart-client';
+import { cartPageText } from '../lib/cart-text';
 import { invoiceWording } from '../lib/invoice-request';
-import { perusalFor } from '../lib/perusal-options';
 import { bodyText, pageMeta, productDescription } from '../lib/seo';
 import {
   cardDocs, clientsDoc, listMusicals, listPosts, listProducts, listReviews, listTeam,
@@ -36,6 +37,25 @@ const seo = (doc: any, fallback: string, extra: { image?: string | null; imageAl
 async function founderDoc() {
   const f = (await listTeam()).find((t) => t.founder);
   return f ? teamDoc(f._sys.filename) : undefined;
+}
+
+/**
+ * A-26: the products the buy page lists (not hidden by the editor), the perusal product, the extra licence and the
+ * display data the cart pages use for names, prices and totals (shown only; the Worker never reads it).
+ */
+async function cartCatalogue(settings: Awaited<ReturnType<typeof settingsDoc>>) {
+  const products = [];
+  const sold = [];
+  let perusal: Awaited<ReturnType<typeof productDoc>> | null = null;
+  let licence: Awaited<ReturnType<typeof productDoc>> | null = null;
+  for (const p of (await listProducts()).filter((p) => p.available !== false)) {
+    const doc = await productDoc(p._sys.filename);
+    if (doc.kind === 'perusal' && !perusal) perusal = doc;
+    if (doc.kind === 'licence' && !licence) licence = doc;
+    sold.push(doc);
+    if (!doc.hideFromBuyPage) products.push(doc);
+  }
+  return { products, perusal, licence, display: buildCartDisplay(sold as any, licence, settings as any) };
 }
 
 export const defs = {
@@ -115,14 +135,9 @@ export const defs = {
       const settings = await settingsDoc();
       // C-18: products the editor has hidden (the generic perusal script, the extra licence) are not listed. The perusal
       // product is still handed over: each musical with a mapped PDF gets its own perusal row.
-      const products = [];
-      let perusal: Awaited<ReturnType<typeof productDoc>> | null = null;
-      for (const p of (await listProducts()).filter((p) => p.available !== false)) {
-        const doc = await productDoc(p._sys.filename);
-        if (doc.kind === 'perusal' && !perusal) perusal = doc;
-        if (!doc.hideFromBuyPage) products.push(doc);
-      }
-      return { page, products, perusal, meta: seo(page, settings.siteName) };
+      const { products, perusal, display, licence } = await cartCatalogue(settings);
+      const text = cartPageText(settings.cart as Record<string, string | null> | null);
+      return { page, settings, products, perusal, licence, display, text, meta: seo(page, settings.siteName) };
     },
   },
   product: {
@@ -130,15 +145,13 @@ export const defs = {
     load: async (p: Params) => {
       const product = await productDoc(p.sku!);
       const settings = await settingsDoc();
-      const licenceRef = (await listProducts()).find((x) => x.kind === 'licence');
-      const licence = licenceRef ? await productDoc(licenceRef._sys.filename) : null;
       // The musical that owns this product sets the button wording ("Buy musical" or "Buy video").
       const ownerRef = product.musical as { _sys?: { filename: string } } | null | undefined;
       const owner = ownerRef?._sys ? await musicalDoc(ownerRef._sys.filename) : undefined;
       const buyLabel = product.kind === 'choreography' ? owner?.choreography?.buyLabel : owner?.buyLabel;
       const description = productDescription({ name: product.name, body: product.body, price: product.price, fallback: owner?.tagline });
       const meta = pageMeta({ seo: product.seo, name: product.name, description, image: product.image, imageAlt: product.imageAlt });
-      return { product, settings, licence, buyLabel, meta };
+      return { product, settings, buyLabel, meta };
     },
   },
 
@@ -157,17 +170,11 @@ export const defs = {
       const pkgName = musical.package?._sys?.filename as string | undefined;
       const pkg = pkgName ? await productDoc(pkgName) : null;
       const products = await listProducts();
-      const licenceRef = products.find((x) => x.kind === 'licence');
-      const licence = licenceRef ? await productDoc(licenceRef._sys.filename) : null;
       const choreoProductSlug = products.find((x) => x.kind === 'choreography' && x.musical?.title === musical.title)?._sys.filename ?? null;
       const meta = pageMeta({
         seo: musical.seo, name: musical.title, description: musical.tagline, image: musical.poster, imageAlt: musical.posterAlt,
       });
-      // C-18: the perusal script is offered on a musical's page only when that musical has a mapped PDF.
-      const perusalRef = products.find((x) => x.kind === 'perusal' && x.available !== false);
-      const perusalDoc = perusalRef ? await productDoc(perusalRef._sys.filename) : null;
-      const perusal = perusalFor(perusalDoc, p.slug!) ? perusalDoc : null;
-      return { musical, settings, pkg, licence, founder, writers, choreoProductSlug, perusal, meta };
+      return { musical, settings, pkg, founder, writers, choreoProductSlug, meta };
     },
   },
 
@@ -314,6 +321,26 @@ export const defs = {
       const page = await pageDoc('manage');
       const settings = await settingsDoc();
       return { page, meta: pageMeta({ seo: page.seo, name: page.heading, description: page.intro, brand: settings.siteName }) };
+    },
+  },
+  // A-26: the cart page (/cart) and the single purchase form page (/checkout). Both read Site settings only (the
+  // optional `cart` object, defaults in src/lib/cart-text.ts) and the product documents for the display data. noindex.
+  cart: {
+    wrapper: block,
+    load: async () => {
+      const settings = await settingsDoc();
+      const text = cartPageText(settings.cart as Record<string, string | null> | null);
+      const { display } = await cartCatalogue(settings);
+      return { settings, text, display, meta: pageMeta({ name: text.cartHeading, brand: settings.siteName }) };
+    },
+  },
+  checkout: {
+    wrapper: block,
+    load: async () => {
+      const settings = await settingsDoc();
+      const text = cartPageText(settings.cart as Record<string, string | null> | null);
+      const { display } = await cartCatalogue(settings);
+      return { settings, text, display, meta: pageMeta({ name: text.checkoutHeading, brand: settings.siteName }) };
     },
   },
   'invoice-request': {

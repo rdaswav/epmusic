@@ -6,7 +6,6 @@ import { test, expect, type Page, type Locator } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
-import { fillBuyForm } from './support/buy-form';
 
 const PIXEL = Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', 'base64');
 const musicalsDir = 'content/musicals';
@@ -111,19 +110,11 @@ for (const slug of slugs) {
       }
     });
 
-    test('the buy form posts the right sku', async ({ page }, info) => {
+    test('A-26: no purchase form; the Buy button goes to the buy page at this musical\'s package', async ({ page }, info) => {
       await setFirstViewport(page, info);
       await page.goto(`/${slug}`);
-      const form = page.locator('[data-component="buy-panel"] form');
-      await expect(form.locator('input[name="sku"]')).toHaveValue(skuFor(slug));
-      let body = '';
-      await page.route('**/api/checkout', (route) => {
-        body = route.request().postData() ?? '';
-        return route.fulfill({ status: 200, body: 'ok' });
-      });
-      await fillBuyForm(form);
-      await form.locator('button[type="submit"]').click();
-      await expect.poll(() => body).toContain(`sku=${skuFor(slug)}`);
+      await expect(page.locator('main form')).toHaveCount(0);
+      await expect(page.locator('[data-component="buy-panel"] a[data-buy-link]')).toHaveAttribute('href', `/shopprimaryschoolmusicals/#${skuFor(slug)}`);
     });
   });
 }
@@ -184,7 +175,7 @@ const newPages = [
 ];
 
 test.describe('A-13 pages', () => {
-  test('buy page: every available product shows a price and links to its page', async ({ page }, info) => {
+  test('buy page: every available product shows a price, links to its page and has an Add to cart button', async ({ page }, info) => {
     await setFirstViewport(page, info);
     await page.goto('/shopprimaryschoolmusicals');
     const cards = page.locator('[data-component="product-card"]');
@@ -192,34 +183,26 @@ test.describe('A-13 pages', () => {
     for (const card of await cards.all()) {
       await expect(card.locator('[data-zone="price"]')).toHaveText(/\$\d/);
       const sku = await card.getAttribute('data-sku');
-      await expect(card.locator('a')).toHaveAttribute('href', `/product-page/${sku}`);
+      await expect(card.locator('a.shop__link')).toHaveAttribute('href', `/product-page/${sku}`);
+      await expect(card.getByRole('button', { name: /^Add to cart/ })).toBeVisible();
     }
   });
 
   for (const sku of productSkus) {
-    test(`/product-page/${sku}: name, price, and a buy form posting its sku`, async ({ page }, info) => {
+    test(`/product-page/${sku}: name, price and no purchase form (A-26)`, async ({ page }, info) => {
       await setFirstViewport(page, info);
       await page.goto(`/product-page/${sku}`);
       await expect(page.locator('h1')).toHaveCount(1);
       await expect(page.locator('.product__price')).toHaveText(/\$\d/);
-      const form = page.locator('[data-component="buy-panel"] form');
-      await expect(form.locator('input[name="sku"]')).toHaveValue(sku);
-      let body = '';
-      await page.route('**/api/checkout', (route) => {
-        body = route.request().postData() ?? '';
-        return route.fulfill({ status: 200, body: 'ok' });
-      });
-      // C-14: a perusal script needs a musical chosen before the browser lets the form post.
-      const musical = form.locator('select[name="musical"]');
-      if (await musical.count()) await musical.selectOption({ index: 1 });
-      await fillBuyForm(form);
-      await form.locator('button[type="submit"]').click();
-      await expect.poll(() => body).toContain(`sku=${sku}`);
+      await expect(page.locator('main form')).toHaveCount(0);
+      await expect(page.locator('[data-component="buy-panel"]')).toHaveAttribute('data-sku', sku);
     });
 
-    test(`/product-page/${sku}: the invoice link goes to the request form with the sku`, async ({ page }) => {
+    test(`/product-page/${sku}: only the licence product keeps the invoice link`, async ({ page }) => {
       await page.goto(`/product-page/${sku}`);
-      await expect(page.locator('.buy__invoice-link')).toHaveAttribute('href', `/request-invoice?sku=${encodeURIComponent(sku)}`);
+      const link = page.locator('.buy__invoice-link');
+      if (sku === 'additional-performing-rights-licence') await expect(link).toHaveAttribute('href', `/request-invoice?sku=${encodeURIComponent(sku)}`);
+      else await expect(link).toHaveCount(0);
     });
   }
 

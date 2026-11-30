@@ -1,0 +1,303 @@
+---
+// A-26: the purchase form, once per order (the C-17 questions, moved here from the old per-product buy panel). It posts
+// the browser's cart as `items` (deliverables/H-cart-api.md):
+//   - "Pay by card" -> POST /api/checkout, then to the Stripe address the Worker returns;
+//   - "Request an invoice" (bank transfer) -> POST /api/invoice-request, the same items and answers plus the Turnstile token.
+// The Worker checks everything again against the catalogue; nothing posted here carries a price or a name.
+// Wording: the checkout questions (settings.checkoutForm, defaults in src/lib/checkout-form.ts), the invoice link wording
+// (ui.requestInvoiceLabel, ui.bankTransferInvoiceNote) and the cart wording (src/lib/cart-text.ts).
+import type { CartPageText } from '../lib/cart-text';
+import { CART_TEXT } from '../lib/cart';
+import { EMAIL_RE, formText, FORM_LIMITS, howHeardOptions } from '../lib/checkout-form';
+import { BANK_TRANSFER_NOTE_DEFAULT } from '../lib/invoice-request';
+import { tf } from '../islands/field';
+interface Props {
+  settings: { ui?: Record<string, string | null | undefined> | null; checkoutForm?: Record<string, string | null | undefined> | null; cart?: unknown };
+  text: CartPageText;
+  display: unknown;
+  siteKey?: string;
+}
+const { settings, text, display, siteKey = '' } = Astro.props;
+const ui = (settings.ui ?? {}) as Record<string, string | null | undefined>;
+const ft = formText(settings.checkoutForm);
+const howHeard = howHeardOptions(ft);
+const bankNote = ui.bankTransferInvoiceNote?.trim() || BANK_TRANSFER_NOTE_DEFAULT;
+const cart = (settings.cart ?? {}) as object;
+const id = 'checkout';
+// Messages for the browser script (the Worker checks everything again).
+const messages = {
+  school: ft.errSchool, contactName: ft.errContact, email: ft.errEmail, emailInvalid: ft.errEmailInvalid,
+  howHeard: ft.errHowHeard, howHeardOther: ft.errHowHeardOther, general: ft.errGeneral,
+};
+---
+<section class="checkout" data-component="checkout-form" data-display={JSON.stringify(display)}>
+  <div class="checkout__empty" data-zone="empty" hidden>
+    <p class="checkout__empty-text">{CART_TEXT.empty}</p>
+    <a class="btn btn--accent" href="/shopprimaryschoolmusicals/" data-tina-field={tf(cart, 'continueLabel')}>{text.continueLabel}</a>
+  </div>
+  <div class="checkout__full" data-zone="full" hidden>
+    <section class="checkout__order card" aria-labelledby="checkout-order">
+      <h2 class="checkout__order-title" id="checkout-order" data-tina-field={tf(cart, 'orderHeading')}>{text.orderHeading}</h2>
+      <slot />
+      <p class="checkout__total"><span class="checkout__total-label" data-tina-field={tf(cart, 'totalLabel')}>{text.totalLabel}</span> <strong class="checkout__total-amount" data-zone="total"></strong></p>
+      <p class="checkout__change"><a href="/cart/" data-tina-field={tf(cart, 'changeCartLabel')}>{text.changeCartLabel}</a></p>
+    </section>
+    <form class="buy__form checkout__form card" method="post" action="/api/checkout" data-checkout data-invoice-action="/api/invoice-request"
+      data-messages={JSON.stringify(messages)} data-email-pattern={EMAIL_RE.source}>
+      <p class="buy__field">
+        <label for={`${id}-school`}>{ft.schoolLabel}</label>
+        <input id={`${id}-school`} name="school" type="text" required maxlength={FORM_LIMITS.school} autocomplete="organization" aria-describedby={`${id}-school-error`} />
+        <span class="buy__error" id={`${id}-school-error`} data-error-for="school"></span>
+      </p>
+      <p class="buy__field">
+        <label for={`${id}-contact`}>{ft.contactLabel}</label>
+        <input id={`${id}-contact`} name="contactName" type="text" required maxlength={FORM_LIMITS.contactName} autocomplete="name" aria-describedby={`${id}-contact-error`} />
+        <span class="buy__error" id={`${id}-contact-error`} data-error-for="contactName"></span>
+      </p>
+      <p class="buy__field">
+        <label for={`${id}-email`}>{ft.emailLabel}</label>
+        <input id={`${id}-email`} name="email" type="email" required maxlength={FORM_LIMITS.email} autocomplete="email" aria-describedby={`${id}-email-help ${id}-email-error`} />
+        <span class="buy__hint" id={`${id}-email-help`}>{ft.emailHelp}</span>
+        <span class="buy__error" id={`${id}-email-error`} data-error-for="email"></span>
+      </p>
+      <p class="buy__field">
+        <label for={`${id}-howheard`}>{ft.howHeardLabel}</label>
+        <select id={`${id}-howheard`} name="howHeard" required aria-describedby={`${id}-howheard-error`}>
+          <option value="" selected></option>
+          {howHeard.map((o) => <option value={o.key}>{o.label}</option>)}
+        </select>
+        <span class="buy__error" id={`${id}-howheard-error`} data-error-for="howHeard"></span>
+      </p>
+      <p class="buy__field" data-zone="how-heard-other">
+        <label for={`${id}-howheardother`}>{ft.howHeardOtherLabel}</label>
+        <input id={`${id}-howheardother`} name="howHeardOther" type="text" maxlength={FORM_LIMITS.howHeardOther} aria-describedby={`${id}-howheardother-error`} />
+        <span class="buy__error" id={`${id}-howheardother-error`} data-error-for="howHeardOther"></span>
+      </p>
+      <p class="buy__field" data-zone="dates">
+        <label for={`${id}-dates`}>{ft.datesLabel}</label>
+        <input id={`${id}-dates`} name="performanceDates" type="text" maxlength={FORM_LIMITS.performanceDates} aria-describedby={`${id}-dates-help ${id}-dates-error`} />
+        <span class="buy__hint" id={`${id}-dates-help`}>{ft.datesHelp}</span>
+        <span class="buy__error" id={`${id}-dates-error`} data-error-for="performanceDates"></span>
+      </p>
+      <p class="buy__field" data-zone="venue">
+        <label for={`${id}-venue`}>{ft.venueLabel}</label>
+        <input id={`${id}-venue`} name="performanceVenue" type="text" maxlength={FORM_LIMITS.performanceVenue} aria-describedby={`${id}-venue-help ${id}-venue-error`} />
+        <span class="buy__hint" id={`${id}-venue-help`}>{ft.venueHelp}</span>
+        <span class="buy__error" id={`${id}-venue-error`} data-error-for="performanceVenue"></span>
+      </p>
+      <p class="buy__error buy__error--form" role="alert" data-zone="form-error"></p>
+      <button class="btn btn--accent buy__submit" type="submit" data-action="card" data-tina-field={tf(cart, 'payByCardLabel')}>{text.payByCardLabel}</button>
+      {ui.requestInvoiceLabel && (
+        <div class="checkout__invoice" data-zone="invoice">
+          <p class="checkout__invoice-note"><span data-tina-field={tf(ui, 'bankTransferInvoiceNote')}>{bankNote}</span></p>
+          <div class="cf-turnstile" data-sitekey={siteKey}></div>
+          <button class="btn btn--soft buy__submit" type="submit" data-action="invoice" data-tina-field={tf(ui, 'requestInvoiceLabel')}>{ui.requestInvoiceLabel}</button>
+        </div>
+      )}
+    </form>
+  </div>
+  <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+</section>
+<script>
+  // Checks the questions with plain messages tied to each field, then posts the cart and the answers once. The Worker
+  // checks it all again; its field errors (the questions, and items.<i>... for a cart line) are shown here.
+  import { announce, clearCart, groupCartErrors, itemsPayload, lineProblems, money, onCartChange, orderAmount, readCart, type CartDisplay } from '../lib/cart-client';
+  import { pageErrors, renderLines } from '../lib/cart-lines';
+  const root = document.querySelector<HTMLElement>('[data-component="checkout-form"]');
+  const form = root?.querySelector<HTMLFormElement>('form[data-checkout]');
+  if (root && form) {
+    form.noValidate = true;
+    const display = JSON.parse(root.dataset.display || '{}') as CartDisplay;
+    const msg = JSON.parse(form.dataset.messages || '{}') as Record<string, string>;
+    const emailRe = new RegExp(form.dataset.emailPattern || '.');
+    const empty = root.querySelector<HTMLElement>('[data-zone="empty"]')!;
+    const full = root.querySelector<HTMLElement>('[data-zone="full"]')!;
+    const list = root.querySelector<HTMLElement>('[data-zone="lines"]')!;
+    const total = root.querySelector<HTMLElement>('[data-zone="total"]')!;
+    const field = (name: string) => form.querySelector<HTMLInputElement | HTMLSelectElement>(`[name="${name}"]`);
+    const errorEl = (name: string) => form.querySelector<HTMLElement>(`[data-error-for="${name}"]`);
+    const other = form.querySelector<HTMLElement>('[data-zone="how-heard-other"]');
+    const otherInput = field('howHeardOther') as HTMLInputElement | null;
+    const how = field('howHeard') as HTMLSelectElement | null;
+    const formError = form.querySelector<HTMLElement>('[data-zone="form-error"]')!;
+    const buttons = [...form.querySelectorAll<HTMLButtonElement>('button[type="submit"]')];
+    let serverErrors: Record<number, string[]> = {};
+
+    // The dates and the venue are only asked when the cart has a package.
+    const syncCart = () => {
+      const lines = readCart();
+      empty.hidden = lines.length > 0;
+      full.hidden = lines.length === 0;
+      if (lines.length === 0) return;
+      renderLines(list, lines, { display, editable: false, serverErrors });
+      total.textContent = money(orderAmount(lines, display));
+      const hasPackage = lines.some((l) => display.products[l.sku]?.kind === 'package');
+      for (const z of ['dates', 'venue']) {
+        const el = form.querySelector<HTMLElement>(`[data-zone="${z}"]`)!;
+        el.hidden = !hasPackage;
+        el.querySelectorAll('input').forEach((i) => { i.disabled = !hasPackage; if (!hasPackage) i.value = ''; });
+      }
+    };
+
+    const clear = (name: string) => {
+      const el = errorEl(name);
+      if (el) el.textContent = '';
+      field(name)?.removeAttribute('aria-invalid');
+    };
+    // "Other" reveals its box; only then is it required and posted.
+    const syncOther = () => {
+      const on = how?.value === 'other';
+      if (other) other.hidden = !on;
+      if (otherInput) {
+        otherInput.disabled = !on;
+        otherInput.required = on;
+        if (!on) { otherInput.value = ''; clear('howHeardOther'); }
+      }
+    };
+    how?.addEventListener('change', syncOther);
+    syncOther();
+    form.querySelectorAll<HTMLInputElement | HTMLSelectElement>('input, select').forEach((f) => {
+      const drop = () => clear(f.name);
+      f.addEventListener('input', drop);
+      f.addEventListener('change', drop);
+    });
+
+    const value = (name: string) => (field(name)?.value ?? '').trim();
+    const check = (): Record<string, string> => {
+      const bad: Record<string, string> = {};
+      if (!value('school')) bad.school = msg.school;
+      if (!value('contactName')) bad.contactName = msg.contactName;
+      if (!value('email')) bad.email = msg.email;
+      else if (!emailRe.test(value('email').toLowerCase())) bad.email = msg.emailInvalid;
+      if (!value('howHeard')) bad.howHeard = msg.howHeard;
+      else if (value('howHeard') === 'other' && !value('howHeardOther')) bad.howHeardOther = msg.howHeardOther;
+      return bad;
+    };
+    // Shows the messages and focuses the first wrong field in page order. False when none belongs to a field.
+    const showAll = (bad: Record<string, string>): boolean => {
+      form.querySelectorAll('[aria-invalid]').forEach((f) => f.removeAttribute('aria-invalid'));
+      form.querySelectorAll('[data-error-for]').forEach((e) => { e.textContent = ''; });
+      for (const [name, text] of Object.entries(bad)) {
+        const el = errorEl(name);
+        const f = field(name);
+        if (el && f && !f.disabled) { el.textContent = text; f.setAttribute('aria-invalid', 'true'); }
+      }
+      const first = form.querySelector<HTMLElement>('[aria-invalid="true"]');
+      first?.focus();
+      return first !== null;
+    };
+
+    let busy = false;
+    const done = () => { busy = false; buttons.forEach((b) => { b.removeAttribute('disabled'); b.removeAttribute('aria-busy'); }); };
+    window.addEventListener('pageshow', done); // back from Stripe: the form is usable again
+
+    // What the Worker sent back, shown on the questions and on the cart lines. Anything else is the general message.
+    const showServer = (errors: Record<string, string>): boolean => {
+      const g = groupCartErrors(errors);
+      serverErrors = g.lines;
+      syncCart();
+      const onField = showAll(g.rest);
+      if (g.whole) formError.textContent = g.whole;
+      const lineHit = Object.keys(g.lines).length > 0;
+      if (lineHit) list.querySelector<HTMLElement>('[data-invalid]')?.scrollIntoView({ block: 'center' });
+      return onField || lineHit || !!g.whole;
+    };
+
+    const post = async (url: string, body: Record<string, unknown>) => {
+      const res = await fetch(url, { method: 'POST', headers: { accept: 'application/json', 'content-type': 'application/json' }, body: JSON.stringify(body) });
+      const text = await res.text();
+      let json: { url?: string; ok?: boolean; errors?: Record<string, string> } | null = null;
+      try { json = JSON.parse(text); } catch { json = null; }
+      return { res, json, text };
+    };
+
+    form.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      if (busy) return;
+      const invoice = (ev as SubmitEvent).submitter?.getAttribute('data-action') === 'invoice';
+      formError.textContent = '';
+      serverErrors = {};
+      const lines = readCart();
+      if (lines.length === 0) { syncCart(); return; }
+      syncCart();
+      const bad = check();
+      if (Object.keys(bad).length) { showAll(bad); return; }
+      showAll({});
+      // The cart pages' own checks (the Worker's rules) before anything is posted.
+      if (Object.keys(pageErrors(list, lines, display)).length > 0) {
+        list.querySelector<HTMLElement>('[data-invalid]')?.scrollIntoView({ block: 'center' });
+        return;
+      }
+      const body: Record<string, unknown> = {
+        items: itemsPayload(lines, display),
+        school: field('school')!.value, contactName: field('contactName')!.value, email: field('email')!.value, howHeard: field('howHeard')!.value,
+      };
+      if (value('howHeard') === 'other') body.howHeardOther = field('howHeardOther')!.value;
+      for (const name of ['performanceDates', 'performanceVenue']) {
+        const f = field(name) as HTMLInputElement | null;
+        if (f && !f.disabled && f.value.trim()) body[name] = f.value;
+      }
+      if (invoice) body['cf-turnstile-response'] = (form.querySelector<HTMLInputElement>('[name="cf-turnstile-response"]')?.value) ?? '';
+      busy = true;
+      buttons.forEach((b) => b.setAttribute('disabled', ''));
+      (ev as SubmitEvent).submitter?.setAttribute('aria-busy', 'true');
+      try {
+        const { res, json, text } = await post(invoice ? form.dataset.invoiceAction! : form.action, body);
+        if (!invoice && res.ok && json?.url) {
+          const to = new URL(json.url, location.href);
+          if (to.protocol === 'https:' || to.protocol === 'http:') { location.assign(to.href); return; }
+        }
+        if (invoice && res.ok && json?.ok) {
+          // The request is made; the order is no longer a cart.
+          clearCart();
+          announce();
+          location.assign('/request-invoice/?sent=1');
+          return;
+        }
+        if (res.status === 400 && json?.errors && showServer(json.errors)) { done(); return; }
+        // Plain-text answers (a failed check, too many requests, not available) are the Worker's own words.
+        formError.textContent = invoice && text && !json && text.length < 200 ? text : msg.general;
+        (window as unknown as { turnstile?: { reset: () => void } }).turnstile?.reset?.();
+      } catch {
+        formError.textContent = msg.general;
+      }
+      done();
+    });
+
+    onCartChange(syncCart);
+    syncCart();
+  }
+</script>
+<style>
+  .checkout [hidden] { display: none; }
+  .checkout { max-width: 880px; }
+  .checkout__empty { display: grid; gap: 16px; justify-items: start; padding: 20px; }
+  .checkout__empty-text { margin: 0; max-width: none; font-size: var(--step-1); }
+  .checkout__full { display: grid; gap: 20px; }
+  .checkout__order { display: grid; gap: 14px; padding: 20px; }
+  .checkout__order-title { font-size: 24px; line-height: 1.2; }
+  .checkout__total { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin: 0; max-width: none; padding-block-start: 14px; border-block-start: 2px solid var(--color-line); }
+  .checkout__total-label { font-size: 18px; font-weight: 500; }
+  .checkout__total-amount { font-family: var(--font-display); font-size: 28px; font-weight: 400; color: var(--color-accent); }
+  .checkout__change { margin: 0; max-width: none; }
+  .checkout__change a { display: inline-flex; align-items: center; min-height: var(--tap-target); }
+  .checkout__form { padding: 24px 20px; }
+  .checkout__invoice { display: grid; gap: 12px; padding-block-start: 16px; border-block-start: 1px solid var(--color-line); }
+  .checkout__invoice-note { margin: 0; max-width: none; }
+  /* The same form look as the old buy panel (white card on the mint ground). */
+  .buy__form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-width: 0; }
+  .buy__field { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; margin: 0; max-width: none; min-width: 0; }
+  .buy__field[hidden] { display: none; }
+  .buy__field label { font-size: 14px; font-weight: 500; }
+  .buy__field select, .buy__field input[type='text'], .buy__field input[type='email'] { width: 100%; max-width: 100%; min-width: 0; min-height: var(--tap-target); padding: 10px 14px; background: var(--color-bg); color: var(--color-text); border: 1px solid var(--color-border); border-radius: var(--radius-button); font: inherit; font-size: 16px; }
+  .buy__field [aria-invalid='true'] { border-color: var(--color-error); }
+  .buy__hint { font-size: var(--step--1); color: var(--color-text-muted); }
+  .buy__error { margin: 0; max-width: none; font-size: 14px; font-weight: 600; color: var(--color-error); }
+  .buy__error:empty { display: none; }
+  .buy__submit { width: 100%; }
+  @media (min-width: 48rem) {
+    .checkout__order { padding: 28px; }
+    .checkout__form { padding: 28px; }
+    .buy__submit { width: auto; justify-self: start; }
+  }
+</style>

@@ -24,24 +24,25 @@ async function viewport(page: Page, info: { project: { name: string } }) {
 }
 
 test.describe('S-02b buy page', () => {
-  test('products are grouped under their musical, every row has a price and one link, and there is no cart', async ({ page }, info) => {
+  test('products are grouped under their musical, every row has a price, a name link to its page, a poster link and an Add to cart button (A-26)', async ({ page }, info) => {
     await viewport(page, info);
     await page.goto('/shopprimaryschoolmusicals');
     const rows = page.locator('[data-component="product-card"]');
     await expect(rows).toHaveCount(listed.length);
     for (const row of await rows.all()) {
       await expect(row.locator('[data-zone="price"]')).toHaveText(/\$\d/);
-      await expect(row.locator('a')).toHaveCount(1);
+      await expect(row.locator('a.shop__link')).toHaveCount(1);
+      await expect(row.locator('a.shop__poster')).toHaveCount(1);
+      await expect(row.getByRole('button', { name: /^Add to cart/ })).toBeVisible();
     }
     // one group heading per musical that owns a product (C-18: the licence and generic perusal products are hidden, so there is no heading-less group)
     const musicals = new Set(withMusical.map((p) => p.md.match(/^musical:\s*"content\/musicals\/([^"]+)\.md"/m)![1]));
     await expect(page.locator('.shop__group-title')).toHaveCount(musicals.size);
     // the amber chip shows on exactly the products that carry a shop label
     await expect(page.locator('.chip--extra')).toHaveCount(withLabel.length);
-    await expect(page.getByText(/add to cart|your cart|checkout/i)).toHaveCount(0);
-    // a row is a big tap target: the link's box (stretched over the row) is at least 44px tall
-    const box = await rows.first().boundingBox();
-    expect(box!.height).toBeGreaterThanOrEqual(44);
+    // the Add to cart button is a big tap target
+    const btn = await rows.first().getByRole('button', { name: /^Add to cart/ }).boundingBox();
+    expect(btn!.height).toBeGreaterThanOrEqual(44);
   });
 
   test('the first viewport has the phone and email', async ({ page }, info) => {
@@ -56,19 +57,17 @@ test.describe('S-02b buy page', () => {
 
 test.describe('S-02b product page', () => {
   const pkg = products.find((p) => /^kind:\s*"package"/m.test(p.md))!;
-  test('a package keeps its form: sku, performances selector, extra price, invoice link', async ({ page }, info) => {
+  test('A-26: a package has no form: the price, a Buy link to the buy page and no sticky-bar form; the phone bar goes to the buy page', async ({ page }, info) => {
     await viewport(page, info);
     await page.goto(`/product-page/${pkg.sku}`);
-    const form = page.locator('[data-component="buy-panel"] form');
-    await expect(form).toHaveAttribute('action', '/api/checkout');
-    await expect(form.locator('input[name="sku"]')).toHaveValue(pkg.sku);
-    await expect(form.locator('select[name="performances"]')).toBeVisible();
-    await expect(page.locator('[data-zone="extra-price"]')).toContainText('$35');
-    await expect(page.locator('.buy__invoice-link')).toHaveAttribute('href', `/request-invoice?sku=${pkg.sku}`);
-    await expect(page.locator('[data-component="sticky-cta"]')).toHaveCount(1);
-    // the submit button is a 44px-tall button
-    const btn = await form.locator('button[type="submit"]').boundingBox();
+    await expect(page.locator('main form')).toHaveCount(0);
+    const buy = page.locator('[data-component="buy-panel"] a[data-buy-link]');
+    await expect(buy).toHaveAttribute('href', `/shopprimaryschoolmusicals/#${pkg.sku}`);
+    // the Buy button is a 44px-tall button
+    const btn = await buy.boundingBox();
     expect(btn!.height).toBeGreaterThanOrEqual(44);
+    await expect(page.locator('[data-component="sticky-cta"]')).toHaveCount(1);
+    await expect(page.locator('[data-component="sticky-cta"] a')).toHaveAttribute('href', `/shopprimaryschoolmusicals/#${pkg.sku}`);
   });
 });
 
