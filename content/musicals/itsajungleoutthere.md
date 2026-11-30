@@ -71,7 +71,6 @@ musicSamples:
     file: "https://pub-16b9d50d6d1043efb84af75044c791e2.r2.dev/its-a-jungle-out-there/It%27s%20a%20Jungle%20Out%20There%20Finale%20%28Sample%29.mp3"
 included:
   heading: "cost. AU$250"
-  intro: "Includes everything you need to rehearse and perform the show:"
   items:
     - text: "Script (PDF)"
     - text: "FREE editable script (Word file)"
