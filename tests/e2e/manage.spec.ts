@@ -696,7 +696,7 @@ test('Home tiles sit in a grid inside each group: three across at 1280 px, one c
   for (const width of WIDTHS) {
     await page.setViewportSize({ width, height: 900 });
     await signInHome(page, { 'GET links': LINKS });
-    // The Support group has three tiles here (no Help link): three across at 1280; one column at 390.
+    // The Support group has four tiles here (no Help link): the first three across at 1280; one column at 390.
     const boxes = [];
     for (let i = 0; i < 3; i++) boxes.push(await page.locator('[data-group="support"] [data-tile]').nth(i).boundingBox());
     if (width === 1280) {
@@ -710,7 +710,7 @@ test('Home tiles sit in a grid inside each group: three across at 1280 px, one c
       expect(boxes[1]!.y).toBeGreaterThan(boxes[0]!.y);
     }
     const all = await page.locator('[data-tile]').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height));
-    expect(all).toHaveLength(8);
+    expect(all).toHaveLength(9);
     for (const height of all) expect(height, `${width}px tile height`).toBeGreaterThanOrEqual(44);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow, `${width}px: sideways scroll (home)`).toBeLessThanOrEqual(0);
@@ -721,7 +721,7 @@ test('Home tiles sit in a grid inside each group: three across at 1280 px, one c
 const GROUP_PLAN = [
   { heading: 'Your website', tiles: ['edit', 'files'] },
   { heading: 'Orders and payments', tiles: ['orders', 'payments'] },
-  { heading: 'Support', tiles: ['report', 'reports', 'changes'] },
+  { heading: 'Support', tiles: ['assistant', 'report', 'reports', 'changes'] },
   { heading: 'Email', tiles: ['mailing'] },
 ];
 
@@ -750,11 +750,11 @@ test('Home groups its tiles under four headings, in order, each heading above it
 test('the menu follows the same grouping, and the deep links still open their views', async ({ page }) => {
   await signInHome(page, { 'GET links': LINKS, 'GET reports': reportsHandler });
   const tabs = page.locator('.manage__tabs a');
-  await expect(tabs).toHaveText(['Home', 'Files', 'Orders', 'Sent reports', "What's changed"]);
+  await expect(tabs).toHaveText(['Home', 'Files', 'Orders', 'Report assistant', 'Sent reports', "What's changed"]);
   const names = ['Your website', 'Orders and payments', 'Support'];
   for (const name of names) await expect(page.getByRole('list', { name })).toHaveCount(1);
-  await expect(page.getByRole('list', { name: 'Support' }).getByRole('link')).toHaveText(['Sent reports', "What's changed"]);
-  for (const hash of ['files', 'orders', 'reports', 'changes']) {
+  await expect(page.getByRole('list', { name: 'Support' }).getByRole('link')).toHaveText(['Report assistant', 'Sent reports', "What's changed"]);
+  for (const hash of ['files', 'orders', 'assistant', 'reports', 'changes']) {
     await page.evaluate((h) => { location.hash = h; }, hash);
     await expect(page.locator(`#${hash}`)).toBeVisible();
     await expect(page.locator(`.manage__tabs a[data-tab="${hash}"]`)).toHaveAttribute('aria-current', 'page');
@@ -767,9 +767,9 @@ test('the waiting badge stays on the Sent reports tile inside the Support group'
   await expect(badge).toHaveText('2 waiting for you');
 });
 
-test('without a Help link (the content has none) the Support group has three tiles and no Help tile', async ({ page }) => {
+test('without a Help link (the content has none) the Support group has four tiles and no Help tile', async ({ page }) => {
   await signInHome(page, { 'GET links': LINKS });
-  await expect(page.locator('[data-group="support"] [data-tile]')).toHaveCount(3);
+  await expect(page.locator('[data-group="support"] [data-tile]')).toHaveCount(4);
   await expect(page.locator('[data-tile="help"]')).toHaveCount(0);
 });
 
@@ -1274,5 +1274,100 @@ test('the signed-out sign-in step has no axe violations with the new line', asyn
     await expect(page.locator('[data-zone="signin-note"]')).toBeVisible();
     const res = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
     expect(res.violations.map((v) => v.id), `sign-in ${width}px`).toEqual([]);
+  }
+});
+
+// C-22: the report assistant. The API is stubbed; what is checked is the page: chat, editable draft, the exact body sent, the done message.
+test('report assistant: chat, make a report, check it, send it', async ({ page }) => {
+  const sent: { chat: any[]; draft: any[]; submit: any[] } = { chat: [], draft: [], submit: [] };
+  await signIn(page, {
+    'GET links': LINKS,
+    'GET reports': reportsHandler,
+    'POST assistant/chat': (r) => { sent.chat.push(JSON.parse(r.request().postData() ?? '{}')); return reply(r, 200, { ok: true, reply: 'Which page is your photo on?' }); },
+    'POST assistant/draft': (r) => { sent.draft.push(JSON.parse(r.request().postData() ?? '{}')); return reply(r, 200, { ok: true, draft: { type: 'design', page: '/ourteam', message: 'Move my photo down so my chin is near the bottom.' } }); },
+    'POST assistant/submit': (r) => { sent.submit.push(JSON.parse(r.request().postData() ?? '{}')); return reply(r, 200, { ok: true, filed: true, emailed: true, id: 'rpt_x', reference: '#44', message: 'Thank you. Your report was received.' }); },
+  });
+  await page.evaluate(() => { location.hash = 'assistant'; });
+  await expect(page.getByRole('heading', { name: 'Report assistant', level: 2 })).toBeVisible();
+  await expect(page.locator('[data-zone="assistant-log"]')).toContainText('Hello! What would you like changed, or what went wrong?');
+  await expect(page.locator('[data-zone="assistant-draft"]')).toBeHidden();
+
+  // An empty draft is refused without calling the API.
+  await page.getByRole('button', { name: 'Make my report' }).click();
+  await expect(page.locator('[data-zone="assistant-error"]')).toHaveText('Please tell me what you would like changed first.');
+  expect(sent.draft).toHaveLength(0);
+
+  await page.getByLabel('Your message').fill('Please move my photo down <b>a little</b>.');
+  await page.getByRole('button', { name: 'Send', exact: true }).click();
+  const log = page.locator('[data-zone="assistant-log"]');
+  await expect(log).toContainText('Which page is your photo on?');
+  await expect(log).toContainText('<b>a little</b>');           // shown as text, never as HTML
+  await expect(log.locator('b')).toHaveCount(0);
+  expect(sent.chat[0].messages).toEqual([{ role: 'user', content: 'Please move my photo down <b>a little</b>.' }]);
+
+  await page.getByRole('button', { name: 'Make my report' }).click();
+  const draft = page.locator('[data-zone="assistant-draft"]');
+  await expect(draft).toBeVisible();
+  await expect(page.getByLabel('What kind of report is this?')).toHaveValue('design');
+  await expect(page.getByLabel('Which page is it about?')).toHaveValue('/ourteam');
+  await expect(page.getByLabel('What should change?')).toHaveValue('Move my photo down so my chin is near the bottom.');
+
+  // She can change the draft, and a bad page is refused before anything is sent.
+  await page.getByLabel('Which page is it about?').fill('ourteam');
+  await page.getByRole('button', { name: 'Send report' }).click();
+  await expect(page.locator('[data-zone="assistant-draft-error"]')).toHaveText('Please say which page it is about, starting with a /.');
+  expect(sent.submit).toHaveLength(0);
+
+  await page.getByLabel('Which page is it about?').fill('/ourteam');
+  await page.getByLabel('What should change?').fill('Move my photo down a little. Chin close to the bottom.');
+  await page.getByRole('button', { name: 'Send report' }).click();
+  await expect(page.locator('[data-zone="assistant-done-text"]')).toHaveText('Thank you. Your report #44 was sent. You can follow it in Sent reports.');
+  expect(sent.submit).toHaveLength(1);
+  expect(sent.submit[0]).toMatchObject({ type: 'design', page: '/ourteam', message: 'Move my photo down a little. Chin close to the bottom.' });
+  expect(sent.submit[0].viewport).toMatch(/^\d{2,5}x\d{2,5}$/);
+  await expect(page.locator('[data-zone="assistant-chat"]')).toBeHidden();
+
+  await page.getByRole('button', { name: 'Write another report' }).click();
+  await expect(page.locator('[data-zone="assistant-chat"]')).toBeVisible();
+  await expect(log.locator(':scope > li')).toHaveCount(1);
+});
+
+test('report assistant: when it is not available the person is told and can still write the report by hand', async ({ page }) => {
+  await signIn(page, {
+    'GET links': LINKS,
+    'GET reports': reportsHandler,
+    'POST assistant/chat': (r) => reply(r, 503, { ok: false, error: 'unavailable', message: 'The report assistant is not available right now. You can use the report form instead.' }),
+    'POST assistant/draft': (r) => reply(r, 503, { ok: false, error: 'unavailable', message: 'The report assistant is not available right now. You can use the report form instead.' }),
+  });
+  await page.evaluate(() => { location.hash = 'assistant'; });
+  await page.getByLabel('Your message').fill('Change the heading on the home page.');
+  await page.getByRole('button', { name: 'Send', exact: true }).click();
+  await expect(page.locator('[data-zone="assistant-error"]')).toContainText('not available right now');
+  // Her message is put back in the box and is not shown as sent.
+  await expect(page.getByLabel('Your message')).toHaveValue('Change the heading on the home page.');
+  await expect(page.locator('[data-zone="assistant-log"] > li')).toHaveCount(1);
+  // The way out is always on the page: the report form.
+  await expect(page.locator('#assistant').getByRole('link', { name: 'report form' })).toHaveAttribute('href', '/report/');
+});
+
+test('report assistant: no axe violations or sideways scroll with the chat and the draft open at 390 and 1280 px', async ({ page }) => {
+  for (const width of WIDTHS) {
+    await page.setViewportSize({ width, height: 900 });
+    await signIn(page, {
+      'GET links': LINKS,
+      'GET reports': reportsHandler,
+      'POST assistant/chat': (r) => reply(r, 200, { ok: true, reply: 'Which page is your photo on? It helps to know the exact page so the team can find it quickly.' }),
+      'POST assistant/draft': (r) => reply(r, 200, { ok: true, draft: { type: 'wording', page: '/', message: 'Change the heading.' } }),
+    });
+    await page.evaluate(() => { location.hash = 'assistant'; });
+    await page.getByLabel('Your message').fill('Change the heading on the home page, please.');
+    await page.getByRole('button', { name: 'Send', exact: true }).click();
+    await expect(page.locator('[data-zone="assistant-log"]')).toContainText('Which page is your photo on?');
+    await page.getByRole('button', { name: 'Make my report' }).click();
+    await expect(page.locator('[data-zone="assistant-draft"]')).toBeVisible();
+    const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+    expect(axe.violations.map((v) => v.id), `assistant ${width}px`).toEqual([]);
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow, `${width}px: sideways scroll (assistant)`).toBeLessThanOrEqual(0);
   }
 });

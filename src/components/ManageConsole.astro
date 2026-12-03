@@ -7,6 +7,7 @@
 import { MANAGE_GROUPS, ORDER_STATUSES, groupTiles, helpLink } from '../lib/manage-page';
 import { tf } from '../islands/field';
 import { FEEDBACK_PAGE_TEXT as ft } from '../lib/manage-feedback-page';
+import { ASSISTANT_PAGE_TEXT as ap } from '../lib/manage-assistant-page';
 
 interface Props {
   copy: Record<string, any>;
@@ -32,6 +33,8 @@ const tiles: Tile[] = [
   { key: 'reports', href: '#reports', external: false, copy: tc.reports ?? {} },
   // A-28: the feedback loop's "What's changed" view (wording: src/lib/manage-feedback-page.ts).
   { key: 'changes', href: '#changes', external: false, copy: ft.tiles.changes },
+  // C-22: the report assistant (wording: src/lib/manage-assistant-page.ts).
+  { key: 'assistant', href: '#assistant', external: false, copy: ap.tile },
   { key: 'report', href: '/report/', external: false, copy: tc.report ?? {} },
   // The browser script replaces this with the Stripe address for the key mode (GET /api/manage/links).
   { key: 'payments', href: 'https://dashboard.stripe.com/', external: true, copy: tc.payments ?? {} },
@@ -42,13 +45,14 @@ const tiles: Tile[] = [
 // A-29: Home tiles in labelled groups; the menu follows the same order (a group with no tiles has no heading).
 const groups = groupTiles(tiles);
 const tabGroups = MANAGE_GROUPS.filter((g) => g.tabs.length > 0);
-const tabLabel: Record<string, string> = { files: n.files, orders: n.orders, reports: n.reports, changes: ft.nav.changes };
-const tabField: Record<string, boolean> = { files: true, orders: true, reports: true, changes: false };
+const tabLabel: Record<string, string> = { files: n.files, orders: n.orders, reports: n.reports, changes: ft.nav.changes, assistant: ap.nav };
+const tabField: Record<string, boolean> = { files: true, orders: true, reports: true, changes: false, assistant: false };
 const turnstileKey = sitekey || import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '1x00000000000000000000AA';
 const copyJson = JSON.stringify(c);
 const feedbackJson = JSON.stringify(ft);
+const assistantJson = JSON.stringify(ap);
 ---
-<section class="section section--mint manage" data-component="manage" data-copy={copyJson} data-feedback-copy={feedbackJson}>
+<section class="section section--mint manage" data-component="manage" data-copy={copyJson} data-feedback-copy={feedbackJson} data-assistant-copy={assistantJson}>
   <div class="container manage__wrap">
     <p class="manage__checking" data-zone="checking" role="status">{s.checking}</p>
 
@@ -226,6 +230,53 @@ const feedbackJson = JSON.stringify(ft);
         </div>
       </section>
 
+      <section id="assistant" class="manage__view" data-view="assistant" aria-labelledby="mg-assistant-heading" hidden>
+        <h2 id="mg-assistant-heading">{ap.heading}</h2>
+        <p class="manage__help">{ap.intro}</p>
+        <p class="manage__help">{ap.formHint} <a href="/report/">{ap.formLink}</a>.</p>
+        <div data-zone="assistant-chat" class="manage__form">
+          <ul class="manage__list" data-zone="assistant-log" aria-live="polite"></ul>
+          <p class="manage__field">
+            <label for="mg-assistant-text">{ap.inputLabel}</label>
+            <textarea id="mg-assistant-text" data-zone="assistant-text" rows="3" maxlength="2000" autocomplete="off"></textarea>
+          </p>
+          <p class="manage__error" data-zone="assistant-error" role="alert"></p>
+          <div class="manage__actions">
+            <button class="btn btn--accent" type="button" data-action="assistant-send">{ap.send}</button>
+            <button class="btn btn--soft" type="button" data-action="assistant-make">{ap.makeReport}</button>
+            <button class="btn btn--soft" type="button" data-action="assistant-reset">{ap.startAgain}</button>
+          </div>
+        </div>
+        <div data-zone="assistant-draft" class="manage__form" hidden>
+          <h3>{ap.checkHeading}</h3>
+          <p class="manage__help">{ap.checkHelp}</p>
+          <p class="manage__field">
+            <label for="mg-assistant-type">{ap.typeLabel}</label>
+            <select id="mg-assistant-type" data-zone="assistant-type"></select>
+          </p>
+          <p class="manage__field">
+            <label for="mg-assistant-page">{ap.pageLabel}</label>
+            <input id="mg-assistant-page" data-zone="assistant-page" type="text" maxlength="300" autocomplete="off" spellcheck="false" />
+            <span class="manage__help">{ap.pageHelp}</span>
+          </p>
+          <p class="manage__field">
+            <label for="mg-assistant-message">{ap.messageLabel}</label>
+            <textarea id="mg-assistant-message" data-zone="assistant-message" rows="8" maxlength="4000" autocomplete="off"></textarea>
+          </p>
+          <p class="manage__error" data-zone="assistant-draft-error" role="alert"></p>
+          <div class="manage__actions">
+            <button class="btn btn--accent" type="button" data-action="assistant-submit">{ap.sendReport}</button>
+            <button class="btn btn--soft" type="button" data-action="assistant-back">{ap.backToChat}</button>
+          </div>
+        </div>
+        <div data-zone="assistant-done" class="manage__question" hidden>
+          <p class="manage__ok" data-zone="assistant-done-text" role="status" tabindex="-1"></p>
+          <div class="manage__actions">
+            <button class="btn btn--soft" type="button" data-action="assistant-another">{ap.another}</button>
+          </div>
+        </div>
+      </section>
+
       <section id="changes" class="manage__view" data-view="changes" aria-labelledby="mg-changes-heading" hidden>
         <h2 id="mg-changes-heading">{ft.changesHeading}</h2>
         <p class="manage__help">{ft.changesIntro}</p>
@@ -245,6 +296,7 @@ const feedbackJson = JSON.stringify(ft);
     MANAGE_PART_BYTES, MANAGE_PART_RETRIES, messageFrom, needsSignIn, ordersQuery, planParts, reportPreview, reportsQuery, stepKey,
     uploadProblem, type PartPlan,
   } from '../lib/manage-page';
+  import { CHAT_LIMITS, draftProblem, hasUserMessage, messageProblem, viewportOf, type ChatTurn } from '../lib/manage-assistant-page';
   import {
     decisionChoices, fillText, isWaiting, noteProblem, previewLink, replyProblem, shownChanges, shownThread, threadLine, waitingBadge,
     waitingFrom, type ThreadEntryView,
@@ -256,6 +308,8 @@ const feedbackJson = JSON.stringify(ft);
     const C = JSON.parse(root.dataset.copy || '{}') as Record<string, any>;
     // A-28: the feedback loop's wording (code defaults, src/lib/manage-feedback-page.ts).
     const FT = JSON.parse(root.dataset.feedbackCopy || '{}') as Record<string, any>;
+    // C-22: the report assistant's wording (code defaults, src/lib/manage-assistant-page.ts).
+    const AP = JSON.parse(root.dataset.assistantCopy || '{}') as Record<string, any>;
     const z = (name: string) => root.querySelector<HTMLElement>(`[data-zone="${name}"]`)!;
     const zi = <T extends HTMLElement = HTMLElement>(name: string) => root.querySelector<T>(`[data-zone="${name}"]`)!;
     const sec = (id: string) => document.getElementById(id) as HTMLElement;
@@ -358,6 +412,7 @@ const feedbackJson = JSON.stringify(ft);
       reportsLoaded = false;
       reportsCursor = null;
       changesLoaded = false;
+      resetAssistant();
       setWaiting(null);
       listing = null;
       z('products').replaceChildren();
@@ -483,11 +538,11 @@ const feedbackJson = JSON.stringify(ft);
     }
 
     const tabs = Array.from(root!.querySelectorAll<HTMLAnchorElement>('[data-tab]'));
-    /** Home is the default view: any hash other than #files, #orders, #reports or #changes (or none) shows Home. */
-    const VIEW_HASHES: Record<string, string> = { '#files': 'files', '#orders': 'orders', '#reports': 'reports', '#changes': 'changes' };
+    /** Home is the default view: any hash other than #files, #orders, #reports, #changes or #assistant (or none) shows Home. */
+    const VIEW_HASHES: Record<string, string> = { '#files': 'files', '#orders': 'orders', '#reports': 'reports', '#changes': 'changes', '#assistant': 'assistant' };
     function showView() {
       const view = VIEW_HASHES[location.hash] ?? 'home';
-      for (const name of ['home', 'files', 'orders', 'reports', 'changes']) sec(name).hidden = name !== view;
+      for (const name of ['home', 'files', 'orders', 'reports', 'changes', 'assistant']) sec(name).hidden = name !== view;
       for (const a of tabs) {
         if (a.dataset.tab === view) a.setAttribute('aria-current', 'page');
         else a.removeAttribute('aria-current');
@@ -1084,6 +1139,129 @@ const feedbackJson = JSON.stringify(ft);
       });
       return { toggle, panel };
     }
+
+    // ------------------------------------------------------------------ Report assistant (C-22)
+    // A short chat (POST assistant/chat), then an editable draft (assistant/draft), then the usual filing (assistant/submit).
+    // The conversation lives only in this page: nothing is stored in the browser. Her words and the replies are shown as text
+    // nodes (never HTML). The model never files anything: she checks the draft and presses send.
+    const asLog = zi('assistant-log');
+    const asText = zi<HTMLTextAreaElement>('assistant-text');
+    const asErr = zi('assistant-error');
+    const asSend = root!.querySelector<HTMLButtonElement>('[data-action="assistant-send"]')!;
+    const asMake = root!.querySelector<HTMLButtonElement>('[data-action="assistant-make"]')!;
+    const asSubmit = root!.querySelector<HTMLButtonElement>('[data-action="assistant-submit"]')!;
+    const asType = zi<HTMLSelectElement>('assistant-type');
+    const asPage = zi<HTMLInputElement>('assistant-page');
+    const asMessage = zi<HTMLTextAreaElement>('assistant-message');
+    const asDraftErr = zi('assistant-draft-error');
+    const REPORT_TYPE_KEYS = ['design', 'wording', 'order', 'broken'];
+    let turns: ChatTurn[] = [];
+    let asBusy = false;
+
+    function asLine(who: string, text: string) {
+      asLog.append(el('li', {}, el('p', { class: 'manage__note', text: who }), el('p', { class: 'manage__message', text })));
+    }
+    function asGreet() {
+      asLog.replaceChildren();
+      asLine(AP.assistant, AP.greeting);
+    }
+    function asBusySet(busy: boolean, label?: string) {
+      asBusy = busy;
+      for (const b of [asSend, asMake]) b.disabled = busy;
+      asSend.textContent = busy && label ? label : AP.send;
+    }
+    function resetAssistant() {
+      turns = [];
+      asBusy = false;
+      asText.value = '';
+      asErr.textContent = '';
+      asDraftErr.textContent = '';
+      asBusySet(false);
+      asGreet();
+      zi('assistant-chat').hidden = false;
+      zi('assistant-draft').hidden = true;
+      zi('assistant-done').hidden = true;
+    }
+    asType.replaceChildren(el('option', { value: '', text: AP.typeChoose }), ...REPORT_TYPE_KEYS.map((k) => el('option', { value: k, text: (C.reports?.types?.[k] as string | undefined) ?? k })));
+    asGreet();
+
+    async function assistantSend() {
+      if (asBusy) return;
+      const text = asText.value.trim();
+      const problem = messageProblem(text, turns);
+      if (problem === 'empty') { asText.focus(); return; }
+      if (problem) { asErr.textContent = problem === 'long' ? C.messages.generic : AP.needMessage; return; }
+      asErr.textContent = '';
+      turns.push({ role: 'user', content: text });
+      asLine(AP.you, text);
+      asText.value = '';
+      asBusySet(true, AP.thinking);
+      const r = await call('POST', 'assistant/chat', { json: { messages: turns } });
+      asBusySet(false);
+      if (needsSignIn(r.status ?? 0)) return;
+      if (!r.ok || typeof r.body?.reply !== 'string') {
+        turns.pop();
+        asLog.lastElementChild?.remove();
+        asText.value = text;
+        asErr.textContent = failText(r);
+        return;
+      }
+      turns.push({ role: 'assistant', content: r.body.reply });
+      asLine(AP.assistant, r.body.reply);
+      asText.focus();
+    }
+
+    async function assistantMake() {
+      if (asBusy) return;
+      asErr.textContent = '';
+      if (!hasUserMessage(turns)) { asErr.textContent = AP.needMessage; return; }
+      asBusySet(true, AP.thinking);
+      const r = await call('POST', 'assistant/draft', { json: { messages: turns } });
+      asBusySet(false);
+      if (needsSignIn(r.status ?? 0)) return;
+      // A failed or empty draft is not a dead end: the fields open with what she said, for her to fix.
+      const d = r.ok && r.body?.draft ? r.body.draft : null;
+      if (!r.ok) asErr.textContent = failText(r);
+      const own = turns.filter((x) => x.role === 'user').map((x) => x.content).join('\n\n');
+      asType.value = d && REPORT_TYPE_KEYS.includes(d.type) ? d.type : '';
+      asPage.value = d && typeof d.page === 'string' ? d.page : '';
+      asMessage.value = d && typeof d.message === 'string' && d.message ? d.message : own.slice(0, CHAT_LIMITS.reportChars);
+      asDraftErr.textContent = '';
+      zi('assistant-chat').hidden = false;
+      zi('assistant-draft').hidden = false;
+      asPage.focus();
+    }
+
+    async function assistantSubmit() {
+      if (asBusy) return;
+      asDraftErr.textContent = '';
+      const draft = { type: asType.value, page: asPage.value, message: asMessage.value };
+      const problem = draftProblem(draft, REPORT_TYPE_KEYS);
+      if (problem) { asDraftErr.textContent = AP[problem]; return; }
+      asBusy = true;
+      asSubmit.disabled = true;
+      asSubmit.textContent = AP.sending;
+      const r = await call('POST', 'assistant/submit', { json: { type: draft.type, page: draft.page.trim(), message: draft.message, viewport: viewportOf(window.innerWidth, window.innerHeight) } });
+      asBusy = false;
+      asSubmit.disabled = false;
+      asSubmit.textContent = AP.sendReport;
+      if (needsSignIn(r.status ?? 0)) return;
+      if (!r.ok) { asDraftErr.textContent = failText(r); return; }
+      reportsLoaded = false;
+      zi('assistant-chat').hidden = true;
+      zi('assistant-draft').hidden = true;
+      zi('assistant-done').hidden = false;
+      zi('assistant-done-text').textContent = t(AP.sent, { reference: String(r.body?.reference ?? '') });
+      zi('assistant-done-text').focus();
+    }
+
+    root!.querySelector('[data-action="assistant-send"]')!.addEventListener('click', () => { void assistantSend(); });
+    root!.querySelector('[data-action="assistant-make"]')!.addEventListener('click', () => { void assistantMake(); });
+    root!.querySelector('[data-action="assistant-submit"]')!.addEventListener('click', () => { void assistantSubmit(); });
+    root!.querySelector('[data-action="assistant-reset"]')!.addEventListener('click', resetAssistant);
+    root!.querySelector('[data-action="assistant-another"]')!.addEventListener('click', resetAssistant);
+    root!.querySelector('[data-action="assistant-back"]')!.addEventListener('click', () => { zi('assistant-draft').hidden = true; asText.focus(); });
+    asText.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); void assistantSend(); } });
 
     // ------------------------------------------------------------------ Sent reports and the feedback loop (A-28)
     const reportsList = z('reports-list');

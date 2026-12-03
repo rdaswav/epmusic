@@ -158,6 +158,7 @@ const CHANGE_KEYS: Record<string, string> = {
   'report-reply': 'reportReply',
   'status-email': 'statusEmail',
   'github-webhook': 'githubWebhook',
+  'report-assistant': 'reportAssistant',
 };
 
 /**
@@ -170,6 +171,7 @@ export const FEEDBACK_CHANGE_TEXT: Record<string, string> = {
   reportReply: 'Wrote about a report',
   statusEmail: 'Sent a report update by email',
   githubWebhook: 'Report progress updated',
+  reportAssistant: 'Sent a report from the assistant',
 };
 export function changeKey(action: string): string {
   return CHANGE_KEYS[action] ?? 'other';
@@ -248,7 +250,7 @@ export const REPORT_TYPES = ['design', 'wording', 'order', 'broken'] as const;
 export const MANAGE_GROUPS = [
   { key: 'website', heading: 'Your website', tiles: ['edit', 'files'], tabs: ['files'] },
   { key: 'orders', heading: 'Orders and payments', tiles: ['orders', 'payments'], tabs: ['orders'] },
-  { key: 'support', heading: 'Support', tiles: ['report', 'reports', 'changes', 'help'], tabs: ['reports', 'changes'] },
+  { key: 'support', heading: 'Support', tiles: ['assistant', 'report', 'reports', 'changes', 'help'], tabs: ['assistant', 'reports', 'changes'] },
   { key: 'email', heading: 'Email', tiles: ['mailing'], tabs: [] as string[] },
 ] as const;
 

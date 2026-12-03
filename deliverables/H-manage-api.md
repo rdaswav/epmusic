@@ -304,6 +304,18 @@ Request: `{ "message": "..." }`, 1 to 4000 characters, no control characters. Po
 
 `502 github_unavailable` "The list of changes is not available right now. Please try again later." when GitHub fails. Pull requests without a "For Elisa:" section are internal and never listed. Changes Elisa makes herself in the editor go straight to `main` without a pull request and are **not** in this list yet (reading commits would need the token's Contents permission; DECISIONS.md `[C-21]`).
 
+### Report assistant (C-22)
+
+A short chat that helps the signed-in client write a well-qualified report. Same session, allowlist and CSRF checks as every route above; all three are `POST` with a JSON body. The model is Cloudflare Workers AI (`@cf/meta/llama-3.3-70b-instruct-fp8-fast`) called over REST with the Worker secrets `WORKERS_AI_TOKEN` and `WORKERS_AI_ACCOUNT_ID`; it has no tools, sees no site data and never touches GitHub. Nothing it says is trusted: the draft is validated like a form post when she sends it.
+
+| Route | Body | Answer |
+|---|---|---|
+| `assistant/chat` | `{ "messages": [{ "role": "user" \| "assistant", "content": "..." }] }`, at most 24 messages, each at most 2000 characters, 14,000 in all, ending on a `user` message (no `system` role) | `{ "ok": true, "reply": "..." }` |
+| `assistant/draft` | the same | `{ "ok": true, "draft": { "type": "design" \| "wording" \| "order" \| "broken" \| "", "page": "/path" \| "", "message": "..." } }`. A garbled model answer gives empty fields, not an error |
+| `assistant/submit` | `{ "type", "page", "message", "viewport"? }`, validated exactly as `POST /api/report` (no screenshot, no name; the reporter is always her session address) | `{ "ok": true, "filed", "emailed", "id", "reference": "#<issue>", "message" }`. Same filing path as `/api/report` (`fileReport`): D1 row, GitHub issue with `from-elisa`, the type and `status:received`, the owner's email and her "received" email. Audit action `report-assistant` |
+
+Errors: `400` (`no_messages`, `bad_request`, `too_long`, `invalid_report` with the form's own message), `413`, `429` `rate_limited` (60 model calls an hour and 200 a day, 5 reports an hour, per address), `503 unavailable` without the two secrets (`submit` still works), `502 assistant_failed` when Workers AI errors or answers nothing, `502 not_sent` when neither the issue nor the email worked. Messages: `ASSISTANT_TEXT` in `src/lib/manage-assistant.ts`.
+
 ### Status emails and `POST /api/github-webhook`
 
 Not a manage route; listed here for the page's sake. GitHub calls `POST /api/github-webhook` (signature `X-Hub-Signature-256` with the Worker secret `GITHUB_WEBHOOK_SECRET`, compared in constant time; unsigned or wrong: 401; secret unset: 503; body over 1 MiB: 413; another repository or an event it does not handle: 202). Each delivery acts at most once per issue (the delivery id starts the audit detail, `delivery <id> #<n> ...`). It emails the reporter as from Claude, the AI assistant (sender name "Claude, the EPmusic website assistant (AI)" at the usual sending address, reply-to `OWNER_EMAIL`):

@@ -18,12 +18,13 @@ import {
 } from './manage-files';
 import { handleListOrders, handleOrderDetail, handleOrderResend, stripeDashboardHome, type OrdersEnv } from './manage-orders';
 import { handleChanges, handleDecision, handleReply, type FeedbackEnv } from './manage-feedback';
+import { handleAssistantChat, handleAssistantDraft, handleAssistantSubmit, type AssistantEnv } from './manage-assistant';
 import { handleListReports, type ReportsEnv } from './manage-reports';
 import type { SendLinksArgs } from './resend-handler';
 
 export const MANAGE_PREFIX = '/api/manage/';
 
-export type ManageEnv = FilesEnv & OrdersEnv & ReportsEnv & FeedbackEnv;
+export type ManageEnv = FilesEnv & OrdersEnv & ReportsEnv & FeedbackEnv & AssistantEnv;
 export interface ManageDeps extends AuthDeps {
   catalogue?: Catalogue;
   sendLinks?: (args: SendLinksArgs) => Promise<void>;
@@ -46,6 +47,10 @@ const ROUTES: { re: RegExp; route: Route }[] = [
   // C-21, the feedback loop (manage-feedback.ts): Elisa's decision on a change, her replies, and what has gone live.
   { re: /^reports\/(rpt_[A-Za-z0-9-]{1,80})\/decision$/, route: { method: 'POST', run: (r, env, m, deps, id) => handleDecision(r, id, env, m, deps) } },
   { re: /^reports\/(rpt_[A-Za-z0-9-]{1,80})\/reply$/, route: { method: 'POST', run: (r, env, m, deps, id) => handleReply(r, id, env, m, deps) } },
+  // C-22, the report assistant (manage-assistant.ts): a short chat, a draft she can edit, then the usual filing path.
+  { re: /^assistant\/chat$/, route: { method: 'POST', run: (r, env, m, deps) => handleAssistantChat(r, env, m, deps) } },
+  { re: /^assistant\/draft$/, route: { method: 'POST', run: (r, env, m, deps) => handleAssistantDraft(r, env, m, deps) } },
+  { re: /^assistant\/submit$/, route: { method: 'POST', run: (r, env, m, deps) => handleAssistantSubmit(r, env, m, deps) } },
   { re: /^changes$/, route: { method: 'GET', run: (_r, env, _m, deps) => handleChanges(env, deps) } },
   { re: /^orders$/, route: { method: 'GET', run: (r, env, _m, deps) => handleListOrders(r, env, deps) } },
   { re: /^orders\/([A-Za-z0-9_-]{1,255})$/, route: { method: 'GET', run: (_r, env, _m, deps, id) => handleOrderDetail(id, env, deps) } },
