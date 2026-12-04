@@ -17,7 +17,7 @@ describe('the checkout questions (C-17)', () => {
     const email = `${uniq('contact')}@school.test`;
     const school = uniq('St Answers ');
     const answers = {
-      school, contactName: 'Pat Smith', email, howHeard: 'other', howHeardOther: 'A friend at a conference',
+      school, contactName: 'Pat Smith', email, state: 'nsw', howHeard: 'other', howHeardOther: 'A friend at a conference',
       performanceDates: '12 and 13 June', performanceVenue: 'The school hall',
     };
     const co = await startCheckout({ sku: pkg.sku, performances: 3, ...answers });
@@ -27,7 +27,7 @@ describe('the checkout questions (C-17)', () => {
       expect(p.customer_email).toBe(email); // Stripe emails its receipt there and shows the field fixed
       expect(p.custom_fields).toBeUndefined(); // the form replaced the school, performances, dates and venue fields
       expect(p.metadata).toMatchObject({
-        school, contactName: 'Pat Smith', howHeard: 'other', howHeardOther: 'A friend at a conference',
+        school, contactName: 'Pat Smith', state: 'nsw', howHeard: 'other', howHeardOther: 'A friend at a conference',
         performanceDates: '12 and 13 June', performanceVenue: 'The school hall', performances: '3',
       });
     }
@@ -115,7 +115,7 @@ describe('the checkout questions (C-17)', () => {
     const res = await worker('/api/checkout', json({ sku: skuOf('package').sku }));
     expect(res.status).toBe(400);
     const { errors } = await res.json();
-    expect(Object.keys(errors)).toEqual(['school', 'contactName', 'email', 'howHeard']);
+    expect(Object.keys(errors)).toEqual(['school', 'contactName', 'email', 'state', 'howHeard']);
     for (const m of Object.values(errors)) expect(String(m)).toMatch(/^Please .+\.$/);
     // "Other" without its text, a bad email, too-long answers.
     const other = await worker('/api/checkout', json({ ...buyerAnswers(), sku: skuOf('package').sku, howHeard: 'other' }));
@@ -155,7 +155,7 @@ describe('the checkout questions (C-17)', () => {
     if (!isMock()) return;
     const email = `${uniq('inv')}@school.test`;
     const body = {
-      sku: skuOf('package').sku, school: uniq('Invoice School '), contactName: 'Pat Teacher', email, howHeard: 'other',
+      sku: skuOf('package').sku, school: uniq('Invoice School '), contactName: 'Pat Teacher', email, state: 'nsw', howHeard: 'other',
       howHeardOther: 'Newsletter', performanceDates: '3 June', performanceVenue: 'The hall', 'cf-turnstile-response': 'XXXX.DUMMY.TOKEN.XXXX',
     };
     const send = (b: unknown) => fetch(`${stack().main.url}/api/invoice-request`, { method: 'POST', headers: { 'content-type': 'application/json', 'cf-connecting-ip': freshIp() }, body: JSON.stringify(b) });

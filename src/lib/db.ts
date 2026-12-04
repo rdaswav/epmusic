@@ -56,6 +56,7 @@ export interface OrderRow {
   how_heard_other?: string | null;
   performance_dates?: string | null;
   performance_venue?: string | null;
+  state?: string | null;
 }
 
 export interface LicenceRow {
@@ -83,6 +84,7 @@ export interface NewOrder {
   /** C-17 answers (all optional so older callers and tests keep working). */
   contactName?: string | null;
   howHeard?: string | null;
+  state?: string | null;
   howHeardOther?: string | null;
   performanceDates?: string | null;
   performanceVenue?: string | null;
@@ -102,15 +104,15 @@ export async function createPendingOrder(db: D1Database, o: NewOrder): Promise<s
     .prepare(
       `INSERT INTO orders (id, stripe_session_id, status, customer_email, school_name, performances,
          performance_details, items_json, amount_total, currency, existing_licence_number, perusal_musical,
-         contact_name, how_heard, how_heard_other, performance_dates, performance_venue,
+         contact_name, how_heard, how_heard_other, performance_dates, performance_venue, state,
          created_at, updated_at)
-       VALUES (?, ?, 'pending', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+       VALUES (?, ?, 'pending', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     )
     .bind(id, o.stripeSessionId, o.customerEmail, o.schoolName, o.performances,
       o.performanceDetails ?? null, JSON.stringify(o.items), o.amountTotal, o.currency ?? 'aud',
       o.existingLicenceNumber ?? null, o.perusalMusical ?? null,
       o.contactName ?? null, o.howHeard ?? null, o.howHeardOther ?? null, o.performanceDates ?? null,
-      o.performanceVenue ?? null, t, t)
+      o.performanceVenue ?? null, o.state ?? null, t, t)
     .run();
   return id;
 }
@@ -161,6 +163,7 @@ export interface OrderDetails {
   /** C-17: answers to the checkout questions (null/undefined leaves a stored value unchanged). */
   contactName?: string | null;
   howHeard?: string | null;
+  state?: string | null;
   howHeardOther?: string | null;
   performanceDates?: string | null;
   performanceVenue?: string | null;
@@ -189,6 +192,7 @@ export async function updateOrderDetails(db: D1Database, orderId: string, d: Ord
          how_heard_other = COALESCE(NULLIF(?, ''), how_heard_other),
          performance_dates = COALESCE(NULLIF(?, ''), performance_dates),
          performance_venue = COALESCE(NULLIF(?, ''), performance_venue),
+         state = COALESCE(NULLIF(?, ''), state),
          stripe_payment_intent_id = COALESCE(?, stripe_payment_intent_id),
          stripe_invoice_id = COALESCE(stripe_invoice_id, ?),
          amount_total = COALESCE(?, amount_total),
@@ -199,7 +203,7 @@ export async function updateOrderDetails(db: D1Database, orderId: string, d: Ord
     )
     .bind(d.customerEmail ?? null, d.schoolName ?? null, perf ?? null, d.performanceDetails ?? null,
       d.contactName ?? null, d.howHeard ?? null, d.howHeardOther ?? null, d.performanceDates ?? null,
-      d.performanceVenue ?? null, d.paymentIntentId ?? null, d.invoiceId ?? null, amount ?? null, d.currency?.toLowerCase() ?? null,
+      d.performanceVenue ?? null, d.state ?? null, d.paymentIntentId ?? null, d.invoiceId ?? null, amount ?? null, d.currency?.toLowerCase() ?? null,
       d.existingLicenceNumber ?? null, now(), orderId)
     .run();
   return (r.meta.changes ?? 0) > 0;

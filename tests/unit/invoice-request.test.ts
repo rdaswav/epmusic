@@ -75,7 +75,7 @@ const env = (over: Partial<InvoiceRequestEnv> = {}): InvoiceRequestEnv => ({
 
 const good = (over: Record<string, unknown> = {}) => ({
   sku: pkg.sku, performances: 2, school: 'Test Primary School', contactName: 'Pat Teacher', email: 'pat@school.example',
-  howHeard: 'google', 'cf-turnstile-response': 'token', ...over,
+  state: 'vic', howHeard: 'google', 'cf-turnstile-response': 'token', ...over,
 });
 const post = (body: Record<string, unknown>, headers: Record<string, string> = {}) =>
   new Request('https://example.test/api/invoice-request', {

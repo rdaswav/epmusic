@@ -107,7 +107,7 @@ describe('perusal script for The Talent Show', () => {
     const perusal = skuOf('perusal');
     const email = `${uniq('perusal')}@school.test`;
     const school = uniq('St Perusal ');
-    const form = { sku: perusal.sku, musical: 'the-talent-show', school, contactName: 'Pat Teacher', email, howHeard: 'school' };
+    const form = { sku: perusal.sku, musical: 'the-talent-show', school, contactName: 'Pat Teacher', email, state: 'vic', howHeard: 'school' };
     const b = await buy(form);
     expect(b.webhook.status).toBe(200);
     expect(b.order).toMatchObject({

@@ -45,10 +45,10 @@ test('one h1, an order summary with the lines and the total, and the questions i
   await expect(lines.nth(2)).toContainText('When I Grow Up');
   await expect(page.locator('[data-zone="total"]')).toHaveText('$435 AUD');
   const f = form(page);
-  expect(await names(f)).toEqual(['school', 'contactName', 'email', 'howHeard', 'performanceDates', 'performanceVenue']);
+  expect(await names(f)).toEqual(['school', 'contactName', 'email', 'state', 'howHeard', 'performanceDates', 'performanceVenue']);
   for (const [name, label] of [
     ['school', 'School or organisation name'], ['contactName', 'Contact person'], ['email', 'Email address for the contact person'],
-    ['howHeard', 'How did you hear about us?'], ['performanceDates', 'Date or dates of the performances'], ['performanceVenue', 'Venue of the performances'],
+    ['state', 'State or territory'], ['howHeard', 'How did you hear about us?'], ['performanceDates', 'Date or dates of the performances'], ['performanceVenue', 'Venue of the performances'],
   ]) {
     await expect(f.getByLabel(label, { exact: true })).toHaveAttribute('name', name);
   }
@@ -67,7 +67,7 @@ test('one h1, an order summary with the lines and the total, and the questions i
 test('without a package in the cart the dates and venue are not asked', async ({ page }) => {
   await seedCart(page, [{ sku: PRIZE_CHOREO }]);
   await page.goto(CHECKOUT);
-  expect(await names(form(page))).toEqual(['school', 'contactName', 'email', 'howHeard']);
+  expect(await names(form(page))).toEqual(['school', 'contactName', 'email', 'state', 'howHeard']);
 });
 
 test('the page is noindex and out of the sitemap', async ({ page, request }) => {
@@ -92,7 +92,7 @@ test('required fields block the submit with messages tied to the fields; the fir
   expect(seen).toHaveLength(0);
   const expected: Record<string, string> = {
     school: 'Please enter the school or organisation name.', contactName: 'Please enter the name of the contact person.',
-    email: 'Please enter an email address.', howHeard: 'Please choose how you heard about us.',
+    email: 'Please enter an email address.', state: 'Please choose the state or territory.', howHeard: 'Please choose how you heard about us.',
   };
   for (const [name, message] of Object.entries(expected)) {
     const input = f.locator(`[name="${name}"]`);
@@ -156,7 +156,7 @@ test('the card request posts the cart as items, once, with every answer, asks fo
   await page.goto(CHECKOUT);
   const f = form(page);
   await fillBuyForm(f, {
-    school: ' St Test Primary ', contactName: 'Pat Smith', email: 'pat@school.example', howHeard: 'school',
+    school: ' St Test Primary ', contactName: 'Pat Smith', email: 'pat@school.example', state: 'vic', howHeard: 'school',
     performanceDates: '12 and 13 June', performanceVenue: 'The school hall',
   });
   await f.getByRole('button', { name: 'Pay by card' }).click();
@@ -165,7 +165,7 @@ test('the card request posts the cart as items, once, with every answer, asks fo
   expect(seen[0].headers.accept).toContain('application/json');
   expect(JSON.parse(seen[0].body)).toEqual({
     items: [{ sku: PRIZE_PKG, performances: 3 }, { sku: PRIZE_CHOREO }, { sku: PERUSAL, musical: 'whenigrowup' }],
-    school: ' St Test Primary ', contactName: 'Pat Smith', email: 'pat@school.example', howHeard: 'school',
+    school: ' St Test Primary ', contactName: 'Pat Smith', email: 'pat@school.example', state: 'vic', howHeard: 'school',
     performanceDates: '12 and 13 June', performanceVenue: 'The school hall',
   });
   expect(seen[0].body).not.toMatch(/price|amount|name":"The/i);
@@ -180,7 +180,7 @@ test('a cart without a package posts no dates or venue, and no sku field', async
   await fillBuyForm(f);
   await f.getByRole('button', { name: 'Pay by card' }).click();
   await expect.poll(() => seen.length).toBe(1);
-  expect(Object.keys(JSON.parse(seen[0].body)).sort()).toEqual(['contactName', 'email', 'howHeard', 'items', 'school']);
+  expect(Object.keys(JSON.parse(seen[0].body)).sort()).toEqual(['contactName', 'email', 'howHeard', 'items', 'school', 'state']);
 });
 
 test('the Worker\'s messages show beside the field, on the cart line and for the whole cart; other failures show one plain message', async ({ page }) => {
@@ -235,7 +235,7 @@ test('the invoice button posts the same cart and answers to /api/invoice-request
   expect(seen[0].headers['content-type']).toContain('application/json');
   const body = JSON.parse(seen[0].body);
   expect(body.items).toEqual([{ sku: PRIZE_PKG, performances: 3 }, { sku: PRIZE_CHOREO }, { sku: PERUSAL, musical: 'whenigrowup' }]);
-  expect(body).toMatchObject({ school: 'Test Primary School', contactName: 'Pat Smith', email: 'pat@school.example', howHeard: 'google', performanceDates: '1 May' });
+  expect(body).toMatchObject({ school: 'Test Primary School', contactName: 'Pat Smith', email: 'pat@school.example', state: 'vic', howHeard: 'google', performanceDates: '1 May' });
   expect(body).toHaveProperty('cf-turnstile-response');
   await page.waitForURL('**/request-invoice/?sent=1');
   expect(await storedCart(page)).toBeNull();
