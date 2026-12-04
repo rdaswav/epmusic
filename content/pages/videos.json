@@ -8,31 +8,38 @@
   "videos": [
     {
       "title": "When I Grow Up - Trailer",
-      "youtubeId": "LfQOkOwtEy8"
+      "youtubeId": "LfQOkOwtEy8",
+      "group": "trailers"
     },
     {
       "title": "It's A Jungle Out There - Trailer",
-      "youtubeId": "PDRdRy0yKnQ"
+      "youtubeId": "PDRdRy0yKnQ",
+      "group": "trailers"
     },
     {
       "title": "Clip from the 'IT Scene' in When I Grow Up",
-      "youtubeId": "PrJhxq82N2g"
+      "youtubeId": "PrJhxq82N2g",
+      "group": "clips"
     },
     {
       "title": "'Now or Never' from It's A Jungle Out There",
-      "youtubeId": "IrDC8x8iDCQ"
+      "youtubeId": "IrDC8x8iDCQ",
+      "group": "clips"
     },
     {
       "title": "The Prize - Trailer",
-      "youtubeId": "xDxx-8CAUl0"
+      "youtubeId": "xDxx-8CAUl0",
+      "group": "trailers"
     },
     {
       "title": "When I Grow Up Choreography Preview",
-      "youtubeId": "FjncbCnqhW0"
+      "youtubeId": "FjncbCnqhW0",
+      "group": "choreography"
     },
     {
       "title": "It's A Jungle Out There Choreography Preview",
-      "youtubeId": "-8m2Jo1R5_4"
+      "youtubeId": "-8m2Jo1R5_4",
+      "group": "choreography"
     }
   ]
 }
