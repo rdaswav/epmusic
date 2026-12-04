@@ -63,6 +63,7 @@ test('C-19: the licence note shows on every product; the licence-number field an
   await expect(form.locator('[data-zone="licence-note"]')).toBeVisible();
   await expect(form.locator('label[for="inv-licence"]')).toHaveText('Existing licence number (if you have one)');
   await expect(form.locator('[name="licenceNumber"]')).toBeVisible();
+  await expect(form.locator('select[name="state"]')).toBeVisible();
   await expect(form.locator('select[name="howHeard"]')).toBeVisible();
 });
 
@@ -77,6 +78,7 @@ test('C-19: the form posts without any payment field', async ({ page }) => {
   await form.locator('[name="school"]').fill('Test Primary School');
   await form.locator('[name="contactName"]').fill('Pat Teacher');
   await form.locator('[name="email"]').fill('pat@school.example');
+  await form.locator('[name="state"]').selectOption('vic');
   await form.locator('[name="howHeard"]').selectOption('google');
   await form.locator('button[type="submit"]').click();
   await expect.poll(() => posted).toContain('school=Test+Primary+School');

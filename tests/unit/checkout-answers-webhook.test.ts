@@ -40,7 +40,7 @@ const env = (): WebhookEnv => ({ DB: db, STRIPE_SECRET_KEY: 'sk_test_fake', STRI
 
 type Obj = Record<string, unknown>;
 const ANSWERS = {
-  school: 'St Test Primary', contactName: 'Pat Smith', howHeard: 'other', howHeardOther: 'A friend',
+  school: 'St Test Primary', contactName: 'Pat Smith', state: 'nsw', howHeard: 'other', howHeardOther: 'A friend',
   performanceDates: '12 and 13 June', performanceVenue: 'School hall',
 };
 
@@ -183,7 +183,7 @@ describe('orders columns (migration 0008)', () => {
 
   it('createPendingOrder writes them, and updateOrderDetails fills only what it is given', async () => {
     const id = await createPendingOrder(db, {
-      stripeSessionId: 'cs_y', customerEmail: 'a@b.co', schoolName: 'S', performances: 1, contactName: 'C', howHeard: 'google',
+      stripeSessionId: 'cs_y', customerEmail: 'a@b.co', schoolName: 'S', performances: 1, contactName: 'C', state: 'vic', howHeard: 'google',
       performanceDates: 'D', performanceVenue: 'V', performanceDetails: 'Dates: D. Venue: V',
       items: [{ sku: pkg.sku, quantity: 1, unitAmount: 1 }], amountTotal: 1,
     });

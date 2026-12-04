@@ -17,7 +17,7 @@ import {
   emailSettingsOf, renderBuyerEmail, renderCartBuyerEmail, renderCartOwnerEmail, renderOwnerEmail, sendEmail,
   type CartMailItem, type EmailAttachment, type EmailEnv,
 } from './email';
-import { formText, howHeardText } from './checkout-form';
+import { formText, howHeardText, isState, stateOptionLabel } from './checkout-form';
 import { licencePdfKey, licencePdfKeyFor, linkExpiry, perusalEntry, signDownloadLinks, type DownloadLink, type LinkEnv } from './links';
 
 /** What download-links puts in job.outputs (read by C-06). */
@@ -304,6 +304,7 @@ export const ownerEmailStep: FulfilmentStep = {
       buyerEmail: order.customer_email, performances: order.performances,
       datesAndVenue: order.performance_details?.trim() || null,
       contactName: order.contact_name, performanceDates: order.performance_dates, performanceVenue: order.performance_venue,
+      state: isState(order.state) ? stateOptionLabel(order.state, formText(ctx.catalogue.checkoutForm)) : null,
       howHeard: howHeardText(order.how_heard, order.how_heard_other, formText(ctx.catalogue.checkoutForm)),
       amountCents: order.amount_total,
       catalogueTotalCents: job.items.reduce((n, i) => n + i.unitAmount * i.quantity, 0),
@@ -405,6 +406,7 @@ async function cartOwnerEmail(job: FulfilmentJob): Promise<void> {
   const mail = renderCartOwnerEmail({
     orderId: order.id, school: order.school_name, buyerEmail: order.customer_email,
     contactName: order.contact_name,
+    state: isState(order.state) ? stateOptionLabel(order.state, formText(ctx.catalogue.checkoutForm)) : null,
     howHeard: howHeardText(order.how_heard, order.how_heard_other, formText(ctx.catalogue.checkoutForm)),
     performanceDates: order.performance_dates, performanceVenue: order.performance_venue,
     datesAndVenue: order.performance_details?.trim() || null,

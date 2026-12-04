@@ -104,7 +104,7 @@ afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
 // ------------------------------------------------- a cart through /api/checkout's builder and the webhook
 
-const ANSWERS = { school: 'Cart Primary School', contactName: 'Pat Cart', email: 'pat@cart.example', howHeard: 'school', performanceDates: '12 June', performanceVenue: 'The hall' };
+const ANSWERS = { school: 'Cart Primary School', contactName: 'Pat Cart', email: 'pat@cart.example', state: 'vic', howHeard: 'school', performanceDates: '12 June', performanceVenue: 'The hall' };
 /** The owner's scenario: the packages of two musicals with different performances, a choreography, a perusal for a third musical. */
 const MIXED = [{ sku: prize.sku, performances: 4 }, { sku: talent.sku, performances: 3 }, { sku: choreo.sku }, { sku: perusal.sku, musical: 'whenigrowup' }];
 let seq = 0;

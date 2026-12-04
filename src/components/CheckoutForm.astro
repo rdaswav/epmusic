@@ -8,7 +8,7 @@
 // (ui.requestInvoiceLabel, ui.bankTransferInvoiceNote) and the cart wording (src/lib/cart-text.ts).
 import type { CartPageText } from '../lib/cart-text';
 import { CART_TEXT } from '../lib/cart';
-import { EMAIL_RE, formText, FORM_LIMITS, howHeardOptions } from '../lib/checkout-form';
+import { EMAIL_RE, formText, FORM_LIMITS, howHeardOptions, stateOptions } from '../lib/checkout-form';
 import { BANK_TRANSFER_NOTE_DEFAULT } from '../lib/invoice-request';
 import { tf } from '../islands/field';
 interface Props {
@@ -21,13 +21,14 @@ const { settings, text, display, siteKey = '' } = Astro.props;
 const ui = (settings.ui ?? {}) as Record<string, string | null | undefined>;
 const ft = formText(settings.checkoutForm);
 const howHeard = howHeardOptions(ft);
+const states = stateOptions(ft);
 const bankNote = ui.bankTransferInvoiceNote?.trim() || BANK_TRANSFER_NOTE_DEFAULT;
 const cart = (settings.cart ?? {}) as object;
 const id = 'checkout';
 // Messages for the browser script (the Worker checks everything again).
 const messages = {
   school: ft.errSchool, contactName: ft.errContact, email: ft.errEmail, emailInvalid: ft.errEmailInvalid,
-  howHeard: ft.errHowHeard, howHeardOther: ft.errHowHeardOther, general: ft.errGeneral,
+  state: ft.errState, howHeard: ft.errHowHeard, howHeardOther: ft.errHowHeardOther, general: ft.errGeneral,
 };
 ---
 <section class="checkout" data-component="checkout-form" data-display={JSON.stringify(display)}>
@@ -59,6 +60,14 @@ const messages = {
         <input id={`${id}-email`} name="email" type="email" required maxlength={FORM_LIMITS.email} autocomplete="email" aria-describedby={`${id}-email-help ${id}-email-error`} />
         <span class="buy__hint" id={`${id}-email-help`}>{ft.emailHelp}</span>
         <span class="buy__error" id={`${id}-email-error`} data-error-for="email"></span>
+      </p>
+      <p class="buy__field">
+        <label for={`${id}-state`}>{ft.stateLabel}</label>
+        <select id={`${id}-state`} name="state" required aria-describedby={`${id}-state-error`}>
+          <option value="" selected></option>
+          {states.map((o) => <option value={o.key}>{o.label}</option>)}
+        </select>
+        <span class="buy__error" id={`${id}-state-error`} data-error-for="state"></span>
       </p>
       <p class="buy__field">
         <label for={`${id}-howheard`}>{ft.howHeardLabel}</label>
@@ -169,6 +178,7 @@ const messages = {
       if (!value('contactName')) bad.contactName = msg.contactName;
       if (!value('email')) bad.email = msg.email;
       else if (!emailRe.test(value('email').toLowerCase())) bad.email = msg.emailInvalid;
+      if (!value('state')) bad.state = msg.state;
       if (!value('howHeard')) bad.howHeard = msg.howHeard;
       else if (value('howHeard') === 'other' && !value('howHeardOther')) bad.howHeardOther = msg.howHeardOther;
       return bad;
@@ -230,7 +240,7 @@ const messages = {
       }
       const body: Record<string, unknown> = {
         items: itemsPayload(lines, display),
-        school: field('school')!.value, contactName: field('contactName')!.value, email: field('email')!.value, howHeard: field('howHeard')!.value,
+        school: field('school')!.value, contactName: field('contactName')!.value, email: field('email')!.value, state: field('state')!.value, howHeard: field('howHeard')!.value,
       };
       if (value('howHeard') === 'other') body.howHeardOther = field('howHeardOther')!.value;
       for (const name of ['performanceDates', 'performanceVenue']) {
