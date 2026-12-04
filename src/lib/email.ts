@@ -52,7 +52,7 @@ export const EMAIL_TEXT = {
     promoIssued: 'Perusal credit code issued', perusalMusical: 'Perusal script for', promoRedeemed: 'Perusal credit code redeemed', licenceCheck: 'LICENCE CHECK',
     files: 'Files sent', noFiles: 'none', playlist: 'Choreography playlist',
     // C-17: answers to the checkout questions.
-    contactPerson: 'Contact person', howHeard: 'How they heard about us', performanceDates: 'Performance dates', performanceVenue: 'Performance venue',
+    contactPerson: 'Contact person', state: 'State or territory', howHeard: 'How they heard about us', performanceDates: 'Performance dates', performanceVenue: 'Performance venue',
   },
 } as const;
 
@@ -287,6 +287,8 @@ export interface OwnerEmailData {
   contactName?: string | null;
   /** Already worded, e.g. "Google search" or "Other: a friend". */
   howHeard?: string | null;
+  /** The state or territory, as its label (issue #34). */
+  state?: string | null;
   performanceDates?: string | null;
   performanceVenue?: string | null;
   amountCents: number;
@@ -313,6 +315,7 @@ export function renderOwnerEmail(d: OwnerEmailData, s?: EmailSettings): Rendered
   const rows: [string, string][] = [[L.order, d.orderId], [L.product, d.productName], [L.school, d.school]];
   if (d.contactName) rows.push([L.contactPerson, d.contactName]);
   rows.push([L.buyer, d.buyerEmail]);
+  if (d.state) rows.push([L.state, d.state]);
   if (d.howHeard) rows.push([L.howHeard, d.howHeard]);
   rows.push([L.performances, String(d.performances)]);
   if (d.performanceDates) rows.push([L.performanceDates, d.performanceDates]);
@@ -450,6 +453,8 @@ export interface CartOwnerEmailData {
   buyerEmail: string;
   contactName?: string | null;
   howHeard?: string | null;
+  /** The state or territory, as its label (issue #34). */
+  state?: string | null;
   performanceDates?: string | null;
   performanceVenue?: string | null;
   datesAndVenue?: string | null;
@@ -466,6 +471,7 @@ export function renderCartOwnerEmail(d: CartOwnerEmailData, s?: EmailSettings): 
   const rows: [string, string][] = [[L.order, d.orderId], [L.school, d.school]];
   if (d.contactName) rows.push([L.contactPerson, d.contactName]);
   rows.push([L.buyer, d.buyerEmail]);
+  if (d.state) rows.push([L.state, d.state]);
   if (d.howHeard) rows.push([L.howHeard, d.howHeard]);
   if (d.performanceDates) rows.push([L.performanceDates, d.performanceDates]);
   if (d.performanceVenue) rows.push([L.performanceVenue, d.performanceVenue]);

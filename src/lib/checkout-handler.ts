@@ -76,6 +76,7 @@ export async function handleCheckout(request: Request, env: CheckoutEnv, deps: C
         schoolName: a.school,
         contactName: a.contactName,
         howHeard: a.howHeard,
+        state: a.state,
         howHeardOther: a.howHeardOther,
         performanceDates: a.performanceDates,
         performanceVenue: a.performanceVenue,

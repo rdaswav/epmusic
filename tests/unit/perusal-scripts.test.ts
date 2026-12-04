@@ -121,7 +121,7 @@ describe('catalogue: perusalScripts mapping', () => {
 // ------------------------------------------------------------------ checkout
 
 /** The answers every form post carries (C-17). */
-const A = { school: 'Test Primary School', contactName: 'Jo Citizen', email: 'jo@school.example', howHeard: 'google' };
+const A = { school: 'Test Primary School', contactName: 'Jo Citizen', email: 'jo@school.example', state: 'vic', howHeard: 'google' };
 
 describe('checkout: the musical choice', () => {
   const lines = (r: ReturnType<typeof buildCheckout>) => r.params.line_items as any[];

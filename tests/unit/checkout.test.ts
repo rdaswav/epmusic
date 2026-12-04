@@ -16,7 +16,7 @@ const withSettings = (licenceOver: object = {}, business: object = {}): Catalogu
   structuredClone({ ...base, licence: { ...base.licence, ...licenceOver }, business: { ...base.business, ...business } });
 
 /** The answers every form post carries (C-17). */
-const A = { school: 'Test Primary School', contactName: 'Jo Citizen', email: 'Jo@School.example', howHeard: 'google' };
+const A = { school: 'Test Primary School', contactName: 'Jo Citizen', email: 'Jo@School.example', state: 'vic', howHeard: 'google' };
 
 const lines = (r: ReturnType<typeof buildCheckout>) => r.params.line_items as any[];
 

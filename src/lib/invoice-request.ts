@@ -42,7 +42,7 @@ export const INVOICE_OWNER_LABELS = {
   school: 'School', contact: 'Contact name', email: 'Email', product: 'Product', performances: 'Performances',
   licenceNumber: 'Existing licence number', datesAndVenue: 'Dates and venue', payment: 'Payment',
   // C-17: the same questions as the buy page.
-  howHeard: 'How they heard about us', performanceDates: 'Performance dates', performanceVenue: 'Performance venue',
+  state: 'State or territory', howHeard: 'How they heard about us', performanceDates: 'Performance dates', performanceVenue: 'Performance venue',
   bank: 'Bank transfer', total: 'Invoice total', message: 'Message', order: 'Order',
   invoice: 'Stripe invoice',
 } as const;
@@ -118,7 +118,7 @@ export function parseInvoiceRequest(raw: Record<string, unknown>, catalogue: Cat
   const message = str(raw, 'message', 2000, 'message', false);
   // C-17: how they heard about us, and dates and venue as two answers (the buy page's rules and messages).
   const v = validateAnswers({ ...raw, school, contactName, email }, 'package', formText(catalogue.checkoutForm));
-  for (const k of ['howHeard', 'howHeardOther', 'performanceDates', 'performanceVenue']) {
+  for (const k of ['state', 'howHeard', 'howHeardOther', 'performanceDates', 'performanceVenue']) {
     if (v.errors[k]) throw new InvoiceInputError(v.errors[k] as string);
   }
   const answers = v.answers as CheckoutAnswers;

@@ -49,7 +49,7 @@ const form = (body: Record<string, string>) => new Request('https://example.test
 beforeEach(() => { calls = []; });
 
 /** The answers every form post carries (C-17). */
-const A = { school: 'Test Primary School', contactName: 'Jo Citizen', email: 'jo@school.example', howHeard: 'google' };
+const A = { school: 'Test Primary School', contactName: 'Jo Citizen', email: 'jo@school.example', state: 'vic', howHeard: 'google' };
 
 describe('POST /api/checkout', () => {
   it('JSON post returns { url } and writes a pending order', async () => {

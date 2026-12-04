@@ -82,6 +82,7 @@ test.describe('buy list', () => {
     await page.locator('input[name="school"]').fill('St Test');
     await page.locator('input[name="contactName"]').fill('Pat');
     await page.locator('input[name="email"]').fill('pat@school.example');
+    await page.locator('select[name="state"]').selectOption('vic');
     await page.locator('select[name="howHeard"]').selectOption('google');
     await page.getByRole('button', { name: 'Pay by card' }).click();
     await expect.poll(() => seen.length).toBe(1);

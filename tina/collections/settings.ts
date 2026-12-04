@@ -152,6 +152,11 @@ export const settings: Collection = {
       fields: [
         text('schoolLabel', 'Label: school or organisation'), text('contactLabel', 'Label: contact person'),
         text('emailLabel', 'Label: email address for the contact person'), text('emailHelp', 'Help under the email address'),
+        text('stateLabel', 'Label: state or territory'),
+        text('stateVic', 'Option: Victoria'), text('stateNsw', 'Option: New South Wales'), text('stateQld', 'Option: Queensland'),
+        text('stateSa', 'Option: South Australia'), text('stateWa', 'Option: Western Australia'), text('stateTas', 'Option: Tasmania'),
+        text('stateAct', 'Option: Australian Capital Territory'), text('stateNt', 'Option: Northern Territory'), text('stateOutside', 'Option: outside Australia'),
+        text('errState', 'Message: state or territory missing'),
         text('howHeardLabel', 'Label: how did you hear about us'),
         text('howHeardGoogle', 'Option: Google search'), text('howHeardSocial', 'Option: Facebook or Instagram'),
         text('howHeardSchool', 'Option: another school or teacher'), text('howHeardEmail', 'Option: an email from EPmusic'),

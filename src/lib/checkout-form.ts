@@ -10,11 +10,27 @@ import type { ProductKind } from './catalogue';
 export const HOW_HEARD_KEYS = ['google', 'social', 'school', 'email', 'other'] as const;
 export type HowHeardKey = (typeof HOW_HEARD_KEYS)[number];
 
+// Issue #34: the school's state or territory (stored as the key; "vic" decides who is offered the Victoria workshops).
+export const STATE_KEYS = ['vic', 'nsw', 'qld', 'sa', 'wa', 'tas', 'act', 'nt', 'outside'] as const;
+export type StateKey = (typeof STATE_KEYS)[number];
+export const isState = (v: unknown): v is StateKey => typeof v === 'string' && (STATE_KEYS as readonly string[]).includes(v);
+
 export const CHECKOUT_FORM_TEXT = {
   schoolLabel: 'School or organisation name',
   contactLabel: 'Contact person',
   emailLabel: 'Email address for the contact person',
   emailHelp: 'Your licence and download links are sent to this address.',
+  stateLabel: 'State or territory',
+  stateVic: 'Victoria',
+  stateNsw: 'New South Wales',
+  stateQld: 'Queensland',
+  stateSa: 'South Australia',
+  stateWa: 'Western Australia',
+  stateTas: 'Tasmania',
+  stateAct: 'Australian Capital Territory',
+  stateNt: 'Northern Territory',
+  stateOutside: 'Outside Australia',
+  errState: 'Please choose the state or territory.',
   howHeardLabel: 'How did you hear about us?',
   howHeardGoogle: 'Google search',
   howHeardSocial: 'Facebook or Instagram',
@@ -58,6 +74,16 @@ export function howHeardOptionLabel(key: HowHeardKey, t: CheckoutFormText): stri
   return map[key];
 }
 
+/** Option label for a state key. */
+export function stateOptionLabel(key: StateKey, t: CheckoutFormText): string {
+  const map: Record<StateKey, string> = {
+    vic: t.stateVic, nsw: t.stateNsw, qld: t.stateQld, sa: t.stateSa, wa: t.stateWa, tas: t.stateTas, act: t.stateAct, nt: t.stateNt, outside: t.stateOutside,
+  };
+  return map[key];
+}
+export const stateOptions = (t: CheckoutFormText): { key: StateKey; label: string }[] =>
+  STATE_KEYS.map((key) => ({ key, label: stateOptionLabel(key, t) }));
+
 /** The options in the order shown. */
 export const howHeardOptions = (t: CheckoutFormText): { key: HowHeardKey; label: string }[] =>
   HOW_HEARD_KEYS.map((key) => ({ key, label: howHeardOptionLabel(key, t) }));
@@ -93,6 +119,7 @@ export interface CheckoutAnswers {
   /** Lower-cased; this is where the licence and the download links go. */
   email: string;
   howHeard: HowHeardKey;
+  state: StateKey;
   /** Only when howHeard is "other". */
   howHeardOther: string | null;
   /** Packages and licences only. */
@@ -138,6 +165,11 @@ export function validateAnswers(
   const email = text('email', t.errEmail).toLowerCase();
   if (email && !EMAIL_RE.test(email)) errors.email = t.errEmailInvalid;
 
+  const st = readText(raw, 'state');
+  let state: StateKey | null = null;
+  if (st.bad || !isState(st.value)) errors.state = st.bad ? t.errPlainText : t.errState;
+  else state = st.value;
+
   const hh = readText(raw, 'howHeard');
   let howHeard: HowHeardKey | null = null;
   if (hh.bad || !hh.value) errors.howHeard = hh.bad ? t.errPlainText : t.errHowHeard;
@@ -158,8 +190,8 @@ export function validateAnswers(
     performanceVenue = text('performanceVenue', null) || null;
   }
 
-  if (Object.keys(errors).length || !howHeard) return { answers: null, errors };
-  return { answers: { school, contactName, email, howHeard, howHeardOther, performanceDates, performanceVenue }, errors };
+  if (Object.keys(errors).length || !howHeard || !state) return { answers: null, errors };
+  return { answers: { school, contactName, email, howHeard, state, howHeardOther, performanceDates, performanceVenue }, errors };
 }
 
 /** Dates and venue as one text, for readers that only know `orders.performance_details`. Null when neither was given. */
@@ -195,7 +227,7 @@ export function fitMetadata(md: Record<string, string>): Record<string, string> 
 /** The answers as Stripe session metadata: one key per answer, only keys that have a value. */
 export function answersMetadata(a: CheckoutAnswers): Record<string, string> {
   const md: Record<string, string> = {
-    school: a.school, contactName: a.contactName, howHeard: a.howHeard,
+    school: a.school, contactName: a.contactName, howHeard: a.howHeard, state: a.state,
   };
   if (a.howHeardOther) md.howHeardOther = a.howHeardOther;
   if (a.performanceDates) md.performanceDates = a.performanceDates;
@@ -207,6 +239,8 @@ export interface StoredAnswers {
   school: string | null;
   contactName: string | null;
   howHeard: HowHeardKey | null;
+  /** Null for an order made before the question existed. */
+  state: StateKey | null;
   howHeardOther: string | null;
   performanceDates: string | null;
   performanceVenue: string | null;
@@ -225,10 +259,12 @@ export function answersFromMetadata(md: Record<string, string | undefined> | nul
   };
   const hh = md?.howHeard;
   const howHeard = isHowHeard(hh) ? hh : null;
+  const stt = md?.state;
   return {
     school: get('school'),
     contactName: get('contactName'),
     howHeard,
+    state: isState(stt) ? stt : null,
     howHeardOther: howHeard === 'other' ? get('howHeardOther') : null,
     performanceDates: get('performanceDates'),
     performanceVenue: get('performanceVenue'),

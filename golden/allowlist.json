@@ -1771,6 +1771,86 @@
     {
       "text": "Google reviews",
       "reason": "Words after the Google review count on the home page (A-24). New wording, needs sign-off."
+    },
+    {
+      "text": "State or territory",
+      "reason": "[issue #34]: NEW WORDING NEEDING CLIENT APPROVAL. The state or territory question on the buy page and invoice request form (CHECKOUT_FORM_TEXT in src/lib/checkout-form.ts). Editable in Site settings > Checkout questions. Elisa asked for the question (2026-12-02); the wording is the agent's."
+    },
+    {
+      "text": "Victoria",
+      "reason": "[issue #34]: NEW WORDING NEEDING CLIENT APPROVAL. The state or territory question on the buy page and invoice request form (CHECKOUT_FORM_TEXT in src/lib/checkout-form.ts). Editable in Site settings > Checkout questions. Elisa asked for the question (2026-12-02); the wording is the agent's."
+    },
+    {
+      "text": "New South Wales",
+      "reason": "[issue #34]: NEW WORDING NEEDING CLIENT APPROVAL. The state or territory question on the buy page and invoice request form (CHECKOUT_FORM_TEXT in src/lib/checkout-form.ts). Editable in Site settings > Checkout questions. Elisa asked for the question (2026-12-02); the wording is the agent's."
+    },
+    {
+      "text": "Queensland",
+      "reason": "[issue #34]: NEW WORDING NEEDING CLIENT APPROVAL. The state or territory question on the buy page and invoice request form (CHECKOUT_FORM_TEXT in src/lib/checkout-form.ts). Editable in Site settings > Checkout questions. Elisa asked for the question (2026-12-02); the wording is the agent's."
+    },
+    {
+      "text": "South Australia",
+      "reason": "[issue #34]: NEW WORDING NEEDING CLIENT APPROVAL. The state or territory question on the buy page and invoice request form (CHECKOUT_FORM_TEXT in src/lib/checkout-form.ts). Editable in Site settings > Checkout questions. Elisa asked for the question (2026-12-02); the wording is the agent's."
+    },
+    {
+      "text": "Western Australia",
+      "reason": "[issue #34]: NEW WORDING NEEDING CLIENT APPROVAL. The state or territory question on the buy page and invoice request form (CHECKOUT_FORM_TEXT in src/lib/checkout-form.ts). Editable in Site settings > Checkout questions. Elisa asked for the question (2026-12-02); the wording is the agent's."
+    },
+    {
+      "text": "Tasmania",
+      "reason": "[issue #34]: NEW WORDING NEEDING CLIENT APPROVAL. The state or territory question on the buy page and invoice request form (CHECKOUT_FORM_TEXT in src/lib/checkout-form.ts). Editable in Site settings > Checkout questions. Elisa asked for the question (2026-12-02); the wording is the agent's."
+    },
+    {
+      "text": "Australian Capital Territory",
+      "reason": "[issue #34]: NEW WORDING NEEDING CLIENT APPROVAL. The state or territory question on the buy page and invoice request form (CHECKOUT_FORM_TEXT in src/lib/checkout-form.ts). Editable in Site settings > Checkout questions. Elisa asked for the question (2026-12-02); the wording is the agent's."
+    },
+    {
+      "text": "Northern Territory",
+      "reason": "[issue #34]: NEW WORDING NEEDING CLIENT APPROVAL. The state or territory question on the buy page and invoice request form (CHECKOUT_FORM_TEXT in src/lib/checkout-form.ts). Editable in Site settings > Checkout questions. Elisa asked for the question (2026-12-02); the wording is the agent's."
+    },
+    {
+      "text": "Outside Australia",
+      "reason": "[issue #34]: NEW WORDING NEEDING CLIENT APPROVAL. The state or territory question on the buy page and invoice request form (CHECKOUT_FORM_TEXT in src/lib/checkout-form.ts). Editable in Site settings > Checkout questions. Elisa asked for the question (2026-12-02); the wording is the agent's."
+    },
+    {
+      "text": "Please choose the state or territory.",
+      "reason": "[issue #34]: NEW WORDING NEEDING CLIENT APPROVAL. The state or territory question on the buy page and invoice request form (CHECKOUT_FORM_TEXT in src/lib/checkout-form.ts). Editable in Site settings > Checkout questions. Elisa asked for the question (2026-12-02); the wording is the agent's."
+    },
+    {
+      "text": "vic",
+      "reason": "[issue #34]: not visitor copy. The stored key of a state option (the value of the state dropdown)."
+    },
+    {
+      "text": "nsw",
+      "reason": "[issue #34]: not visitor copy. The stored key of a state option (the value of the state dropdown)."
+    },
+    {
+      "text": "qld",
+      "reason": "[issue #34]: not visitor copy. The stored key of a state option (the value of the state dropdown)."
+    },
+    {
+      "text": "sa",
+      "reason": "[issue #34]: not visitor copy. The stored key of a state option (the value of the state dropdown)."
+    },
+    {
+      "text": "wa",
+      "reason": "[issue #34]: not visitor copy. The stored key of a state option (the value of the state dropdown)."
+    },
+    {
+      "text": "tas",
+      "reason": "[issue #34]: not visitor copy. The stored key of a state option (the value of the state dropdown)."
+    },
+    {
+      "text": "act",
+      "reason": "[issue #34]: not visitor copy. The stored key of a state option (the value of the state dropdown)."
+    },
+    {
+      "text": "nt",
+      "reason": "[issue #34]: not visitor copy. The stored key of a state option (the value of the state dropdown)."
+    },
+    {
+      "text": "outside",
+      "reason": "[issue #34]: not visitor copy. The stored key of a state option (the value of the state dropdown)."
     }
   ]
 }

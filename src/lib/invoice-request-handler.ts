@@ -26,7 +26,7 @@ import {
   ORDER_ID_PREFIX, sha256Hex, type BuiltInvoiceRequest,
 } from './invoice-request';
 
-import { formText, howHeardText } from './checkout-form';
+import { formText, howHeardText, stateOptionLabel } from './checkout-form';
 import { TURNSTILE_VERIFY_URL, verifyTurnstile } from './turnstile';
 
 export { TURNSTILE_VERIFY_URL, verifyTurnstile } from './turnstile';
@@ -70,6 +70,7 @@ function ownerEmail(
     rows.push([O.product, b.productName], [O.performances, String(b.performances)]);
   }
   if (b.existingLicenceNumber) rows.push([O.licenceNumber, b.existingLicenceNumber]);
+  rows.push([O.state, stateOptionLabel(i.answers.state, formText(c.checkoutForm))]);
   rows.push([O.howHeard, howHeardText(i.answers.howHeard, i.answers.howHeardOther, formText(c.checkoutForm)) ?? '']);
   if (i.answers.performanceDates) rows.push([O.performanceDates, i.answers.performanceDates]);
   if (i.answers.performanceVenue) rows.push([O.performanceVenue, i.answers.performanceVenue]);
@@ -144,7 +145,7 @@ export async function handleInvoiceRequest(
       id, stripeSessionId: `${ORDER_ID_PREFIX}${id}`, customerEmail: built.input.email,
       schoolName: built.input.school, performances: built.performances,
       performanceDetails: built.input.datesAndVenue,
-      contactName: built.input.contactName, howHeard: built.input.answers.howHeard,
+      contactName: built.input.contactName, howHeard: built.input.answers.howHeard, state: built.input.answers.state,
       howHeardOther: built.input.answers.howHeardOther, performanceDates: built.input.answers.performanceDates,
       performanceVenue: built.input.answers.performanceVenue, items: built.items, amountTotal: built.amountTotal,
       currency: catalogue.currency, existingLicenceNumber: built.existingLicenceNumber,
