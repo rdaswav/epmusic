@@ -284,6 +284,8 @@ export const AUDIT_ACTIONS = [
   // C-21, the feedback loop: Elisa's decisions and replies, every status email, and GitHub webhook deliveries that
   // changed labels (the detail starts "delivery <id>" so a redelivery is recognised and not acted on twice).
   'report-decision', 'report-reply', 'status-email', 'github-webhook',
+  // C-22: a report filed from the /manage/ report assistant.
+  'report-assistant',
 ] as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
 

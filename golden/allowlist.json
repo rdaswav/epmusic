@@ -1465,20 +1465,156 @@
       "reason": "A-28: NEW WORDING NEEDING CLIENT APPROVAL. FEEDBACK_CHANGE_TEXT in src/lib/manage-page.ts: the Recent changes labels for the four audit actions C-21 added (report-decision, report-reply, status-email and the webhook). Code default; not editable in the editor yet (no schema change). Not on the live site."
     },
     {
-          "text": "Your website",
-          "reason": "A-29: NEW WORDING NEEDING CLIENT APPROVAL. A group heading on the Home view and in the menu of the unlisted /manage/ page (MANAGE_GROUPS in src/lib/manage-page.ts). Code default; not editable in the editor (no schema change). Not on the live site."
+      "text": "Your website",
+      "reason": "A-29: NEW WORDING NEEDING CLIENT APPROVAL. A group heading on the Home view and in the menu of the unlisted /manage/ page (MANAGE_GROUPS in src/lib/manage-page.ts). Code default; not editable in the editor (no schema change). Not on the live site."
     },
     {
-          "text": "Orders and payments",
-          "reason": "A-29: NEW WORDING NEEDING CLIENT APPROVAL. A group heading on the Home view and in the menu of the unlisted /manage/ page (MANAGE_GROUPS in src/lib/manage-page.ts). Code default; not editable in the editor (no schema change). Not on the live site."
+      "text": "Orders and payments",
+      "reason": "A-29: NEW WORDING NEEDING CLIENT APPROVAL. A group heading on the Home view and in the menu of the unlisted /manage/ page (MANAGE_GROUPS in src/lib/manage-page.ts). Code default; not editable in the editor (no schema change). Not on the live site."
     },
     {
-          "text": "Support",
-          "reason": "A-29: NEW WORDING NEEDING CLIENT APPROVAL. A group heading on the Home view and in the menu of the unlisted /manage/ page (MANAGE_GROUPS in src/lib/manage-page.ts). Code default; not editable in the editor (no schema change). Not on the live site."
+      "text": "Support",
+      "reason": "A-29: NEW WORDING NEEDING CLIENT APPROVAL. A group heading on the Home view and in the menu of the unlisted /manage/ page (MANAGE_GROUPS in src/lib/manage-page.ts). Code default; not editable in the editor (no schema change). Not on the live site."
     },
     {
-          "text": "Email",
-          "reason": "A-29: NEW WORDING NEEDING CLIENT APPROVAL. A group heading on the Home view and in the menu of the unlisted /manage/ page (MANAGE_GROUPS in src/lib/manage-page.ts). Code default; not editable in the editor (no schema change). Not on the live site."
+      "text": "Email",
+      "reason": "A-29: NEW WORDING NEEDING CLIENT APPROVAL. A group heading on the Home view and in the menu of the unlisted /manage/ page (MANAGE_GROUPS in src/lib/manage-page.ts). Code default; not editable in the editor (no schema change). Not on the live site."
+    },
+    {
+      "text": "Report assistant",
+      "reason": "C-22: NEW WORDING NEEDING CLIENT APPROVAL. Wording of the report assistant view in the unlisted /manage/ page (ASSISTANT_PAGE_TEXT in src/lib/manage-assistant-page.ts). Code default; not editable in the editor (no schema change). Not on the live site."
+    },
+    {
+      "text": "Chat through a change you want, and send a clear report.",
+      "reason": "C-22: NEW WORDING NEEDING CLIENT APPROVAL. Wording of the report assistant view in the unlisted /manage/ page (ASSISTANT_PAGE_TEXT in src/lib/manage-assistant-page.ts). Code default; not editable in the editor (no schema change). Not on the live site."
+    },
+    {
+      "text": "Tell me what you would like changed, or what went wrong. I will ask a few questions so the team has everything they need. I cannot change the website myself.",
+      "reason": "C-22: NEW WORDING NEEDING CLIENT APPROVAL. Wording of the report assistant view in the unlisted /manage/ page (ASSISTANT_PAGE_TEXT in src/lib/manage-assistant-page.ts). Code default; not editable in the editor (no schema change). Not on the live site."
+    },
+    {
+      "text": "Hello! What would you like changed, or what went wrong?",
+      "reason": "C-22: NEW WORDING NEEDING CLIENT APPROVAL. Wording of the report assistant view in the unlisted /manage/ page (ASSISTANT_PAGE_TEXT in src/lib/manage-assistant-page.ts). Code default; not editable in the editor (no schema change). Not on the live site."
+    },
+    {
+      "text": "You",
+      "reason": "C-22: NEW WORDING NEEDING CLIENT APPROVAL. Wording of the report assistant view in the unlisted /manage/ page (ASSISTANT_PAGE_TEXT in src/lib/manage-assistant-page.ts). Code default; not editable in the editor (no schema change). Not on the live site."
+    },
+    {
+      "text": "Assistant",
+      "reason": "C-22: NEW WORDING NEEDING CLIENT APPROVAL. Wording of the report assistant view in the unlisted /manage/ page (ASSISTANT_PAGE_TEXT in src/lib/manage-assistant-page.ts). Code default; not editable in the editor (no schema change). Not on the live site."
+    },
+    {
+      "text": "Your message",
+      "reason": "C-22: NEW WORDING NEEDING CLIENT APPROVAL. Wording of the report assistant view in the unlisted /manage/ page (ASSISTANT_PAGE_TEXT in src/lib/manage-assistant-page.ts). Code default; not editable in the editor (no schema change). Not on the live site."
+    },
+    {
+      "text": "Send",
+      "reason": "C-22: NEW WORDING NEEDING CLIENT APPROVAL. Wording of the report assistant view in the unlisted /manage/ page (ASSISTANT_PAGE_TEXT in src/lib/manage-assistant-page.ts). Code default; not editable in the editor (no schema change). Not on the live site."
+    },
+    {
+      "text": "Thinking…",
+      "reason": "C-22: NEW WORDING NEEDING CLIENT APPROVAL. Wording of the report assistant view in the unlisted /manage/ page (ASSISTANT_PAGE_TEXT in src/lib/manage-assistant-page.ts). Code default; not editable in the editor (no schema change). Not on the live site."
+    },
+    {
+      "text": "Make my report",
+      "reason": "C-22: NEW WORDING NEEDING CLIENT APPROVAL. Wording of the report assistant view in the unlisted /manage/ page (ASSISTANT_PAGE_TEXT in src/lib/manage-assistant-page.ts). Code default; not editable in the editor (no schema change). Not on the live site."
+    },
+    {
+      "text": "Start again",
+      "reason": "C-22: NEW WORDING NEEDING CLIENT APPROVAL. Wording of the report assistant view in the unlisted /manage/ page (ASSISTANT_PAGE_TEXT in src/lib/manage-assistant-page.ts). Code default; not editable in the editor (no schema change). Not on the live site."
+    },
+    {
+      "text": "To add a picture, use the",
+      "reason": "C-22: NEW WORDING NEEDING CLIENT APPROVAL. Wording of the report assistant view in the unlisted /manage/ page (ASSISTANT_PAGE_TEXT in src/lib/manage-assistant-page.ts). Code default; not editable in the editor (no schema change). Not on the live site."
+    },
+    {
+      "text": "report form",
+      "reason": "C-22: NEW WORDING NEEDING CLIENT APPROVAL. Wording of the report assistant view in the unlisted /manage/ page (ASSISTANT_PAGE_TEXT in src/lib/manage-assistant-page.ts). Code default; not editable in the editor (no schema change). Not on the live site."
+    },
+    {
+      "text": "Please tell me what you would like changed first.",
+      "reason": "C-22: NEW WORDING NEEDING CLIENT APPROVAL. Wording of the report assistant view in the unlisted /manage/ page (ASSISTANT_PAGE_TEXT in src/lib/manage-assistant-page.ts). Code default; not editable in the editor (no schema change). Not on the live site."
+    },
+    {
+      "text": "Check your report",
+      "reason": "C-22: NEW WORDING NEEDING CLIENT APPROVAL. Wording of the report assistant view in the unlisted /manage/ page (ASSISTANT_PAGE_TEXT in src/lib/manage-assistant-page.ts). Code default; not editable in the editor (no schema change). Not on the live site."
+    },
+    {
+      "text": "Change anything that is not right, then send it.",
+      "reason": "C-22: NEW WORDING NEEDING CLIENT APPROVAL. Wording of the report assistant view in the unlisted /manage/ page (ASSISTANT_PAGE_TEXT in src/lib/manage-assistant-page.ts). Code default; not editable in the editor (no schema change). Not on the live site."
+    },
+    {
+      "text": "What kind of report is this?",
+      "reason": "C-22: NEW WORDING NEEDING CLIENT APPROVAL. Wording of the report assistant view in the unlisted /manage/ page (ASSISTANT_PAGE_TEXT in src/lib/manage-assistant-page.ts). Code default; not editable in the editor (no schema change). Not on the live site."
+    },
+    {
+      "text": "Choose one",
+      "reason": "C-22: NEW WORDING NEEDING CLIENT APPROVAL. Wording of the report assistant view in the unlisted /manage/ page (ASSISTANT_PAGE_TEXT in src/lib/manage-assistant-page.ts). Code default; not editable in the editor (no schema change). Not on the live site."
+    },
+    {
+      "text": "Which page is it about?",
+      "reason": "C-22: NEW WORDING NEEDING CLIENT APPROVAL. Wording of the report assistant view in the unlisted /manage/ page (ASSISTANT_PAGE_TEXT in src/lib/manage-assistant-page.ts). Code default; not editable in the editor (no schema change). Not on the live site."
+    },
+    {
+      "text": "For example /musicals or /ourteam",
+      "reason": "C-22: NEW WORDING NEEDING CLIENT APPROVAL. Wording of the report assistant view in the unlisted /manage/ page (ASSISTANT_PAGE_TEXT in src/lib/manage-assistant-page.ts). Code default; not editable in the editor (no schema change). Not on the live site."
+    },
+    {
+      "text": "What should change?",
+      "reason": "C-22: NEW WORDING NEEDING CLIENT APPROVAL. Wording of the report assistant view in the unlisted /manage/ page (ASSISTANT_PAGE_TEXT in src/lib/manage-assistant-page.ts). Code default; not editable in the editor (no schema change). Not on the live site."
+    },
+    {
+      "text": "Back to the chat",
+      "reason": "C-22: NEW WORDING NEEDING CLIENT APPROVAL. Wording of the report assistant view in the unlisted /manage/ page (ASSISTANT_PAGE_TEXT in src/lib/manage-assistant-page.ts). Code default; not editable in the editor (no schema change). Not on the live site."
+    },
+    {
+      "text": "Please choose what kind of report this is.",
+      "reason": "C-22: NEW WORDING NEEDING CLIENT APPROVAL. Wording of the report assistant view in the unlisted /manage/ page (ASSISTANT_PAGE_TEXT in src/lib/manage-assistant-page.ts). Code default; not editable in the editor (no schema change). Not on the live site."
+    },
+    {
+      "text": "Please say which page it is about, starting with a /.",
+      "reason": "C-22: NEW WORDING NEEDING CLIENT APPROVAL. Wording of the report assistant view in the unlisted /manage/ page (ASSISTANT_PAGE_TEXT in src/lib/manage-assistant-page.ts). Code default; not editable in the editor (no schema change). Not on the live site."
+    },
+    {
+      "text": "Please describe what should change.",
+      "reason": "C-22: NEW WORDING NEEDING CLIENT APPROVAL. Wording of the report assistant view in the unlisted /manage/ page (ASSISTANT_PAGE_TEXT in src/lib/manage-assistant-page.ts). Code default; not editable in the editor (no schema change). Not on the live site."
+    },
+    {
+      "text": "Your report is too long. Please keep it under 4000 characters.",
+      "reason": "C-22: NEW WORDING NEEDING CLIENT APPROVAL. Wording of the report assistant view in the unlisted /manage/ page (ASSISTANT_PAGE_TEXT in src/lib/manage-assistant-page.ts). Code default; not editable in the editor (no schema change). Not on the live site."
+    },
+    {
+      "text": "Thank you. Your report {reference} was sent. You can follow it in Sent reports.",
+      "reason": "C-22: NEW WORDING NEEDING CLIENT APPROVAL. Wording of the report assistant view in the unlisted /manage/ page (ASSISTANT_PAGE_TEXT in src/lib/manage-assistant-page.ts). Code default; not editable in the editor (no schema change). Not on the live site."
+    },
+    {
+      "text": "Write another report",
+      "reason": "C-22: NEW WORDING NEEDING CLIENT APPROVAL. Wording of the report assistant view in the unlisted /manage/ page (ASSISTANT_PAGE_TEXT in src/lib/manage-assistant-page.ts). Code default; not editable in the editor (no schema change). Not on the live site."
+    },
+    {
+      "text": "The report assistant is not available right now. You can use the report form instead.",
+      "reason": "C-22: NEW WORDING NEEDING CLIENT APPROVAL. A message from the report assistant's API (ASSISTANT_TEXT in src/lib/manage-assistant.ts), shown on the /manage/ report assistant view. Code default; not editable in the editor (no schema change). Not on the live site."
+    },
+    {
+      "text": "The report assistant could not answer just now. Please try again, or use the report form instead.",
+      "reason": "C-22: NEW WORDING NEEDING CLIENT APPROVAL. A message from the report assistant's API (ASSISTANT_TEXT in src/lib/manage-assistant.ts), shown on the /manage/ report assistant view. Code default; not editable in the editor (no schema change). Not on the live site."
+    },
+    {
+      "text": "You have used the report assistant a lot. Please wait a while, or use the report form instead.",
+      "reason": "C-22: NEW WORDING NEEDING CLIENT APPROVAL. A message from the report assistant's API (ASSISTANT_TEXT in src/lib/manage-assistant.ts), shown on the /manage/ report assistant view. Code default; not editable in the editor (no schema change). Not on the live site."
+    },
+    {
+      "text": "Please write a message first.",
+      "reason": "C-22: NEW WORDING NEEDING CLIENT APPROVAL. A message from the report assistant's API (ASSISTANT_TEXT in src/lib/manage-assistant.ts), shown on the /manage/ report assistant view. Code default; not editable in the editor (no schema change). Not on the live site."
+    },
+    {
+      "text": "That conversation is too long. Please start a new one.",
+      "reason": "C-22: NEW WORDING NEEDING CLIENT APPROVAL. A message from the report assistant's API (ASSISTANT_TEXT in src/lib/manage-assistant.ts), shown on the /manage/ report assistant view. Code default; not editable in the editor (no schema change). Not on the live site."
+    },
+    {
+      "text": "Sent a report from the assistant",
+      "reason": "C-22: NEW WORDING NEEDING CLIENT APPROVAL. Audit label for a report sent from the report assistant (FEEDBACK_CHANGE_TEXT in src/lib/manage-page.ts), shown in Recent changes in /manage/. Code default; not editable in the editor (no schema change). Not on the live site."
     }
   ]
 }
