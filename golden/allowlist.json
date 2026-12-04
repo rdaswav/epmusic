@@ -1707,6 +1707,42 @@
     {
       "text": "Thank you for choosing EPMusic!",
       "reason": "C-23: NEW WORDING NEEDING CLIENT APPROVAL. The owner's words (2026-12-04), printed in the footer of the invoice and receipt PDFs (INVOICE_PDF_TEXT.thanks in src/lib/invoice-pdf.ts). Code default; not editable in the editor (no schema change). Not on the live site."
+    },
+    {
+      "text": "Trailers",
+      "reason": "[issue #34]: NEW WORDING NEEDING CLIENT APPROVAL. Group heading on the Videos page (VIDEO_GROUPS in src/islands/VideosPage.astro), from Elisa's order 'Trailers, Clips, Chory, Workshops' ('Chory' read as Choreography). Code default. Shown only when the group has a video."
+    },
+    {
+      "text": "Clips",
+      "reason": "[issue #34]: NEW WORDING NEEDING CLIENT APPROVAL. Group heading on the Videos page (VIDEO_GROUPS in src/islands/VideosPage.astro), from Elisa's order 'Trailers, Clips, Chory, Workshops' ('Chory' read as Choreography). Code default. Shown only when the group has a video."
+    },
+    {
+      "text": "Choreography",
+      "reason": "[issue #34]: NEW WORDING NEEDING CLIENT APPROVAL. Group heading on the Videos page (VIDEO_GROUPS in src/islands/VideosPage.astro), from Elisa's order 'Trailers, Clips, Chory, Workshops' ('Chory' read as Choreography). Code default. Shown only when the group has a video."
+    },
+    {
+      "text": "Workshops",
+      "reason": "[issue #34]: NEW WORDING NEEDING CLIENT APPROVAL. Group heading on the Videos page (VIDEO_GROUPS in src/islands/VideosPage.astro), from Elisa's order 'Trailers, Clips, Chory, Workshops' ('Chory' read as Choreography). Code default. Shown only when the group has a video."
+    },
+    {
+      "text": "53% 22%",
+      "reason": "[issue #34]: not visitor copy. A CSS focal point for a photo (object-position), set in the content document (Elisa, in her circle; was 53% 30%, tried 53% 12% which hid her chin)."
+    },
+    {
+      "text": "trailers",
+      "reason": "[issue #34]: not visitor copy. The group key of a video on the Videos page (content/pages/videos.json), chosen in the editor."
+    },
+    {
+      "text": "clips",
+      "reason": "[issue #34]: not visitor copy. The group key of a video on the Videos page (content/pages/videos.json), chosen in the editor."
+    },
+    {
+      "text": "choreography",
+      "reason": "[issue #34]: not visitor copy. The group key of a video on the Videos page (content/pages/videos.json), chosen in the editor."
+    },
+    {
+      "text": "workshops",
+      "reason": "[issue #34]: not visitor copy. The group key of a video on the Videos page (content/pages/videos.json), chosen in the editor."
     }
   ]
 }
