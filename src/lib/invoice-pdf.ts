@@ -33,13 +33,15 @@ export const INVOICE_PDF_TEXT = {
   amountPaid: 'AMOUNT PAID',
   amountDue: 'AMOUNT DUE',
   howToPay: 'HOW TO PAY:',
+  // Elisa asked how she will know who has paid (2026-12-04): the invoice number is the payment reference.
+  payReference: 'Please use {number} as your payment reference.',
   issuedBy: 'ISSUED BY:',
   email: 'Email address:',
   website: 'Website:',
   abn: 'ABN',
   page: 'Page',
   of: 'of',
-  // The owner's words (2026-12-04), printed in the footer of the last page.
+  // The owner's words (2026-12-04), centred near the bottom of the white area of the last page (Elisa: make it more noticeable).
   thanks: 'Thank you for choosing EPMusic!',
 } as const;
 
@@ -88,6 +90,9 @@ export interface InvoiceLayout { pages: number; texts: DrawnText[]; totalCents: 
 
 // ---- geometry (shares the licence's page, margins and palette)
 const FOOTER_Y = 30;
+/** The thank-you line sits this far above the footer text; content on the last page stays clear of it. */
+const THANKS_Y = FOOTER_Y + 50;
+const THANKS_SIZE = 18;
 const TEXT_W = PAGE_W - MARGIN * 2;
 const PAD = 12;
 const LABEL_W = 150;
@@ -259,6 +264,9 @@ export async function renderInvoicePdfWithLayout(input: InvoicePdfInput): Promis
     for (const line of bank) {
       for (const l of wrapText(safe(limitField(line)), sans, 10.5, TEXT_W - 10)) { ensure(LEAD); y -= LEAD; put(l, MARGIN, y, 10.5, sans); }
     }
+    ensure(LEAD + 6);
+    y -= LEAD + 6;
+    put(safe(T.payReference.replace('{number}', input.number), sansBold), MARGIN, y, 10.5, sansBold);
   }
 
   // ---- issued by, as on the licence
@@ -266,7 +274,7 @@ export async function renderInvoicePdfWithLayout(input: InvoicePdfInput): Promis
   const email = (input.contact?.email ?? '').trim();
   const website = (input.contact?.website ?? INVOICE_WEBSITE).trim();
   const abn = input.business.abn?.trim();
-  ensure(4 * LEAD + 14);
+  ensure(4 * LEAD + 14 + (THANKS_Y + THANKS_SIZE + 8 - BOTTOM));
   y -= 13;
   put(safe(T.issuedBy, sansBold), MARGIN, y, 8.5, sansBold, C.label);
   put(safe(input.business.legalName, serifBold), MARGIN + sansBold.widthOfTextAtSize(T.issuedBy, 8.5) + 8, y - 1.5, 14, serifBold, C.accent);
@@ -288,9 +296,10 @@ export async function renderInvoicePdfWithLayout(input: InvoicePdfInput): Promis
     texts.push({ page: i + 1, text: t, x: MARGIN, y: FOOTER_Y, width: sans.widthOfTextAtSize(t, 9), size: 9 });
     if (i === count - 1) {
       const thanks = safe(T.thanks, serifBold);
-      const x = MARGIN + TEXT_W - serifBold.widthOfTextAtSize(thanks, 11);
-      p.drawText(thanks, { x, y: FOOTER_Y, size: 11, font: serifBold, color: C.accent });
-      texts.push({ page: i + 1, text: thanks, x, y: FOOTER_Y, width: serifBold.widthOfTextAtSize(thanks, 11), size: 11 });
+      const w = serifBold.widthOfTextAtSize(thanks, THANKS_SIZE);
+      const x = (PAGE_W - w) / 2;
+      p.drawText(thanks, { x, y: THANKS_Y, size: THANKS_SIZE, font: serifBold, color: C.accent });
+      texts.push({ page: i + 1, text: thanks, x, y: THANKS_Y, width: w, size: THANKS_SIZE });
     }
   }
 

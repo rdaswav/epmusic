@@ -57,10 +57,20 @@ describe('the invoice', () => {
       const thanks = layout.texts.filter((x) => x.text === 'Thank you for choosing EPMusic!');
       expect(thanks).toHaveLength(1);
       expect(thanks[0]!.page).toBe(layout.pages);
-      const num = layout.texts.find((x) => / Page \d+ of \d+$/.test(x.text) && x.page === layout.pages)!;
-      expect(thanks[0]!.x).toBeGreaterThan(num.x + num.width);
-      expect(thanks[0]!.x + thanks[0]!.width).toBeLessThanOrEqual(PAGE_W - MARGIN + 0.01);
+      // Centred on the page, large, and above the footer line (which sits at y = 44).
+      expect(thanks[0]!.x + thanks[0]!.width / 2).toBeCloseTo(PAGE_W / 2, 0);
+      expect(thanks[0]!.size).toBeGreaterThanOrEqual(16);
+      expect(thanks[0]!.y).toBeGreaterThan(44);
+      // Nothing else on that page is drawn through it.
+      for (const o of layout.texts.filter((x) => x.page === layout.pages && x !== thanks[0] && !/ Page \d+ of \d+$/.test(x.text))) {
+        expect(o.y > thanks[0]!.y + thanks[0]!.size || o.y + o.size < thanks[0]!.y, o.text.slice(0, 30)).toBe(true);
+      }
     }
+  });
+  it('an invoice tells the school to use the invoice number as the payment reference; a receipt does not', async () => {
+    const inv = await textsOf({ ...base, number: 'INV-0042', bankDetails: 'BSB 000-000\nAccount 12345678' });
+    expect(inv).toContain('Please use INV-0042 as your payment reference.');
+    expect(await textsOf({ ...base, kind: 'receipt', paidAt: base.issuedAt, bankDetails: 'BSB 000-000' })).not.toContain('payment reference');
   });
   it('is a TAX INVOICE when the business is GST registered, and not otherwise', async () => {
     expect(await textsOf({ ...base, gstRegistered: true })).toContain('TAX INVOICE');

@@ -1743,6 +1743,10 @@
     {
       "text": "workshops",
       "reason": "[issue #34]: not visitor copy. The group key of a video on the Videos page (content/pages/videos.json), chosen in the editor."
+    },
+    {
+      "text": "Please use {number} as your payment reference.",
+      "reason": "C-23: NEW WORDING NEEDING CLIENT APPROVAL. Printed under the bank details on a bank-transfer invoice (INVOICE_PDF_TEXT.payReference in src/lib/invoice-pdf.ts), so the owner can match a payment to an invoice (Elisa asked, 2026-12-04). Code default; not on the live site."
     }
   ]
 }
