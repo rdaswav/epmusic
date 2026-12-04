@@ -103,23 +103,11 @@ test('C-19: no accessibility violations on the invoice page and the buy pages', 
   }
 });
 
-test("C-19/A-26: the perusal rows on the buy list show the musical's own poster, the same size and uncropped like the other rows", async ({ page }, info) => {
+test('C-19/A-26: the buy page has one perusal block, with a drop-down of the musicals and the explanation', async ({ page }, info) => {
   await size(page, info);
   await page.goto('/shopprimaryschoolmusicals');
-  const rows = page.locator('[data-component="perusal-row"]');
-  expect(await rows.count()).toBeGreaterThan(0);
-  const slugs = await rows.evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.musical));
-  const sibling = page.locator('[data-component="product-card"] img.shop__image').first();
-  const box = (e: Element) => [e.getBoundingClientRect().width, e.getBoundingClientRect().height];
-  for (const slug of slugs) {
-    const row = page.locator(`[data-component="perusal-row"][data-musical="${slug}"]`);
-    const img = row.locator('img.shop__image');
-    await expect(img, slug!).toHaveCount(1);
-    const md = readFileSync(join('content/musicals', `${slug}.md`), 'utf8');
-    const stem = /^poster:\s*"?([^"\n]+)"?/m.exec(md)![1].split('/').pop()!.replace(/\.[a-z]+$/i, '');
-    const srcs = await row.locator('picture source, img').evaluateAll((els) => els.map((e) => e.getAttribute('srcset') ?? e.getAttribute('src') ?? ''));
-    expect(srcs.join(' '), slug!).toContain(stem);
-    expect(await img.evaluate((e) => getComputedStyle(e).objectFit)).not.toBe('cover');
-    expect(await img.evaluate(box)).toEqual(await sibling.evaluate(box));
-  }
+  const row = page.locator('[data-component="perusal-row"]');
+  await expect(row).toHaveCount(1);
+  await expect(row.locator('select[name="musical"]')).toBeVisible();
+  await expect(row.locator('.shop__explain')).toContainText('subtracted');
 });

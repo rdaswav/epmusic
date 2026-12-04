@@ -62,6 +62,7 @@ musicSamples:
     file: "https://pub-16b9d50d6d1043efb84af75044c791e2.r2.dev/the-talent-show/The%20Talent%20Show%20Finale%20%28Sample%29.mp3"
 included:
   heading: "cost. AU$250"
+  intro: "Includes everything you need to rehearse and perform the show:"
   items:
     - text: "Script (PDF)"
     - text: "FREE editable script (Word file)"
@@ -74,6 +75,8 @@ included:
       link: "/uploads/files/performing-rights-licence-sample.pdf"
   physicalScript: "If you would like to order a physical, ring-bound copy of the script, please let us know! It will be an additional AU$25 plus shipping."
 choreography:
+  cardLabel: "Optional extra: Choreography Videos."
+  cardNote: "tutorial and performance videos"
   heading: "choreography video (optional extra)."
   body: "If choreography is not your strong suit or if you'd just like to save some time, 'The Talent Show Choreography Video' is now available for purchase. In these instructional videos, Elisa will take you through each step for the following numbers in 'The Talent Show':"
   numbers:

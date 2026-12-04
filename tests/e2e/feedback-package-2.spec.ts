@@ -219,7 +219,7 @@ test.describe('The Christmas Story: St Joey\'s photo under the synopsis', () => 
 });
 
 test.describe('home page: reviews replace the royalty-free text', () => {
-  test('the strip shows the carousel of the three chosen reviews and the two notes (A-27)', async ({ page }) => {
+  test('the strip shows the carousel of every review and the two notes (A-27)', async ({ page }) => {
     await page.goto('/');
     const strip = page.locator('[data-component="trust-bar"]');
     // A-27: the two older trust lines are no longer in the strip; the performances note and the royalty note are.
@@ -230,7 +230,7 @@ test.describe('home page: reviews replace the royalty-free text', () => {
     );
     await expect(strip.locator('.trust__note').nth(1)).toHaveText('We do NOT charge royalties.');
     const quotes = strip.locator('.testimonial');
-    await expect(quotes).toHaveCount(3);
+    await expect(quotes).toHaveCount(14);
     const texts = await quotes.locator('.testimonial__quote').allTextContents();
     expect(texts[0]).toContain('Amazing show with incredible support');
     expect(texts[1]).toContain("I couldn't stop smiling");

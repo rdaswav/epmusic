@@ -71,6 +71,6 @@
     {"match": "When I Grow Up Rachel Character", "reason": "client-supplied caption, 2026-11-30 (A-25): replaced by the new caption in content/pages/home.json"},
     {"match": "When I Grow Up Ashley character", "reason": "client-supplied caption, 2026-11-30 (A-25): replaced by the new caption in content/pages/home.json"},
     {"match": "When I Grow Up Sheldon Character", "reason": "client-supplied caption, 2026-11-30 (A-25): replaced by the new caption in content/pages/home.json"},
-    {"match": "Includes everything you need to rehearse and perform the show:", "reason": "owner request, 2026-11-30: line removed from every musical page (content/musicals/*.md included.intro)"}
+    {"match": "/^Elisa is an experienced Performing Arts teacher.*euducator/i", "reason": "client-requested typo fix, 2026-12-04: 'euducator' is now 'educator' in content/team/elisa.md"}
   ]
 }

@@ -34,5 +34,7 @@ export async function cardDocs(slug: string) {
   const musical = await musicalDoc(slug);
   const pkgName = musical?.package?._sys?.filename as string | undefined;
   const product = pkgName ? await productDoc(pkgName) : null;
-  return { musical, product };
+  const choreoName = musical?.choreography?.product?._sys?.filename as string | undefined;
+  const choreo = choreoName ? await productDoc(choreoName) : null;
+  return { musical, product, choreo };
 }
