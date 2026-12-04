@@ -73,7 +73,8 @@ describe('every SKU: checkout -> webhook -> fulfilment', () => {
         expect(licenceNumberIn(buyerEmail!.text)).toBe(lic.licence_number);
         expect(lic).toMatchObject({ school_name: bought.school, performances: sku.kind === 'licence' ? 1 : 2, amends_licence_number: null });
         expect(order.licence_number).toBe(lic.licence_number);
-        expect(buyerEmail!.attachments).toHaveLength(1);
+        expect(buyerEmail!.attachments).toHaveLength(2);
+        expect(buyerEmail!.attachments[1].filename).toMatch(/^EPmusic-receipt-/);
         expect(buyerEmail!.attachments[0].filename).toBe(`${lic.licence_number}.pdf`);
         pdf = Buffer.from(buyerEmail!.attachments[0].content, 'base64');
         expect(pdf.subarray(0, 5).toString()).toBe('%PDF-');
@@ -89,7 +90,7 @@ describe('every SKU: checkout -> webhook -> fulfilment', () => {
         expect(links.some((l) => l.label === `${lic.licence_number}.pdf`), 'licence PDF link in email').toBe(true);
         expect(ownerEmail!.text).toContain(lic.licence_number);
       } else {
-        expect(buyerEmail!.attachments).toHaveLength(0);
+        expect(buyerEmail!.attachments.map((a: any) => a.filename)).toEqual([expect.stringMatching(/^EPmusic-receipt-/)]);
         expect(order.licence_number).toBeNull();
       }
       await checkDownloads(sku.sku, links, pdf, chosenFile ? [chosenFile] : []);
