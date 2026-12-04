@@ -1745,10 +1745,6 @@
       "reason": "[issue #34]: not visitor copy. The group key of a video on the Videos page (content/pages/videos.json), chosen in the editor."
     },
     {
-      "text": "53% 30%",
-      "reason": "A-25: not visitor copy. A CSS focal point for a photo (object-position), set in the content document (Elisa, in her circle; was 50% 38%)."
-    },
-    {
       "text": "Elisa is an experienced Performing Arts teacher. Her roles have included Early Learning Music Specialist, Primary School Head of Performing Arts, Piano Teacher and Performing Arts educator/Musical Director when she lived for a year in Bangalore, India.",
       "reason": "Typo fix requested by the client: 'euducator' corrected to 'educator' (the live site and golden copy read 'euducator'). Logged in DECISIONS.md."
     },
