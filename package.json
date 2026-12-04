@@ -23,6 +23,7 @@
     "setup:stripe": "node --use-env-proxy --disable-warning=UNDICI-EHPA scripts/stripe-setup.mjs",
     "deploy:preview": "node --use-env-proxy --disable-warning=UNDICI-EHPA scripts/deploy-preview.mjs",
     "samples:licence": "node scripts/sample-licence.mjs",
+    "samples:invoice": "node scripts/sample-invoice.mjs",
     "samples:email": "node scripts/sample-email.mjs"
   },
   "dependencies": {

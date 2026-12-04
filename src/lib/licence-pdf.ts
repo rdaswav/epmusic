@@ -108,7 +108,7 @@ export const MAX_FIELD_CHARS = 600;
 
 // ---- Familiar theme (src/themes/familiar.css)
 const hex = (h: string) => rgb(parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255);
-const C = {
+export const C = {
   header: hex('#2b7c74'),       // --color-header
   band: hex('#0f4a49'),         // --color-band
   mint: hex('#a3cdb3'),         // --color-mint
@@ -199,6 +199,23 @@ export function limitField(text: string): string {
   return t.length > MAX_FIELD_CHARS ? `${t.slice(0, MAX_FIELD_CHARS - 1).trimEnd()}…` : t;
 }
 
+/**
+ * The EPmusic wordmark: white condensed letters on the near-black block (--font-wordmark is Oswald), top left at (x, top).
+ * Shared by the licence and the invoice PDFs. Returns where the word was drawn (for the layout tests).
+ */
+export function drawWordmark(page: PDFPage, sansBold: PDFFont, x: number, top: number, h: number, size: number): Omit<DrawnText, 'page'> {
+  const word = winAnsiSafe(LICENCE_TEXT.wordmark, sansBold);
+  const SQUEEZE = 0.84;                                   // Helvetica Bold set narrow, for Oswald's condensed look
+  const w = sansBold.widthOfTextAtSize(word, size) * SQUEEZE;
+  const padX = h * 0.38;
+  page.drawRectangle({ x, y: top - h, width: w + padX * 2, height: h, color: C.wordmarkBg });
+  const base = top - h / 2 - size * 0.35;
+  page.pushOperators(pushGraphicsState(), concatTransformationMatrix(SQUEEZE, 0, 0, 1, x + padX, 0));
+  page.drawText(word, { x: 0, y: base, size, font: sansBold, color: C.white });
+  page.pushOperators(popGraphicsState());
+  return { text: word, x: x + padX, y: base, width: w, size };
+}
+
 export async function renderLicencePdf(input: LicencePdfInput): Promise<Uint8Array> {
   return (await renderLicencePdfWithLayout(input)).bytes;
 }
@@ -242,18 +259,9 @@ export async function renderLicencePdfWithLayout(input: LicencePdfInput): Promis
     texts.push({ page: pages.length, text: t, x, y: baseline, width: font.widthOfTextAtSize(t, size), size });
   };
 
-  /** The EPmusic wordmark: white condensed letters on the near-black block (--font-wordmark is Oswald). */
   const wordmark = (x: number, top: number, h: number, size: number) => {
-    const word = safe(LICENCE_TEXT.wordmark, sansBold);
-    const SQUEEZE = 0.84;                                   // Helvetica Bold set narrow, for Oswald's condensed look
-    const w = sansBold.widthOfTextAtSize(word, size) * SQUEEZE;
-    const padX = h * 0.38;
-    page.drawRectangle({ x, y: top - h, width: w + padX * 2, height: h, color: C.wordmarkBg });
-    const base = top - h / 2 - size * 0.35;
-    page.pushOperators(pushGraphicsState(), concatTransformationMatrix(SQUEEZE, 0, 0, 1, x + padX, 0));
-    page.drawText(word, { x: 0, y: base, size, font: sansBold, color: C.white });
-    page.pushOperators(popGraphicsState());
-    texts.push({ page: pages.length, text: word, x: x + padX, y: base, width: w, size });
+    const d = drawWordmark(page, sansBold, x, top, h, size);
+    texts.push({ page: pages.length, ...d });
   };
 
   const newPage = () => {
