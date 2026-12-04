@@ -873,8 +873,8 @@
       "reason": "A-22: not visitor copy. A CSS focal point for a photo (object-position), set in the content document."
     },
     {
-      "text": "53% 30%",
-      "reason": "A-25: not visitor copy. A CSS focal point for a photo (object-position), set in the content document (Elisa, in her circle; was 50% 38%)."
+      "text": "53% 12%",
+      "reason": "A-25: not visitor copy. A CSS focal point for a photo (object-position), set in the content document (Elisa, in her circle; was 53% 30%, 50% 38% before that; issue-34 moved her face lower in the circle)."
     },
     {
       "text": "50% 63%",
@@ -1743,6 +1743,118 @@
     {
       "text": "workshops",
       "reason": "[issue #34]: not visitor copy. The group key of a video on the Videos page (content/pages/videos.json), chosen in the editor."
+    },
+    {
+      "text": "Elisa is an experienced Performing Arts teacher. Her roles have included Early Learning Music Specialist, Primary School Head of Performing Arts, Piano Teacher and Performing Arts educator/Musical Director when she lived for a year in Bangalore, India.",
+      "reason": "Typo fix requested by the client: 'euducator' corrected to 'educator' (the live site and golden copy read 'euducator'). Logged in DECISIONS.md."
+    },
+    {
+      "text": "Optional extra: Choreography Videos.",
+      "reason": "Elisa's wording for the pill on each musical card, from her 2026-12-04 request list. Not on the live site."
+    },
+    {
+      "text": "tutorial and performance videos",
+      "reason": "Elisa's wording for the choreography pill on the Talent Show, When I Grow Up and Jungle cards (2026-12-04 request). Not on the live site."
+    },
+    {
+      "text": "tutorial videos only",
+      "reason": "Elisa's wording for the choreography pill on The Prize card (2026-12-04 request: tutorial only). Not on the live site."
+    },
+    {
+      "text": "4.9",
+      "reason": "Google rating shown under the home hero (A-24, H4-05). From the Google listing, not the live site."
+    },
+    {
+      "text": "https://maps.app.goo.gl/TkjURom64PswWVhf9",
+      "reason": "Link to the Google reviews, supplied by the owner (H4-05). Not visible text."
+    },
+    {
+      "text": "Google reviews",
+      "reason": "Words after the Google review count on the home page (A-24). New wording, needs sign-off."
+    },
+    {
+      "text": "State or territory",
+      "reason": "[issue #34]: NEW WORDING NEEDING CLIENT APPROVAL. The state or territory question on the buy page and invoice request form (CHECKOUT_FORM_TEXT in src/lib/checkout-form.ts). Editable in Site settings > Checkout questions. Elisa asked for the question (2026-12-02); the wording is the agent's."
+    },
+    {
+      "text": "Victoria",
+      "reason": "[issue #34]: NEW WORDING NEEDING CLIENT APPROVAL. The state or territory question on the buy page and invoice request form (CHECKOUT_FORM_TEXT in src/lib/checkout-form.ts). Editable in Site settings > Checkout questions. Elisa asked for the question (2026-12-02); the wording is the agent's."
+    },
+    {
+      "text": "New South Wales",
+      "reason": "[issue #34]: NEW WORDING NEEDING CLIENT APPROVAL. The state or territory question on the buy page and invoice request form (CHECKOUT_FORM_TEXT in src/lib/checkout-form.ts). Editable in Site settings > Checkout questions. Elisa asked for the question (2026-12-02); the wording is the agent's."
+    },
+    {
+      "text": "Queensland",
+      "reason": "[issue #34]: NEW WORDING NEEDING CLIENT APPROVAL. The state or territory question on the buy page and invoice request form (CHECKOUT_FORM_TEXT in src/lib/checkout-form.ts). Editable in Site settings > Checkout questions. Elisa asked for the question (2026-12-02); the wording is the agent's."
+    },
+    {
+      "text": "South Australia",
+      "reason": "[issue #34]: NEW WORDING NEEDING CLIENT APPROVAL. The state or territory question on the buy page and invoice request form (CHECKOUT_FORM_TEXT in src/lib/checkout-form.ts). Editable in Site settings > Checkout questions. Elisa asked for the question (2026-12-02); the wording is the agent's."
+    },
+    {
+      "text": "Western Australia",
+      "reason": "[issue #34]: NEW WORDING NEEDING CLIENT APPROVAL. The state or territory question on the buy page and invoice request form (CHECKOUT_FORM_TEXT in src/lib/checkout-form.ts). Editable in Site settings > Checkout questions. Elisa asked for the question (2026-12-02); the wording is the agent's."
+    },
+    {
+      "text": "Tasmania",
+      "reason": "[issue #34]: NEW WORDING NEEDING CLIENT APPROVAL. The state or territory question on the buy page and invoice request form (CHECKOUT_FORM_TEXT in src/lib/checkout-form.ts). Editable in Site settings > Checkout questions. Elisa asked for the question (2026-12-02); the wording is the agent's."
+    },
+    {
+      "text": "Australian Capital Territory",
+      "reason": "[issue #34]: NEW WORDING NEEDING CLIENT APPROVAL. The state or territory question on the buy page and invoice request form (CHECKOUT_FORM_TEXT in src/lib/checkout-form.ts). Editable in Site settings > Checkout questions. Elisa asked for the question (2026-12-02); the wording is the agent's."
+    },
+    {
+      "text": "Northern Territory",
+      "reason": "[issue #34]: NEW WORDING NEEDING CLIENT APPROVAL. The state or territory question on the buy page and invoice request form (CHECKOUT_FORM_TEXT in src/lib/checkout-form.ts). Editable in Site settings > Checkout questions. Elisa asked for the question (2026-12-02); the wording is the agent's."
+    },
+    {
+      "text": "Outside Australia",
+      "reason": "[issue #34]: NEW WORDING NEEDING CLIENT APPROVAL. The state or territory question on the buy page and invoice request form (CHECKOUT_FORM_TEXT in src/lib/checkout-form.ts). Editable in Site settings > Checkout questions. Elisa asked for the question (2026-12-02); the wording is the agent's."
+    },
+    {
+      "text": "Please choose the state or territory.",
+      "reason": "[issue #34]: NEW WORDING NEEDING CLIENT APPROVAL. The state or territory question on the buy page and invoice request form (CHECKOUT_FORM_TEXT in src/lib/checkout-form.ts). Editable in Site settings > Checkout questions. Elisa asked for the question (2026-12-02); the wording is the agent's."
+    },
+    {
+      "text": "vic",
+      "reason": "[issue #34]: not visitor copy. The stored key of a state option (the value of the state dropdown)."
+    },
+    {
+      "text": "nsw",
+      "reason": "[issue #34]: not visitor copy. The stored key of a state option (the value of the state dropdown)."
+    },
+    {
+      "text": "qld",
+      "reason": "[issue #34]: not visitor copy. The stored key of a state option (the value of the state dropdown)."
+    },
+    {
+      "text": "sa",
+      "reason": "[issue #34]: not visitor copy. The stored key of a state option (the value of the state dropdown)."
+    },
+    {
+      "text": "wa",
+      "reason": "[issue #34]: not visitor copy. The stored key of a state option (the value of the state dropdown)."
+    },
+    {
+      "text": "tas",
+      "reason": "[issue #34]: not visitor copy. The stored key of a state option (the value of the state dropdown)."
+    },
+    {
+      "text": "act",
+      "reason": "[issue #34]: not visitor copy. The stored key of a state option (the value of the state dropdown)."
+    },
+    {
+      "text": "nt",
+      "reason": "[issue #34]: not visitor copy. The stored key of a state option (the value of the state dropdown)."
+    },
+    {
+      "text": "outside",
+      "reason": "[issue #34]: not visitor copy. The stored key of a state option (the value of the state dropdown)."
+    },
+    {
+      "text": "53% 30%",
+      "reason": "A-25: not visitor copy. A CSS focal point for a photo (object-position), set in the content document (Elisa, in her circle; was 50% 38%)."
     },
     {
       "text": "Please use {number} as your payment reference.",

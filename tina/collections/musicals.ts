@@ -68,6 +68,9 @@ export const musicals: Collection = {
         text('youtubeId', 'Preview video (YouTube ID)'),
         { type: 'reference', name: 'product', label: 'Product', collections: ['products'] },
         text('buyLabel', 'Button label for the video product (e.g. "Buy video")'),
+        text('pillLabel', 'Word in the pill under the buy box (e.g. "Choreography")'),
+        text('cardLabel', 'Text beside the pill, start (e.g. "Optional extra: Choreography Videos."); the price follows from the product'),
+        text('cardNote', 'Text beside the pill, words after the price (optional)'),
       ],
     },
     {

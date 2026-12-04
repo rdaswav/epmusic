@@ -43,10 +43,10 @@ const json = (body: unknown) => new Request('https://example.test/api/checkout',
 });
 const form = (body: Record<string, string>) => new Request('https://example.test/api/checkout', { method: 'POST', body: new URLSearchParams(body) });
 
-const A = { school: 'Test Primary School', contactName: 'Jo Citizen', email: 'jo@school.example', howHeard: 'google' };
+const A = { school: 'Test Primary School', contactName: 'Jo Citizen', email: 'jo@school.example', state: 'vic', howHeard: 'google' };
 const full = {
   ...A, contactName: 'Pat Smith', email: 'Pat.Smith@School.example', school: 'St Test Primary',
-  howHeard: 'other', howHeardOther: 'A friend at a conference', performanceDates: '12 and 13 June', performanceVenue: 'School hall',
+  state: 'nsw', howHeard: 'other', howHeardOther: 'A friend at a conference', performanceDates: '12 and 13 June', performanceVenue: 'School hall',
 };
 
 describe('POST /api/checkout: the questions on the buy page', () => {
@@ -86,7 +86,7 @@ describe('POST /api/checkout: the questions on the buy page', () => {
   });
 
   it('a choreography product asks the reduced set: dates, venue and a stray "other" text of a hand-made post are dropped', async () => {
-    const res = await run(json({ ...full, howHeard: 'google', sku: choreo.sku, performances: 5 }));
+    const res = await run(json({ ...full, state: 'vic', howHeard: 'google', sku: choreo.sku, performances: 5 }));
     expect(res.status).toBe(200);
     const b = calls[0].body;
     expect(b.get('customer_email')).toBe('pat.smith@school.example');
@@ -129,7 +129,7 @@ describe('POST /api/checkout: the questions on the buy page', () => {
     expect(res.status).toBe(400);
     expect(res.headers.get('content-type')).toContain('application/json');
     const body = await res.json();
-    expect(Object.keys(body.errors)).toEqual(['school', 'contactName', 'email', 'howHeard']);
+    expect(Object.keys(body.errors)).toEqual(['school', 'contactName', 'email', 'state', 'howHeard']);
     expect(body.errors.school).toBe('Please enter the school or organisation name.');
     expect(calls).toHaveLength(0);
     expect(await getOrderBySession(db, 'cs_test_mock1')).toBeNull();
@@ -144,7 +144,7 @@ describe('POST /api/checkout: the questions on the buy page', () => {
     const plain = await run(form({ sku: pkg.sku }));
     expect(plain.status).toBe(400);
     expect(plain.headers.get('content-type')).toContain('text/plain');
-    expect((await plain.text()).split('\n')).toHaveLength(4);
+    expect((await plain.text()).split('\n')).toHaveLength(5);
     expect(calls).toHaveLength(0);
     const ok = await run(new Request('https://example.test/api/checkout', {
       method: 'POST', headers: { accept: 'application/json' }, body: new URLSearchParams({ ...A, sku: pkg.sku }),
@@ -165,7 +165,7 @@ describe('POST /api/checkout: the questions on the buy page', () => {
 
   it('a perusal without a musical reports the musical first, with the other wrong fields', async () => {
     const res = await run(json({ sku: perusal.sku }));
-    expect(Object.keys((await res.json()).errors)).toEqual(['musical', 'school', 'contactName', 'email', 'howHeard']);
+    expect(Object.keys((await res.json()).errors)).toEqual(['musical', 'school', 'contactName', 'email', 'state', 'howHeard']);
   });
 
   it('prices still come from the catalogue only', async () => {

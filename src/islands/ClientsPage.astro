@@ -22,5 +22,5 @@ const { clients } = Astro.props as { clients: Record<string, any> };
 <style>
   .clients-page__figure { margin: 0 0 clamp(32px, 5vw, 48px); display: grid; gap: 8px; }
   .clients-page__figure :global(img) { width: 100%; max-width: 36rem; height: auto; margin-inline: auto; object-fit: contain; border-radius: var(--radius-card); background: var(--color-surface-alt); }
-  .clients-page__figure figcaption { font-size: 15px; color: var(--color-text-muted); }
+  .clients-page__figure figcaption { font-size: 15px; color: var(--color-text-muted); text-align: center; }
 </style>

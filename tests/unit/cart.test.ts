@@ -24,7 +24,7 @@ const talent = pkgOf('the-talent-show');
 const jungleChoreo = choreoOf('itsajungleoutthere');
 const packages = all.filter((p) => p.kind === 'package');
 const choreos = all.filter((p) => p.kind === 'choreography');
-const A = { school: 'Test Primary School', contactName: 'Jo Citizen', email: 'Jo@School.example', howHeard: 'google' };
+const A = { school: 'Test Primary School', contactName: 'Jo Citizen', email: 'Jo@School.example', state: 'vic', howHeard: 'google' };
 const clone = () => structuredClone(base);
 
 /** Calls buildCheckout and returns the field errors and codes it throws (fails the test if it does not). */
@@ -138,7 +138,7 @@ describe('cart validation (every path)', () => {
 
   it('answers are checked once for the order, together with the lines', () => {
     const r = refused({ items: [{ sku: 'nope' }] });
-    expect(Object.keys(r.errors).sort()).toEqual(['contactName', 'email', 'howHeard', 'items.0', 'school']);
+    expect(Object.keys(r.errors).sort()).toEqual(['contactName', 'email', 'howHeard', 'items.0', 'school', 'state']);
     expect(r.codes).toEqual({ 'items.0': 'not_available' });
   });
 
@@ -167,7 +167,7 @@ describe('the Stripe session for a cart', () => {
     expect(r.params.customer_email).toBe('jo@school.example');
     expect(r.params.metadata).toMatchObject({
       sku: prize.sku, performances: '3', includedPerformances: '2', orderId: opts.orderId,
-      items: '1', item_1: `${prize.sku}|3|`, school: A.school, contactName: A.contactName, howHeard: 'google',
+      items: '1', item_1: `${prize.sku}|3|`, school: A.school, contactName: A.contactName, state: 'vic', howHeard: 'google',
     });
     expect(r.params.custom_fields).toBeUndefined();
   });
@@ -195,7 +195,7 @@ describe('the Stripe session for a cart', () => {
   it('eight lines fit Stripe: lines, metadata keys and values within the limits', () => {
     const eight = [...packages.filter((p) => p.musical !== 'whenigrowup').map((p) => ({ sku: p.sku, performances: 6 })), ...choreos.map((p) => ({ sku: p.sku }))];
     expect(eight).toHaveLength(8);
-    const r = buildCheckout({ ...A, howHeard: 'other', howHeardOther: 'x'.repeat(120), performanceDates: 'd'.repeat(200), performanceVenue: 'v'.repeat(200), items: eight }, base, opts);
+    const r = buildCheckout({ ...A, state: 'vic', howHeard: 'other', howHeardOther: 'x'.repeat(120), performanceDates: 'd'.repeat(200), performanceVenue: 'v'.repeat(200), items: eight }, base, opts);
     expect(lines(r)).toHaveLength(12);
     const md = r.params.metadata as Record<string, string>;
     expect(Object.keys(md).length).toBeLessThanOrEqual(STRIPE_METADATA.maxKeys);

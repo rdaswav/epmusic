@@ -134,7 +134,7 @@ describe('the same cart as a bank-transfer invoice request', () => {
     const c = mixedCart();
     const email = `${uniq('cartinv')}@school.test`;
     const school = uniq('Cart Invoice School ');
-    const body = { school, contactName: 'Pat Teacher', email, howHeard: 'email', 'cf-turnstile-response': 'XXXX.DUMMY.TOKEN.XXXX', items: c.items };
+    const body = { school, contactName: 'Pat Teacher', email, state: 'vic', howHeard: 'email', 'cf-turnstile-response': 'XXXX.DUMMY.TOKEN.XXXX', items: c.items };
     const res = await fetch(`${stack().main.url}/api/invoice-request`, {
       method: 'POST', headers: { 'content-type': 'application/json', 'cf-connecting-ip': freshIp() }, body: JSON.stringify(body),
     });

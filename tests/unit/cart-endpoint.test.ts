@@ -36,7 +36,7 @@ beforeEach(async () => { await resetDb(db); calls = []; });
 const env = (): CheckoutEnv => ({ DB: db, STRIPE_SECRET_KEY: 'sk_test_fake', SITE_URL: 'https://example.test' });
 const run = (req: Request) => handleCheckout(req, env(), { catalogue, fetch: mockFetch });
 const json = (body: unknown) => new Request('https://example.test/api/checkout', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
-const A = { school: 'Test Primary School', contactName: 'Jo Citizen', email: 'jo@school.example', howHeard: 'google' };
+const A = { school: 'Test Primary School', contactName: 'Jo Citizen', email: 'jo@school.example', state: 'vic', howHeard: 'google' };
 
 describe('POST /api/checkout with items', () => {
   it('creates one session from the catalogue and a pending order holding every line', async () => {

@@ -4,7 +4,7 @@
 // defaults in src/lib/invoice-request.ts. Wireframe tokens only.
 import type { Settings } from '../lib/data';
 import { invoiceWording } from '../lib/invoice-request';
-import { formText, FORM_LIMITS, howHeardOptions } from '../lib/checkout-form';
+import { formText, FORM_LIMITS, howHeardOptions, stateOptions } from '../lib/checkout-form';
 import { tf } from '../islands/field';
 interface ProductOption { sku: string; name: string; kind: string }
 interface Props {
@@ -18,6 +18,7 @@ const t = (k: Parameters<typeof invoiceWording>[1]) => invoiceWording(iw as Reco
 // C-17: the same questions as the buy page (wording from settings.checkoutForm, defaults in src/lib/checkout-form.ts).
 const ft = formText(settings.checkoutForm);
 const howHeard = howHeardOptions(ft);
+const states = stateOptions(ft);
 const lic = settings.licence ?? {};
 const included = Math.max(1, lic.includedPerformances ?? 1);
 const max = Math.max(included, lic.maxPerformances ?? included);
@@ -49,6 +50,13 @@ const max = Math.max(included, lic.maxPerformances ?? included);
     <p class="invoice__field">
       <label for="inv-email">{t('emailLabel')}</label>
       <input id="inv-email" name="email" type="email" required maxlength="254" autocomplete="email" />
+    </p>
+    <p class="invoice__field">
+      <label for="inv-state">{ft.stateLabel}</label>
+      <select id="inv-state" name="state" required>
+        <option value="" selected></option>
+        {states.map((o) => <option value={o.key}>{o.label}</option>)}
+      </select>
     </p>
     <p class="invoice__field">
       <label for="inv-howheard">{ft.howHeardLabel}</label>

@@ -40,7 +40,7 @@ export const json = (body: unknown): RequestInit => ({ method: 'POST', headers: 
 
 /** The answers the buy page always sends (C-17): who is buying, where the links go, how they heard. Tests override any of them. */
 export const buyerAnswers = (over: Record<string, unknown> = {}) => ({
-  school: uniq('School '), contactName: 'Pat Teacher', email: `${uniq('buyer')}@school.test`, howHeard: 'google', ...over,
+  school: uniq('School '), contactName: 'Pat Teacher', email: `${uniq('buyer')}@school.test`, state: 'vic', howHeard: 'google', ...over,
 });
 
 /** POST /api/checkout (with default answers unless the body has its own). Returns the Stripe session id (the mock's) and the Worker's response. */

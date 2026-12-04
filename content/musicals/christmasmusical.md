@@ -67,6 +67,7 @@ musicSamples:
     file: "https://pub-16b9d50d6d1043efb84af75044c791e2.r2.dev/the-christmas-story/O%2C%20Holy%20Night%20%28Sample%29.mp3"
 included:
   heading: "cost. AU$200"
+  intro: "Includes everything you need to rehearse and perform the show:"
   items:
     - text: "Script (PDF)"
     - text: "FREE editable script (Word file)"

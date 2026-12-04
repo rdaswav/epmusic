@@ -20,7 +20,7 @@ const perusal = Object.values(catalogue.products).find((p) => p.kind === 'perusa
 const licence = Object.values(catalogue.products).find((p) => p.kind === 'licence')!;
 const packages = Object.values(catalogue.products).filter((p) => p.kind === 'package');
 const opts = { siteUrl: 'https://example.test/', orderId: '11111111-1111-4111-8111-111111111111' };
-const A = { school: 'Test Primary School', contactName: 'Jo Citizen', email: 'jo@school.example', howHeard: 'google' };
+const A = { school: 'Test Primary School', contactName: 'Jo Citizen', email: 'jo@school.example', state: 'vic', howHeard: 'google' };
 const musicals = readdirSync(join(root, 'content/musicals')).filter((f) => f.endsWith('.md')).map((f) => f.replace(/\.md$/, ''));
 
 const split = (file: string) => {

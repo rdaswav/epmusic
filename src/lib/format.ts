@@ -1,12 +1,12 @@
 // Small, pure display helpers (no content, no copy).
 import type { Musical, Product } from './data';
 
-/** Numbers become "$250" (no decimals when whole, else "$25.50"). Strings pass through as stored. */
+/** Numbers become "$250 AUD" (no decimals when whole, else "$25.50 AUD"). Strings pass through as stored. */
 export function formatPrice(price: number | string | null | undefined): string {
   if (price === null || price === undefined || price === '') return '';
   if (typeof price === 'string') return price;
   if (!Number.isFinite(price)) return '';
-  return '$' + (Number.isInteger(price) ? String(price) : price.toFixed(2));
+  return '$' + (Number.isInteger(price) ? String(price) : price.toFixed(2)) + ' AUD';
 }
 
 /**

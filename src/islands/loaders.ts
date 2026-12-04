@@ -174,7 +174,11 @@ export const defs = {
       const meta = pageMeta({
         seo: musical.seo, name: musical.title, description: musical.tagline, image: musical.poster, imageAlt: musical.posterAlt,
       });
-      return { musical, settings, pkg, founder, writers, choreoProductSlug, meta };
+      // The choreography video product is offered under the buy box (add to cart with the musical).
+      const choreo = choreoProductSlug ? await productDoc(choreoProductSlug) : null;
+      const { display } = await cartCatalogue(settings);
+      const text = cartPageText(settings.cart as Record<string, string | null> | null);
+      return { musical, settings, pkg, founder, writers, choreoProductSlug, choreo, display, text, meta };
     },
   },
 

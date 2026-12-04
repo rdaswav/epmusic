@@ -11,7 +11,6 @@
 4. Claude then runs the expired-link, tampered-link and refunded-order checks and the webhook replay on the real Worker.
 **Human packs still needed (and what each unlocks):**
 - **C-11 test purchases (above)** -> downloads proven, then L-01.
-- **Perusal PDFs for The Prize, It's A Jungle Out There and The Christmas Story**: upload to `products/perusal-scripts-1/` as `<Musical title> - Perusal Script.pdf`, tell Claude, and they join the buy-page list.
 - **S-05 client review of the preview** -> L-01. Send Elisa the preview link and her guide (it includes eleven acceptance tests).
 - **H2-02, H2-03, H2-04, H2-06, H2-07 (Elisa)**: licence options, new wording (now also the perusal choice label, the perusal sentence, 17 song titles and the licence template wording), privacy and terms drafts, sample licence PDF and emails, cart and mockup wording. Defaults are in use meanwhile.
 - **H4-01, H4-02, H4-04**: caption pairing, two PDFs, founding year and logo.

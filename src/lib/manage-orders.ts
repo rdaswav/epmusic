@@ -10,7 +10,7 @@ import { mainProduct, resendOrderLinks, type ResendEnv, type SendLinksArgs } fro
 import { orderJobLines } from './fulfilment';
 import { b64urlDecode, b64urlEncode } from './links';
 import { EMAIL_TEXT } from './email';
-import { formText, howHeardText } from './checkout-form';
+import { formText, howHeardText, isState, stateOptionLabel } from './checkout-form';
 
 export const ORDERS_PAGE = 100;
 const STATUSES: readonly OrderStatus[] = ['pending', 'paid', 'fulfilled', 'refunded', 'failed'];
@@ -72,6 +72,7 @@ export function answerLines(order: OrderRow, catalogue: Catalogue): { label: str
   const out: { label: string; value: string }[] = [];
   const add = (label: string, value: string | null | undefined) => { if (value?.trim()) out.push({ label, value: value.trim() }); };
   add(L.contactPerson, order.contact_name);
+  add(L.state, isState(order.state) ? stateOptionLabel(order.state, formText(catalogue.checkoutForm)) : null);
   add(L.howHeard, howHeardText(order.how_heard, order.how_heard_other, formText(catalogue.checkoutForm)));
   add(L.performanceDates, order.performance_dates);
   add(L.performanceVenue, order.performance_venue);

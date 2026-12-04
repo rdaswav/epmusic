@@ -59,6 +59,7 @@ musicSamples:
     file: "https://pub-16b9d50d6d1043efb84af75044c791e2.r2.dev/the-prize/Silvercliff%20Finale%20%28Sample%29.mp3"
 included:
   heading: "cost. AU$250"
+  intro: "Includes everything you need to rehearse and perform the show:"
   items:
     - text: "Script (PDF)"
     - text: "FREE editable script (Word file)"
@@ -74,6 +75,9 @@ included:
       link: "/uploads/files/performing-rights-licence-sample.pdf"
   physicalScript: "If you would like to order a physical, ring-bound copy of the script, please let us know! It will be an additional AU$25 plus shipping."
 choreography:
+  pillLabel: "Choreography"
+  cardLabel: "Optional extra: Choreography Videos."
+  cardNote: "tutorial videos only"
   heading: "choreography video (optional extra)."
   body: "If choreography is not your strong suit or if you'd just like to save some time, add 'The Prize Choreography Video' to your musical purchase. Our talented choreographer, Annabelle, will take you through each step for all ten of The Prize songs in these instructional videos at a cost of AU$100."
   priceNote: "The videos are free for schools that purchase choreography workshops."

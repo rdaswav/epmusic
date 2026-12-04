@@ -9,11 +9,55 @@
   "heroImageAlt": "Cast of an EPmusic primary school musical on stage",
   "heroImagePosition": "50% 0%",
   "featuredReviews": [
-    { "review": "content/reviews/07-alana-finn.json" },
-    { "review": "content/reviews/04-grandmother.json" },
+    {
+      "review": "content/reviews/07-alana-finn.json"
+    },
+    {
+      "review": "content/reviews/04-grandmother.json"
+    },
     {
       "review": "content/reviews/01-jessica-la-mari.json",
       "excerpt": "The task was made much easier with EPmusic's 'When I Grow Up'. The script is hilarious, the music is catchy and so much fun, and the parents were saying that it was the best school production they had ever seen! The children of St Bridget's are still singing the songs weeks later!"
+    },
+    {
+      "review": "content/reviews/02-parent-st-luke-s-primary-school.json",
+      "excerpt": "It looked like a professional production which any other school could take the script for and easily adapt to their own school. It was fun for the kids, had great themes, and a bit like The Simpsons had enough to appeal to adults as well."
+    },
+    {
+      "review": "content/reviews/03-nathan-hamdorf.json"
+    },
+    {
+      "review": "content/reviews/05-rebekah-warner.json"
+    },
+    {
+      "review": "content/reviews/06-mandy-bransgrove.json",
+      "excerpt": "We had happy children, impressed parents and a very proud production team. Many thanks for your interest in our ‘little’ workshop and your personalised service. We had a blast!!"
+    },
+    {
+      "review": "content/reviews/08-diane-macdonald.json"
+    },
+    {
+      "review": "content/reviews/09-angela-kostopoulos.json",
+      "excerpt": "Thank you so much Elisa, for your wonderful script but also the ongoing support throughout the production process. The students absolutely loved and could definitely relate to the story within the script of 'When I Grow Up' ."
+    },
+    {
+      "review": "content/reviews/10-jessica-pound.json",
+      "excerpt": "We had our performance last night and it was such a joy. Each of the roles allowed our students to really blossom in ways that showed their creativity, talents and personalities."
+    },
+    {
+      "review": "content/reviews/11-m-chadwick.json",
+      "excerpt": "Both a poignant and pointed look at humanity through the eyes of jungle creatures, this production is about belonging, tolerance and acceptance. The dialogue addresses it in a gentle yet focussed way, using humour and drama to drive home the key themes."
+    },
+    {
+      "review": "content/reviews/12-nathan-hamdorf.json"
+    },
+    {
+      "review": "content/reviews/13-production-director.json",
+      "excerpt": "Thank you for creating such easy shows to produce and direct. The highly engaging scripts, which we could edit to suit our cohort of students, along with the catchy music and choreography provided, made it so easy for us to bring the shows to life."
+    },
+    {
+      "review": "content/reviews/14-wyana-o-keeffe-production-director.json",
+      "excerpt": "Every song is memorable, engaging, and perfectly suited to primary-aged voices, while also providing opportunities for talented soloists to shine. The most endearing aspect of the show is its heartfelt story and the development of the lead characters as they learn to navigate Worry in their lives."
     }
   ],
   "performedNote": "Our musicals have been performed by schools and theatre groups all over Australia, New Zealand and India!",
@@ -80,5 +124,9 @@
     }
   ],
   "signOff": "",
-  "contactHeading": "contact."
+  "contactHeading": "contact.",
+  "googleRating": "4.9",
+  "googleReviewCount": "14",
+  "googleReviewsUrl": "https://maps.app.goo.gl/TkjURom64PswWVhf9",
+  "googleRatingLabel": "Google reviews"
 }

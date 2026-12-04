@@ -4,12 +4,12 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   answersFromMetadata, answersMetadata, asksDatesAndVenue, CHECKOUT_FORM_TEXT, combinedDetails, EMAIL_RE, fitMetadata, formText,
-  FORM_LIMITS, HOW_HEARD_KEYS, howHeardOptions, howHeardText, STRIPE_METADATA, validateAnswers, type CheckoutAnswers,
+  FORM_LIMITS, HOW_HEARD_KEYS, STATE_KEYS, howHeardOptions, howHeardText, STRIPE_METADATA, validateAnswers, type CheckoutAnswers,
 } from '../../src/lib/checkout-form';
 
 const T = formText();
 const good = {
-  school: ' St Test Primary ', contactName: 'Pat Smith', email: ' Pat@School.EXAMPLE ', howHeard: 'google',
+  school: ' St Test Primary ', contactName: 'Pat Smith', email: ' Pat@School.EXAMPLE ', state: 'vic', howHeard: 'google',
   performanceDates: '3 June', performanceVenue: 'Hall',
 };
 const v = (raw: Record<string, unknown>, kind: Parameters<typeof validateAnswers>[1] = 'package') => validateAnswers(raw, kind, T);
@@ -19,7 +19,7 @@ describe('validateAnswers', () => {
     expect(v(good)).toEqual({
       errors: {},
       answers: {
-        school: 'St Test Primary', contactName: 'Pat Smith', email: 'pat@school.example', howHeard: 'google',
+        school: 'St Test Primary', contactName: 'Pat Smith', email: 'pat@school.example', state: 'vic', howHeard: 'google',
         howHeardOther: null, performanceDates: '3 June', performanceVenue: 'Hall',
       },
     });
@@ -29,11 +29,17 @@ describe('validateAnswers', () => {
     const r = v({});
     expect(r.answers).toBeNull();
     expect(r.errors).toEqual({
-      school: T.errSchool, contactName: T.errContact, email: T.errEmail, howHeard: T.errHowHeard,
+      school: T.errSchool, contactName: T.errContact, email: T.errEmail, state: T.errState, howHeard: T.errHowHeard,
     });
     for (const k of ['performanceDates', 'performanceVenue']) expect(r.errors).not.toHaveProperty(k);
     const ok = v({ ...good, performanceDates: undefined, performanceVenue: '  ' });
     expect(ok.answers).toMatchObject({ performanceDates: null, performanceVenue: null });
+  });
+
+  it('state must be one of the nine keys, and is required', () => {
+    for (const key of STATE_KEYS) expect(v({ ...good, state: key }).answers?.state).toBe(key);
+    for (const bad of ['', ' ', 'VIC', 'victoria', 'constructor', '__proto__', ['vic'], 7]) expect(v({ ...good, state: bad }).errors.state).toBe(T.errState);
+    expect(STATE_KEYS).toContain('outside');
   });
 
   it('whitespace-only counts as missing', () => {
@@ -111,7 +117,7 @@ describe('validateAnswers', () => {
 
   it('all wrong fields are reported together, in page order', () => {
     const r = v({ school: '', contactName: 'x'.repeat(200), email: 'nope', howHeard: 'other', howHeardOther: '' });
-    expect(Object.keys(r.errors)).toEqual(['school', 'contactName', 'email', 'howHeardOther']);
+    expect(Object.keys(r.errors)).toEqual(['school', 'contactName', 'email', 'state', 'howHeardOther']);
   });
 });
 
@@ -168,25 +174,25 @@ describe('combinedDetails', () => {
 
 describe('Stripe metadata', () => {
   const answers: CheckoutAnswers = {
-    school: 'S'.repeat(120), contactName: 'C'.repeat(120), email: 'a@b.co', howHeard: 'other', howHeardOther: 'O'.repeat(120),
+    school: 'S'.repeat(120), contactName: 'C'.repeat(120), email: 'a@b.co', state: 'vic', howHeard: 'other', howHeardOther: 'O'.repeat(120),
     performanceDates: 'D'.repeat(200), performanceVenue: 'V'.repeat(200),
   };
 
   it('round trip: what is written is what is read back', () => {
     const md = answersMetadata(answers);
     expect(md).toEqual({
-      school: answers.school, contactName: answers.contactName, howHeard: 'other', howHeardOther: answers.howHeardOther,
+      school: answers.school, contactName: answers.contactName, howHeard: 'other', state: 'vic', howHeardOther: answers.howHeardOther,
       performanceDates: answers.performanceDates, performanceVenue: answers.performanceVenue,
     });
     expect(answersFromMetadata(md)).toEqual({
-      school: answers.school, contactName: answers.contactName, howHeard: 'other', howHeardOther: answers.howHeardOther,
+      school: answers.school, contactName: answers.contactName, howHeard: 'other', state: 'vic', howHeardOther: answers.howHeardOther,
       performanceDates: answers.performanceDates, performanceVenue: answers.performanceVenue,
     });
   });
 
   it('only keys with a value are written, and the email is not duplicated into metadata', () => {
-    const md = answersMetadata({ ...answers, howHeard: 'google', howHeardOther: null, performanceDates: null, performanceVenue: null });
-    expect(Object.keys(md)).toEqual(['school', 'contactName', 'howHeard']);
+    const md = answersMetadata({ ...answers, state: 'vic', howHeard: 'google', howHeardOther: null, performanceDates: null, performanceVenue: null });
+    expect(Object.keys(md)).toEqual(['school', 'contactName', 'howHeard', 'state']);
   });
 
   it('the longest possible answers fit Stripe: at most 50 keys, key names 40 characters, values 500 characters', () => {
@@ -214,10 +220,10 @@ describe('Stripe metadata', () => {
       school: ' ', contactName: 'x'.repeat(121), howHeard: 'bing', howHeardOther: 'text', performanceDates: 'a\u0000b', performanceVenue: ' Hall ',
     });
     expect(r).toEqual({
-      school: null, contactName: null, howHeard: null, howHeardOther: null, performanceDates: null, performanceVenue: 'Hall',
+      school: null, contactName: null, howHeard: null, state: null, howHeardOther: null, performanceDates: null, performanceVenue: 'Hall',
     });
     expect(answersFromMetadata(undefined).howHeard).toBeNull();
     // "other" text is read only for the "other" option.
-    expect(answersFromMetadata({ howHeard: 'google', howHeardOther: 'x' }).howHeardOther).toBeNull();
+    expect(answersFromMetadata({ state: 'vic', howHeard: 'google', howHeardOther: 'x' }).howHeardOther).toBeNull();
   });
 });
