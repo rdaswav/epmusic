@@ -187,7 +187,7 @@ describe('a mixed cart, paid by card', () => {
     const buyer = buyerMails()[0];
     expect(buyer.idem).toBe(`${orderId}:buyer-email`);
     expect(buyer.subject).toBe("Your EPmusic order: The Prize, The Talent Show, It's A Jungle Out There, Perusal Scripts");
-    expect(buyer.attachments!.map((a) => a.filename)).toEqual([`${prizeLic.licence_number}.pdf`, `${talentLic.licence_number}.pdf`]);
+    expect(buyer.attachments!.map((a) => a.filename)).toEqual([`${prizeLic.licence_number}.pdf`, `${talentLic.licence_number}.pdf`, expect.stringMatching(/^EPmusic-receipt-.+\.pdf$/)]);
     for (const a of buyer.attachments!) expect(Buffer.from(a.content, 'base64').subarray(0, 5).toString()).toBe('%PDF-');
     // A section per item, in cart order, each with its links.
     const t = buyer.text;
@@ -271,7 +271,7 @@ describe('a mixed cart, paid by card', () => {
     failMail = null;
     expect((await deliver(event('checkout.session.completed', session, 'evt_cart_b1'))).status).toBe(200);
     expect(buyerMails()).toHaveLength(1);
-    expect(buyerMails()[0].attachments).toHaveLength(2);
+    expect(buyerMails()[0].attachments).toHaveLength(3);
     expect(await counter()).toBe(2);
     expect((await licencesOf(orderId)).map((l) => l.licence_number)).toEqual(['EP-2026-0001', 'EP-2026-0002']);
   });
@@ -310,7 +310,7 @@ describe('a mixed cart, paid by card', () => {
     const t = buyerMails()[0].text;
     for (const c of codes) expect(t).toContain(c.code);
     expect(links(buyerMails()[0]).map((l) => l.label)).toEqual([whenFile, talentFile]);
-    expect(buyerMails()[0].attachments).toBeUndefined();
+    expect(buyerMails()[0].attachments).toEqual([expect.objectContaining({ filename: expect.stringMatching(/^EPmusic-receipt-/) })]);
   });
 
   it('a cart of one product behaves as a single-product order (same steps, one attachment, its own wording)', async () => {
@@ -320,7 +320,7 @@ describe('a mixed cart, paid by card', () => {
     expect(b.subject).toBe('Your EPmusic order: The Prize');
     expect(b.text).toContain('Thank you for your order of The Prize.');
     expect(b.text).toContain('Musical: The Prize');
-    expect(b.attachments).toHaveLength(1);
+    expect(b.attachments).toHaveLength(2);
     expect((await licencesOf(orderId)).map((l) => l.performances)).toEqual([4]);
     expect(await stepsOf(orderId)).toEqual(['buyer-email', 'owner-email', 'perusal-credit']);
   });
@@ -362,7 +362,7 @@ describe('an invoice request for a cart, paid out of band', () => {
     expect((await order(orderId)).status).toBe('fulfilled');
     expect((await licencesOf(orderId)).map((l) => [l.musical_slug, l.performances])).toEqual([['the-prize', 4], ['the-talent-show', 3]]);
     expect(buyerMails()).toHaveLength(1);
-    expect(buyerMails()[0].attachments).toHaveLength(2);
+    expect(buyerMails()[0].attachments).toHaveLength(3);
     expect(links(buyerMails()[0])).toHaveLength(9);
     expect((await deliver(event('invoice.paid', inv, 'evt_inv_cart_2'))).status).toBe(200);
     expect(buyerMails()).toHaveLength(1);

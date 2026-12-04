@@ -74,7 +74,7 @@ describe('extra licence', () => {
     expect(lic.licence_number).not.toBe(original.licence_number);
     expect(b.ownerEmail!.text).not.toContain('LICENCE CHECK');
     expect(licenceNumberIn(b.buyerEmail!.text)).toBe(lic.licence_number);
-    expect(b.buyerEmail!.attachments).toHaveLength(1);
+    expect(b.buyerEmail!.attachments).toHaveLength(2);
   });
 
   it('issues a standalone licence and warns the owner when the school does not match', async () => {

@@ -22,6 +22,28 @@ To regenerate (needs Node 22 or newer):
 
 The PNG renders were made with `pdftoppm -r 90 -png <file>.pdf renders/<file>`.
 
+## Sample invoice and receipts
+
+For client review (task C-23, issue #35). Made-up school, order numbers and (if none are set yet) bank details, with the real renderer and the current business settings.
+
+- `invoice-bank-transfer.pdf`: the invoice for a school that pays by bank transfer: invoice number, date of issue, due date, who it is billed to, the dates and venue, the line at the catalogue price, the amount due, the GST wording, the bank details and the "issued by" block.
+- `receipt-card.pdf`: the receipt for a card payment, with the licence number, the date paid and the payment method.
+- `receipt-cart.pdf`: a receipt for a cart with several lines and a promotion code credit, to show the table.
+- `renders/`: PNG pictures of each page.
+
+What to check:
+
+- It follows the Performing Rights Licence: the teal header with the EPmusic wordmark (as on the licence), the deep-teal title band, mint field panels and the "issued by" block. Built-in Times and Helvetica again.
+- The content is what the Stripe invoice carries today: the school, the contact, the dates and venue, the ABN (once it is in Business details), the lines at catalogue prices, the total, the GST wording ("No GST has been charged." until the business is GST registered, then the document is titled TAX INVOICE) and the bank details.
+- Labels (INVOICE NUMBER, DATE DUE, HOW TO PAY and so on) are new wording needing the client's approval (`INVOICE_PDF_TEXT` in `src/lib/invoice-pdf.ts`).
+- These are not sent to buyers yet. Wiring them into the emails waits for the client's confirmation of the design (see `DECISIONS.md [C-23]`).
+
+To regenerate (needs Node 22 or newer):
+
+    pnpm samples:invoice
+
+PNG renders: `pdftoppm -r 90 -png <file>.pdf renders/<file>`.
+
 ## Sample order emails
 
 Also for H2-06. Made-up order (school "Sample Primary School", fake links and licence number), rendered by the real email code with the current Site settings > Order emails.

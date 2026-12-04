@@ -123,8 +123,9 @@ describe('invoice request', () => {
     expect(licenceFor(order.id)).toMatchObject([{ school_name: first.school, performances: 2, amends_licence_number: original.licence_number }]);
     const buyerMail = (await emailsTo(first.email)).find((e) => e.subject.startsWith('Your EPmusic order') && e.text.includes(licenceFor(order.id)[0].licence_number))!;
     expect(buyerMail).toBeTruthy();
-    expect(buyerMail.attachments).toHaveLength(1);
+    expect(buyerMail.attachments).toHaveLength(2);
     expect(buyerMail.attachments[0].filename).toBe(`${licenceFor(order.id)[0].licence_number}.pdf`);
+    expect(buyerMail.attachments[1].filename).toMatch(/^EPmusic-receipt-/);
     expect(downloadLinks(buyerMail).some((l) => l.label === `${licenceFor(order.id)[0].licence_number}.pdf`)).toBe(true);
     const ownerPaid = (await emailsTo(stack().secrets.ownerEmail)).find((e) => e.subject.includes(order.id))!;
     expect(ownerPaid.text).toContain(`${(lic.unitAmount * 2 / 100).toFixed(2)}`);

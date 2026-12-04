@@ -17,6 +17,7 @@ import {
   emailSettingsOf, renderBuyerEmail, renderCartBuyerEmail, renderCartOwnerEmail, renderOwnerEmail, sendEmail,
   type CartMailItem, type EmailAttachment, type EmailEnv,
 } from './email';
+import { renderReceipt } from './receipt';
 import { formText, howHeardText, isState, stateOptionLabel } from './checkout-form';
 import { licencePdfKey, licencePdfKeyFor, linkExpiry, perusalEntry, signDownloadLinks, type DownloadLink, type LinkEnv } from './links';
 
@@ -221,6 +222,27 @@ async function renderLicence(
 
 // --------------------------------------------------------------- email (C-06)
 
+/**
+ * C-23: the receipt PDF for the buyer email, or null. The receipt is a courtesy: if it cannot be built, the email
+ * still goes with the licence and links (the failure is logged, never thrown).
+ */
+async function receiptAttachment(job: FulfilmentJob): Promise<EmailAttachment | null> {
+  const { order, ctx } = job;
+  try {
+    const stripeInvoice = ctx.invoice ?? (typeof ctx.session?.invoice === 'object' ? ctx.session.invoice : null);
+    const numbers = (job.lines?.length ? job.lines.map((l) => l.licence?.licence_number) : [job.licence?.licence_number])
+      .filter((n): n is string => !!n);
+    const { filename, bytes } = await renderReceipt({
+      order, items: job.items, catalogue: ctx.catalogue, licenceNumbers: numbers,
+      invoiceNumber: stripeInvoice?.number ?? null, now: ctx.now?.() ?? new Date(),
+    });
+    return { filename, content: bytes, contentType: 'application/pdf' };
+  } catch (e) {
+    ctx.log?.({ orderId: order.id, step: 'buyer-email', outcome: 'receipt_failed', error: (e as Error).message });
+    return null;
+  }
+}
+
 /** The product's musical title, else its name: what the emails call the purchase. */
 const subjectOf = (job: FulfilmentJob) => job.product.musicalTitle || job.product.name;
 
@@ -266,6 +288,7 @@ export const buyerEmailStep: FulfilmentStep = {
     const links = (job.outputs.downloadLinks as DownloadLink[] | undefined) ?? [];
     const expireAt = (job.outputs.downloadLinksExpireAt as string | undefined) ?? '';
     const credit = await issuedCredit(job);
+    const receipt = await receiptAttachment(job);
     const mail = renderBuyerEmail({
       orderId: order.id, musical: subjectOf(job), school: order.school_name, licence, links,
       linksExpireAt: expireAt, invoiceUrl: await hostedInvoiceUrl(job),
@@ -277,8 +300,12 @@ export const buyerEmailStep: FulfilmentStep = {
     await sendEmail(env, {
       to: order.customer_email, subject: mail.subject, html: mail.html, text: mail.text,
       replyTo: contactEmail || undefined,
-      attachments: licence && pdf instanceof Uint8Array
-        ? [{ filename: `${licence.number}.pdf`, content: pdf, contentType: 'application/pdf' }] : undefined,
+      attachments: (() => {
+        const all: EmailAttachment[] = [];
+        if (licence && pdf instanceof Uint8Array) all.push({ filename: `${licence.number}.pdf`, content: pdf, contentType: 'application/pdf' });
+        if (receipt) all.push(receipt);
+        return all.length ? all : undefined;
+      })(),
     }, { idempotencyKey: `${order.id}:buyer-email` });
   },
 };
@@ -374,6 +401,8 @@ async function cartBuyerEmail(job: FulfilmentJob): Promise<void> {
   const env = ctx.env as EmailEnv;
   const { emails, contactEmail } = emailSettingsOf(ctx.catalogue);
   const attachments = cartAttachments(job);
+  const receipt = await receiptAttachment(job);
+  if (receipt) attachments.push(receipt);
   const mail = renderCartBuyerEmail({
     orderId: order.id, school: order.school_name, contactName: order.contact_name,
     performanceDates: order.performance_dates, performanceVenue: order.performance_venue,

@@ -1851,6 +1851,34 @@
     {
       "text": "outside",
       "reason": "[issue #34]: not visitor copy. The stored key of a state option (the value of the state dropdown)."
+    },
+    {
+      "text": "53% 30%",
+      "reason": "A-25: not visitor copy. A CSS focal point for a photo (object-position), set in the content document (Elisa, in her circle; was 50% 38%)."
+    },
+    {
+      "text": "Please use {number} as your payment reference.",
+      "reason": "C-23: NEW WORDING NEEDING CLIENT APPROVAL. Printed under the bank details on a bank-transfer invoice (INVOICE_PDF_TEXT.payReference in src/lib/invoice-pdf.ts), so the owner can match a payment to an invoice (Elisa asked, 2026-12-04). Code default; not on the live site."
+    },
+    {
+      "text": "Card",
+      "reason": "C-23: NEW WORDING NEEDING CLIENT APPROVAL. A label printed on the receipt PDF attached to the buyer email (RECEIPT_TEXT in src/lib/receipt.ts), in the look Elisa approved (2026-12-04). Code default; not editable in the editor."
+    },
+    {
+      "text": "Promotion code credit",
+      "reason": "C-23: NEW WORDING NEEDING CLIENT APPROVAL. A label printed on the receipt PDF attached to the buyer email (RECEIPT_TEXT in src/lib/receipt.ts), in the look Elisa approved (2026-12-04). Code default; not editable in the editor."
+    },
+    {
+      "text": "Licence numbers",
+      "reason": "C-23: NEW WORDING NEEDING CLIENT APPROVAL. A label printed on the receipt PDF attached to the buyer email (RECEIPT_TEXT in src/lib/receipt.ts), in the look Elisa approved (2026-12-04). Code default; not editable in the editor."
+    },
+    {
+      "text": "Dates and venue",
+      "reason": "C-23: NEW WORDING NEEDING CLIENT APPROVAL. A label printed on the receipt PDF attached to the buyer email (RECEIPT_TEXT in src/lib/receipt.ts), in the look Elisa approved (2026-12-04). Code default; not editable in the editor."
+    },
+    {
+      "text": "EPmusic-receipt",
+      "reason": "C-23: NEW WORDING NEEDING CLIENT APPROVAL. A label printed on the receipt PDF attached to the buyer email (RECEIPT_TEXT in src/lib/receipt.ts), in the look Elisa approved (2026-12-04). Code default; not editable in the editor."
     }
   ]
 }

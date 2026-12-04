@@ -207,7 +207,7 @@ describe('full fulfilment run', () => {
     expect(buyer.body.text).toContain('23 May 2028');
     expect(buyer.body.text).toContain('https://shop.example.test/dl/');
     expect(buyer.body.text).toContain('https://invoice.stripe.com/i/test_1');
-    expect(buyer.body.attachments).toHaveLength(1);
+    expect(buyer.body.attachments).toHaveLength(2);
     expect(buyer.body.attachments[0].filename).toBe(`${res.licenceNumber}.pdf`);
     expect(buyer.body.attachments[0].content_type).toBe('application/pdf');
     expect(Buffer.from(buyer.body.attachments[0].content, 'base64').subarray(0, 5).toString()).toBe('%PDF-');
@@ -335,7 +335,7 @@ describe('full fulfilment run', () => {
     const res = await fulfilOrder(order, ctx({ catalogue: off }));
     expect(res.licenceNumber).toBeNull();
     expect(sent).toHaveLength(2);
-    expect(sent[0].body.attachments).toBeUndefined();
+    expect(sent[0].body.attachments).toEqual([expect.objectContaining({ filename: expect.stringMatching(/^EPmusic-receipt-/) })]);
     expect(sent[0].body.text).not.toContain('Performing Rights Licence');
     expect(sent[0].body.subject).toContain(p.musicalTitle || p.name);
     expect(sent[1].body.text).not.toContain('Licence number');

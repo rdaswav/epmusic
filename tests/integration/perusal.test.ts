@@ -31,7 +31,7 @@ describe('perusal script for The Talent Show', () => {
     expect(mail.text).toContain('Perusal script for: The Talent Show');
     const links = downloadLinks(mail);
     expect(links.map((l) => l.label)).toEqual([TALENT]);
-    expect(mail.attachments).toHaveLength(0);
+    expect(mail.attachments.map((a: any) => a.filename)).toEqual([expect.stringMatching(/^EPmusic-receipt-/)]);
     if (isMock()) {
       const promos = (await mockStripe()).promotionCodes.filter((p: any) => p.metadata?.orderId === b.order.id);
       expect(promos).toHaveLength(1);
