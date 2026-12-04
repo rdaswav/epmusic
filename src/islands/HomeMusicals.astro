@@ -4,7 +4,7 @@
 import MusicalCard from '../components/MusicalCard.astro';
 import { splitTrailingPeriod } from '../lib/format';
 import { tf } from './field';
-const { home, settings, cards } = Astro.props as { home: any; settings: any; cards: Array<{ musical: any; product: any; choreo?: any }> };
+const { home, settings, cards } = Astro.props as { home: any; settings: any; cards: Array<{ musical: any; product: any }> };
 const { head, dot } = splitTrailingPeriod(home.musicalsHeading);
 ---
 <section class="section section--mint home__musicals" aria-labelledby="home-musicals">
@@ -15,7 +15,7 @@ const { head, dot } = splitTrailingPeriod(home.musicalsHeading);
     </div>
     <ul class="home__grid">
       {cards.map((c) => (
-        <li><MusicalCard musical={c.musical} product={c.product} choreo={c.choreo} labels={settings.factLabels} /></li>
+        <li><MusicalCard musical={c.musical} product={c.product} labels={settings.factLabels} /></li>
       ))}
     </ul>
   </div>

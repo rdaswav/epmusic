@@ -87,6 +87,7 @@ included:
       link: "/uploads/files/performing-rights-licence-sample.pdf"
   physicalScript: "If you would like to order a physical, ring- bound copy of the script, please let us know! It will be an additional AU$25 plus shipping."
 choreography:
+  pillLabel: "Choreography"
   cardLabel: "Optional extra: Choreography Videos."
   cardNote: "tutorial and performance videos"
   heading: "choreography videos (optional extra)."

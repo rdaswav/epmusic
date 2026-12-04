@@ -15,10 +15,12 @@ import VideoFacade from '../components/VideoFacade.astro';
 import Testimonial from '../components/Testimonial.astro';
 import Breadcrumb from '../components/Breadcrumb.astro';
 import { formatPrice, musicalPrice, splitTrailingPeriod } from '../lib/format';
+import { CART_TEXT, MAX_CART_ITEMS } from '../lib/cart';
 import { tf } from './field';
 
-const { musical, settings, pkg, founder, writers, choreoProductSlug } = Astro.props as {
+const { musical, settings, pkg, founder, writers, choreoProductSlug, choreo: choreoProduct = null, display = null, text = null } = Astro.props as {
   musical: any; settings: any; pkg: any; founder?: any; writers?: any[]; choreoProductSlug?: string | null;
+  choreo?: any; display?: any; text?: any;
 };
 // A-26: no purchase form on a musical's page. The Buy button goes to the buy page, where the package is added to the cart.
 const BUY_PAGE = '/shopprimaryschoolmusicals/';
@@ -37,6 +39,10 @@ const includedItems = (musical.included?.items ?? []).filter((i: any) => i?.text
 const songs = (musical.songList ?? []) as string[];
 const hasScripts = (musical.scriptSamples ?? []).some((s: any) => s?.label);
 const hasAudio = (musical.musicSamples ?? []).some((s: any) => s?.title);
+// The optional choreography add-on under the buy box: a pill, the explanation beside it (price from the product) and Add to cart.
+const choreoPrice = choreoProduct && choreoProduct.available !== false && choreoProduct.price != null && choreoProduct.price !== '' ? formatPrice(choreoProduct.price) : '';
+const choreoPillText = choreo?.pillLabel && choreo?.cardLabel && choreoPrice ? [choreo.cardLabel, choreoPrice, choreo.cardNote].filter(Boolean).join(' ') : '';
+const cartMessages = { duplicate: CART_TEXT.duplicate, tooMany: CART_TEXT.tooMany.replace('{max}', String(MAX_CART_ITEMS)), notAvailable: CART_TEXT.notAvailable };
 const choreoNumbers = (choreo?.numbers ?? []) as string[];
 /** A heading's trailing full stop goes in its own span (the text itself is unchanged). */
 const split = (t: string | null | undefined) => splitTrailingPeriod(t);
@@ -73,6 +79,17 @@ const royaltyInCost = !!(musical.included?.heading && settings.royaltyNote);
       {pkg && (
         <div class="show-hero__buy">
           <BuyPanel product={pkg} settings={settings} buyLabel={musical.buyLabel} buyHref={buyHref} />
+          {choreoPillText && display && text && (
+            <div class="show-addon" data-component="choreo-addon" data-sku={choreoProduct._sys.filename}
+              data-display={JSON.stringify(display)} data-messages={JSON.stringify(cartMessages)} data-added={text.addedLabel}>
+              <div class="show-addon__row">
+                <span class="chip chip--extra show-addon__pill" data-tina-field={tf(choreo, 'pillLabel')}>{choreo.pillLabel}</span>
+                <p class="show-addon__text" data-zone="choreo-price" data-tina-field={tf(choreo, 'cardLabel')}>{choreoPillText}</p>
+              </div>
+              <button type="button" class="btn btn--accent show-addon__add" data-add aria-label={`${text.addToCartLabel}: ${choreoProduct.name}`}>{text.addToCartLabel}</button>
+              <p class="show-addon__feedback" role="status" data-feedback><span data-msg></span> <a href="/cart/" data-view hidden>{text.viewCartLabel}</a></p>
+            </div>
+          )}
         </div>
       )}
       {settings.royaltyNote && !royaltyInCost && <p class="show__note" data-tina-field={tf(settings, 'royaltyNote')}>{settings.royaltyNote}</p>}
@@ -205,6 +222,32 @@ const royaltyInCost = !!(musical.included?.heading && settings.royaltyNote);
 {pkg && (
   <StickyCta price={price} label={musical.buyLabel || settings.ui?.buyLabel || ''} href={buyHref} name={musical.title} />
 )}
+<script>
+  // Add the choreography videos to the cart with the musical (same cart as the buy page; only the product is stored).
+  import { addLine, announce, readCart, writeCart, type CartDisplay } from '../lib/cart-client';
+  document.querySelectorAll<HTMLElement>('[data-component="choreo-addon"]').forEach((root) => {
+    const display = JSON.parse(root.dataset.display || '{}') as CartDisplay;
+    const messages = JSON.parse(root.dataset.messages || '{}') as Record<string, string>;
+    const button = root.querySelector<HTMLButtonElement>('[data-add]')!;
+    const feedback = root.querySelector<HTMLElement>('[data-feedback]')!;
+    const msg = feedback.querySelector<HTMLElement>('[data-msg]')!;
+    const view = feedback.querySelector<HTMLElement>('[data-view]')!;
+    button.addEventListener('click', () => {
+      const r = addLine(readCart(), { sku: root.dataset.sku! }, display);
+      if (r.failure) {
+        msg.textContent = r.failure === 'duplicate' ? messages.duplicate : r.failure === 'too_many' ? messages.tooMany : messages.notAvailable;
+        feedback.dataset.state = 'error';
+        view.hidden = r.failure !== 'duplicate' && r.failure !== 'too_many';
+        return;
+      }
+      writeCart(r.lines);
+      announce();
+      msg.textContent = root.dataset.added ?? '';
+      feedback.dataset.state = 'added';
+      view.hidden = false;
+    });
+  });
+</script>
 <style>
   /* breadcrumb strip */
   .show-crumbs { background: var(--color-surface); }
@@ -225,6 +268,17 @@ const royaltyInCost = !!(musical.included?.heading && settings.royaltyNote);
   .show-hero__details { display: grid; gap: 20px; min-width: 0; }
   .show-hero__lead { max-width: none; font-size: 18px; line-height: 1.3; color: var(--color-text); }
   .show-hero__buy { background: var(--color-bg); border-radius: var(--radius-card); padding: 8px; }
+  /* choreography add-on under the buy box: pill, explanation beside it, Add to cart */
+  .show-addon { display: grid; gap: 10px; margin-top: 12px; padding: 14px 16px; background: var(--color-bg); border-radius: var(--radius-card); }
+  .show-addon__row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 12px; }
+  .show-addon__pill { flex: none; }
+  .show-addon__text { flex: 1 1 14rem; margin: 0; max-width: none; font-size: 16px; line-height: 1.4; }
+  .show-addon__add { justify-self: start; }
+  .show-addon__feedback { margin: 0; max-width: none; font-size: 15px; font-weight: 600; }
+  .show-addon__feedback:has([data-msg]:empty) { display: none; }
+  .show-addon__feedback[data-state='error'] { color: var(--color-error); }
+  .show-addon__feedback a { display: inline-flex; align-items: center; min-height: var(--tap-target); }
+  .show-addon__feedback a[hidden] { display: none; }
   .show-hero__details .show__note { color: var(--color-text); }
   /* A-22: the sentence above the buy panel is one line more, so the desktop spacing is a little tighter: the price stays in the first viewport at 1280 by 900. */
   @media (min-width: 48rem) {
