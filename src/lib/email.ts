@@ -42,6 +42,11 @@ export const EMAIL_TEXT = {
   buyerPlaylistNote: 'Your choreography videos are in this playlist. Please keep the link to your school.',
   buyerPromoNote: 'Your {creditAmount} credit code is {promoCode}. Enter it at checkout when you buy a complete musical package.',
   buyerSignoff: 'Kind regards, EPmusic',
+  // Issue #34: bonus blocks, Elisa's own wording from her draft email (2026-12-02), plain text. Editable in Site settings > Order emails.
+  buyerWorkshopsNote: 'For schools located in Victoria, we offer choreography and performance direction workshops to support and enhance your production experience.',
+  buyerChoreoNote: 'Choreography for {musical} is available as a video resource and may be purchased at any time.',
+  buyerShowDetailsNote: 'Please let us know your production dates and venue once you have them (this is a requirement of your performing rights licence). And feel free to send through photos, updates, or feedback anytime!',
+  buyerHelpNote: "We’re just an email away if you need support with your production - whether it’s a quick question or something more involved, we’re here to help!",
   resendSubject: 'Your EPmusic download links: {musical}',
   resendIntro: 'Here are new download links for your order of {musical}.',
   ownerSubject: 'New order {orderId}: {musical} for {school}',
@@ -219,6 +224,30 @@ export interface BuyerEmailData {
   performanceVenue?: string | null;
   /** C-19: the choreography playlist (paid content), shown before the download links. Null for every other product. */
   playlistUrl?: string | null;
+  /** Victorian schools only (issue #34): the workshops page address. Null for every other order. */
+  workshopsUrl?: string | null;
+  /** Musicals in this order whose choreography video can be bought, with the product page address (issue #34). */
+  choreoOffers?: ChoreoOffer[];
+}
+
+export interface ChoreoOffer { musical: string; url: string }
+
+/** A link shown as its own address (no new wording), without the scheme. */
+const bareLink = (url: string): MailLink => ({ label: url.replace(/^https?:\/\//, '').replace(/\/$/, ''), url });
+
+/** Issue #34: the bonus blocks after the licence note: workshops (Victoria only), choreography videos, show details, help. */
+function bonusBlocks(
+  d: { workshopsUrl?: string | null; choreoOffers?: ChoreoOffer[] }, hasLicence: boolean,
+  w: (k: EmailTextKey, v?: Record<string, string>) => string, base: Record<string, string>,
+): Block[] {
+  const out: Block[] = [];
+  if (d.workshopsUrl) out.push({ t: 'p', text: w('buyerWorkshopsNote') }, { t: 'links', items: [bareLink(d.workshopsUrl)] });
+  for (const o of d.choreoOffers ?? []) {
+    out.push({ t: 'p', text: w('buyerChoreoNote', { ...base, musical: o.musical }) }, { t: 'links', items: [bareLink(o.url)] });
+  }
+  if (hasLicence) out.push({ t: 'p', text: w('buyerShowDetailsNote') });
+  out.push({ t: 'p', text: w('buyerHelpNote') });
+  return out;
 }
 
 /** The blocks that deliver a choreography playlist: a short note, then one clear link. Empty when there is none. */
@@ -243,7 +272,7 @@ function vars(d: VarSource): Record<string, string> {
 
 export function renderBuyerEmail(d: BuyerEmailData, s?: EmailSettings): Rendered {
   const v = vars(d);
-  const w = (k: EmailTextKey) => fill(wording(s, k), v);
+  const w = (k: EmailTextKey, o: Record<string, string> = v) => fill(wording(s, k), o);
   const L = EMAIL_TEXT.labels;
   const blocks: Block[] = [{ t: 'p', text: w('buyerIntro') }];
   const rows: [string, string][] = [[L.musical, d.musical], [L.school, d.school]];
@@ -256,6 +285,7 @@ export function renderBuyerEmail(d: BuyerEmailData, s?: EmailSettings): Rendered
   blocks.push(...playlistBlocks(d.playlistUrl, w));
   if (d.links.length) blocks.push({ t: 'p', text: w('buyerLinksNote') }, { t: 'links', items: d.links });
   if (d.licence) blocks.push({ t: 'p', text: w('buyerLicenceNote') });
+  blocks.push(...bonusBlocks(d, !!d.licence, w, v));
   if (d.promoCode) blocks.push({ t: 'p', text: w('buyerPromoNote') });
   if (d.invoiceUrl) blocks.push({ t: 'p', text: w('buyerInvoiceNote') }, { t: 'link', url: d.invoiceUrl });
   else blocks.push({ t: 'p', text: w('buyerInvoiceFallback') });
@@ -379,6 +409,8 @@ export interface CartBuyerEmailData {
   items: CartMailItem[];
   linksExpireAt: string;
   invoiceUrl: string | null;
+  workshopsUrl?: string | null;
+  choreoOffers?: ChoreoOffer[];
 }
 
 /** The rows that describe one product (existing labels only). */
@@ -424,6 +456,7 @@ export function renderCartBuyerEmail(d: CartBuyerEmailData, s?: EmailSettings): 
     if (i.licence) blocks.push({ t: 'p', text: w('buyerLicenceNote', v) });
     if (i.promoCode) blocks.push({ t: 'p', text: w('buyerPromoNote', v) });
   }
+  blocks.push(...bonusBlocks(d, d.items.some((i) => i.licence), w, base));
   if (d.invoiceUrl) blocks.push({ t: 'p', text: w('buyerInvoiceNote') }, { t: 'link', url: d.invoiceUrl });
   else blocks.push({ t: 'p', text: w('buyerInvoiceFallback') });
   blocks.push({ t: 'p', text: w('buyerSignoff') });

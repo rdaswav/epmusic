@@ -18,6 +18,7 @@ import {
   type CartMailItem, type EmailAttachment, type EmailEnv,
 } from './email';
 import { renderReceipt } from './receipt';
+import type { ChoreoOffer } from './email';
 import { formText, howHeardText, isState, stateOptionLabel } from './checkout-form';
 import { licencePdfKey, licencePdfKeyFor, linkExpiry, perusalEntry, signDownloadLinks, type DownloadLink, type LinkEnv } from './links';
 
@@ -222,6 +223,31 @@ async function renderLicence(
 
 // --------------------------------------------------------------- email (C-06)
 
+const DEFAULT_SITE = 'https://www.epmusic.com.au';
+const siteOf = (job: FulfilmentJob): string => {
+  const s = (job.ctx.env as { SITE_URL?: unknown }).SITE_URL;
+  return (typeof s === 'string' && /^https?:\/\//.test(s.trim()) ? s.trim() : DEFAULT_SITE).replace(/\/+$/, '');
+};
+
+/** Issue #34: the workshops page address for a school in Victoria, else null (the state is the buyer's own answer). */
+export const workshopsUrlFor = (job: FulfilmentJob): string | null => (job.order.state === 'vic' ? `${siteOf(job)}/workshops` : null);
+
+/**
+ * Issue #34: for each musical in the order (by its package) whose choreography video is on sale and not already in
+ * the order, the choreography product page. Titles and addresses come from the catalogue only.
+ */
+export function choreoOffersFor(job: FulfilmentJob): ChoreoOffer[] {
+  const products = isCart(job) ? (job.lines ?? []).map((l) => l.product) : [job.product];
+  const bought = new Set(products.filter((p) => p.kind === 'choreography').map((p) => p.musical));
+  const out: ChoreoOffer[] = [];
+  for (const p of products) {
+    if (p.kind !== 'package' || !p.musical || bought.has(p.musical) || out.some((o) => o.musical === p.musicalTitle)) continue;
+    const choreo = Object.values(job.ctx.catalogue.products).find((c) => c.kind === 'choreography' && c.musical === p.musical && c.available);
+    if (choreo) out.push({ musical: p.musicalTitle || p.name, url: `${siteOf(job)}/product-page/${encodeURIComponent(choreo.sku)}/` });
+  }
+  return out;
+}
+
 /**
  * C-23: the receipt PDF for the buyer email, or null. The receipt is a courtesy: if it cannot be built, the email
  * still goes with the licence and links (the failure is logged, never thrown).
@@ -296,6 +322,7 @@ export const buyerEmailStep: FulfilmentStep = {
       perusalMusical: perusalTitleOf(job),
       contactName: order.contact_name, performanceDates: order.performance_dates, performanceVenue: order.performance_venue,
       playlistUrl: playlistFor(job.product),
+      workshopsUrl: workshopsUrlFor(job), choreoOffers: choreoOffersFor(job),
     }, emails);
     await sendEmail(env, {
       to: order.customer_email, subject: mail.subject, html: mail.html, text: mail.text,
@@ -409,6 +436,7 @@ async function cartBuyerEmail(job: FulfilmentJob): Promise<void> {
     items: await cartMailItems(job),
     linksExpireAt: (job.outputs.downloadLinksExpireAt as string | undefined) ?? '',
     invoiceUrl: await hostedInvoiceUrl(job),
+    workshopsUrl: workshopsUrlFor(job), choreoOffers: choreoOffersFor(job),
   }, emails);
   await sendEmail(env, {
     to: order.customer_email, subject: mail.subject, html: mail.html, text: mail.text,
