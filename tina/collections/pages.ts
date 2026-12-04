@@ -73,7 +73,7 @@ const videos: Template = {
   name: 'videos', label: 'Videos page',
   fields: [
     seo, text('heading', 'Heading'),
-    { type: 'object', name: 'videos', label: 'Videos', list: true, ui: { itemProps: (i: { title?: string }) => ({ label: i?.title }) }, fields: [text('title', 'Title'), text('youtubeId', 'YouTube video ID')] },
+    { type: 'object', name: 'videos', label: 'Videos', list: true, ui: { itemProps: (i: { title?: string }) => ({ label: i?.title }) }, fields: [text('title', 'Title'), text('youtubeId', 'YouTube video ID'), { type: 'string', name: 'group', label: 'Group (Trailers, Clips, Choreography or Workshops)', options: [{ value: 'trailers', label: 'Trailers' }, { value: 'clips', label: 'Clips' }, { value: 'choreography', label: 'Choreography' }, { value: 'workshops', label: 'Workshops' }] }] },
   ],
 };
 

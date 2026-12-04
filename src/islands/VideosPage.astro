@@ -4,26 +4,39 @@ import PageBand from '../components/PageBand.astro';
 import VideoFacade from '../components/VideoFacade.astro';
 import { tf } from './field';
 const { page } = Astro.props as { page: Record<string, any> };
-const videos = ((page.videos ?? []) as Array<{ title?: string | null; youtubeId?: string | null } | null>).filter(
-  (v): v is { title?: string | null; youtubeId?: string | null } => !!v?.title,
-);
+type Video = { title?: string | null; youtubeId?: string | null; group?: string | null };
+const videos = ((page.videos ?? []) as Array<Video | null>).filter((v): v is Video => !!v?.title);
+// Issue #34: Elisa's order. Wording is a code default (golden/allowlist.json); a group with no video shows no heading.
+const VIDEO_GROUPS = [['trailers', 'Trailers'], ['clips', 'Clips'], ['choreography', 'Choreography'], ['workshops', 'Workshops']] as const;
+const known = new Set<string>(VIDEO_GROUPS.map(([k]) => k));
+const sections = [
+  { key: 'other', heading: '', items: videos.filter((v) => !known.has(v.group ?? '')) },
+  ...VIDEO_GROUPS.map(([key, heading]) => ({ key, heading, items: videos.filter((v) => v.group === key) })),
+].filter((s) => s.items.length > 0);
 ---
 <PageBand heading={page.heading} headingField={tf(page, 'heading')} />
 <section class="section">
   <div class="container">
-    <ul class="videos__list">
-      {videos.map((v) => (
-        <li class="videos__item">
-          <VideoFacade youtubeId={v.youtubeId} title={v.title ?? ''} />
-          <h2 class="videos__title" data-tina-field={tf(v, 'title')}>{v.title}</h2>
-        </li>
-      ))}
-    </ul>
+    {sections.map((s) => (
+      <section class="videos__group" data-video-group={s.key}>
+        {s.heading && <h2 class="videos__group-title">{s.heading}</h2>}
+        <ul class="videos__list">
+          {s.items.map((v) => (
+            <li class="videos__item">
+              <VideoFacade youtubeId={v.youtubeId} title={v.title ?? ''} />
+              <h3 class="videos__title" data-tina-field={tf(v, 'title')}>{v.title}</h3>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
   </div>
 </section>
 <style>
   .videos__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; }
   .videos__item { display: grid; gap: 12px; align-content: start; }
+  .videos__group + .videos__group { margin-top: 48px; }
+  .videos__group-title { margin: 0 0 20px; }
   .videos__title { font-size: 22px; line-height: 1.25; }
   @media (min-width: 48rem) { .videos__list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (min-width: 64rem) { .videos__list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
