@@ -73,7 +73,7 @@ test.describe("Elisa's circle photo shows her face", () => {
     await page.goto('/');
     const card = page.locator('[data-component="founder-card"]').first();
     const style = (await card.getAttribute('style')) ?? '';
-    expect(style).toContain('--photo-position: 53% 12%');
+    expect(style).toContain('--photo-position: 53% 22%');
     expect(style).toContain('--photo-zoom: 1.15');
     const transform = await card.locator('.founder__photo').evaluate((el) => getComputedStyle(el).transform);
     // A-25 retuned the zoom to 1.15; this assertion still expected the old 1.8.
