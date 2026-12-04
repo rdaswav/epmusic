@@ -35,7 +35,7 @@ async function checkMixedEmail(email: string, orderId: string, c: ReturnType<typ
   expect(new Set(numbers).size).toBe(2);
   for (const n of numbers) expect(n).toMatch(/^EP-\d{4}-\d{4}$/);
   const licences = mail.attachments.filter((a: any) => !a.filename.startsWith('EPmusic-receipt-'));
-  expect(mail.attachments.at(-1).filename).toMatch(/^EPmusic-receipt-/);
+  expect(mail.attachments.at(-1)?.filename).toMatch(/^EPmusic-receipt-/);
   expect(licences.map((a: any) => a.filename).sort()).toEqual(numbers.map((n: string) => `${n}.pdf`).sort());
   for (const a of mail.attachments) expect(Buffer.from(a.content, 'base64').subarray(0, 5).toString()).toBe('%PDF-');
   for (const s of [c.prize.name, c.talent.name, c.choreo.name, c.perusal.name, 'Performances: 4', 'Performances: 3', `Perusal script for: ${c.when.musicalTitle}`, 'credit code is PERUSAL-'])
