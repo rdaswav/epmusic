@@ -107,7 +107,7 @@ test.describe('quote carousel', () => {
     await expect(region.getByRole('group', { name: `1 of ${N}`, exact: true, includeHidden: true })).toHaveCount(1);
     await expect(region.getByRole('group', { name: `2 of ${N}`, exact: true, includeHidden: true })).toHaveCount(1);
     await expect(region.getByRole('group', { name: `${N} of ${N}`, exact: true, includeHidden: true })).toHaveCount(1);
-    await expect(region.getByRole('group', { name: `2 of ${N}` })).toBeHidden();
+    await expect(region.getByRole('group', { name: `2 of ${N}`, exact: true })).toBeHidden();
     await expect(region.getByRole('button', { name: 'Previous quote' })).toBeVisible();
     await expect(region.getByRole('button', { name: 'Next quote' })).toBeVisible();
     await expect(region.getByRole('button', { name: 'Pause' })).toBeVisible();
