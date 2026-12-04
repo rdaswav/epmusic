@@ -24,7 +24,7 @@ test.beforeEach(async ({ page }) => {
 const isPhone = (info: { project: { name: string } }) => info.project.name === 'phone';
 const size = (page: Page, info: { project: { name: string } }) =>
   page.setViewportSize(isPhone(info) ? { width: 390, height: 844 } : { width: 1280, height: 900 });
-const prow = (page: Page, slug: string) => page.locator(`[data-component="perusal-row"][data-musical="${slug}"]`);
+const prow = (page: Page) => page.locator('[data-component="perusal-row"]');
 
 test('the mapping is what the test expects (two musicals today, three without a PDF)', () => {
   expect(mapped.sort()).toEqual(['the-talent-show', 'whenigrowup']);
@@ -47,33 +47,27 @@ for (const slug of allSlugs) {
 }
 
 test.describe('buy list', () => {
-  test('each musical with a perusal PDF has a perusal row inside its group, with its price and the explanation; no generic or licence row', async ({ page }, info) => {
+  test('one perusal block at the foot of the page, with its price, the explanation and a drop-down of the mapped musicals; no generic or licence row', async ({ page }, info) => {
     await size(page, info);
     await page.goto('/shopprimaryschoolmusicals');
-    await expect(page.locator('[data-component="perusal-row"]')).toHaveCount(mapped.length);
-    for (const slug of mapped) {
-      const row = prow(page, slug);
-      await expect(row).toHaveCount(1);
-      await expect(row.locator('[data-zone="price"]')).toHaveText(price(perusalMd));
-      await expect(row.locator('.shop__explain')).toHaveText(explanation);
-      await expect(row.locator('h3')).toHaveText('Perusal Scripts');
-      await expect(row.locator('a.shop__poster')).toHaveCount(1);
-      const group = page.locator('.shop__group', { has: page.locator(`.shop__group-link[href="/${slug}"]`) });
-      await expect(group.locator('[data-component="perusal-row"]')).toHaveCount(1);
-    }
-    for (const slug of unmapped) await expect(prow(page, slug)).toHaveCount(0);
+    const row = page.locator('[data-component="perusal-row"]');
+    await expect(row).toHaveCount(1);
+    await expect(row.locator('[data-zone="price"]')).toHaveText(`${price(perusalMd)} AUD`);
+    await expect(row.locator('.shop__explain')).toContainText(explanation);
+    await expect(row.locator('h2')).toHaveText('Perusal Scripts');
+    const values = await row.locator('select[name="musical"] option').evaluateAll((os) => os.map((o) => (o as HTMLOptionElement).value));
+    expect([...values].sort()).toEqual([...mapped].sort());
     for (const sku of HIDDEN) await expect(page.locator(`[data-component="product-card"][data-sku="${sku}"]`)).toHaveCount(0);
     await expect(page.locator('main')).not.toContainText('Additional Performing Rights Licence');
-    await expect(page.locator('.shop__group--plain')).toHaveCount(0);
-    // the perusal row sits after the musical's own products
-    const last = await page.locator('.shop__group', { has: page.locator('.shop__group-link[href="/the-talent-show"]') }).locator('li.shop__item').last().getAttribute('data-component');
-    expect(last).toBe('perusal-row');
+    // the block is the last group on the page
+    expect(await page.locator('.shop > .shop__group').last().getAttribute('data-component')).toBe('perusal-purchase');
   });
 
-  test('Add to cart on a perusal row stores the perusal product with that musical', async ({ page }, info) => {
+  test('Add to cart on the perusal block stores the perusal product with the chosen musical', async ({ page }, info) => {
     await size(page, info);
     await page.goto('/shopprimaryschoolmusicals');
-    await prow(page, 'the-talent-show').getByRole('button', { name: /^Add to cart/ }).click();
+    await prow(page).locator('select[name="musical"]').selectOption('the-talent-show');
+    await prow(page).getByRole('button', { name: /^Add to cart/ }).click();
     expect(await storedCart(page)).toEqual({ items: [{ sku: PERUSAL, musical: 'the-talent-show' }] });
   });
 

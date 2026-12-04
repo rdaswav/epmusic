@@ -14,4 +14,16 @@ const contactNav = settings.nav?.find((n: any) => n?.href === '/contact-8');
   ]}
   fields={{ heading: tf(home, 'heroHeading'), intro: tf(home, 'heroLead'), image: tf(home, 'heroImage'), ctas: [tf(musicalsNav, 'label'), tf(contactNav, 'label')] }}>
   {founder && <FounderCard member={founder} variant="inline" href="/ourteam/" />}
+  {home.googleRating && home.googleReviewsUrl && (
+    <a class="google-rating" href={home.googleReviewsUrl} target="_blank" rel="noopener" data-component="google-rating">
+      <span class="google-rating__stars" aria-hidden="true">★★★★★</span>
+      <span data-tina-field={tf(home, 'googleRating')}>{home.googleRating}</span>
+      {home.googleReviewCount && <span data-tina-field={tf(home, 'googleReviewCount')}>({home.googleReviewCount}</span>}{home.googleReviewCount && home.googleRatingLabel && <span data-tina-field={tf(home, 'googleRatingLabel')}>{home.googleRatingLabel})</span>}
+    </a>
+  )}
 </Hero>
+<style>
+  .google-rating { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: var(--tap-target); color: inherit; font-weight: 600; text-decoration: none; }
+  .google-rating:hover { text-decoration: underline; }
+  .google-rating__stars { letter-spacing: 2px; }
+</style>

@@ -41,9 +41,9 @@ test('one h1, an order summary with the lines and the total, and the questions i
   await expect(lines).toHaveCount(3);
   await expect(lines.nth(0)).toContainText('The Prize - Musical Package');
   await expect(lines.nth(0)).toContainText('3');
-  await expect(lines.nth(0).locator('[data-f="amount"]')).toHaveText('$285');
+  await expect(lines.nth(0).locator('[data-f="amount"]')).toHaveText('$285 AUD');
   await expect(lines.nth(2)).toContainText('When I Grow Up');
-  await expect(page.locator('[data-zone="total"]')).toHaveText('$435');
+  await expect(page.locator('[data-zone="total"]')).toHaveText('$435 AUD');
   const f = form(page);
   expect(await names(f)).toEqual(['school', 'contactName', 'email', 'state', 'howHeard', 'performanceDates', 'performanceVenue']);
   for (const [name, label] of [

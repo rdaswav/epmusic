@@ -65,7 +65,7 @@ test.describe('buy page', () => {
     await page.goto(BUY);
     await expect(page.locator('h1')).toHaveCount(1);
     await expect(page.locator('main form')).toHaveCount(0);
-    const cards = page.locator('[data-component="product-card"], [data-component="perusal-row"]');
+    const cards = page.locator('[data-component="product-card"]');
     const n = await cards.count();
     expect(n).toBeGreaterThanOrEqual(9);
     for (let i = 0; i < n; i++) {
@@ -105,19 +105,17 @@ test.describe('buy page', () => {
     await page.goto(BUY);
     const sel = row(page, PRIZE_PKG).locator('select[name="performances"]');
     expect(await sel.locator('option').allTextContents()).toEqual(['2 (Included in package)', '3', '4', '5', '6']);
-    await expect(row(page, PRIZE_PKG).locator('[data-zone="extra-price"]')).toHaveText(`$${EXTRA_PRICE} per extra performance`);
+    await expect(row(page, PRIZE_PKG).locator('[data-zone="extra-price"]')).toHaveText(`$${EXTRA_PRICE} AUD per extra performance`);
     await expect(row(page, PRIZE_CHOREO).locator('select')).toHaveCount(0);
   });
 
-  test('each musical with a perusal PDF has its own perusal row; the generic perusal product and the licence are not listed', async ({ page }) => {
+  test('one perusal block with a musical drop-down; the generic perusal product and the licence are not listed as products', async ({ page }) => {
     await page.goto(BUY);
     const rows = page.locator('[data-component="perusal-row"]');
-    await expect(rows).toHaveCount(2);
-    for (const slug of ['the-talent-show', 'whenigrowup']) {
-      const r = page.locator(`[data-component="perusal-row"][data-musical="${slug}"]`);
-      await expect(r.locator('[data-zone="price"]')).toHaveText(`$${PERUSAL_PRICE}`);
-      await expect(r.locator('.shop__explain')).toContainText('subtracted');
-    }
+    await expect(rows).toHaveCount(1);
+    await expect(rows.locator('[data-zone="price"]')).toHaveText(`$${PERUSAL_PRICE} AUD`);
+    await expect(rows.locator('.shop__explain')).toContainText('subtracted');
+    expect(await rows.locator('select[name="musical"] option').evaluateAll((os) => os.map((o) => (o as HTMLOptionElement).value))).toEqual(['the-talent-show', 'whenigrowup']);
     await expect(page.locator('[data-component="product-card"][data-sku="additional-performing-rights-licence"]')).toHaveCount(0);
     await expect(page.locator('[data-component="product-card"][data-sku="perusal-scripts-1"]')).toHaveCount(0);
   });
@@ -132,7 +130,8 @@ test.describe('buy page', () => {
     expect(await storedCart(page)).toEqual({ items: [{ sku: PRIZE_CHOREO }] });
     await row(page, PRIZE_PKG).locator('select[name="performances"]').selectOption('4');
     await row(page, PRIZE_PKG).getByRole('button', { name: /^Add to cart/ }).click();
-    await page.locator('[data-component="perusal-row"][data-musical="whenigrowup"]').getByRole('button', { name: /^Add to cart/ }).click();
+    await page.locator('[data-component="perusal-row"] select[name="musical"]').selectOption('whenigrowup');
+    await page.locator('[data-component="perusal-row"]').getByRole('button', { name: /^Add to cart/ }).click();
     await expect(count(page)).toHaveText('(3)');
     expect(await storedCart(page)).toEqual({ items: [{ sku: PRIZE_CHOREO }, { sku: PRIZE_PKG, performances: 4 }, { sku: PERUSAL, musical: 'whenigrowup' }] });
     // Nothing else is stored, and it stays after a reload.
@@ -148,10 +147,12 @@ test.describe('buy page', () => {
     await add.click();
     await expect(row(page, PRIZE_CHOREO).locator('[data-feedback]')).toContainText('That product is already in your cart.');
     await expect(count(page)).toHaveText('(1)');
-    const a = page.locator('[data-component="perusal-row"][data-musical="whenigrowup"]').getByRole('button', { name: /^Add to cart/ });
-    const b = page.locator('[data-component="perusal-row"][data-musical="the-talent-show"]').getByRole('button', { name: /^Add to cart/ });
-    await a.click();
-    await b.click();
+    const pick = page.locator('[data-component="perusal-row"] select[name="musical"]');
+    const addPerusal = page.locator('[data-component="perusal-row"]').getByRole('button', { name: /^Add to cart/ });
+    await pick.selectOption('whenigrowup');
+    await addPerusal.click();
+    await pick.selectOption('the-talent-show');
+    await addPerusal.click();
     await expect(count(page)).toHaveText('(3)');
   });
 
@@ -212,13 +213,13 @@ test.describe('cart page', () => {
     await expect(lines).toHaveCount(3);
     await expect(lines.nth(0).locator('[data-f="name"]')).toHaveText('The Prize - Musical Package');
     await expect(lines.nth(0).locator('select')).toHaveValue('4');
-    await expect(lines.nth(0).locator('[data-f="extra"]')).toHaveText(`$${EXTRA_PRICE} per extra performance`);
-    await expect(lines.nth(0).locator('[data-f="amount"]')).toHaveText(`$${PKG_PRICE + 2 * EXTRA_PRICE}`);
-    await expect(lines.nth(1).locator('[data-f="amount"]')).toHaveText(`$${CHOREO_PRICE}`);
+    await expect(lines.nth(0).locator('[data-f="extra"]')).toHaveText(`$${EXTRA_PRICE} AUD per extra performance`);
+    await expect(lines.nth(0).locator('[data-f="amount"]')).toHaveText(`$${PKG_PRICE + 2 * EXTRA_PRICE} AUD`);
+    await expect(lines.nth(1).locator('[data-f="amount"]')).toHaveText(`$${CHOREO_PRICE} AUD`);
     await expect(lines.nth(1).locator('select')).toHaveCount(0);
     await expect(lines.nth(2).locator('[data-f="detail"]')).toHaveText('The Talent Show');
-    await expect(lines.nth(2).locator('[data-f="amount"]')).toHaveText(`$${PERUSAL_PRICE}`);
-    await expect(page.locator('[data-zone="total"]')).toHaveText(`$${PKG_PRICE + 2 * EXTRA_PRICE + CHOREO_PRICE + PERUSAL_PRICE}`);
+    await expect(lines.nth(2).locator('[data-f="amount"]')).toHaveText(`$${PERUSAL_PRICE} AUD`);
+    await expect(page.locator('[data-zone="total"]')).toHaveText(`$${PKG_PRICE + 2 * EXTRA_PRICE + CHOREO_PRICE + PERUSAL_PRICE} AUD`);
     await expect(page.getByRole('link', { name: 'Continue to checkout' })).toHaveAttribute('href', '/checkout/');
     await page.getByRole('link', { name: 'Continue to checkout' }).click();
     await expect(page).toHaveURL(/\/checkout\/$/);
@@ -229,11 +230,11 @@ test.describe('cart page', () => {
     await seedCart(page, [{ sku: PRIZE_PKG }, { sku: PRIZE_CHOREO }]);
     await page.goto('/cart/');
     const first = page.locator('[data-line]').first();
-    await expect(first.locator('[data-f="amount"]')).toHaveText(`$${PKG_PRICE}`);
+    await expect(first.locator('[data-f="amount"]')).toHaveText(`$${PKG_PRICE} AUD`);
     expect(await first.locator('select option').allTextContents()).toEqual(['2 (Included in package)', '3', '4', '5', '6']);
     await first.locator('select').selectOption('6');
-    await expect(page.locator('[data-line]').first().locator('[data-f="amount"]')).toHaveText(`$${PKG_PRICE + 4 * EXTRA_PRICE}`);
-    await expect(page.locator('[data-zone="total"]')).toHaveText(`$${PKG_PRICE + 4 * EXTRA_PRICE + CHOREO_PRICE}`);
+    await expect(page.locator('[data-line]').first().locator('[data-f="amount"]')).toHaveText(`$${PKG_PRICE + 4 * EXTRA_PRICE} AUD`);
+    await expect(page.locator('[data-zone="total"]')).toHaveText(`$${PKG_PRICE + 4 * EXTRA_PRICE + CHOREO_PRICE} AUD`);
     expect(await storedCart(page)).toEqual({ items: [{ sku: PRIZE_PKG, performances: 6 }, { sku: PRIZE_CHOREO }] });
     await page.reload();
     await expect(page.locator('[data-line]').first().locator('select')).toHaveValue('6');
@@ -244,7 +245,7 @@ test.describe('cart page', () => {
     await page.goto('/cart/');
     await page.getByRole('button', { name: /^Remove The Prize - Musical Package/ }).click();
     await expect(page.locator('[data-line]')).toHaveCount(1);
-    await expect(page.locator('[data-zone="total"]')).toHaveText(`$${CHOREO_PRICE}`);
+    await expect(page.locator('[data-zone="total"]')).toHaveText(`$${CHOREO_PRICE} AUD`);
     await expect(count(page)).toHaveText('(1)');
     expect(await storedCart(page)).toEqual({ items: [{ sku: PRIZE_CHOREO }] });
     await page.reload();
