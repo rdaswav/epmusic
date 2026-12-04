@@ -11,8 +11,13 @@ interface Props {
   level?: 2 | 3 | 4;
   /** The package product document, when loaded on its own (so a price edit shows in the preview). */
   product?: { price?: number | string | null } | null;
+  /** The musical's choreography video product, for the optional-extra pill (its price is the only source). */
+  choreo?: { price?: number | string | null; available?: boolean | null } | null;
 }
-const { musical, labels, level = 3, product } = Astro.props;
+const { musical, labels, level = 3, product, choreo = null } = Astro.props;
+const cc = musical.choreography as { cardLabel?: string | null; cardNote?: string | null } | null | undefined;
+const choreoPrice = choreo && choreo.available !== false && choreo.price != null && choreo.price !== '' ? formatPrice(choreo.price) : '';
+const choreoPill = cc?.cardLabel && choreoPrice ? [cc.cardLabel, choreoPrice, cc.cardNote].filter(Boolean).join(' ') : '';
 const slug = musical._sys.filename;
 const price = product && product.price != null && product.price !== '' ? formatPrice(product.price) : musicalPrice(musical);
 const priceField = product && product.price != null ? tf(product, 'price') : tf(musical?.facts, 'cost');
@@ -32,6 +37,7 @@ const c = musical.compare;
   <div class="card__body">
     <Heading class="card__title"><a class="card__link" href={`/${slug}`} data-tina-field={tf(musical, 'title')}>{musical.title}</a></Heading>
     {price && <p class="card__price" data-zone="price" data-tina-field={priceField}>{price}</p>}
+    {choreoPill && <p class="card__extra chip chip--extra" data-zone="choreo-pill" data-tina-field={tf(cc, 'cardLabel')}>{choreoPill}</p>}
     {rows.length > 0 && (
       <dl class="card__facts">
         {rows.map((r) => (
@@ -57,6 +63,7 @@ const c = musical.compare;
   .card__link:focus-visible { outline: 0; }
   .card__link::after { content: ''; position: absolute; inset: 0; }
   .card__price { margin-block-start: -4px; font-family: var(--font-display); font-size: 26px; line-height: 1.1; color: var(--color-accent); }
+  .card__extra { margin: 0; max-width: none; justify-self: start; line-height: 1.35; }
   .card__facts { display: grid; gap: 8px; font-size: 15px; }
   .card__fact { display: flex; align-items: baseline; gap: 12px; }
   .card__fact dt { flex: none; min-width: 8rem; }

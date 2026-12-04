@@ -2,7 +2,10 @@
 // home opening strip is one row of three: a quote carousel, the performances note and the royalty note.
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { readFileSync } from 'node:fs';
 
+// The carousel holds every review the home page lists (content/pages/home.json).
+const N = (JSON.parse(readFileSync('content/pages/home.json', 'utf8')).featuredReviews as unknown[]).length;
 const SHOWS = ['/whenigrowup', '/the-talent-show', '/itsajungleoutthere', '/the-prize', '/christmasmusical'];
 const DESKTOP = { width: 1280, height: 900 };
 const PHONE = { width: 390, height: 844 };
@@ -96,15 +99,15 @@ test.describe('quote carousel', () => {
   const quotes = (page: Page) => page.locator('[data-component="trust-bar"] [data-quote-slide]');
   const current = (page: Page) => page.locator('[data-component="trust-bar"] [data-quote-slide][data-current]');
 
-  test('is a labelled carousel with three slide groups, named 1 of 3 to 3 of 3', async ({ page }) => {
+  test('is a labelled carousel with one slide group per quote, named 1 of N to N of N', async ({ page }) => {
     await page.goto('/');
     const region = page.getByRole('region', { name: 'Featured quotes' });
     await expect(region).toHaveAttribute('aria-roledescription', 'carousel');
     // Hidden slides leave the accessibility tree, so the groups are found with includeHidden.
-    await expect(region.getByRole('group', { name: '1 of 3', includeHidden: true })).toHaveCount(1);
-    await expect(region.getByRole('group', { name: '2 of 3', includeHidden: true })).toHaveCount(1);
-    await expect(region.getByRole('group', { name: '3 of 3', includeHidden: true })).toHaveCount(1);
-    await expect(region.getByRole('group', { name: '2 of 3' })).toBeHidden();
+    await expect(region.getByRole('group', { name: `1 of ${N}`, exact: true, includeHidden: true })).toHaveCount(1);
+    await expect(region.getByRole('group', { name: `2 of ${N}`, exact: true, includeHidden: true })).toHaveCount(1);
+    await expect(region.getByRole('group', { name: `${N} of ${N}`, exact: true, includeHidden: true })).toHaveCount(1);
+    await expect(region.getByRole('group', { name: `2 of ${N}` })).toBeHidden();
     await expect(region.getByRole('button', { name: 'Previous quote' })).toBeVisible();
     await expect(region.getByRole('button', { name: 'Next quote' })).toBeVisible();
     await expect(region.getByRole('button', { name: 'Pause' })).toBeVisible();
@@ -122,7 +125,7 @@ test.describe('quote carousel', () => {
     await expect(quotes(page).nth(0)).toHaveAttribute('data-current', '');
     await page.clock.runFor(1500);
     await expect(quotes(page).nth(1)).toHaveAttribute('data-current', '');
-    await expect(status).toHaveText('2 of 3');
+    await expect(status).toHaveText(`2 of ${N}`);
     await expect(status).toHaveAttribute('aria-live', 'off');
   });
 
@@ -173,8 +176,8 @@ test.describe('quote carousel', () => {
     await expect(status).toHaveAttribute('aria-live', 'polite');
     await page.getByRole('button', { name: 'Previous quote' }).click();
     await page.getByRole('button', { name: 'Previous quote' }).click();
-    await expect(quotes(page).nth(2)).toHaveAttribute('data-current', '');
-    await expect(status).toHaveText('3 of 3');
+    await expect(quotes(page).nth(N - 1)).toHaveAttribute('data-current', '');
+    await expect(status).toHaveText(`${N} of ${N}`);
     for (const name of ['Previous quote', 'Next quote', 'Pause']) {
       const box = (await page.getByRole('button', { name }).boundingBox())!;
       expect(box.height, name).toBeGreaterThanOrEqual(44);
@@ -215,7 +218,7 @@ test.describe('quote carousel', () => {
     test('every quote is shown stacked, with no controls', async ({ page }) => {
       await page.goto('/');
       const slides = page.locator('[data-component="trust-bar"] [data-quote-slide]');
-      await expect(slides).toHaveCount(3);
+      await expect(slides).toHaveCount(N);
       for (const s of await slides.all()) await expect(s).toBeVisible();
       await expect(page.locator('[data-quotes-controls]')).toBeHidden();
       await expect(page.locator('[data-component="trust-bar"] .trust__note').first()).toBeVisible();

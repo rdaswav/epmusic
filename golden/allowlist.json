@@ -1615,6 +1615,34 @@
     {
       "text": "Sent a report from the assistant",
       "reason": "C-22: NEW WORDING NEEDING CLIENT APPROVAL. Audit label for a report sent from the report assistant (FEEDBACK_CHANGE_TEXT in src/lib/manage-page.ts), shown in Recent changes in /manage/. Code default; not editable in the editor (no schema change). Not on the live site."
+    },
+    {
+      "text": "Elisa is an experienced Performing Arts teacher. Her roles have included Early Learning Music Specialist, Primary School Head of Performing Arts, Piano Teacher and Performing Arts educator/Musical Director when she lived for a year in Bangalore, India.",
+      "reason": "Typo fix requested by the client: 'euducator' corrected to 'educator' (the live site and golden copy read 'euducator'). Logged in DECISIONS.md."
+    },
+    {
+      "text": "Optional extra: Choreography Videos.",
+      "reason": "Elisa's wording for the pill on each musical card, from her 2026-12-04 request list. Not on the live site."
+    },
+    {
+      "text": "tutorial and performance videos",
+      "reason": "Elisa's wording for the choreography pill on the Talent Show, When I Grow Up and Jungle cards (2026-12-04 request). Not on the live site."
+    },
+    {
+      "text": "tutorial videos only",
+      "reason": "Elisa's wording for the choreography pill on The Prize card (2026-12-04 request: tutorial only). Not on the live site."
+    },
+    {
+      "text": "4.9",
+      "reason": "Google rating shown under the home hero (A-24, H4-05). From the Google listing, not the live site."
+    },
+    {
+      "text": "https://maps.app.goo.gl/TkjURom64PswWVhf9",
+      "reason": "Link to the Google reviews, supplied by the owner (H4-05). Not visible text."
+    },
+    {
+      "text": "Google reviews",
+      "reason": "Words after the Google review count on the home page (A-24). New wording, needs sign-off."
     }
   ]
 }

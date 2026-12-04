@@ -135,7 +135,7 @@ export function productDescription(o: {
     ? firstSentence(lead)
     : o.fallback ? firstSentence(o.fallback) : o.name;
   const price = formatPrice(o.price);
-  const suffix = price ? ` Price: ${price} AUD.` : '';
+  const suffix = price ? ` Price: ${price}.` : '';
   return clip(sentence, DESCRIPTION_MAX - suffix.length) + suffix;
 }
 

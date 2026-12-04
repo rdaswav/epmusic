@@ -136,8 +136,8 @@ describe('amounts (shown only)', () => {
     expect(lineAmount({ sku: 'prize-choreo' }, display)).toBe(100);
     expect(orderAmount([{ sku: 'prize-pkg', performances: 4 }, { sku: 'prize-choreo' }, { sku: 'perusal', musical: 'whenigrowup' }], display)).toBe(250 + 70 + 100 + 50);
     expect(orderAmount([], display)).toBe(0);
-    expect(money(420)).toBe('$420');
-    expect(money(25.5)).toBe('$25.50');
+    expect(money(420)).toBe('$420 AUD');
+    expect(money(25.5)).toBe('$25.50 AUD');
     expect(money(null)).toBe('');
   });
 

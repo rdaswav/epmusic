@@ -64,6 +64,7 @@ musicSamples:
     file: "https://pub-16b9d50d6d1043efb84af75044c791e2.r2.dev/when-i-grow-up/Finale%20The%20Whole%20World%20at%20Your%20Fingertips%20%28Sample%29.mp3"
 included:
   heading: "cost. AU$250"
+  intro: "Includes everything you need to rehearse and perform the show:"
   items:
     - text: "Script (PDF)"
     - text: "FREE editable script (Word file)"
@@ -76,6 +77,8 @@ included:
       link: "/uploads/files/performing-rights-licence-sample.pdf"
   physicalScript: "If you would like to order a physical, ring-bound copy of the script, please let us know! It will be an additional AU$25 plus shipping."
 choreography:
+  cardLabel: "Optional extra: Choreography Videos."
+  cardNote: "tutorial and performance videos"
   heading: "choreography videos (optional extra)."
   body: "If choreography is not your strong suit, or you'd just like to save some time, add 'When I Grow Up - Choreography Videos' to your musical purchase. Elisa will take you through each step for nine of the 'When I Grow Up' numbers in these instructional videos. Choreography by Laura Evans."
   priceNote: "The cost of the videos is AU$100. The videos are free for schools that purchase choreography workshops."

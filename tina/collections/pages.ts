@@ -29,6 +29,9 @@ const home: Template = {
       ],
     },
     // A-27: the note in the opening strip, beside the quotes and the royalty note (optional; blank = no note).
+    // Google rating link under the opening title (optional; blank rating = not shown). Check the count now and then.
+    text('googleRating', 'Google rating (e.g. 4.9)'), text('googleReviewCount', 'Number of Google reviews'),
+    text('googleReviewsUrl', 'Link to the Google reviews'), text('googleRatingLabel', 'Words after the count (e.g. Google reviews)'),
     text('performedNote', 'Note in the opening strip about performances (optional)'),
     text('musicalsHeading', 'Heading above the musicals'), longText('musicalsIntro', 'Line under it'),
     text('reviewsHeading', 'Heading above the reviews'),
