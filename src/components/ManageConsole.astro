@@ -238,7 +238,7 @@ const assistantJson = JSON.stringify(ap);
           <ul class="manage__list" data-zone="assistant-log" aria-live="polite"></ul>
           <p class="manage__field">
             <label for="mg-assistant-text">{ap.inputLabel}</label>
-            <textarea id="mg-assistant-text" data-zone="assistant-text" rows="3" maxlength="2000" autocomplete="off"></textarea>
+            <textarea id="mg-assistant-text" data-zone="assistant-text" rows="3" autocomplete="off"></textarea>
           </p>
           <p class="manage__error" data-zone="assistant-error" role="alert"></p>
           <div class="manage__actions">
@@ -1225,7 +1225,8 @@ const assistantJson = JSON.stringify(ap);
       const own = turns.filter((x) => x.role === 'user').map((x) => x.content).join('\n\n');
       asType.value = d && REPORT_TYPE_KEYS.includes(d.type) ? d.type : '';
       asPage.value = d && typeof d.page === 'string' ? d.page : '';
-      asMessage.value = d && typeof d.message === 'string' && d.message ? d.message : own.slice(0, CHAT_LIMITS.reportChars);
+      // Never cut her words here: if they are over the limit, sending says so (draftProblem) instead of losing the end.
+      asMessage.value = d && typeof d.message === 'string' && d.message ? d.message : own;
       asDraftErr.textContent = '';
       zi('assistant-chat').hidden = false;
       zi('assistant-draft').hidden = false;
