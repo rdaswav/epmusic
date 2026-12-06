@@ -69,7 +69,9 @@ export function collectStrings(value, path = [], out = []) {
     if (key && !isExcludedKey(key, parentKey)) {
       // A multi-paragraph value is checked one paragraph (line) at a time.
       for (const part of value.split(/\r?\n+/)) {
-        if (normalise(part) !== '') out.push({ key, path: path.join('.'), text: part });
+        // A page body is Markdown (the editor's rich text): bold and italics are syntax, not copy.
+        const text = key === 'body' ? stripInlineMarkdown(part) : part;
+        if (normalise(text) !== '') out.push({ key, path: path.join('.'), text });
       }
     }
     return out;
