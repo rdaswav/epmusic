@@ -29,10 +29,10 @@ export interface AssistantDeps { fetch?: typeof fetch; now?: () => Date; catalog
 
 export const ASSISTANT_LIMITS = {
   /** Messages in one conversation (both sides) and characters in one message / in all of them. */
-  maxMessages: 24, maxMessageChars: 2000, maxTotalChars: 14_000,
+  maxMessages: 24, maxMessageChars: 4000, maxTotalChars: 16_000,
   /** Model calls (chat and draft) and filed reports per signed-in address. */
   callsPerHour: 60, callsPerDay: 200, submitsPerHour: 5,
-  maxTokens: 400, draftMaxTokens: 700,
+  maxTokens: 400, draftMaxTokens: 1800,
 } as const;
 
 /** New wording (not site copy): answers shown on the assistant view. See DECISIONS.md [C-22]. */
@@ -59,7 +59,7 @@ const DRAFT_PROMPT = [
   'Turn the conversation into one report for the website team. Reply with ONLY a JSON object, no other text, with exactly these keys:',
   '"type": one of "design" (how something looks or is laid out), "wording" (the words on a page), "order" (a problem with an order, payment, invoice or email a buyer receives), "broken" (something that does not work).',
   '"page": the path of the page, like "/musicals" or "/manage/", or "" if she did not say.',
-  '"message": the request written in clear plain English in the first person as Elisa, with every detail she gave and nothing she did not say. If there are several changes, a numbered list. Keep her exact wording for any new text.',
+  '"message": the request written in clear plain English in the first person as Elisa, with every detail she gave and nothing she did not say. If there are several changes, a numbered list. Keep her exact wording for any new text, and copy any text she pasted (an email, a list, a paragraph) word for word and in full, never shortened.',
 ].join('\n');
 
 type Role = 'user' | 'assistant';
@@ -155,7 +155,7 @@ async function ask(env: AssistantEnv, f: typeof fetch, system: string, turns: Tu
 }
 
 export async function handleAssistantChat(request: Request, env: AssistantEnv, email: string, deps: AssistantDeps = {}): Promise<Response> {
-  const body = await readJson(request, 32 * 1024);
+  const body = await readJson(request, 64 * 1024);
   if (typeof body === 'string') return fail('bad_request', body, 400);
   if ('tooLarge' in body) return fail('too_large', MANAGE_TEXT.badRequest, 413);
   const t = readTurns(body.messages);
@@ -169,7 +169,7 @@ export async function handleAssistantChat(request: Request, env: AssistantEnv, e
 }
 
 export async function handleAssistantDraft(request: Request, env: AssistantEnv, email: string, deps: AssistantDeps = {}): Promise<Response> {
-  const body = await readJson(request, 32 * 1024);
+  const body = await readJson(request, 64 * 1024);
   if (typeof body === 'string') return fail('bad_request', body, 400);
   if ('tooLarge' in body) return fail('too_large', MANAGE_TEXT.badRequest, 413);
   const t = readTurns(body.messages);

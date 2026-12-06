@@ -44,7 +44,7 @@ export interface ChatTurn { role: 'user' | 'assistant'; content: string }
 export interface ReportDraft { type: string; page: string; message: string }
 
 /** The most the server accepts (manage-assistant.ts ASSISTANT_LIMITS): keep the page in step so she is told before the server says no. */
-export const CHAT_LIMITS = { maxMessageChars: 2000, maxMessages: 24, reportChars: 4000 } as const;
+export const CHAT_LIMITS = { maxMessageChars: 4000, maxMessages: 24, reportChars: 4000 } as const;
 
 /** True when the conversation has at least one message from her (a draft of nothing is pointless). */
 export function hasUserMessage(turns: readonly ChatTurn[]): boolean {

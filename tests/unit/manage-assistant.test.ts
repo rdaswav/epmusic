@@ -100,6 +100,13 @@ describe('POST /api/manage/assistant/chat', () => {
     expect((await chat({ messages: many })).status).toBe(400);
     expect(ai.calls).toHaveLength(0);
   });
+  it('passes a long pasted message (a whole email) to the model in full, never cut', async () => {
+    const pasted = 'Hi Rhonda, '.concat('a line of the pasted email. '.repeat(100)); // about 2,800 characters
+    expect(pasted.length).toBeGreaterThan(2000);
+    const r = await chat({ messages: [{ role: 'user', content: pasted }] });
+    expect(r.status).toBe(200);
+    expect(JSON.stringify(ai.calls[0])).toContain(pasted.trim());
+  });
   it('is 503 without the Workers AI settings (or with a malformed account id) and calls nothing', async () => {
     for (const e of [env({ WORKERS_AI_TOKEN: undefined }), env({ WORKERS_AI_ACCOUNT_ID: undefined }), env({ WORKERS_AI_ACCOUNT_ID: '../evil' })]) {
       const off = await chat({ messages: talk }, { e });
