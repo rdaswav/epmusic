@@ -122,3 +122,14 @@ test.describe('S-02b every page', () => {
     });
   }
 });
+
+test.describe('issue-46 credits page', () => {
+  test('each group heading is bold and the names under it are regular weight', async ({ page }) => {
+    await page.goto('/credits');
+    const weights = await page.locator('.simple__text > p').evaluateAll((els) =>
+      els.map((e) => ({ text: e.textContent, weight: Number(getComputedStyle(e).fontWeight) })));
+    const headings = ['Writers', 'Composer', 'Choreographers', 'Photographer', 'Videographers'];
+    for (const h of headings) expect(weights.find((w) => w.text === h)?.weight).toBeGreaterThanOrEqual(600);
+    for (const w of weights.filter((w) => !headings.includes(w.text ?? ''))) expect(w.weight).toBeLessThan(600);
+  });
+});

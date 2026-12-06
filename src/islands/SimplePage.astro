@@ -39,6 +39,9 @@ const withList = listItems.length > 0;
   /* Without a list (credits): names in the display face, one column. */
   .simple:not(.simple--list) .simple__text { max-width: 40rem; gap: 6px; font-family: var(--font-display); font-size: clamp(20px, 3vw, 22px); line-height: 1.35; }
   .simple:not(.simple--list) .simple__text :global(p) { margin: 0; }
+  /* Credits: a bold heading line starts each group, with a clear space above it; the names under it stay regular weight. */
+  .simple:not(.simple--list) .simple__text :global(p:has(> strong:only-child)) { margin-top: 24px; font-weight: 700; }
+  .simple:not(.simple--list) .simple__text :global(p:first-child) { margin-top: 0; }
   .simple:not(.simple--list) .simple__text :global(h2),
   .simple:not(.simple--list) .simple__text :global(h3) { margin: 22px 0 0; padding-top: 14px; border-top: 2px solid var(--color-label); font-family: var(--font-body); font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-label); font-weight: 600; }
 

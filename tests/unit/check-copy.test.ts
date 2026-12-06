@@ -116,6 +116,11 @@ describe('excluded keys', () => {
     const items = collectStrings({ musical: { name: 'Should not be checked' }, label: 'Checked' });
     expect(items.map((i) => i.text)).toEqual(['Checked']);
   });
+
+  it('strips bold syntax from a page body but not from other fields', () => {
+    const items = collectStrings({ body: '**Writers**\n\nA name', label: '**kept**' });
+    expect(items.map((i) => i.text)).toEqual(['Writers', 'A name', '**kept**']);
+  });
 });
 
 describe('markdown', () => {
