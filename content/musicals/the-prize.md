@@ -77,7 +77,7 @@ included:
 choreography:
   pillLabel: "Choreography"
   cardLabel: "Optional extra: Choreography Videos."
-  cardNote: "tutorial videos only"
+  cardNote: "tutorial videos"
   heading: "choreography video (optional extra)."
   body: "If choreography is not your strong suit or if you'd just like to save some time, add 'The Prize Choreography Video' to your musical purchase. Our talented choreographer, Annabelle, will take you through each step for all ten of The Prize songs in these instructional videos at a cost of AU$100."
   priceNote: "The videos are free for schools that purchase choreography workshops."

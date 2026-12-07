@@ -7,18 +7,23 @@ const WITH = [
   ['whenigrowup', 'when-i-grow-up-choreography-video', 'tutorial and performance videos'],
   ['itsajungleoutthere', 'it-s-a-jungle-out-there-choreography-video', 'tutorial and performance videos'],
   ['the-talent-show', 'the-talent-show-choreography-videos', 'tutorial and performance videos'],
-  ['the-prize', 'the-prize-choreography-video', 'tutorial videos only'],
+  ['the-prize', 'the-prize-choreography-video', 'tutorial videos'],
 ] as const;
 
 for (const [slug, sku, note] of WITH) {
-  test(`/${slug}: Choreography pill with its explanation beside it, under the buy box, and Add to cart`, async ({ page }) => {
+  test(`/${slug}: Choreography pill under the Cost pill with its explanation beside it, and Add to cart under the buy box`, async ({ page }) => {
     await page.goto(`/${slug}`);
     const addon = page.locator('[data-component="choreo-addon"]');
     await expect(addon).toHaveCount(1);
-    await expect(addon.locator('.show-addon__pill')).toHaveText('Choreography');
-    await expect(addon.locator('.show-addon__text')).toHaveText(`Optional extra: Choreography Videos. $100 AUD ${note}`);
-    // it sits under the package buy box
+    const row = page.locator('[data-zone="choreo-row"]');
+    await expect(row.locator('.show-addon__pill')).toHaveText('Choreography');
+    await expect(row.locator('.show-addon__text')).toHaveText(`Optional extra: Choreography Videos. $100 AUD ${note}`);
+    // issue #45: the pill sits directly under the Cost pill in the facts list; Add to cart stays under the buy box
+    const cost = (await page.locator('[data-fact="cost"]').boundingBox())!;
+    const pill = (await row.boundingBox())!;
+    expect(pill.y).toBeGreaterThanOrEqual(cost.y + cost.height - 1);
     const buy = (await page.locator('.show-hero [data-component="buy-panel"]').boundingBox())!;
+    expect(pill.y + pill.height).toBeLessThanOrEqual(buy.y + 1);
     const box = (await addon.boundingBox())!;
     expect(box.y).toBeGreaterThanOrEqual(buy.y + buy.height - 1);
     await addon.getByRole('button', { name: /^Add to cart/ }).click();

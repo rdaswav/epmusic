@@ -75,6 +75,12 @@ const royaltyInCost = !!(musical.included?.heading && settings.royaltyNote);
     )}
     <div class="show-hero__details">
       {musical.facts && <FactPanel facts={musical.facts} labels={settings.factLabels} />}
+      {choreoPillText && display && text && (
+        <div class="show-addon__row" data-zone="choreo-row">
+          <span class="chip chip--extra show-addon__pill" data-tina-field={tf(choreo, 'pillLabel')}>{choreo.pillLabel}</span>
+          <p class="show-addon__text" data-zone="choreo-price" data-tina-field={tf(choreo, 'cardLabel')}>{choreoPillText}</p>
+        </div>
+      )}
       {musical.included?.intro && <p class="show-hero__lead" data-tina-field={tf(musical.included, 'intro')}>{musical.included.intro}</p>}
       {pkg && (
         <div class="show-hero__buy">
@@ -82,10 +88,6 @@ const royaltyInCost = !!(musical.included?.heading && settings.royaltyNote);
           {choreoPillText && display && text && (
             <div class="show-addon" data-component="choreo-addon" data-sku={choreoProduct._sys.filename}
               data-display={JSON.stringify(display)} data-messages={JSON.stringify(cartMessages)} data-added={text.addedLabel}>
-              <div class="show-addon__row">
-                <span class="chip chip--extra show-addon__pill" data-tina-field={tf(choreo, 'pillLabel')}>{choreo.pillLabel}</span>
-                <p class="show-addon__text" data-zone="choreo-price" data-tina-field={tf(choreo, 'cardLabel')}>{choreoPillText}</p>
-              </div>
               <button type="button" class="btn btn--accent show-addon__add" data-add aria-label={`${text.addToCartLabel}: ${choreoProduct.name}`}>{text.addToCartLabel}</button>
               <p class="show-addon__feedback" role="status" data-feedback><span data-msg></span> <a href="/cart/" data-view hidden>{text.viewCartLabel}</a></p>
             </div>
@@ -271,7 +273,7 @@ const royaltyInCost = !!(musical.included?.heading && settings.royaltyNote);
   /* choreography add-on under the buy box: pill, explanation beside it, Add to cart */
   .show-addon { display: grid; gap: 10px; margin-top: 12px; padding: 14px 16px; background: var(--color-bg); border-radius: var(--radius-card); }
   .show-addon__row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 12px; }
-  .show-addon__pill { flex: none; }
+  .show-addon__pill { flex: none; min-width: 8rem; text-align: center; }
   .show-addon__text { flex: 1 1 14rem; margin: 0; max-width: none; font-size: 16px; line-height: 1.4; }
   .show-addon__add { justify-self: start; }
   .show-addon__feedback { margin: 0; max-width: none; font-size: 15px; font-weight: 600; }
