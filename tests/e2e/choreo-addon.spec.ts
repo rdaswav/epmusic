@@ -38,6 +38,18 @@ test('/christmasmusical has no choreography add-on; the listing cards carry no c
   await expect(page.locator('[data-zone="choreo-pill"]')).toHaveCount(0);
 });
 
+// Issue #51: a Buy musical button in the cost breakdown, going to the same place as the buy box.
+for (const slug of ['whenigrowup', 'itsajungleoutthere', 'the-talent-show', 'the-prize', 'christmasmusical']) {
+  test(`/${slug}: the cost breakdown has a Buy musical button that matches the buy box`, async ({ page }) => {
+    await page.goto(`/${slug}`);
+    const inCost = page.locator('.show-cost [data-zone="cost-buy"]');
+    await expect(inCost).toHaveCount(1);
+    await expect(inCost).toHaveText('Buy musical');
+    const top = await page.locator('.show-hero [data-component="buy-panel"] a.btn').first().getAttribute('href');
+    expect(await inCost.getAttribute('href')).toBe(top);
+  });
+}
+
 // Issue #49: no one-line hook under the title; the synopsis is the first text.
 for (const slug of ['whenigrowup', 'itsajungleoutthere', 'the-talent-show', 'the-prize', 'christmasmusical']) {
   test(`/${slug}: no one-line hook under the title`, async ({ page }) => {

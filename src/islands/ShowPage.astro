@@ -141,6 +141,7 @@ const royaltyInCost = !!(musical.included?.heading && settings.royaltyNote);
           <h2 id="show-included" class="display" data-tina-field={tf(musical.included, 'heading')}>{includedHead.head}{includedHead.dot && <span class="display__dot">{includedHead.dot}</span>}</h2>
           {musical.included.physicalScript && <p class="show__note" data-tina-field={tf(musical.included, 'physicalScript')}>{musical.included.physicalScript}</p>}
           {royaltyInCost && <p class="show-cost__royalty" data-tina-field={tf(settings, 'royaltyNote')}>{settings.royaltyNote}</p>}
+          {pkg && (musical.buyLabel || settings.ui?.buyLabel) && <a class="btn btn--accent show-cost__buy" href={buyHref} data-zone="cost-buy">{musical.buyLabel || settings.ui?.buyLabel}</a>}
         </div>
         {includedItems.length > 0 && (
           <ul class="show-cost__list">
@@ -317,6 +318,7 @@ const royaltyInCost = !!(musical.included?.heading && settings.royaltyNote);
   /* cost box: heading and notes beside the check-marked list of what is included */
   .show-cost { display: grid; gap: 32px; padding: clamp(24px, 4vw, 40px); border: 1px solid var(--color-line); border-radius: var(--radius-card); }
   .show-cost__intro { display: grid; gap: 14px; align-content: start; }
+  .show-cost__buy { justify-self: start; }
   .show-cost__lead { color: var(--color-text-muted); }
   .show-cost__royalty { max-width: none; font-weight: 600; color: var(--color-accent); }
   .show-cost__list { list-style: none; margin: 0; padding: 0; }
