@@ -13,7 +13,7 @@ facts:
   featuredRoles: "25 (flexible)"
   ensembleSize: "Adjustable (whole school or small ensemble)"
   songs: "10"
-  cost: "$250. Digital package includes: script, sheet music, all tracks, backdrops, performing rights licence (up to two performances)"
+  cost: "$250 AUD. Digital package includes: script, sheet music, all tracks, backdrops, performing rights licence (up to two performances)"
 compare:
   roles: 25
   minutes: 65
@@ -76,8 +76,7 @@ included:
   physicalScript: "If you would like to order a physical, ring-bound copy of the script, please let us know! It will be an additional AU$25 plus shipping."
 choreography:
   pillLabel: "Choreography"
-  cardLabel: "Optional extra: Choreography Videos."
-  cardNote: "tutorial videos"
+  cardLabel: "Choreography Tutorial Videos (optional extra)"
   heading: "choreography video (optional extra)."
   body: "If choreography is not your strong suit or if you'd just like to save some time, add 'The Prize Choreography Video' to your musical purchase. Our talented choreographer, Annabelle, will take you through each step for all ten of The Prize songs in these instructional videos at a cost of AU$100."
   priceNote: "The videos are free for schools that purchase choreography workshops."
