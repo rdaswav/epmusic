@@ -64,7 +64,7 @@ musicSamples:
     file: "https://pub-16b9d50d6d1043efb84af75044c791e2.r2.dev/when-i-grow-up/Finale%20The%20Whole%20World%20at%20Your%20Fingertips%20%28Sample%29.mp3"
 included:
   heading: "cost. AU$250"
-  intro: "Includes everything you need to rehearse and perform the show:"
+  intro: ""
   items:
     - text: "Script (PDF)"
     - text: "FREE editable script (Word file)"

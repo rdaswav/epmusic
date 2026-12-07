@@ -64,6 +64,7 @@
     { "match": "The endorsement “An EPmusic Musical” must be displayed on all forms of advertising and promotional material including posters, programmes, leaflets, websites, and in reviews;", "reason": "Replaced by the client's licence template wording (owner approved 2026-11-27, C-15): adds 'Produced in association with EPmusic'; see golden/allowlist.json." },
     { "match": "This licence entitles you to record the performance and sell the DVDs without royalty payments applying;", "reason": "Replaced by the client's licence template wording (owner approved 2026-11-27, C-15): 'sell copies'; see golden/allowlist.json." },
     { "match": "Warmest wishes,", "reason": "client asked to remove, 2026-11-29 (A-22): home page sign-off under the gallery; the field is kept, empty." },
+    { "match": "Includes everything you need to rehearse and perform the show:", "reason": "client asked to remove, 2026-12-06 (issue #50): line above the buy box on every musical page; the field is kept, empty." },
     { "match": "From the team at EPmusic.", "reason": "client asked to remove, 2026-11-29 (A-22): home page sign-off under the gallery; the field is kept, empty." },
     { "match": "If you would prefer to pay directly via credit card or bank transfer please email us and request an invoice. Please specify how you would prefer to pay.", "reason": "client asked to remove, 2026-11-29 (A-23)" },
     {"match": "It's A Jungle Out There King Raja on Throne", "reason": "client-supplied caption, 2026-11-30 (A-25): replaced by the new caption in content/pages/home.json"},

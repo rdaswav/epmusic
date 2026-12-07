@@ -37,3 +37,12 @@ test('/christmasmusical has no choreography add-on; the listing cards carry no c
   await page.goto('/');
   await expect(page.locator('[data-zone="choreo-pill"]')).toHaveCount(0);
 });
+
+// Issue #50: no "Includes everything you need..." line above the buy box.
+for (const slug of ['whenigrowup', 'itsajungleoutthere', 'the-talent-show', 'the-prize', 'christmasmusical']) {
+  test(`/${slug}: no "Includes everything you need" line above the buy box`, async ({ page }) => {
+    await page.goto(`/${slug}`);
+    await expect(page.locator('.show-hero__lead')).toHaveCount(0);
+    await expect(page.getByText('Includes everything you need to rehearse and perform the show')).toHaveCount(0);
+  });
+}
