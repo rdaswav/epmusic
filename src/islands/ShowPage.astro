@@ -61,7 +61,7 @@ const royaltyInCost = !!(musical.included?.heading && settings.royaltyNote);
   <div class="container show-hero__grid">
     <div class="show-hero__head">
       <h1 class="show-hero__title" data-tina-field={tf(musical, 'title')}>{musical.title}</h1>
-      {musical.tagline && <p class="show-hero__tagline" data-tina-field={tf(musical, 'tagline')}>{musical.tagline}</p>}
+      {/* The one-line hook (musical.tagline) is not shown here: the synopsis is directly below (issue #49). It still feeds search descriptions. */}
       {founderCards.length > 0 && (
         <div class="show-hero__founders">
           {founderCards.map((m) => <FounderCard member={m} variant="inline" href="/ourteam/" />)}
@@ -263,7 +263,6 @@ const royaltyInCost = !!(musical.included?.heading && settings.royaltyNote);
   .show-hero__head :global(.founder.founder--inline .founder__circle) { width: 3.5rem; height: 3.5rem; }
   .show-hero__head :global(.founder .founder__name) { font-size: 20px; }
   .show-hero__title { font-size: clamp(40px, 5vw, 60px); line-height: 1.05; color: var(--color-text); }
-  .show-hero__tagline { font-size: 18px; max-width: 54ch; }
   .show-hero__poster { justify-self: center; width: min(100%, 17rem); }
   .show-hero__poster :global(img) { width: 100%; height: auto; border-radius: 10px; box-shadow: 0 18px 40px rgb(15 74 73 / 0.25); background: var(--color-surface); }
   .show-hero__details { display: grid; gap: 20px; min-width: 0; }
