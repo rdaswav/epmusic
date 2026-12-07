@@ -37,3 +37,11 @@ test('/christmasmusical has no choreography add-on; the listing cards carry no c
   await page.goto('/');
   await expect(page.locator('[data-zone="choreo-pill"]')).toHaveCount(0);
 });
+
+// Issue #49: no one-line hook under the title; the synopsis is the first text.
+for (const slug of ['whenigrowup', 'itsajungleoutthere', 'the-talent-show', 'the-prize', 'christmasmusical']) {
+  test(`/${slug}: no one-line hook under the title`, async ({ page }) => {
+    await page.goto(`/${slug}`);
+    await expect(page.locator('.show-hero__tagline')).toHaveCount(0);
+  });
+}
