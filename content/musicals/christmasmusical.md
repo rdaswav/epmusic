@@ -18,7 +18,7 @@ facts:
   featuredRoles: "30 (flexible)"
   ensembleSize: "Adjustable (whole school or small ensemble)"
   songs: "11"
-  cost: "$200. Digital package includes: script, sheet music, all tracks, backdrops, performing rights licence (up to two performances)"
+  cost: "$200 AUD. Digital package includes: script, sheet music, all tracks, backdrops, performing rights licence (up to two performances)"
 compare:
   roles: 30
   minutes: 60

@@ -1749,18 +1749,6 @@
       "reason": "Typo fix requested by the client: 'euducator' corrected to 'educator' (the live site and golden copy read 'euducator'). Logged in DECISIONS.md."
     },
     {
-      "text": "Optional extra: Choreography Videos.",
-      "reason": "Elisa's wording for the pill on each musical card, from her 2026-12-04 request list. Not on the live site."
-    },
-    {
-      "text": "tutorial and performance videos",
-      "reason": "Elisa's wording for the choreography pill on the Talent Show, When I Grow Up and Jungle cards (2026-12-04 request). Not on the live site."
-    },
-    {
-      "text": "tutorial videos only",
-      "reason": "Elisa's wording for the choreography pill on The Prize card (2026-12-04 request: tutorial only). Not on the live site."
-    },
-    {
       "text": "4.9",
       "reason": "Google rating shown under the home hero (A-24, H4-05). From the Google listing, not the live site."
     },
@@ -1895,6 +1883,34 @@
     {
       "text": "We’re just an email away if you need support with your production - whether it’s a quick question or something more involved, we’re here to help!",
       "reason": "[issue #34]: Elisa's own wording from her draft buyer email (her comment on #34, 2026-12-02), now a code default (EMAIL_TEXT in src/lib/email.ts): the offer of help. Emoji and headings left out of the plain email. Editable in Site settings > Order emails."
+    },
+    {
+      "text": "Choreography Tutorial and Performance Videos (optional extra)",
+      "reason": "Elisa's wording beside the Choreography pill on When I Grow Up, The Talent Show and It's A Jungle Out There (issue #45, 2026-12-07). Not on the live site."
+    },
+    {
+      "text": "Choreography Tutorial Videos (optional extra)",
+      "reason": "Elisa's wording beside the Choreography pill on The Prize (issue #45, 2026-12-07). Not on the live site."
+    },
+    {
+      "text": "$250 AUD. Digital package includes: script, sheet music, all tracks, backdrops, performing rights licence (up to two performances)",
+      "reason": "Elisa asked for 'AUD' after the price in the cost line (issue #45, 2026-12-07). Not on the live site."
+    },
+    {
+      "text": "$250 AUD - Digital package includes: script, sheet music, all tracks, backdrop, performing rights licence (up to two performances)",
+      "reason": "Elisa asked for 'AUD' after the price in the cost line (issue #45, 2026-12-07). Not on the live site."
+    },
+    {
+      "text": "$250 AUD. Digital package includes: script, all tracks, backdrops, performing rights licence (up to two performances).",
+      "reason": "Elisa asked for 'AUD' after the price in the cost line (issue #45, 2026-12-07). Not on the live site."
+    },
+    {
+      "text": "$250 AUD. Digital package includes: script, sheet music, all tracks, backdrops, performing rights licence (up to two performances)",
+      "reason": "Elisa asked for 'AUD' after the price in the cost line (issue #45, 2026-12-07). Not on the live site."
+    },
+    {
+      "text": "$200 AUD. Digital package includes: script, sheet music, all tracks, backdrops, performing rights licence (up to two performances)",
+      "reason": "Elisa asked for 'AUD' after the price in the cost line (issue #45, 2026-12-07). Not on the live site."
     },
     {
       "text": "Sign in with a passkey",
