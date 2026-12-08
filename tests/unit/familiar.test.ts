@@ -56,7 +56,8 @@ describe('Familiar theme tokens', () => {
     expect(c('surface')).toBe('#eef5f1');
     expect(c('mint')).toBe('#a3cdb3');
     expect(c('text')).toBe('#1b2422');
-    expect(c('footer')).toBe('#111111');
+    // Issue #60 (client request, 2026-12-08): the footer is the deep green (same as band), not the mockup's near black.
+    expect(c('footer')).toBe('#0f4a49');
   });
 
   it('declares the three families, self-hosted, latin only, swap', () => {
