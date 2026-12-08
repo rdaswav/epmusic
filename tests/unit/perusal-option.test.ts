@@ -81,11 +81,12 @@ describe('hideFromBuyPage: content and catalogue', () => {
 });
 
 describe('which musicals show the perusal option', () => {
-  it('only a musical with a mapped PDF: today The Talent Show and When I Grow Up', () => {
+  it('only a musical with a mapped PDF: today The Talent Show, When I Grow Up and The Christmas Story', () => {
     const shown = musicals.filter((m) => perusalFor(doc(), m));
-    expect(shown.sort()).toEqual(['the-talent-show', 'whenigrowup']);
+    expect(shown.sort()).toEqual(['christmasmusical', 'the-talent-show', 'whenigrowup']);
     expect(perusalFor(doc(), 'the-talent-show')).toEqual({ slug: 'the-talent-show', title: 'The Talent Show' });
-    for (const m of ['the-prize', 'itsajungleoutthere', 'christmasmusical']) expect(perusalFor(doc(), m), m).toBeUndefined();
+    for (const m of ['the-prize', 'itsajungleoutthere']) expect(perusalFor(doc(), m), m).toBeUndefined();
+    expect(perusalFor(doc(), 'christmasmusical')).toEqual({ slug: 'christmasmusical', title: 'The Christmas Story' });
   });
 
   it('a musical appears automatically once its PDF is mapped', () => {
@@ -205,8 +206,8 @@ describe('checkout: the perusal script bought from a musical page', () => {
 describe('buy list rows: one perusal row per mapped musical, linking to its perusal block', () => {
   it('the hrefs the buy page builds are the musical pages with the #perusal anchor', () => {
     const rows = musicals.filter((m) => perusalFor(doc(), m)).map((m) => `/${m}/#perusal`);
-    expect(rows).toEqual(expect.arrayContaining(['/the-talent-show/#perusal', '/whenigrowup/#perusal']));
-    expect(rows).toHaveLength(2);
+    expect(rows).toEqual(expect.arrayContaining(['/the-talent-show/#perusal', '/whenigrowup/#perusal', '/christmasmusical/#perusal']));
+    expect(rows).toHaveLength(3);
   });
 
   it('every mapped musical has a page with that slug (so the link and the cancel address resolve)', () => {

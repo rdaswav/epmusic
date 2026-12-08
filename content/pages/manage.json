@@ -23,7 +23,7 @@
     "home": "Home",
     "files": "Files",
     "orders": "Orders",
-    "reports": "Sent reports",
+    "reports": "Support Tracker",
     "signOut": "Sign out"
   },
   "files": {
@@ -166,8 +166,8 @@
         "text": "Look up orders, and send download links again."
       },
       "reports": {
-        "title": "Sent reports",
-        "text": "Read the problems and changes sent from the report form."
+        "title": "Support Tracker",
+        "text": "Follow the problems and changes you have reported."
       },
       "report": {
         "title": "Report a problem or change",
@@ -189,8 +189,8 @@
     }
   },
   "reports": {
-    "heading": "Sent reports",
-    "intro": "Problems and changes sent from the report form, newest first.",
+    "heading": "Support Tracker",
+    "intro": "Follow each problem or change you have reported, from received to done.",
     "none": "No reports yet.",
     "loadMore": "Load more reports",
     "newTab": "(opens in a new tab)",

@@ -26,9 +26,9 @@ const size = (page: Page, info: { project: { name: string } }) =>
   page.setViewportSize(isPhone(info) ? { width: 390, height: 844 } : { width: 1280, height: 900 });
 const prow = (page: Page) => page.locator('[data-component="perusal-row"]');
 
-test('the mapping is what the test expects (two musicals today, three without a PDF)', () => {
-  expect(mapped.sort()).toEqual(['the-talent-show', 'whenigrowup']);
-  expect(unmapped.sort()).toEqual(['christmasmusical', 'itsajungleoutthere', 'the-prize']);
+test('the mapping is what the test expects (three musicals today, two without a PDF)', () => {
+  expect(mapped.sort()).toEqual(['christmasmusical', 'the-talent-show', 'whenigrowup']);
+  expect(unmapped.sort()).toEqual(['itsajungleoutthere', 'the-prize']);
 });
 
 for (const slug of allSlugs) {

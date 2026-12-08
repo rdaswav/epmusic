@@ -19,3 +19,4 @@ playwright-report/
 private/
 # Sub-agent worktrees (temporary working copies)
 .claude/worktrees/
+.claude/settings.local.json

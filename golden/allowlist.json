@@ -10,7 +10,7 @@
     },
     {
       "text": "Close",
-      "reason": "A-09: new UI label for the mobile menu button when open. Not on the live site."
+      "reason": "A-09: new UI label for the mobile menu button when open. Not on the live site. Also the Reports board dialog close button inside /manage/ (NEW WORDING NEEDING CLIENT APPROVAL, FEEDBACK_PAGE_TEXT.board.close)."
     },
     {
       "text": "Footer",
@@ -769,12 +769,12 @@
       "reason": "A-21: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the Home and Sent reports views of the unlisted /manage/ page. Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
     },
     {
-      "text": "Sent reports",
-      "reason": "A-21: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the Home and Sent reports views of the unlisted /manage/ page. Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+      "text": "Support Tracker",
+      "reason": "A-21: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the Home and Sent reports views of the unlisted /manage/ page. Not on the live site. Editable in the Manage page document (content/pages/manage.json). Renamed from Sent reports to Support Tracker on 2026-12-08 at the owner's request (needs the client's approval again)."
     },
     {
-      "text": "Read the problems and changes sent from the report form.",
-      "reason": "A-21: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the Home and Sent reports views of the unlisted /manage/ page. Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+      "text": "Follow the problems and changes you have reported.",
+      "reason": "A-21: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the Home and Sent reports views of the unlisted /manage/ page. Not on the live site. Editable in the Manage page document (content/pages/manage.json). Renamed from Sent reports to Support Tracker on 2026-12-08 at the owner's request (needs the client's approval again)."
     },
     {
       "text": "Tell the owner about a problem, or a change you would like.",
@@ -809,8 +809,8 @@
       "reason": "A-21: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the Home and Sent reports views of the unlisted /manage/ page. Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
     },
     {
-      "text": "Problems and changes sent from the report form, newest first.",
-      "reason": "A-21: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the Home and Sent reports views of the unlisted /manage/ page. Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+      "text": "Follow each problem or change you have reported, from received to done.",
+      "reason": "A-21: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the Home and Sent reports views of the unlisted /manage/ page. Not on the live site. Editable in the Manage page document (content/pages/manage.json). Renamed from Sent reports to Support Tracker on 2026-12-08 at the owner's request (needs the client's approval again)."
     },
     {
       "text": "No reports yet.",
@@ -1237,24 +1237,24 @@
       "reason": "C-21: NEW WORDING NEEDING CLIENT APPROVAL. FEEDBACK_EMAIL_TEXT in src/lib/feedback-email.ts: the status emails to the signed-in reporter, written as from Claude, the AI assistant. {reference} is the report reference (#12). Code default; not editable in the editor yet (no schema change). Not on the live site."
     },
     {
-      "text": "Your report has arrived. Its reference is {reference}. You can follow it under Sent reports in the admin area.",
-      "reason": "C-21: NEW WORDING NEEDING CLIENT APPROVAL. FEEDBACK_EMAIL_TEXT in src/lib/feedback-email.ts: the status emails to the signed-in reporter, written as from Claude, the AI assistant. {reference} is the report reference (#12). Code default; not editable in the editor yet (no schema change). Not on the live site."
+      "text": "Your report has arrived. Its reference is {reference}. You can follow it under Support Tracker in the admin area.",
+      "reason": "C-21: NEW WORDING NEEDING CLIENT APPROVAL. FEEDBACK_EMAIL_TEXT in src/lib/feedback-email.ts: the status emails to the signed-in reporter, written as from Claude, the AI assistant. {reference} is the report reference (#12). Code default; not editable in the editor yet (no schema change). Not on the live site. Renamed from Sent reports to Support Tracker on 2026-12-08 at the owner's request (needs the client's approval again)."
     },
     {
       "text": "A question about your report {reference}",
       "reason": "C-21: NEW WORDING NEEDING CLIENT APPROVAL. FEEDBACK_EMAIL_TEXT in src/lib/feedback-email.ts: the status emails to the signed-in reporter, written as from Claude, the AI assistant. {reference} is the report reference (#12). Code default; not editable in the editor yet (no schema change). Not on the live site."
     },
     {
-      "text": "I have a question about your report {reference}. Please open it under Sent reports in the admin area and answer in the reply box there.",
-      "reason": "C-21: NEW WORDING NEEDING CLIENT APPROVAL. FEEDBACK_EMAIL_TEXT in src/lib/feedback-email.ts: the status emails to the signed-in reporter, written as from Claude, the AI assistant. {reference} is the report reference (#12). Code default; not editable in the editor yet (no schema change). Not on the live site."
+      "text": "I have a question about your report {reference}. Please open it under Support Tracker in the admin area and answer in the reply box there.",
+      "reason": "C-21: NEW WORDING NEEDING CLIENT APPROVAL. FEEDBACK_EMAIL_TEXT in src/lib/feedback-email.ts: the status emails to the signed-in reporter, written as from Claude, the AI assistant. {reference} is the report reference (#12). Code default; not editable in the editor yet (no schema change). Not on the live site. Renamed from Sent reports to Support Tracker on 2026-12-08 at the owner's request (needs the client's approval again)."
     },
     {
       "text": "Ready to look at: your report {reference}",
       "reason": "C-21: NEW WORDING NEEDING CLIENT APPROVAL. FEEDBACK_EMAIL_TEXT in src/lib/feedback-email.ts: the status emails to the signed-in reporter, written as from Claude, the AI assistant. {reference} is the report reference (#12). Code default; not editable in the editor yet (no schema change). Not on the live site."
     },
     {
-      "text": "The change for your report {reference} is ready to look at. Open the preview to see it, then press Looks good or Needs more work under Sent reports in the admin area.",
-      "reason": "C-21: NEW WORDING NEEDING CLIENT APPROVAL. FEEDBACK_EMAIL_TEXT in src/lib/feedback-email.ts: the status emails to the signed-in reporter, written as from Claude, the AI assistant. {reference} is the report reference (#12). Code default; not editable in the editor yet (no schema change). Not on the live site."
+      "text": "The change for your report {reference} is ready to look at. Open the preview to see it, then press Looks good or Needs more work under Support Tracker in the admin area.",
+      "reason": "C-21: NEW WORDING NEEDING CLIENT APPROVAL. FEEDBACK_EMAIL_TEXT in src/lib/feedback-email.ts: the status emails to the signed-in reporter, written as from Claude, the AI assistant. {reference} is the report reference (#12). Code default; not editable in the editor yet (no schema change). Not on the live site. Renamed from Sent reports to Support Tracker on 2026-12-08 at the owner's request (needs the client's approval again)."
     },
     {
       "text": "It is live: your report {reference}",
@@ -1277,12 +1277,12 @@
       "reason": "C-21: NEW WORDING NEEDING CLIENT APPROVAL. FEEDBACK_EMAIL_TEXT in src/lib/feedback-email.ts: the status emails to the signed-in reporter, written as from Claude, the AI assistant. {reference} is the report reference (#12). Code default; not editable in the editor yet (no schema change). Not on the live site."
     },
     {
-      "text": "Open Sent reports in the admin area",
-      "reason": "C-21: NEW WORDING NEEDING CLIENT APPROVAL. FEEDBACK_EMAIL_TEXT in src/lib/feedback-email.ts: the status emails to the signed-in reporter, written as from Claude, the AI assistant. {reference} is the report reference (#12). Code default; not editable in the editor yet (no schema change). Not on the live site."
+      "text": "Open Support Tracker in the admin area",
+      "reason": "C-21: NEW WORDING NEEDING CLIENT APPROVAL. FEEDBACK_EMAIL_TEXT in src/lib/feedback-email.ts: the status emails to the signed-in reporter, written as from Claude, the AI assistant. {reference} is the report reference (#12). Code default; not editable in the editor yet (no schema change). Not on the live site. Renamed from Sent reports to Support Tracker on 2026-12-08 at the owner's request (needs the client's approval again)."
     },
     {
-      "text": "To answer, please use the reply box under Sent reports in the admin area.",
-      "reason": "C-21: NEW WORDING NEEDING CLIENT APPROVAL. FEEDBACK_EMAIL_TEXT in src/lib/feedback-email.ts: the status emails to the signed-in reporter, written as from Claude, the AI assistant. {reference} is the report reference (#12). Code default; not editable in the editor yet (no schema change). Not on the live site."
+      "text": "To answer, please use the reply box under Support Tracker in the admin area.",
+      "reason": "C-21: NEW WORDING NEEDING CLIENT APPROVAL. FEEDBACK_EMAIL_TEXT in src/lib/feedback-email.ts: the status emails to the signed-in reporter, written as from Claude, the AI assistant. {reference} is the report reference (#12). Code default; not editable in the editor yet (no schema change). Not on the live site. Renamed from Sent reports to Support Tracker on 2026-12-08 at the owner's request (needs the client's approval again)."
     },
     {
       "text": "Cart",
@@ -1585,8 +1585,8 @@
       "reason": "C-22: NEW WORDING NEEDING CLIENT APPROVAL. Wording of the report assistant view in the unlisted /manage/ page (ASSISTANT_PAGE_TEXT in src/lib/manage-assistant-page.ts). Code default; not editable in the editor (no schema change). Not on the live site."
     },
     {
-      "text": "Thank you. Your report {reference} was sent. You can follow it in Sent reports.",
-      "reason": "C-22: NEW WORDING NEEDING CLIENT APPROVAL. Wording of the report assistant view in the unlisted /manage/ page (ASSISTANT_PAGE_TEXT in src/lib/manage-assistant-page.ts). Code default; not editable in the editor (no schema change). Not on the live site."
+      "text": "Thank you. Your report {reference} was sent. You can follow it in Support Tracker.",
+      "reason": "C-22: NEW WORDING NEEDING CLIENT APPROVAL. Wording of the report assistant view in the unlisted /manage/ page (ASSISTANT_PAGE_TEXT in src/lib/manage-assistant-page.ts). Code default; not editable in the editor (no schema change). Not on the live site. Renamed from Sent reports to Support Tracker on 2026-12-08 at the owner's request (needs the client's approval again)."
     },
     {
       "text": "Write another report",
@@ -1749,18 +1749,6 @@
       "reason": "Typo fix requested by the client: 'euducator' corrected to 'educator' (the live site and golden copy read 'euducator'). Logged in DECISIONS.md."
     },
     {
-      "text": "Optional extra: Choreography Videos.",
-      "reason": "Elisa's wording for the pill on each musical card, from her 2026-12-04 request list. Not on the live site."
-    },
-    {
-      "text": "tutorial and performance videos",
-      "reason": "Elisa's wording for the choreography pill on the Talent Show, When I Grow Up and Jungle cards (2026-12-04 request). Not on the live site."
-    },
-    {
-      "text": "tutorial videos only",
-      "reason": "Elisa's wording for the choreography pill on The Prize card (2026-12-04 request: tutorial only). Not on the live site."
-    },
-    {
       "text": "4.9",
       "reason": "Google rating shown under the home hero (A-24, H4-05). From the Google listing, not the live site."
     },
@@ -1911,6 +1899,202 @@
     {
       "text": "If choreography is not your strong suit, or if you'd just like to save some time, add 'When I Grow Up Choreography Videos' to your musical purchase. Elisa will take you through each move in these instructional and performance videos for the following musical numbers:",
       "reason": "Elisa's wording for the choreography video description on the buy and product pages: instructional (and performance) videos (issue #61, 2026-12-07). Not on the live site."
+    },
+    {
+      "text": "Choreography Tutorial and Performance Videos (optional extra)",
+      "reason": "Elisa's wording beside the Choreography pill on When I Grow Up, The Talent Show and It's A Jungle Out There (issue #45, 2026-12-07). Not on the live site."
+    },
+    {
+      "text": "Choreography Tutorial Videos (optional extra)",
+      "reason": "Elisa's wording beside the Choreography pill on The Prize (issue #45, 2026-12-07). Not on the live site."
+    },
+    {
+      "text": "$250 AUD. Digital package includes: script, sheet music, all tracks, backdrops, performing rights licence (up to two performances)",
+      "reason": "Elisa asked for 'AUD' after the price in the cost line (issue #45, 2026-12-07). Not on the live site."
+    },
+    {
+      "text": "$250 AUD - Digital package includes: script, sheet music, all tracks, backdrop, performing rights licence (up to two performances)",
+      "reason": "Elisa asked for 'AUD' after the price in the cost line (issue #45, 2026-12-07). Not on the live site."
+    },
+    {
+      "text": "$250 AUD. Digital package includes: script, all tracks, backdrops, performing rights licence (up to two performances).",
+      "reason": "Elisa asked for 'AUD' after the price in the cost line (issue #45, 2026-12-07). Not on the live site."
+    },
+    {
+      "text": "$250 AUD. Digital package includes: script, sheet music, all tracks, backdrops, performing rights licence (up to two performances)",
+      "reason": "Elisa asked for 'AUD' after the price in the cost line (issue #45, 2026-12-07). Not on the live site."
+    },
+    {
+      "text": "$200 AUD. Digital package includes: script, sheet music, all tracks, backdrops, performing rights licence (up to two performances)",
+      "reason": "Elisa asked for 'AUD' after the price in the cost line (issue #45, 2026-12-07). Not on the live site."
+    },
+    {
+      "text": "Sign in with a passkey",
+      "reason": "Passkey sign-in: NEW WORDING, approved by the owner on 2026-12-08 (no client sign-off needed). Wording of the passkey sign-in button, the 30-day option and the Passkeys section in the unlisted /manage/ page (PASSKEY_PAGE_TEXT in src/lib/manage-passkey-page.ts). Code default; not editable in the editor (no schema change). Not on the live site."
+    },
+    {
+      "text": "Use your fingerprint, face or device PIN. No email needed.",
+      "reason": "Passkey sign-in: NEW WORDING, approved by the owner on 2026-12-08 (no client sign-off needed). Wording of the passkey sign-in button, the 30-day option and the Passkeys section in the unlisted /manage/ page (PASSKEY_PAGE_TEXT in src/lib/manage-passkey-page.ts). Code default; not editable in the editor (no schema change). Not on the live site."
+    },
+    {
+      "text": "Or sign in with an emailed code",
+      "reason": "Passkey sign-in: NEW WORDING, approved by the owner on 2026-12-08 (no client sign-off needed). Wording of the passkey sign-in button, the 30-day option and the Passkeys section in the unlisted /manage/ page (PASSKEY_PAGE_TEXT in src/lib/manage-passkey-page.ts). Code default; not editable in the editor (no schema change). Not on the live site."
+    },
+    {
+      "text": "Waiting for your device…",
+      "reason": "Passkey sign-in: NEW WORDING, approved by the owner on 2026-12-08 (no client sign-off needed). Wording of the passkey sign-in button, the 30-day option and the Passkeys section in the unlisted /manage/ page (PASSKEY_PAGE_TEXT in src/lib/manage-passkey-page.ts). Code default; not editable in the editor (no schema change). Not on the live site."
+    },
+    {
+      "text": "That was cancelled. You can try again, or use an emailed code.",
+      "reason": "Passkey sign-in: NEW WORDING, approved by the owner on 2026-12-08 (no client sign-off needed). Wording of the passkey sign-in button, the 30-day option and the Passkeys section in the unlisted /manage/ page (PASSKEY_PAGE_TEXT in src/lib/manage-passkey-page.ts). Code default; not editable in the editor (no schema change). Not on the live site."
+    },
+    {
+      "text": "No passkey was found on this device. Sign in with an emailed code, then add a passkey.",
+      "reason": "Passkey sign-in: NEW WORDING, approved by the owner on 2026-12-08 (no client sign-off needed). Wording of the passkey sign-in button, the 30-day option and the Passkeys section in the unlisted /manage/ page (PASSKEY_PAGE_TEXT in src/lib/manage-passkey-page.ts). Code default; not editable in the editor (no schema change). Not on the live site."
+    },
+    {
+      "text": "Something went wrong with the passkey. Please use an emailed code instead.",
+      "reason": "Passkey sign-in: NEW WORDING, approved by the owner on 2026-12-08 (no client sign-off needed). Wording of the passkey sign-in button, the 30-day option and the Passkeys section in the unlisted /manage/ page (PASSKEY_PAGE_TEXT in src/lib/manage-passkey-page.ts). Code default; not editable in the editor (no schema change). Not on the live site."
+    },
+    {
+      "text": "Keep me signed in on this device for 30 days",
+      "reason": "Passkey sign-in: NEW WORDING, approved by the owner on 2026-12-08 (no client sign-off needed). Wording of the passkey sign-in button, the 30-day option and the Passkeys section in the unlisted /manage/ page (PASSKEY_PAGE_TEXT in src/lib/manage-passkey-page.ts). Code default; not editable in the editor (no schema change). Not on the live site."
+    },
+    {
+      "text": "Passkeys",
+      "reason": "Passkey sign-in: NEW WORDING, approved by the owner on 2026-12-08 (no client sign-off needed). Wording of the passkey sign-in button, the 30-day option and the Passkeys section in the unlisted /manage/ page (PASSKEY_PAGE_TEXT in src/lib/manage-passkey-page.ts). Code default; not editable in the editor (no schema change). Not on the live site."
+    },
+    {
+      "text": "A passkey lets you sign in with your fingerprint, face or device PIN, with no emailed code. Add one on each computer or phone you use.",
+      "reason": "Passkey sign-in: NEW WORDING, approved by the owner on 2026-12-08 (no client sign-off needed). Wording of the passkey sign-in button, the 30-day option and the Passkeys section in the unlisted /manage/ page (PASSKEY_PAGE_TEXT in src/lib/manage-passkey-page.ts). Code default; not editable in the editor (no schema change). Not on the live site."
+    },
+    {
+      "text": "Add a passkey on this device",
+      "reason": "Passkey sign-in: NEW WORDING, approved by the owner on 2026-12-08 (no client sign-off needed). Wording of the passkey sign-in button, the 30-day option and the Passkeys section in the unlisted /manage/ page (PASSKEY_PAGE_TEXT in src/lib/manage-passkey-page.ts). Code default; not editable in the editor (no schema change). Not on the live site."
+    },
+    {
+      "text": "You have no passkeys yet.",
+      "reason": "Passkey sign-in: NEW WORDING, approved by the owner on 2026-12-08 (no client sign-off needed). Wording of the passkey sign-in button, the 30-day option and the Passkeys section in the unlisted /manage/ page (PASSKEY_PAGE_TEXT in src/lib/manage-passkey-page.ts). Code default; not editable in the editor (no schema change). Not on the live site."
+    },
+    {
+      "text": "Added",
+      "reason": "Passkey sign-in: NEW WORDING, approved by the owner on 2026-12-08 (no client sign-off needed). Wording of the passkey sign-in button, the 30-day option and the Passkeys section in the unlisted /manage/ page (PASSKEY_PAGE_TEXT in src/lib/manage-passkey-page.ts). Code default; not editable in the editor (no schema change). Not on the live site."
+    },
+    {
+      "text": "Last used",
+      "reason": "Passkey sign-in: NEW WORDING, approved by the owner on 2026-12-08 (no client sign-off needed). Wording of the passkey sign-in button, the 30-day option and the Passkeys section in the unlisted /manage/ page (PASSKEY_PAGE_TEXT in src/lib/manage-passkey-page.ts). Code default; not editable in the editor (no schema change). Not on the live site."
+    },
+    {
+      "text": "Not used yet",
+      "reason": "Passkey sign-in: NEW WORDING, approved by the owner on 2026-12-08 (no client sign-off needed). Wording of the passkey sign-in button, the 30-day option and the Passkeys section in the unlisted /manage/ page (PASSKEY_PAGE_TEXT in src/lib/manage-passkey-page.ts). Code default; not editable in the editor (no schema change). Not on the live site."
+    },
+    {
+      "text": "Remove this passkey? It will stop working straight away.",
+      "reason": "Passkey sign-in: NEW WORDING, approved by the owner on 2026-12-08 (no client sign-off needed). Wording of the passkey sign-in button, the 30-day option and the Passkeys section in the unlisted /manage/ page (PASSKEY_PAGE_TEXT in src/lib/manage-passkey-page.ts). Code default; not editable in the editor (no schema change). Not on the live site."
+    },
+    {
+      "text": "Yes, remove it",
+      "reason": "Passkey sign-in: NEW WORDING, approved by the owner on 2026-12-08 (no client sign-off needed). Wording of the passkey sign-in button, the 30-day option and the Passkeys section in the unlisted /manage/ page (PASSKEY_PAGE_TEXT in src/lib/manage-passkey-page.ts). Code default; not editable in the editor (no schema change). Not on the live site."
+    },
+    {
+      "text": "Keep it",
+      "reason": "Passkey sign-in: NEW WORDING, approved by the owner on 2026-12-08 (no client sign-off needed). Wording of the passkey sign-in button, the 30-day option and the Passkeys section in the unlisted /manage/ page (PASSKEY_PAGE_TEXT in src/lib/manage-passkey-page.ts). Code default; not editable in the editor (no schema change). Not on the live site."
+    },
+    {
+      "text": "That was cancelled. You can try again.",
+      "reason": "Passkey sign-in: NEW WORDING, approved by the owner on 2026-12-08 (no client sign-off needed). Wording of the passkey sign-in button, the 30-day option and the Passkeys section in the unlisted /manage/ page (PASSKEY_PAGE_TEXT in src/lib/manage-passkey-page.ts). Code default; not editable in the editor (no schema change). Not on the live site."
+    },
+    {
+      "text": "This device already has a passkey for this site.",
+      "reason": "Passkey sign-in: NEW WORDING, approved by the owner on 2026-12-08 (no client sign-off needed). Wording of the passkey sign-in button, the 30-day option and the Passkeys section in the unlisted /manage/ page (PASSKEY_PAGE_TEXT in src/lib/manage-passkey-page.ts). Code default; not editable in the editor (no schema change). Not on the live site."
+    },
+    {
+      "text": "The passkey could not be added. Please try again.",
+      "reason": "Passkey sign-in: NEW WORDING, approved by the owner on 2026-12-08 (no client sign-off needed). Wording of the passkey sign-in button, the 30-day option and the Passkeys section in the unlisted /manage/ page (PASSKEY_PAGE_TEXT in src/lib/manage-passkey-page.ts). Code default; not editable in the editor (no schema change). Not on the live site."
+    },
+    {
+      "text": "Your passkeys could not be loaded.",
+      "reason": "Passkey sign-in: NEW WORDING, approved by the owner on 2026-12-08 (no client sign-off needed). Wording of the passkey sign-in button, the 30-day option and the Passkeys section in the unlisted /manage/ page (PASSKEY_PAGE_TEXT in src/lib/manage-passkey-page.ts). Code default; not editable in the editor (no schema change). Not on the live site."
+    },
+    {
+      "text": "Sign in faster next time",
+      "reason": "Passkey sign-in: NEW WORDING, approved by the owner on 2026-12-08 (no client sign-off needed). Wording of the passkey sign-in button, the 30-day option and the Passkeys section in the unlisted /manage/ page (PASSKEY_PAGE_TEXT in src/lib/manage-passkey-page.ts). Code default; not editable in the editor (no schema change). Not on the live site."
+    },
+    {
+      "text": "Add a passkey to this device and you can sign in with your fingerprint, face or device PIN instead of an emailed code.",
+      "reason": "Passkey sign-in: NEW WORDING, approved by the owner on 2026-12-08 (no client sign-off needed). Wording of the passkey sign-in button, the 30-day option and the Passkeys section in the unlisted /manage/ page (PASSKEY_PAGE_TEXT in src/lib/manage-passkey-page.ts). Code default; not editable in the editor (no schema change). Not on the live site."
+    },
+    {
+      "text": "Add a passkey",
+      "reason": "Passkey sign-in: NEW WORDING, approved by the owner on 2026-12-08 (no client sign-off needed). Wording of the passkey sign-in button, the 30-day option and the Passkeys section in the unlisted /manage/ page (PASSKEY_PAGE_TEXT in src/lib/manage-passkey-page.ts). Code default; not editable in the editor (no schema change). Not on the live site."
+    },
+    {
+      "text": "Not now",
+      "reason": "Passkey sign-in: NEW WORDING, approved by the owner on 2026-12-08 (no client sign-off needed). Wording of the passkey sign-in button, the 30-day option and the Passkeys section in the unlisted /manage/ page (PASSKEY_PAGE_TEXT in src/lib/manage-passkey-page.ts). Code default; not editable in the editor (no schema change). Not on the live site."
+    },
+    {
+      "text": "That passkey did not work. Please try again, or ask for an emailed code instead.",
+      "reason": "Passkey sign-in: NEW WORDING, approved by the owner on 2026-12-08 (no client sign-off needed). An answer message of the passkey routes (MANAGE_TEXT in src/lib/admin-auth.ts). Code default; not editable in the editor (no schema change). Not on the live site."
+    },
+    {
+      "text": "Passkey added. Next time you can sign in with it.",
+      "reason": "Passkey sign-in: NEW WORDING, approved by the owner on 2026-12-08 (no client sign-off needed). An answer message of the passkey routes (MANAGE_TEXT in src/lib/admin-auth.ts). Code default; not editable in the editor (no schema change). Not on the live site."
+    },
+    {
+      "text": "Passkey removed.",
+      "reason": "Passkey sign-in: NEW WORDING, approved by the owner on 2026-12-08 (no client sign-off needed). An answer message of the passkey routes (MANAGE_TEXT in src/lib/admin-auth.ts). Code default; not editable in the editor (no schema change). Not on the live site."
+    },
+    {
+      "text": "You have the most passkeys allowed. Remove one before adding another.",
+      "reason": "Passkey sign-in: NEW WORDING, approved by the owner on 2026-12-08 (no client sign-off needed). An answer message of the passkey routes (MANAGE_TEXT in src/lib/admin-auth.ts). Code default; not editable in the editor (no schema change). Not on the live site."
+    },
+    {
+      "text": "Added a passkey",
+      "reason": "NEW WORDING NEEDING CLIENT APPROVAL (waived by the owner on 2026-12-08: no client sign-off needed). Passkey sign-in: a label in the Recent changes list (FEEDBACK_CHANGE_TEXT in src/lib/manage-page.ts). Code default; not editable in the editor (no schema change)."
+    },
+    {
+      "text": "Removed a passkey",
+      "reason": "NEW WORDING NEEDING CLIENT APPROVAL (waived by the owner on 2026-12-08: no client sign-off needed). Passkey sign-in: a label in the Recent changes list (FEEDBACK_CHANGE_TEXT in src/lib/manage-page.ts). Code default; not editable in the editor (no schema change)."
+    },
+    {
+      "text": "A passkey sign-in was refused",
+      "reason": "NEW WORDING NEEDING CLIENT APPROVAL (waived by the owner on 2026-12-08: no client sign-off needed). Passkey sign-in: a label in the Recent changes list (FEEDBACK_CHANGE_TEXT in src/lib/manage-page.ts). Code default; not editable in the editor (no schema change)."
+    },
+    {
+      "text": "Reports by stage",
+      "reason": "Reports board: NEW WORDING NEEDING CLIENT APPROVAL. FEEDBACK_PAGE_TEXT.board in src/lib/manage-feedback-page.ts: the kanban board that replaced the Sent reports list and the What's changed view inside /manage/ (column headings, empty column line, message count, ticket for a change with no report on the board, dialog close button). {count} is filled in by the page. Code default; not editable in the editor yet (no schema change). Not on the live site."
+    },
+    {
+      "text": "Waiting for you",
+      "reason": "Reports board: NEW WORDING NEEDING CLIENT APPROVAL. FEEDBACK_PAGE_TEXT.board in src/lib/manage-feedback-page.ts: the kanban board that replaced the Sent reports list and the What's changed view inside /manage/ (column headings, empty column line, message count, ticket for a change with no report on the board, dialog close button). {count} is filled in by the page. Code default; not editable in the editor yet (no schema change). Not on the live site."
+    },
+    {
+      "text": "Being worked on",
+      "reason": "Reports board: NEW WORDING NEEDING CLIENT APPROVAL. FEEDBACK_PAGE_TEXT.board in src/lib/manage-feedback-page.ts: the kanban board that replaced the Sent reports list and the What's changed view inside /manage/ (column headings, empty column line, message count, ticket for a change with no report on the board, dialog close button). {count} is filled in by the page. Code default; not editable in the editor yet (no schema change). Not on the live site."
+    },
+    {
+      "text": "Going live soon",
+      "reason": "Reports board: NEW WORDING NEEDING CLIENT APPROVAL. FEEDBACK_PAGE_TEXT.board in src/lib/manage-feedback-page.ts: the kanban board that replaced the Sent reports list and the What's changed view inside /manage/ (column headings, empty column line, message count, ticket for a change with no report on the board, dialog close button). {count} is filled in by the page. Code default; not editable in the editor yet (no schema change). Not on the live site."
+    },
+    {
+      "text": "Done",
+      "reason": "Reports board: NEW WORDING NEEDING CLIENT APPROVAL. FEEDBACK_PAGE_TEXT.board in src/lib/manage-feedback-page.ts: the kanban board that replaced the Sent reports list and the What's changed view inside /manage/ (column headings, empty column line, message count, ticket for a change with no report on the board, dialog close button). {count} is filled in by the page. Code default; not editable in the editor yet (no schema change). Not on the live site."
+    },
+    {
+      "text": "Nothing here.",
+      "reason": "Reports board: NEW WORDING NEEDING CLIENT APPROVAL. FEEDBACK_PAGE_TEXT.board in src/lib/manage-feedback-page.ts: the kanban board that replaced the Sent reports list and the What's changed view inside /manage/ (column headings, empty column line, message count, ticket for a change with no report on the board, dialog close button). {count} is filled in by the page. Code default; not editable in the editor yet (no schema change). Not on the live site."
+    },
+    {
+      "text": "1 message",
+      "reason": "Reports board: NEW WORDING NEEDING CLIENT APPROVAL. FEEDBACK_PAGE_TEXT.board in src/lib/manage-feedback-page.ts: the kanban board that replaced the Sent reports list and the What's changed view inside /manage/ (column headings, empty column line, message count, ticket for a change with no report on the board, dialog close button). {count} is filled in by the page. Code default; not editable in the editor yet (no schema change). Not on the live site."
+    },
+    {
+      "text": "{count} messages",
+      "reason": "Reports board: NEW WORDING NEEDING CLIENT APPROVAL. FEEDBACK_PAGE_TEXT.board in src/lib/manage-feedback-page.ts: the kanban board that replaced the Sent reports list and the What's changed view inside /manage/ (column headings, empty column line, message count, ticket for a change with no report on the board, dialog close button). {count} is filled in by the page. Code default; not editable in the editor yet (no schema change). Not on the live site."
+    },
+    {
+      "text": "Website change",
+      "reason": "Reports board: NEW WORDING NEEDING CLIENT APPROVAL. FEEDBACK_PAGE_TEXT.board in src/lib/manage-feedback-page.ts: the kanban board that replaced the Sent reports list and the What's changed view inside /manage/ (column headings, empty column line, message count, ticket for a change with no report on the board, dialog close button). {count} is filled in by the page. Code default; not editable in the editor yet (no schema change). Not on the live site."
     }
   ]
 }

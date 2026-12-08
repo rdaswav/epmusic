@@ -41,6 +41,18 @@ export const WAITING: readonly StatusKey[] = ['needs-info', 'ready'];
 /** Statuses in which Looks good / Needs more work make sense: a change has been offered and is not live yet. */
 export const DECIDABLE: readonly StatusKey[] = ['ready', 'approved', 'changes-requested'];
 
+/**
+ * The team's short title for a report (two or three words, set when the report is triaged, e.g. "Edit sample tracks"),
+ * or null while the issue still has the automatic title the report form gives it ("[design] " plus the first words of
+ * the message). The board shows it on the ticket; without one the ticket shows a line of the message instead.
+ */
+export function shortTitleOf(title: unknown): string | null {
+  if (typeof title !== 'string') return null;
+  const t = title.replace(/\s+/g, ' ').trim();
+  if (!t || /^\[(design|wording|order|broken)\]/i.test(t)) return null;
+  return Array.from(t).slice(0, 60).join('');
+}
+
 /** The status of an issue from its labels and state. Live first, then closed, then the furthest step reached. */
 export function statusOf(labels: string[], state: string): StatusKey {
   const has = (l: string) => labels.includes(l);

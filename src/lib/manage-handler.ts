@@ -1,6 +1,6 @@
 // One entry point for every /api/manage/* route (C-16), so no route can skip the gate. Order:
 //   1. ADMIN_EMAILS, ADMIN_SESSION_SECRET and DB present         -> else 503 (fail closed)
-//   2. login / verify / logout: their own handlers (admin-auth.ts)
+//   2. login / verify / logout and passkey/login/*: their own handlers (admin-auth.ts, admin-passkeys.ts)
 //   3. unknown path                                              -> 401 without a session, else 404
 //   4. wrong method                                              -> 405
 //   5. POST: same-origin Origin header and Content-Type          -> 403 / 415 (CSRF)
@@ -8,6 +8,7 @@
 //   7. the route. GETs never change anything.
 // Request and response shapes: deliverables/H-manage-api.md.
 import type { Catalogue } from './catalogue';
+import { handleListPasskeys, handleLoginOptions, handleLoginVerify, handleRegisterOptions, handleRegisterVerify, handleRemovePasskey } from './admin-passkeys';
 import {
   adminConfig, fail, guardWrite, handleLogin, handleLogout, handleVerify, json, latestAudit, MANAGE_TEXT, notConfigured, requireSession,
   type AuthDeps,
@@ -34,6 +35,11 @@ type Route = { method: 'GET' | 'POST'; types?: readonly string[]; run: (r: Reque
 
 const ROUTES: { re: RegExp; route: Route }[] = [
   { re: /^session$/, route: { method: 'GET', run: async (_r, _e, email) => json({ ok: true, email }) } },
+  // Passkeys (admin-passkeys.ts): add one, list them, remove one. Signing in with one is handled before this table.
+  { re: /^passkey\/register\/options$/, route: { method: 'POST', run: (r, env, m, deps) => handleRegisterOptions(r, env, m, deps) } },
+  { re: /^passkey\/register\/verify$/, route: { method: 'POST', run: (r, env, m, deps) => handleRegisterVerify(r, env, m, deps) } },
+  { re: /^passkeys$/, route: { method: 'GET', run: (_r, env, m) => handleListPasskeys(env, m) } },
+  { re: /^passkeys\/remove$/, route: { method: 'POST', run: (r, env, m, deps) => handleRemovePasskey(r, env, m, deps) } },
   { re: /^audit$/, route: { method: 'GET', run: async (_r, env) => json({ ok: true, entries: await latestAudit(env.DB, 100) }) } },
   { re: /^files$/, route: { method: 'GET', run: (_r, env, _m, deps) => handleListFiles(env, deps) } },
   { re: /^files\/download$/, route: { method: 'GET', run: (r, env, m, deps) => handleDownloadFile(r, env, m, deps) } },
@@ -67,6 +73,8 @@ export async function handleManage(request: Request, env: ManageEnv, deps: Manag
   if (sub === 'login') return handleLogin(request, env, deps);
   if (sub === 'verify') return handleVerify(request, env, deps);
   if (sub === 'logout') return handleLogout(request, env, deps);
+  if (sub === 'passkey/login/options') return handleLoginOptions(request, env, deps);
+  if (sub === 'passkey/login/verify') return handleLoginVerify(request, env, deps);
 
   const match = ROUTES.map(({ re, route }) => ({ m: re.exec(sub), route })).find((x) => x.m);
   const method = request.method.toUpperCase();

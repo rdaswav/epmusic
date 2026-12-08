@@ -191,7 +191,7 @@ test('sign-in: email, then the emailed six-digit code, then Files', async ({ pag
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   await expect(page.getByRole('link', { name: 'Files', exact: true })).toBeVisible();
   await expect(page.getByText(EMAIL).first()).toBeVisible();
-  expect(verifies).toEqual([{ email: EMAIL, code: '123 456' }]);
+  expect(verifies).toEqual([{ email: EMAIL, code: '123 456', trust: false }]);
   // Nothing is kept in the browser: no code, no session value in storage.
   const stored = await page.evaluate(() => JSON.stringify({ ...localStorage }) + JSON.stringify({ ...sessionStorage }));
   expect(stored).not.toContain('123 456');
@@ -614,13 +614,13 @@ test('every control has a label, and the controls show a visible focus ring', as
   expect(outline).not.toBe('none');
 });
 
-// ------------------------------------------------------------------ A-21: Home tiles and Sent reports
+// ------------------------------------------------------------------ A-21: Home tiles and Support Tracker
 
 const REPORTS_PAGE_1 = [
   {
     created: '2026-11-26T03:00:00Z', type: 'broken', page: '/musicals/the-prize/',
     message: 'The buy button hides on my phone when I scroll down the page quickly, and it does not come back.',
-    hasScreenshot: true, issueUrl: null, id: 'rpt_a1', reference: '#12', status: 'working', statusText: 'We are working on it.',
+    hasScreenshot: true, issueUrl: null, id: 'rpt_a1', reference: '#12', title: 'Fix sticky button', status: 'working', statusText: 'We are working on it.',
     waiting: false, previewUrl: null, forElisa: null, thread: [], canDecide: false, canReply: true,
   },
   {
@@ -659,7 +659,7 @@ test('after sign-in the page opens on Home, and Home is the first item in the me
   await expect(page.getByRole('heading', { name: 'Home', level: 2 })).toBeVisible();
   await expect(page.locator('.manage__tabs a').first()).toHaveText('Home');
   await expect(page.locator('.manage__tabs a[data-tab="home"]')).toHaveAttribute('aria-current', 'page');
-  await expect(page.locator('.manage__tabs')).toContainText('Sent reports');
+  await expect(page.locator('.manage__tabs')).toContainText('Support Tracker');
 });
 
 test('the Home tiles: each is a real link with the right target, and the external ones open in a new tab', async ({ page }) => {
@@ -696,7 +696,7 @@ test('Home tiles sit in a grid inside each group: three across at 1280 px, one c
   for (const width of WIDTHS) {
     await page.setViewportSize({ width, height: 900 });
     await signInHome(page, { 'GET links': LINKS });
-    // The Support group has four tiles here (no Help link): the first three across at 1280; one column at 390.
+    // The Support group has three tiles here (no Help link): all three across at 1280; one column at 390.
     const boxes = [];
     for (let i = 0; i < 3; i++) boxes.push(await page.locator('[data-group="support"] [data-tile]').nth(i).boundingBox());
     if (width === 1280) {
@@ -710,7 +710,7 @@ test('Home tiles sit in a grid inside each group: three across at 1280 px, one c
       expect(boxes[1]!.y).toBeGreaterThan(boxes[0]!.y);
     }
     const all = await page.locator('[data-tile]').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height));
-    expect(all).toHaveLength(9);
+    expect(all).toHaveLength(8);
     for (const height of all) expect(height, `${width}px tile height`).toBeGreaterThanOrEqual(44);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow, `${width}px: sideways scroll (home)`).toBeLessThanOrEqual(0);
@@ -721,14 +721,14 @@ test('Home tiles sit in a grid inside each group: three across at 1280 px, one c
 const GROUP_PLAN = [
   { heading: 'Your website', tiles: ['edit', 'files'] },
   { heading: 'Orders and payments', tiles: ['orders', 'payments'] },
-  { heading: 'Support', tiles: ['assistant', 'report', 'reports', 'changes'] },
+  { heading: 'Support', tiles: ['assistant', 'report', 'reports'] },
   { heading: 'Email', tiles: ['mailing'] },
 ];
 
 test('Home groups its tiles under four headings, in order, each heading above its own tiles', async ({ page }) => {
   await signInHome(page, { 'GET links': LINKS, 'GET reports': reportsHandler });
   await expect(page.locator('#home > h2')).toHaveText('Home');
-  const headings = page.locator('#home h3');
+  const headings = page.locator('#home .manage__group > h3');
   await expect(headings).toHaveText(GROUP_PLAN.map((g) => g.heading));
   const groups = page.locator('#home .manage__group');
   await expect(groups).toHaveCount(4);
@@ -741,7 +741,7 @@ test('Home groups its tiles under four headings, in order, each heading above it
   }
   // Tile wording is unchanged by the grouping.
   await expect(page.locator('[data-tile="orders"]')).toContainText('Orders');
-  await expect(page.locator('[data-tile="reports"]')).toContainText('Sent reports');
+  await expect(page.locator('[data-tile="reports"]')).toContainText('Support Tracker');
   // The groups sit top to bottom in the same order on the page.
   const ys = await headings.evaluateAll((els) => els.map((e) => e.getBoundingClientRect().top));
   expect([...ys].sort((x, y) => x - y)).toEqual(ys);
@@ -750,74 +750,115 @@ test('Home groups its tiles under four headings, in order, each heading above it
 test('the menu follows the same grouping, and the deep links still open their views', async ({ page }) => {
   await signInHome(page, { 'GET links': LINKS, 'GET reports': reportsHandler });
   const tabs = page.locator('.manage__tabs a');
-  await expect(tabs).toHaveText(['Home', 'Files', 'Orders', 'Report assistant', 'Sent reports', "What's changed"]);
+  await expect(tabs).toHaveText(['Home', 'Files', 'Orders', 'Report assistant', 'Support Tracker']);
   const names = ['Your website', 'Orders and payments', 'Support'];
   for (const name of names) await expect(page.getByRole('list', { name })).toHaveCount(1);
-  await expect(page.getByRole('list', { name: 'Support' }).getByRole('link')).toHaveText(['Report assistant', 'Sent reports', "What's changed"]);
-  for (const hash of ['files', 'orders', 'assistant', 'reports', 'changes']) {
+  await expect(page.getByRole('list', { name: 'Support' }).getByRole('link')).toHaveText(['Report assistant', 'Support Tracker']);
+  for (const hash of ['files', 'orders', 'assistant', 'reports']) {
     await page.evaluate((h) => { location.hash = h; }, hash);
     await expect(page.locator(`#${hash}`)).toBeVisible();
     await expect(page.locator(`.manage__tabs a[data-tab="${hash}"]`)).toHaveAttribute('aria-current', 'page');
   }
+  // The old "What's changed" address opens the board, where changes now live in the Done column.
+  await page.evaluate(() => { location.hash = 'changes'; });
+  await expect(page.locator('#reports')).toBeVisible();
+  await expect(page.locator('.manage__tabs a[data-tab="reports"]')).toHaveAttribute('aria-current', 'page');
 });
 
-test('the waiting badge stays on the Sent reports tile inside the Support group', async ({ page }) => {
+test('the waiting badge stays on the Support Tracker tile inside the Support group', async ({ page }) => {
   await signInHome(page, { 'GET links': LINKS, 'GET reports': feedbackList() });
   const badge = page.locator('[data-group="support"] [data-tile="reports"] [data-zone="reports-waiting"]');
   await expect(badge).toHaveText('2 waiting for you');
 });
 
-test('without a Help link (the content has none) the Support group has four tiles and no Help tile', async ({ page }) => {
+test('without a Help link (the content has none) the Support group has three tiles and no Help tile', async ({ page }) => {
   await signInHome(page, { 'GET links': LINKS });
-  await expect(page.locator('[data-group="support"] [data-tile]')).toHaveCount(4);
+  await expect(page.locator('[data-group="support"] [data-tile]')).toHaveCount(3);
   await expect(page.locator('[data-tile="help"]')).toHaveCount(0);
 });
 
-test('Sent reports: the list, the message cut at 160 characters, a status in plain words, no link to the issue tracker and Load more', async ({ page }) => {
-  await signIn(page, { 'GET reports': reportsHandler, 'GET links': LINKS });
-  await page.getByRole('link', { name: 'Sent reports', exact: true }).click();
-  await expect(page.locator('#reports')).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Sent reports', level: 2 })).toBeVisible();
+// The board: a ticket per report in the column for its status; a ticket opens the full report in a dialog.
+const ticket = (page: Page, id: string) => page.locator(`[data-report="${id}"]`);
+const column = (page: Page, col: string) => page.locator(`[data-column="${col}"]`);
+const dialog = (page: Page) => page.locator('[data-zone="report-dialog"]');
+const tickets = (page: Page) => page.locator('#reports [data-report]');
+async function openCard(page: Page, id: string) {
+  await ticket(page, id).getByRole('button').click();
+  await expect(dialog(page)).toBeVisible();
+  return dialog(page);
+}
+async function closeCard(page: Page) {
+  await dialog(page).getByRole('button', { name: 'Close', exact: true }).click();
+  await expect(dialog(page)).toBeHidden();
+}
 
-  const list = page.locator('[data-zone="reports-list"]');
-  await expect(list.locator(':scope > li')).toHaveCount(3);
-  const first = list.locator(':scope > li').nth(0);
+test('Support Tracker board: five columns, a ticket per report in its column, the full report in a dialog, no link to the issue tracker and Load more', async ({ page }) => {
+  await signIn(page, { 'GET reports': reportsHandler, 'GET links': LINKS });
+  await page.getByRole('link', { name: 'Support Tracker', exact: true }).click();
+  await expect(page.locator('#reports')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Support Tracker', level: 2 })).toBeVisible();
+  await expect(page.locator('#reports h3.manage__column-head > span:first-child')).toHaveText(['Waiting for you', 'Received', 'Being worked on', 'Going live soon', 'Done']);
+
+  await expect(tickets(page)).toHaveCount(3);
+  await expect(column(page, 'working').locator('[data-report]')).toHaveCount(1);
+  await expect(column(page, 'received').locator('[data-report]')).toHaveCount(2);
+  await expect(column(page, 'waiting')).toContainText('Nothing here.');
+  await expect(column(page, 'received').locator('[data-count]')).toHaveText('2');
+
+  const first = ticket(page, 'rpt_a1');
+  await expect(column(page, 'working').locator('[data-report="rpt_a1"]')).toBeVisible();
   await expect(first).toContainText('26 Nov 2026');
   await expect(first).toContainText('Broken');
   await expect(first).toContainText('/musicals/the-prize/');
-  await expect(first).toContainText('Screenshot attached');
   await expect(first).toContainText('We are working on it.');
   await expect(first).toContainText('#12');
 
-  const long = list.locator(':scope > li').nth(1);
+  // A report the team has titled shows that title on its ticket; one not yet titled shows a line of the message.
+  await expect(ticket(page, 'rpt_a1').locator('.manage__ticket-text')).toHaveText('Fix sticky button');
+  await expect(ticket(page, 'rpt_a2').locator('.manage__ticket-text')).toContainText('Spacing under the heading');
+  // The ticket shows one line of the message; the dialog has the whole report.
+  const lineBox = (await ticket(page, 'rpt_a2').locator('.manage__ticket-text').boundingBox())!;
+  expect(lineBox.height).toBeLessThan(32);
+  await expect(ticket(page, 'rpt_a2')).not.toContainText(LONG_REPORT.slice(0, 160));
+  const long = await openCard(page, 'rpt_a2');
+  await expect(page.getByRole('dialog', { name: 'Design #11' })).toBeVisible();
+  // Centred in the window, never wider than it.
+  const box = (await long.boundingBox())!;
+  const vw = page.viewportSize()!.width;
+  expect(Math.abs(box.x - (vw - box.x - box.width))).toBeLessThanOrEqual(2);
+  expect(box.width).toBeLessThanOrEqual(vw);
   await expect(long).toContainText(`${LONG_REPORT.slice(0, 160)}…`);
   await expect(long).not.toContainText(LONG_REPORT.slice(0, 200));
   await expect(long).toContainText('No screenshot');
   await expect(long).toContainText('Received. We will look at it soon.');
+  await page.keyboard.press('Escape');
+  await expect(dialog(page)).toBeHidden();
+  await expect(ticket(page, 'rpt_a2').getByRole('button')).toBeFocused();
   // Elisa is never sent to the issue tracker, even when an older answer still carries its address.
-  await expect(list.locator('a[href*="github"]')).toHaveCount(0);
+  await expect(page.locator('#reports a[href*="github"]')).toHaveCount(0);
 
-  const emailOnly = list.locator(':scope > li').nth(2);
+  const emailOnly = await openCard(page, 'rpt_a3');
   await expect(emailOnly).toContainText('Received. The owner has it by email.');
   await expect(emailOnly.getByRole('link')).toHaveCount(0);
   await expect(emailOnly.getByRole('button', { name: /Show messages/ })).toHaveCount(0);
   await expect(emailOnly).toContainText('Wording');
+  await closeCard(page);
 
   await expect(page.locator('[data-zone="reports-more"]')).toBeVisible();
   await page.getByRole('button', { name: 'Load more reports' }).click();
-  await expect(list.locator(':scope > li')).toHaveCount(4);
-  await expect(list.locator(':scope > li').nth(3)).toContainText('An order looks wrong.');
+  await expect(tickets(page)).toHaveCount(4);
+  await expect(column(page, 'done').locator('[data-report="rpt_a4"]')).toContainText('An order looks wrong.');
   await expect(page.locator('[data-zone="reports-more"]')).toBeHidden();
 });
 
-test('Sent reports: an empty list says so, with no Load more', async ({ page }) => {
+test('Support Tracker: an empty list says so, with no Load more', async ({ page }) => {
   await signIn(page, { 'GET reports': (r) => reply(r, 200, { ok: true, nextCursor: null, reports: [] }), 'GET links': LINKS });
-  await page.getByRole('link', { name: 'Sent reports', exact: true }).click();
+  await page.getByRole('link', { name: 'Support Tracker', exact: true }).click();
   await expect(page.locator('[data-zone="reports-none"]')).toHaveText('No reports yet.');
   await expect(page.locator('[data-zone="reports-more"]')).toBeHidden();
 });
 
-test('Sent reports: a 401 sends the person back to sign-in with the message', async ({ page }) => {
+test('Support Tracker: a 401 sends the person back to sign-in with the message', async ({ page }) => {
   // The reports are read as soon as she is signed in (for the Home count), so the 401 comes straight away.
   await mockApi(page, signedInHandlers({ 'GET reports': signedOut }));
   await page.goto('/manage/');
@@ -842,16 +883,16 @@ test('Back and forward move between the views', async ({ page }) => {
   await expect(page.locator('#files')).toBeVisible();
 });
 
-test('no axe violations on Home and Sent reports at 390 and 1280 px', async ({ page }) => {
+test('no axe violations on Home and Support Tracker at 390 and 1280 px', async ({ page }) => {
   for (const width of WIDTHS) {
     await page.setViewportSize({ width, height: 900 });
     await signInHome(page, { 'GET links': LINKS, 'GET reports': reportsHandler });
     const home = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
     expect(home.violations.map((v) => v.id), `Home ${width}px`).toEqual([]);
-    await page.getByRole('link', { name: 'Sent reports', exact: true }).click();
-    await expect(page.locator('[data-zone="reports-list"] > li').first()).toBeVisible();
+    await page.getByRole('link', { name: 'Support Tracker', exact: true }).click();
+    await expect(tickets(page).first()).toBeVisible();
     const reports = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
-    expect(reports.violations.map((v) => v.id), `Sent reports ${width}px`).toEqual([]);
+    expect(reports.violations.map((v) => v.id), `Support Tracker ${width}px`).toEqual([]);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow, `${width}px: sideways scroll (reports)`).toBeLessThanOrEqual(0);
   }
@@ -892,22 +933,21 @@ const feedbackList = (over: Record<string, unknown> = {}, reports: unknown[] = [
 
 async function openReports(page: Page, handlers: Record<string, Handler> = {}) {
   await signInHome(page, { 'GET links': LINKS, 'GET reports': feedbackList(), ...handlers });
-  await page.getByRole('link', { name: 'Sent reports', exact: true }).click();
+  await page.getByRole('link', { name: 'Support Tracker', exact: true }).click();
   await expect(page.locator('#reports')).toBeVisible();
-  await expect(page.locator('[data-zone="reports-list"] > li')).not.toHaveCount(0);
+  await expect(tickets(page)).not.toHaveCount(0);
 }
-const card = (page: Page, n: number) => page.locator('[data-zone="reports-list"] > li').nth(n);
 const LOOKS_GOOD = { name: 'Looks good', exact: true } as const;
 const NEEDS_WORK = { name: 'Needs more work', exact: true } as const;
 
-test("Home shows how many reports wait for her, on the Sent reports tile, and a What's changed tile", async ({ page }) => {
+test("Home shows how many reports wait for her, on the Support Tracker tile", async ({ page }) => {
   await signInHome(page, { 'GET links': LINKS, 'GET reports': feedbackList() });
   const tile = page.locator('[data-tile="reports"]');
   await expect(tile.locator('[data-zone="reports-waiting"]')).toHaveText('2 waiting for you');
-  await expect(tile).toHaveAccessibleName(/Sent reports.*2 waiting for you/);
-  await expect(page.locator('[data-tile="changes"]')).toHaveAttribute('href', '#changes');
-  await expect(page.locator('[data-tile="changes"]')).toContainText("What's changed");
-  await expect(page.locator('.manage__tabs a[data-tab="changes"]')).toHaveText("What's changed");
+  await expect(tile).toHaveAccessibleName(/Support Tracker.*2 waiting for you/);
+  // "What's changed" is no longer a tile or a menu item: changes show in the board's Done column.
+  await expect(page.locator('[data-tile="changes"]')).toHaveCount(0);
+  await expect(page.locator('.manage__tabs a[data-tab="changes"]')).toHaveCount(0);
 });
 
 test('Home shows "1 waiting for you" for one, and nothing for none or when the count is not known', async ({ page }) => {
@@ -915,17 +955,26 @@ test('Home shows "1 waiting for you" for one, and nothing for none or when the c
   await expect(page.locator('[data-zone="reports-waiting"]')).toHaveText('1 waiting for you');
   const none = await page.context().newPage();
   await signInHome(none, { 'GET reports': feedbackList({ waiting: 0 }) });
-  await expect(none.locator('[data-zone="reports-list"] > li')).toHaveCount(4);
+  await expect(none.locator('#reports [data-report]')).toHaveCount(4);
   await expect(none.locator('[data-zone="reports-waiting"]')).toBeHidden();
   const unknown = await page.context().newPage();
   await signInHome(unknown, { 'GET reports': feedbackList({ waiting: null, github: 'unavailable' }) });
-  await expect(unknown.locator('[data-zone="reports-list"] > li')).toHaveCount(4);
+  await expect(unknown.locator('#reports [data-report]')).toHaveCount(4);
   await expect(unknown.locator('[data-zone="reports-waiting"]')).toBeHidden();
 });
 
 test('each report shows its status in plain words, the change to look at, and the "For Elisa" text; email-only reports are plain', async ({ page }) => {
   await openReports(page);
-  const ready = card(page, 0);
+  // What waits for her is in the first column, and marked.
+  await expect(column(page, 'waiting').locator('[data-report]')).toHaveCount(2);
+  await expect(column(page, 'waiting').locator('[data-count]')).toHaveText('2');
+  await expect(ticket(page, 'rpt_ready')).toHaveClass(/is-waiting/);
+  await expect(ticket(page, 'rpt_working')).not.toHaveClass(/is-waiting/);
+  await expect(ticket(page, 'rpt_ready')).toContainText('2 messages');
+  await expect(column(page, 'working').locator('[data-report="rpt_working"]')).toBeVisible();
+  await expect(column(page, 'received').locator('[data-report="rpt_email"]')).toBeVisible();
+
+  const ready = await openCard(page, 'rpt_ready');
   await expect(ready).toContainText('Ready for you to look at.');
   await expect(ready).toContainText('#12');
   await expect(ready).toContainText('What we changed');
@@ -936,29 +985,37 @@ test('each report shows its status in plain words, the change to look at, and th
   await expect(look).toHaveAttribute('rel', 'noopener noreferrer');
   await expect(ready.getByRole('button', LOOKS_GOOD)).toBeVisible();
   await expect(ready.getByRole('button', NEEDS_WORK)).toBeVisible();
+  await closeCard(page);
 
-  await expect(card(page, 1)).toContainText('We have a question for you.');
-  await expect(card(page, 1).getByRole('link', { name: /Look at the change/ })).toHaveCount(0);
-  await expect(card(page, 1).getByRole('button', LOOKS_GOOD)).toBeHidden();
-  await expect(card(page, 2)).toContainText('We are working on it.');
-  await expect(card(page, 3)).toContainText('Received. The owner has it by email.');
-  await expect(card(page, 3).getByRole('textbox')).toHaveCount(0);
+  const q = await openCard(page, 'rpt_question');
+  await expect(q).toContainText('We have a question for you.');
+  await expect(q.getByRole('link', { name: /Look at the change/ })).toHaveCount(0);
+  await expect(q.getByRole('button', LOOKS_GOOD)).toBeHidden();
+  await closeCard(page);
+  await expect(ticket(page, 'rpt_working')).toContainText('We are working on it.');
+  const email = await openCard(page, 'rpt_email');
+  await expect(email).toContainText('Received. The owner has it by email.');
+  await expect(email.getByRole('textbox')).toHaveCount(0);
+  await closeCard(page);
   // Never a link to the issue tracker or anything outside the site except the preview.
   await expect(page.locator('#reports a[href*="github"]')).toHaveCount(0);
 });
 
 test('a question waiting for her opens its messages and the reply box; the others start closed', async ({ page }) => {
   await openReports(page);
-  await expect(card(page, 1).getByText('Which button was it?')).toBeVisible();
-  await expect(card(page, 1).getByText('From the team')).toBeVisible();
-  await expect(card(page, 1).getByLabel('Write to us')).toBeVisible();
-  await expect(card(page, 0).getByText('Which phone was it on?')).toBeHidden();
-  await card(page, 0).getByRole('button', { name: 'Show messages (2)' }).click();
-  await expect(card(page, 0).getByText('Which phone was it on?')).toBeVisible();
-  await expect(card(page, 0).getByText('My iPhone.')).toBeVisible();
-  await expect(card(page, 0).getByText('From you').first()).toBeVisible();
-  await card(page, 0).getByRole('button', { name: 'Hide messages (2)' }).click();
-  await expect(card(page, 0).getByText('My iPhone.')).toBeHidden();
+  const q = await openCard(page, 'rpt_question');
+  await expect(q.getByText('Which button was it?')).toBeVisible();
+  await expect(q.getByText('From the team')).toBeVisible();
+  await expect(q.getByLabel('Write to us')).toBeVisible();
+  await closeCard(page);
+  const ready = await openCard(page, 'rpt_ready');
+  await expect(ready.getByText('Which phone was it on?')).toBeHidden();
+  await ready.getByRole('button', { name: 'Show messages (2)' }).click();
+  await expect(ready.getByText('Which phone was it on?')).toBeVisible();
+  await expect(ready.getByText('My iPhone.')).toBeVisible();
+  await expect(ready.getByText('From you').first()).toBeVisible();
+  await ready.getByRole('button', { name: 'Hide messages (2)' }).click();
+  await expect(ready.getByText('My iPhone.')).toBeHidden();
 });
 
 test('Looks good: sends the decision once, shows the thanks and the new status, and the waiting count goes down', async ({ page }) => {
@@ -970,17 +1027,23 @@ test('Looks good: sends the decision once, shows the thanks and the new status, 
       await reply(r, 200, { ok: true, message: 'Thank you. You said it looks good.', status: 'approved', statusText: 'You said it looks good. It will go live soon.', decision: 'Looks good' });
     },
   });
-  const ready = card(page, 0);
+  const ready = await openCard(page, 'rpt_ready');
   await ready.getByRole('button', LOOKS_GOOD).dblclick();
   await expect(ready.getByText('Thank you. You said it looks good.')).toBeVisible();
   expect(posts).toEqual([{ decision: 'approve' }]);
   await expect(ready).toContainText('You said it looks good. It will go live soon.');
   await expect(ready.getByRole('button', LOOKS_GOOD)).toBeHidden();
   await expect(ready.getByRole('button', NEEDS_WORK)).toBeVisible();
+  // The ticket moves to "Going live soon".
+  await closeCard(page);
+  await expect(column(page, 'approved').locator('[data-report="rpt_ready"]')).toBeVisible();
+  await expect(column(page, 'waiting').locator('[data-count]')).toHaveText('1');
+  await expect(ticket(page, 'rpt_ready')).not.toHaveClass(/is-waiting/);
   await page.getByRole('link', { name: 'Home', exact: true }).click();
   await expect(page.locator('[data-zone="reports-waiting"]')).toHaveText('1 waiting for you');
   // The thread shows what she pressed.
-  await page.getByRole('link', { name: 'Sent reports', exact: true }).click();
+  await page.getByRole('link', { name: 'Support Tracker', exact: true }).click();
+  await openCard(page, 'rpt_ready');
   await ready.getByRole('button', { name: /Show messages/ }).click();
   await expect(ready.getByText('You pressed Looks good.')).toBeVisible();
 });
@@ -993,7 +1056,7 @@ test('Needs more work: a note is needed first; it is sent with the note, and the
       await reply(r, 200, { ok: true, message: 'Thank you. Your note has been sent.', status: 'changes-requested', statusText: 'You asked for more work. We are on it.', decision: 'Needs more work' });
     },
   });
-  const ready = card(page, 0);
+  const ready = await openCard(page, 'rpt_ready');
   await ready.getByRole('button', NEEDS_WORK).click();
   await expect(ready.getByLabel('What needs more work?')).toBeFocused();
   await ready.getByRole('button', { name: 'Send note' }).click();
@@ -1007,6 +1070,8 @@ test('Needs more work: a note is needed first; it is sent with the note, and the
   await expect(ready.getByLabel('What needs more work?')).toBeHidden();
   await expect(ready.getByRole('button', LOOKS_GOOD)).toBeVisible();
   await expect(ready.getByRole('button', NEEDS_WORK)).toBeHidden();
+  await closeCard(page);
+  await expect(column(page, 'working').locator('[data-report="rpt_ready"]')).toBeVisible();
 });
 
 test("a decision that fails shows the server's words, keeps her note, and can be tried again", async ({ page }) => {
@@ -1019,7 +1084,7 @@ test("a decision that fails shows the server's words, keeps her note, and can be
       return reply(r, 200, { ok: true, message: 'Thank you. Your note has been sent.', status: 'changes-requested', statusText: 'You asked for more work. We are on it.', decision: 'Needs more work' });
     },
   });
-  const ready = card(page, 0);
+  const ready = await openCard(page, 'rpt_ready');
   await ready.getByRole('button', NEEDS_WORK).click();
   await ready.getByLabel('What needs more work?').fill('Still too dark.');
   await ready.getByRole('button', { name: 'Send note' }).click();
@@ -1037,7 +1102,7 @@ test('Looks good that fails shows the message in the card and leaves the buttons
   await openReports(page, {
     'POST reports/rpt_ready/decision': (r) => reply(r, 502, { ok: false, error: 'github_unavailable', message: 'This could not be sent just now. Please try again in a few minutes.' }),
   });
-  const ready = card(page, 0);
+  const ready = await openCard(page, 'rpt_ready');
   await ready.getByRole('button', LOOKS_GOOD).click();
   await expect(ready.getByText('This could not be sent just now. Please try again in a few minutes.')).toBeVisible();
   await expect(ready.getByRole('button', LOOKS_GOOD)).toBeEnabled();
@@ -1051,15 +1116,18 @@ test('a change that is no longer on offer reloads the list and says so', async (
     'GET reports': (r) => { lists++; return feedbackList({}, lists === 1 ? [FB_READY, FB_QUESTION] : [stale, FB_QUESTION])(r, ANY_URL); },
     'POST reports/rpt_ready/decision': (r) => reply(r, 409, { ok: false, error: 'not_ready', message: 'There is no change to look at yet for this report.' }),
   });
-  await card(page, 0).getByRole('button', LOOKS_GOOD).click();
+  await (await openCard(page, 'rpt_ready')).getByRole('button', LOOKS_GOOD).click();
+  // The board is read again (the dialog closes) and the report has moved on.
   await expect(page.locator('[data-zone="reports-error"]')).toHaveText('There is no change to look at yet for this report.');
-  await expect(card(page, 0)).toContainText('We are working on it.');
-  await expect(card(page, 0).getByRole('button', LOOKS_GOOD)).toBeHidden();
+  await expect(dialog(page)).toBeHidden();
+  await expect(column(page, 'working').locator('[data-report="rpt_ready"]')).toContainText('We are working on it.');
+  const again = await openCard(page, 'rpt_ready');
+  await expect(again.getByRole('button', LOOKS_GOOD)).toBeHidden();
 });
 
 test('a decision when the session has ended sends her back to sign-in with the message', async ({ page }) => {
   await openReports(page, { 'POST reports/rpt_ready/decision': signedOut });
-  await card(page, 0).getByRole('button', LOOKS_GOOD).click();
+  await (await openCard(page, 'rpt_ready')).getByRole('button', LOOKS_GOOD).click();
   await expect(page.getByLabel('Email address', { exact: true })).toBeVisible();
   await expect(page.locator('[data-zone="signin-error"]')).toHaveText(SIGNED_OUT_MSG);
 });
@@ -1073,7 +1141,7 @@ test('a reply is sent once, shown in the thread, clears the box, and answers the
       await reply(r, 200, { ok: true, message: 'Thank you. Your message has been sent.', status: 'working', statusText: 'We are working on it.' });
     },
   });
-  const q = card(page, 1);
+  const q = await openCard(page, 'rpt_question');
   await q.getByRole('button', { name: 'Send message' }).click();
   await expect(q.getByText('Please write a message.')).toBeVisible();
   expect(posts).toEqual([]);
@@ -1084,6 +1152,8 @@ test('a reply is sent once, shown in the thread, clears the box, and answers the
   await expect(q.getByLabel('Write to us')).toHaveValue('');
   await expect(q.getByText('It was the Buy now button.')).toBeVisible();
   await expect(q).toContainText('We are working on it.');
+  await closeCard(page);
+  await expect(column(page, 'working').locator('[data-report="rpt_question"]')).toContainText('2 messages');
   await page.getByRole('link', { name: 'Home', exact: true }).click();
   await expect(page.locator('[data-zone="reports-waiting"]')).toHaveText('1 waiting for you');
 });
@@ -1092,7 +1162,7 @@ test("a reply that fails shows the server's words and keeps what she wrote", asy
   await openReports(page, {
     'POST reports/rpt_question/reply': (r) => reply(r, 400, { ok: false, error: 'text_invalid', message: 'Your text has characters that cannot be sent. Please remove them and try again.' }),
   });
-  const q = card(page, 1);
+  const q = await openCard(page, 'rpt_question');
   await q.getByLabel('Write to us').fill('A careful answer');
   await q.getByRole('button', { name: 'Send message' }).click();
   await expect(q.getByText('Your text has characters that cannot be sent. Please remove them and try again.')).toBeVisible();
@@ -1103,17 +1173,17 @@ test("a reply that fails shows the server's words and keeps what she wrote", asy
 test('a reply too long is refused in the browser before anything is sent', async ({ page }) => {
   const posts: unknown[] = [];
   await openReports(page, { 'POST reports/rpt_question/reply': (r) => { posts.push(1); return reply(r, 200, { ok: true }); } });
-  const q = card(page, 1);
+  const q = await openCard(page, 'rpt_question');
   await q.getByLabel('Write to us').fill('a'.repeat(4001));
   await q.getByRole('button', { name: 'Send message' }).click();
   await expect(q.getByText('Your message is too long. Please keep it under 4000 characters.')).toBeVisible();
   expect(posts).toEqual([]);
 });
 
-test('Sent reports: a note shows when the latest status could not be read, and an error has Try again', async ({ page }) => {
+test('Support Tracker: a note shows when the latest status could not be read, and an error has Try again', async ({ page }) => {
   await openReports(page, { 'GET reports': feedbackList({ github: 'unavailable', waiting: null }, [FB_WORKING]) });
   await expect(page.locator('[data-zone="reports-note"]')).toContainText('The latest progress is not available right now');
-  await expect(card(page, 0)).toContainText('We are working on it.');
+  await expect(ticket(page, 'rpt_working')).toContainText('We are working on it.');
 
   const failing = await page.context().newPage();
   let n = 0;
@@ -1123,10 +1193,10 @@ test('Sent reports: a note shows when the latest status could not be read, and a
       return n <= 2 ? reply(r, 500, { ok: false, error: 'server', message: 'Something went wrong. Please try again.' }) : feedbackList({}, [FB_WORKING])(r, ANY_URL);
     },
   });
-  await failing.getByRole('link', { name: 'Sent reports', exact: true }).click();
+  await failing.getByRole('link', { name: 'Support Tracker', exact: true }).click();
   await expect(failing.locator('[data-zone="reports-error"]')).toHaveText('Something went wrong. Please try again.');
   await failing.getByRole('button', { name: 'Try again' }).click();
-  await expect(failing.locator('[data-zone="reports-list"] > li')).toHaveCount(1);
+  await expect(failing.locator('#reports [data-report]')).toHaveCount(1);
   await expect(failing.locator('[data-zone="reports-error"]')).toHaveText('');
 });
 
@@ -1145,70 +1215,54 @@ test('signed out: the sign-in step says why to sign in, and a link to #reports c
   await page.getByLabel('Six-digit code').fill('123456');
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   await expect(page.locator('#reports')).toBeVisible();
-  await expect(page.locator('[data-zone="reports-list"] > li')).toHaveCount(4);
+  await expect(tickets(page)).toHaveCount(4);
 });
 
-test("What's changed: the list newest first, each with its date and the reports it answered", async ({ page }) => {
+const FB_LIVE = { ...FB_WORKING, id: 'rpt_live', reference: '#10', status: 'live', statusText: 'Done. It is live on the website.', forElisa: 'The price line now reads clearly.' };
+
+test("What's changed lives in the Done column: a change dates its report's ticket; a change for no report on the board gets its own ticket", async ({ page }) => {
   await signInHome(page, {
-    'GET links': LINKS, 'GET reports': feedbackList(),
+    'GET links': LINKS, 'GET reports': feedbackList({}, [FB_READY, FB_LIVE]),
     'GET changes': (r) => reply(r, 200, {
       ok: true, github: 'ok',
       changes: [
-        { mergedAt: '2026-11-29T01:00:00Z', summary: 'The cast photo now shows faces.', reports: [{ id: 'rpt_ready', reference: '#12' }, { id: 'rpt_question', reference: '#13' }] },
-        { mergedAt: '2026-11-20T01:00:00Z', summary: 'The price line now reads clearly.', reports: [] },
+        { mergedAt: '2026-11-29T01:00:00Z', summary: 'The price line now reads clearly.', reports: [{ id: 'rpt_live', reference: '#10' }] },
+        { mergedAt: '2026-11-20T01:00:00Z', summary: 'The footer now shows the phone number.', reports: [{ id: 'rpt_old', reference: '#4' }] },
+        { mergedAt: '2026-11-18T01:00:00Z', summary: 'A smaller fix.', reports: [] },
       ],
     }),
   });
-  await page.locator('[data-tile="changes"]').click();
-  await expect(page.locator('#changes')).toBeVisible();
-  await expect(page.getByRole('heading', { name: "What's changed", level: 2 })).toBeVisible();
-  const items = page.locator('[data-zone="changes-list"] > li');
-  await expect(items).toHaveCount(2);
-  await expect(items.nth(0)).toContainText('The cast photo now shows faces.');
-  await expect(items.nth(0)).toContainText('29 Nov 2026');
-  await expect(items.nth(0)).toContainText('For your report #12, For your report #13');
-  await expect(items.nth(1)).toContainText('The price line now reads clearly.');
-  await expect(items.nth(1)).not.toContainText('For your report');
-  await expect(page.locator('[data-zone="changes-none"]')).toBeHidden();
-  await expect(page.locator('.manage__tabs a[data-tab="changes"]')).toHaveAttribute('aria-current', 'page');
+  await page.goto('/manage/#changes');
+  await expect(page.locator('#reports')).toBeVisible();
+  const done = column(page, 'done');
+  await expect(done.locator('[data-report="rpt_live"]')).toContainText('Changed on 29 Nov 2026');
+  const loose = done.locator('[data-change]');
+  await expect(loose).toHaveCount(2);
+  await expect(loose.nth(0)).toContainText('Website change');
+  await expect(loose.nth(0)).toContainText('The footer now shows the phone number.');
+  await expect(loose.nth(0)).toContainText('20 Nov 2026');
+  await expect(loose.nth(0)).toContainText('For your report #4');
+  await expect(loose.nth(1)).not.toContainText('For your report');
+  await expect(loose.nth(0).getByRole('button')).toHaveCount(0);
+  await expect(done.locator('[data-count]')).toHaveText('3');
+  // The dialog for the live report has the change in her words.
+  const live = await openCard(page, 'rpt_live');
+  await expect(live).toContainText('What we changed');
+  await expect(live).toContainText('The price line now reads clearly.');
 });
 
-test("What's changed: an empty list says so", async ({ page }) => {
-  await mockApi(page, signedInHandlers({ 'GET reports': feedbackList(), 'GET changes': (r) => reply(r, 200, { ok: true, github: 'ok', changes: [] }) }));
-  await page.goto('/manage/#changes');
-  await expect(page.locator('[data-zone="changes-none"]')).toHaveText('Nothing has changed yet.');
-  await expect(page.locator('[data-zone="changes-error"]')).toHaveText('');
-});
+test('the board still works when the changes cannot be read, and a 401 there sends her back to sign-in', async ({ page }) => {
+  await mockApi(page, signedInHandlers({ 'GET reports': feedbackList({}, [FB_LIVE]), 'GET changes': (r) => reply(r, 502, { ok: false, error: 'github_unavailable', message: 'The list of changes is not available right now. Please try again later.' }) }));
+  await page.goto('/manage/#reports');
+  await expect(column(page, 'done').locator('[data-report="rpt_live"]')).toContainText('Received 27 Nov 2026');
+  await expect(column(page, 'done').locator('[data-change]')).toHaveCount(0);
+  await expect(page.locator('[data-zone="reports-error"]')).toHaveText('');
 
-test("What's changed: a failure shows the server's words with Try again", async ({ page }) => {
-  let n = 0;
-  await mockApi(page, signedInHandlers({
-    'GET reports': feedbackList(),
-    'GET changes': (r) => {
-      n++;
-      if (n === 1) return reply(r, 502, { ok: false, error: 'github_unavailable', message: 'The list of changes is not available right now. Please try again later.' });
-      return reply(r, 200, { ok: true, github: 'ok', changes: [{ mergedAt: '2026-11-29T01:00:00Z', summary: 'Done.', reports: [] }] });
-    },
-  }));
-  await page.goto('/manage/#changes');
-  await expect(page.locator('[data-zone="changes-error"]')).toHaveText('The list of changes is not available right now. Please try again later.');
-  await page.locator('[data-zone="changes-retry"]').click();
-  await expect(page.locator('[data-zone="changes-list"] > li')).toHaveCount(1);
-  await expect(page.locator('[data-zone="changes-error"]')).toHaveText('');
-});
-
-test("What's changed: when the list is switched off it says it is not available, not that nothing changed", async ({ page }) => {
-  await mockApi(page, signedInHandlers({ 'GET reports': feedbackList(), 'GET changes': (r) => reply(r, 200, { ok: true, github: 'off', changes: [] }) }));
-  await page.goto('/manage/#changes');
-  await expect(page.locator('[data-zone="changes-error"]')).toHaveText('The list of changes is not available right now. Please try again later.');
-  await expect(page.locator('[data-zone="changes-none"]')).toBeHidden();
-});
-
-test("What's changed: a 401 sends her back to sign-in", async ({ page }) => {
-  await mockApi(page, signedInHandlers({ 'GET reports': feedbackList(), 'GET changes': signedOut }));
-  await page.goto('/manage/#changes');
-  await expect(page.getByLabel('Email address', { exact: true })).toBeVisible();
-  await expect(page.locator('[data-zone="signin-error"]')).toHaveText(SIGNED_OUT_MSG);
+  const out = await page.context().newPage();
+  await mockApi(out, signedInHandlers({ 'GET reports': feedbackList(), 'GET changes': signedOut }));
+  await out.goto('/manage/#reports');
+  await expect(out.getByLabel('Email address', { exact: true })).toBeVisible();
+  await expect(out.locator('[data-zone="signin-error"]')).toHaveText(SIGNED_OUT_MSG);
 });
 
 test('Recent changes names the four feedback loop actions', async ({ page }) => {
@@ -1234,35 +1288,37 @@ test('Recent changes names the four feedback loop actions', async ({ page }) => 
   await expect(recent).not.toContainText('rpt_1');
 });
 
-test("no axe violations or sideways scroll on Sent reports (every part open) and What's changed at 390 and 1280 px", async ({ page }) => {
+test('no axe violations or sideways scroll on the board and the report dialog (every part open) at 390 and 1280 px', async ({ page }) => {
   for (const width of WIDTHS) {
     await page.setViewportSize({ width, height: 900 });
     await signInHome(page, {
-      'GET links': LINKS, 'GET reports': feedbackList(),
-      'GET changes': (r) => reply(r, 200, { ok: true, github: 'ok', changes: [{ mergedAt: '2026-11-29T01:00:00Z', summary: 'The cast photo now shows faces.', reports: [{ id: 'rpt_ready', reference: '#12' }] }] }),
+      'GET links': LINKS, 'GET reports': feedbackList({}, [FB_READY, FB_QUESTION, FB_WORKING, FB_EMAIL, FB_LIVE]),
+      'GET changes': (r) => reply(r, 200, { ok: true, github: 'ok', changes: [{ mergedAt: '2026-11-29T01:00:00Z', summary: 'The cast photo now shows faces.', reports: [{ id: 'rpt_x', reference: '#3' }] }] }),
     });
     const home = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
     expect(home.violations.map((v) => v.id), `Home ${width}px`).toEqual([]);
-    await page.getByRole('link', { name: 'Sent reports', exact: true }).click();
-    await expect(card(page, 0)).toBeVisible();
-    await card(page, 0).getByRole('button', NEEDS_WORK).click();
-    await card(page, 0).getByRole('button', { name: /Show messages/ }).click();
-    await expect(card(page, 0).getByLabel('Write to us')).toBeVisible();
-    await card(page, 0).getByRole('button', { name: 'Send note' }).click();
-    await expect(card(page, 0).getByText('Please say what needs more work.')).toBeVisible();
-    const reports = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
-    expect(reports.violations.map((v) => v.id), `Sent reports ${width}px`).toEqual([]);
+    await page.getByRole('link', { name: 'Support Tracker', exact: true }).click();
+    await expect(column(page, 'done').locator('[data-change]')).toHaveCount(1);
+    const board = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+    expect(board.violations.map((v) => v.id), `board ${width}px`).toEqual([]);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-    expect(overflow, `${width}px: sideways scroll (reports)`).toBeLessThanOrEqual(0);
-    for (const b of await card(page, 0).getByRole('button').all()) {
+    expect(overflow, `${width}px: sideways scroll (board)`).toBeLessThanOrEqual(0);
+    for (const b of await tickets(page).getByRole('button').all()) {
+      expect((await b.boundingBox())!.height, `${width}px ticket height`).toBeGreaterThanOrEqual(44);
+    }
+    const ready = await openCard(page, 'rpt_ready');
+    await ready.getByRole('button', NEEDS_WORK).click();
+    await ready.getByRole('button', { name: /Show messages/ }).click();
+    await expect(ready.getByLabel('Write to us')).toBeVisible();
+    await ready.getByRole('button', { name: 'Send note' }).click();
+    await expect(ready.getByText('Please say what needs more work.')).toBeVisible();
+    const reports = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+    expect(reports.violations.map((v) => v.id), `report dialog ${width}px`).toEqual([]);
+    const overflow2 = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow2, `${width}px: sideways scroll (dialog)`).toBeLessThanOrEqual(0);
+    for (const b of await ready.getByRole('button').all()) {
       if (await b.isVisible()) expect((await b.boundingBox())!.height, `${width}px button height`).toBeGreaterThanOrEqual(44);
     }
-    await page.locator('.manage__tabs a[data-tab="changes"]').click();
-    await expect(page.locator('[data-zone="changes-list"] > li').first()).toBeVisible();
-    const changes = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
-    expect(changes.violations.map((v) => v.id), `What's changed ${width}px`).toEqual([]);
-    const overflow2 = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-    expect(overflow2, `${width}px: sideways scroll (changes)`).toBeLessThanOrEqual(0);
   }
 });
 
@@ -1321,7 +1377,7 @@ test('report assistant: chat, make a report, check it, send it', async ({ page }
   await page.getByLabel('Which page is it about?').fill('/ourteam');
   await page.getByLabel('What should change?').fill('Move my photo down a little. Chin close to the bottom.');
   await page.getByRole('button', { name: 'Send report' }).click();
-  await expect(page.locator('[data-zone="assistant-done-text"]')).toHaveText('Thank you. Your report #44 was sent. You can follow it in Sent reports.');
+  await expect(page.locator('[data-zone="assistant-done-text"]')).toHaveText('Thank you. Your report #44 was sent. You can follow it in Support Tracker.');
   expect(sent.submit).toHaveLength(1);
   expect(sent.submit[0]).toMatchObject({ type: 'design', page: '/ourteam', message: 'Move my photo down a little. Chin close to the bottom.' });
   expect(sent.submit[0].viewport).toMatch(/^\d{2,5}x\d{2,5}$/);

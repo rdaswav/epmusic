@@ -13,7 +13,7 @@ facts:
   featuredRoles: "25 (flexible)"
   ensembleSize: "Adjustable (Whole school or small ensemble)"
   songs: "13"
-  cost: "$250 - Digital package includes: script, sheet music, all tracks, backdrop, performing rights licence (up to two performances)"
+  cost: "$250 AUD - Digital package includes: script, sheet music, all tracks, backdrop, performing rights licence (up to two performances)"
 compare:
   roles: 25
   minutes: 80
@@ -88,8 +88,7 @@ included:
   physicalScript: "If you would like to order a physical, ring- bound copy of the script, please let us know! It will be an additional AU$25 plus shipping."
 choreography:
   pillLabel: "Choreography"
-  cardLabel: "Optional extra: Choreography Videos."
-  cardNote: "tutorial and performance videos"
+  cardLabel: "Choreography Tutorial and Performance Videos (optional extra)"
   heading: "choreography videos (optional extra)."
   body: "If choreography is not your strong suit, or if you'd just like to save some time, add 'It's a Jungle Out There - Choreography Videos' to your musical purchase. Elisa, our talented co-choreographers, will take you through each step for all of the 'It's a Jungle Out There' dance numbers in these instructional videos."
   priceNote: "The cost of the videos is AU$100. The videos are free for schools that purchase choreography workshops."

@@ -12,7 +12,7 @@
 import { audit, fail, json, logLine, MANAGE_TEXT, readJson, type AdminEnv } from './admin-auth';
 import {
   DECIDABLE, DECISION_TEXT, forElisaOf, fromClientBody, ISSUE_LABEL, latestPreview, linkedIssues, parseReportMeta, previewLinkIn,
-  STATUS_LABELS, STATUS_TEXT, statusOf, threadOf, WAITING, type Decision, type StatusKey, type ThreadEntry,
+  shortTitleOf, STATUS_LABELS, STATUS_TEXT, statusOf, threadOf, WAITING, type Decision, type StatusKey, type ThreadEntry,
 } from './feedback';
 import {
   addLabels, asNumber, asString, github, githubOk, githubOn, GITHUB_REPO, issueNumberOf, labelNames, postComment, removeLabel,
@@ -52,6 +52,8 @@ const CONTROL = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/;
 
 export interface IssueView {
   number: number;
+  /** The team's two or three word title, or null (see shortTitleOf). */
+  title: string | null;
   status: StatusKey;
   previewUrl: string | null;
   forElisa: string | null;
@@ -82,6 +84,7 @@ export function viewOf(issue: GhIssue, comments: GhComment[], pulls: Pulls, site
   const pr = pullFor(pulls.all, n);
   return {
     number: n,
+    title: shortTitleOf(issue.title),
     status: statusOf(labelNames(issue.labels), asString(issue.state)),
     previewUrl: latestPreview(comments, siteUrl) ?? (pr?.state === 'open' ? previewLinkIn(asString(pr.body), siteUrl) : null),
     forElisa: pr ? forElisaOf(pr.body) : null,

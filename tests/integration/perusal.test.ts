@@ -15,11 +15,12 @@ import {
 
 const TALENT = 'The Talent Show - Perusal Script.pdf';
 const GROW = 'When I Grow Up - Perusal Script.pdf';
+const XMAS = 'The Christmas Story - Perusal Script.pdf';
 
 describe('perusal script for The Talent Show', () => {
   it('delivers that PDF only, issues the credit code, and tells the owner which musical', async () => {
     const perusal = skuOf('perusal');
-    expect(perusal.perusalScripts?.map((e) => e.file)).toEqual([TALENT, GROW]);
+    expect(perusal.perusalScripts?.map((e) => e.file)).toEqual([TALENT, GROW, XMAS]);
 
     const b = await buy({ sku: perusal.sku, musical: 'the-talent-show' });
     expect(b.webhook.status).toBe(200);
@@ -63,6 +64,16 @@ describe('perusal script for The Talent Show', () => {
     expect(links.map((l) => l.label)).toEqual([GROW]);
     await checkDownloads(perusal.sku, links, undefined, [GROW]);
     expect(b.ownerEmail!.text).toContain('Perusal script for: When I Grow Up');
+  });
+
+  it('The Christmas Story gets its own PDF', async () => {
+    const perusal = skuOf('perusal');
+    const b = await buy({ sku: perusal.sku, musical: 'christmasmusical' });
+    expect(b.order).toMatchObject({ status: 'fulfilled', perusal_musical: 'christmasmusical' });
+    const links = downloadLinks(b.buyerEmail!);
+    expect(links.map((l) => l.label)).toEqual([XMAS]);
+    await checkDownloads(perusal.sku, links, undefined, [XMAS]);
+    expect(b.ownerEmail!.text).toContain('Perusal script for: The Christmas Story');
   });
 
   it('a replayed webhook neither changes the musical nor sends a second email', async () => {
@@ -133,7 +144,7 @@ describe('perusal script for The Talent Show', () => {
   it('a form that was tampered with (another musical, or none) is refused and never reaches Stripe', async () => {
     const perusal = skuOf('perusal');
     const before = isMock() ? (await mockStripe()).sessions.length : 0;
-    for (const musical of ['the-prize', 'christmasmusical', 'itsajungleoutthere', undefined]) {
+    for (const musical of ['the-prize', 'itsajungleoutthere', undefined]) {
       const res = await worker('/api/checkout', json({ ...buyerAnswers(), sku: perusal.sku, ...(musical ? { musical } : {}) }));
       expect(res.status, String(musical)).toBe(400);
     }

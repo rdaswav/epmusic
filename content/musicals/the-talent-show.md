@@ -13,7 +13,7 @@ facts:
   featuredRoles: "29 (flexible)"
   ensembleSize: "Adjustable (whole school or small ensemble)"
   songs: "11"
-  cost: "$250. Digital package includes: script, all tracks, backdrops, performing rights licence (up to two performances)."
+  cost: "$250 AUD. Digital package includes: script, all tracks, backdrops, performing rights licence (up to two performances)."
 compare:
   roles: 29
   minutes: 60
@@ -76,8 +76,7 @@ included:
   physicalScript: "If you would like to order a physical, ring-bound copy of the script, please let us know! It will be an additional AU$25 plus shipping."
 choreography:
   pillLabel: "Choreography"
-  cardLabel: "Optional extra: Choreography Videos."
-  cardNote: "tutorial and performance videos"
+  cardLabel: "Choreography Tutorial and Performance Videos (optional extra)"
   heading: "choreography video (optional extra)."
   body: "If choreography is not your strong suit or if you'd just like to save some time, 'The Talent Show Choreography Video' is now available for purchase. In these instructional videos, Elisa will take you through each step for the following numbers in 'The Talent Show':"
   numbers:

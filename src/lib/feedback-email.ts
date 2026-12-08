@@ -13,18 +13,18 @@ export const FEEDBACK_EMAIL_TEXT = {
   fromName: 'Claude, the EPmusic website assistant (AI)',
   intro: 'Hello, this is Claude, the AI assistant that helps look after the EPmusic website. I wrote and sent this email automatically.',
   receivedSubject: 'Your report {reference} has arrived',
-  receivedBody: 'Your report has arrived. Its reference is {reference}. You can follow it under Sent reports in the admin area.',
+  receivedBody: 'Your report has arrived. Its reference is {reference}. You can follow it under Support Tracker in the admin area.',
   questionSubject: 'A question about your report {reference}',
-  questionBody: 'I have a question about your report {reference}. Please open it under Sent reports in the admin area and answer in the reply box there.',
+  questionBody: 'I have a question about your report {reference}. Please open it under Support Tracker in the admin area and answer in the reply box there.',
   readySubject: 'Ready to look at: your report {reference}',
-  readyBody: 'The change for your report {reference} is ready to look at. Open the preview to see it, then press Looks good or Needs more work under Sent reports in the admin area.',
+  readyBody: 'The change for your report {reference} is ready to look at. Open the preview to see it, then press Looks good or Needs more work under Support Tracker in the admin area.',
   liveSubject: 'It is live: your report {reference}',
   liveBody: 'The change for your report {reference} is now live on the website. It can take a few minutes to appear.',
   whatChanged: 'What changed:',
   yourReport: 'Your report said:',
   previewLabel: 'Look at the change',
-  manageLabel: 'Open Sent reports in the admin area',
-  footer: 'To answer, please use the reply box under Sent reports in the admin area.',
+  manageLabel: 'Open Support Tracker in the admin area',
+  footer: 'To answer, please use the reply box under Support Tracker in the admin area.',
 } as const;
 
 export interface StatusEmailData {
