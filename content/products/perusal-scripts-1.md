@@ -17,6 +17,8 @@ perusalScripts:
     file: "The Talent Show - Perusal Script.pdf"
   - musical: "content/musicals/whenigrowup.md"
     file: "When I Grow Up - Perusal Script.pdf"
+  - musical: "content/musicals/christmasmusical.md"
+    file: "The Christmas Story - Perusal Script.pdf"
 seo:
   title: "Perusal Scripts | EPmusic"
 ---

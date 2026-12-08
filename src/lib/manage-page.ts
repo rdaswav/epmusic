@@ -257,7 +257,7 @@ export const REPORT_TYPES = ['design', 'wording', 'order', 'broken'] as const;
 export const MANAGE_GROUPS = [
   { key: 'website', heading: 'Your website', tiles: ['edit', 'files'], tabs: ['files'] },
   { key: 'orders', heading: 'Orders and payments', tiles: ['orders', 'payments'], tabs: ['orders'] },
-  { key: 'support', heading: 'Support', tiles: ['assistant', 'report', 'reports', 'changes', 'help'], tabs: ['assistant', 'reports', 'changes'] },
+  { key: 'support', heading: 'Support', tiles: ['assistant', 'report', 'reports', 'help'], tabs: ['assistant', 'reports'] },
   { key: 'email', heading: 'Email', tiles: ['mailing'], tabs: [] as string[] },
 ] as const;
 
