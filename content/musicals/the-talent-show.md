@@ -77,8 +77,8 @@ included:
 choreography:
   pillLabel: "Choreography"
   cardLabel: "Choreography Tutorial and Performance Videos (optional extra)"
-  heading: "choreography video (optional extra)."
-  body: "If choreography is not your strong suit or if you'd just like to save some time, 'The Talent Show Choreography Video' is now available for purchase. In these instructional videos, Elisa will take you through each step for the following numbers in 'The Talent Show':"
+  heading: "choreography videos (optional extra)."
+  body: "If choreography is not your strong suit or if you'd just like to save some time, 'The Talent Show Choreography Video' is now available for purchase. In these instructional and performance videos, Elisa will take you through each step for the following numbers in 'The Talent Show':"
   numbers:
     - "The Talent Show (Opening Number)"
     - "Perfect"
@@ -89,7 +89,7 @@ choreography:
     - "The Teacher's Lounge"
     - "War on Worry"
     - "The Talent Show (Finale)"
-  priceNote: "Cost: AU$100.\n\nThe videos are free for schools that purchase choreography workshops."
+  priceNote: "The videos are free for schools that purchase choreography workshops."
   product: "content/products/the-talent-show-choreography-videos.md"
   buyLabel: "Buy video"
 reviewsHeading: "audience/staff reviews."

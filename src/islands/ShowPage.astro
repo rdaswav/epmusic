@@ -48,6 +48,10 @@ const synopsis = split(musical.synopsisHeading);
 const songsHead = split(musical.songsHeading);
 const includedHead = split(musical.included?.heading);
 const choreoHead = split(choreo?.heading);
+// Issue #58: "(optional extra)" is shown as a smaller subheading under the title, with the price below it.
+const choreoTitleMatch = (choreoHead.head ?? '').match(/^(.*?)\s*(\(optional extra\))$/i);
+const choreoTitle = choreoTitleMatch ? choreoTitleMatch[1] : choreoHead.head;
+const choreoSub = choreoTitleMatch ? choreoTitleMatch[2] : '';
 const trailerHead = split(musical.trailer?.heading);
 const reviewsHead = split(musical.reviewsHeading);
 const studentHead = split(musical.studentReviewsHeading);
@@ -157,7 +161,8 @@ const royaltyInCost = !!(musical.included?.heading && settings.royaltyNote);
       <div class="show-choreo">
         <div class="show-choreo__row">
           <div class="show-choreo__text">
-            <h2 id="show-choreo" class="display" data-tina-field={tf(choreo, 'heading')}>{choreoHead.head}{choreoHead.dot && <span class="display__dot">{choreoHead.dot}</span>}</h2>
+            <h2 id="show-choreo" class="display" data-tina-field={tf(choreo, 'heading')}>{choreoTitle}{choreoHead.dot && <span class="display__dot">{choreoHead.dot}</span>}{choreoSub && <span class="show-choreo__sub">{choreoSub}</span>}</h2>
+            {choreoPrice && <p class="show-choreo__price" data-zone="choreo-section-price">{choreoPrice}</p>}
             {choreo.body && <p data-tina-field={tf(choreo, 'body')}>{choreo.body}</p>}
             {choreoNumbers.length > 0 && (
               <ul class="show-choreo__numbers" data-tina-field={tf(choreo, 'numbers')}>
@@ -165,10 +170,10 @@ const royaltyInCost = !!(musical.included?.heading && settings.royaltyNote);
               </ul>
             )}
             {paragraphs(choreo.priceNote).map((p) => <p data-tina-field={tf(choreo, 'priceNote')}>{p}</p>)}
+            {choreoProductSlug && choreo.buyLabel && (
+              <a class="btn btn--light show-choreo__buy" href={`${BUY_PAGE}#${encodeURIComponent(choreoProductSlug)}`} data-tina-field={tf(choreo, 'buyLabel')}>{choreo.buyLabel}</a>
+            )}
           </div>
-          {choreoProductSlug && choreo.buyLabel && (
-            <a class="btn btn--light show-choreo__buy" href={`${BUY_PAGE}#${encodeURIComponent(choreoProductSlug)}`} data-tina-field={tf(choreo, 'buyLabel')}>{choreo.buyLabel}</a>
-          )}
         </div>
         <VideoFacade youtubeId={choreo.youtubeId} title={choreo.heading} />
       </div>
@@ -295,7 +300,9 @@ const royaltyInCost = !!(musical.included?.heading && settings.royaltyNote);
   .show-choreo__text { flex: 1 1 28rem; display: grid; gap: 12px; }
   .show-choreo__text p { white-space: pre-line; max-width: 70ch; }
   .show-choreo__numbers { margin: 0; padding-inline-start: 1.25rem; display: grid; gap: 4px; }
-  .show-choreo__buy { flex: none; }
+  .show-choreo__buy { justify-self: start; margin-top: 4px; }
+  .show-choreo__sub { display: block; margin-top: 4px; font-family: var(--font-body); font-size: 18px; font-weight: 500; letter-spacing: 0.02em; }
+  .show-choreo__price { margin: 0; font-family: var(--font-display); font-size: clamp(26px, 3.4vw, 32px); line-height: 1.1; }
   .show-choreo :global(a:not(.btn)) { color: inherit; }
 
   /* reviews: mint accent band, white quote cards in two columns */
