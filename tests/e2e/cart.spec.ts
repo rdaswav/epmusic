@@ -72,9 +72,8 @@ test.describe('buy page', () => {
       const c = cards.nth(i);
       const link = c.locator('a.shop__poster');
       await expect(link).toHaveCount(1);
-      await expect(link).toHaveAttribute('href', /^\/uploads\/.+\.(png|jpe?g)$/);
-      await expect(link).toHaveAttribute('target', '_blank');
-      await expect(link).toHaveAttribute('aria-label', /^View the full-size poster: /);
+      await expect(link).toHaveAttribute('href', /^\/[a-z0-9-]+\/?$|^\/product-page\/.+$/);
+      await expect(link).not.toHaveAttribute('target', '_blank');
       await expect(c.getByRole('button', { name: /^Add to cart/ })).toHaveCount(1);
       await expect(c.locator('[data-zone="price"]')).toHaveText(/^\$\d+/);
       const img = link.locator('img');
@@ -91,14 +90,13 @@ test.describe('buy page', () => {
     }
   });
 
-  test('clicking a poster opens the full-size poster file', async ({ page, context }) => {
+  test('clicking a poster goes to that musical\'s own page (issue #59)', async ({ page }) => {
     await page.goto(BUY);
-    const href = await row(page, PRIZE_PKG).locator('a.shop__poster').getAttribute('href');
-    const [popup] = await Promise.all([context.waitForEvent('page'), row(page, PRIZE_PKG).locator('a.shop__poster').click()]);
-    expect(new URL(popup.url()).pathname).toBe(href);
-    const size = await popup.evaluate(() => { const i = document.querySelector('img')!; return [i.naturalWidth, i.naturalHeight]; });
-    expect(size[1]).toBeGreaterThan(size[0]);
-    expect(size[0]).toBeGreaterThan(1000);
+    const link = row(page, PRIZE_PKG).locator('a.shop__poster');
+    await expect(link).toHaveAttribute('href', '/the-prize');
+    await link.click();
+    await expect(page).toHaveURL(/\/the-prize\/?$/);
+    await expect(page.locator('h1')).toHaveText('The Prize');
   });
 
   test('a package chooses its number of performances here, counted per package (settings: 2 included, up to 6)', async ({ page }) => {

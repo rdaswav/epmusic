@@ -70,7 +70,7 @@ const perusalAvailable = !!perusal && perusal.available !== false && perusalChoi
               return (
                 <li class:list={['shop__item', { 'shop__item--noimg': !poster }]} id={sku} data-component="product-card" data-sku={sku} data-kind={p.kind}>
                   {poster && (
-                    <a class="shop__poster" href={poster.src} target="_blank" rel="noopener" aria-label={`${text.viewPosterLabel}: ${p.name}`} data-zone="poster-link" data-tina-field={tf(cart, 'viewPosterLabel')}>
+                    <a class="shop__poster" href={g.slug ? `/${g.slug}` : `/product-page/${sku}`} data-zone="poster-link">
                       <Picture class="shop__image" tinaField={poster.field} src={poster.src} alt={poster.alt} sizes="72px" />
                     </a>
                   )}
