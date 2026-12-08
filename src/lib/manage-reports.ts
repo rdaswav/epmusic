@@ -54,6 +54,8 @@ export function summarise(row: ReportRow, view?: IssueView | null) {
     /** C-21: always null. Elisa is never sent to GitHub; `reference` names the report instead. */
     issueUrl: null,
     reference: n ? `#${n}` : null,
+    /** The team's short title ("Edit sample tracks"), or null until the report is triaged. */
+    title: view?.title ?? null,
     status,
     statusText: STATUS_TEXT[status],
     waiting: WAITING.includes(status),

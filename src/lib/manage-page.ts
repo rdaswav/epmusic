@@ -159,6 +159,9 @@ const CHANGE_KEYS: Record<string, string> = {
   'status-email': 'statusEmail',
   'github-webhook': 'githubWebhook',
   'report-assistant': 'reportAssistant',
+  'passkey-added': 'passkeyAdded',
+  'passkey-removed': 'passkeyRemoved',
+  'passkey-sign-in-failed': 'passkeySignInFailed',
 };
 
 /**
@@ -172,6 +175,10 @@ export const FEEDBACK_CHANGE_TEXT: Record<string, string> = {
   statusEmail: 'Sent a report update by email',
   githubWebhook: 'Report progress updated',
   reportAssistant: 'Sent a report from the assistant',
+  // Passkeys (owner-approved new wording, 2026-12-08).
+  passkeyAdded: 'Added a passkey',
+  passkeyRemoved: 'Removed a passkey',
+  passkeySignInFailed: 'A passkey sign-in was refused',
 };
 export function changeKey(action: string): string {
   return CHANGE_KEYS[action] ?? 'other';

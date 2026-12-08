@@ -50,6 +50,23 @@ Request: `{ "email": "elisa@example.com", "code": "123456" }` (spaces in the cod
 | 400 | `error: "invalid_email"` |
 | 429 | `error: "rate_limited"` (too many checks from this connection, or 20 wrong codes today for this address) |
 
+Optional field: `"trust": true` keeps this device signed in for 30 days (cookie `Max-Age` 2592000) instead of 12 hours. Anything other than the boolean `true` is ignored.
+
+### Passkeys (a fingerprint, face or device PIN instead of a code)
+
+Built on WebAuthn with `@simplewebauthn/server` (`src/lib/admin-passkeys.ts`). Every route is a same-origin JSON POST like the rest. A passkey belongs to the site name it was made on (the request's host) and only works there; user verification is required; the address behind it must still be in `ADMIN_EMAILS` (re-read at each sign-in). A passkey sign-in gives the same cookie as the code, for 30 days. A passkey can only be added while signed in (so the emailed code stays the way in on a new device). Up to 10 per address.
+
+| Route | Needs | Request | Answer |
+|---|---|---|---|
+| `POST passkey/login/options` | no session | `{}` | `200 { ok, options }` for `navigator.credentials.get` (no passkey named: the device picks). 60 an hour per IP (429) |
+| `POST passkey/login/verify` | no session | `{ response }` (the browser's answer as JSON) | `200` as for `verify`, with the 30-day cookie; else `401 error: "passkey_failed"` (same answer for every reason). 30 an hour per IP |
+| `POST passkey/register/options` | session | `{}` | `200 { ok, options }` for `navigator.credentials.create`; `409 passkey_limit` at 10 |
+| `POST passkey/register/verify` | session | `{ response, name? }` | `200 { ok, message, passkey: { id, name, createdAt, lastUsedAt } }`; `400 passkey_failed` |
+| `GET passkeys` | session | | `200 { ok, passkeys: [{ id, name, createdAt, lastUsedAt }] }` for the signed-in address |
+| `POST passkeys/remove` | session | `{ id }` | `200 { ok, message }`; `404` if it is not this address's |
+
+Challenges are random, single use, 5 minutes (table `admin_passkey_challenges`); the signature counter must not go backwards. Audit actions: `passkey-added`, `passkey-removed`, `passkey-sign-in-failed`; a passkey sign-in is a `sign-in` entry whose detail names the passkey.
+
 ### `POST /api/manage/logout`
 
 Request: `{}`. Always `200 { "ok": true, "message": "You are signed out." }` and the cookie is cleared.
@@ -60,7 +77,7 @@ Request: `{}`. Always `200 { "ok": true, "message": "You are signed out." }` and
 
 ### `GET /api/manage/audit`
 
-`200 { "ok": true, "entries": [{ "id": 12, "at": "<ISO>", "email": "...", "action": "upload", "detail": "deliverables:products/<sku>/<file> (12582912 bytes)" }] }`, newest first, at most 100. Actions: `sign-in-code-sent`, `sign-in-code-failed`, `sign-in-refused`, `sign-in`, `sign-in-failed`, `sign-out`, `session-refused`, `upload-start`, `upload`, `replace`, `upload-abort`, `delete`, `download`, `order-resend`, and (C-21) `report-decision`, `report-reply`, `status-email` (a status email sent to the reporter; its `email` is the reporter's address) and `github-webhook` (a label change the GitHub webhook made). The page's "Recent changes" labels for the four C-21 actions are code defaults in `src/lib/manage-page.ts` (A-28).
+`200 { "ok": true, "entries": [{ "id": 12, "at": "<ISO>", "email": "...", "action": "upload", "detail": "deliverables:products/<sku>/<file> (12582912 bytes)" }] }`, newest first, at most 100. Actions: `sign-in-code-sent`, `sign-in-code-failed`, `sign-in-refused`, `sign-in`, `sign-in-failed`, `sign-out`, `session-refused`, `passkey-added`, `passkey-removed`, `passkey-sign-in-failed`, `upload-start`, `upload`, `replace`, `upload-abort`, `delete`, `download`, `order-resend`, and (C-21) `report-decision`, `report-reply`, `status-email` (a status email sent to the reporter; its `email` is the reporter's address) and `github-webhook` (a label change the GitHub webhook made). The page's "Recent changes" labels for the four C-21 actions are code defaults in `src/lib/manage-page.ts` (A-28).
 
 ## Files
 

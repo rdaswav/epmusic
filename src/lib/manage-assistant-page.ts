@@ -34,7 +34,7 @@ export const ASSISTANT_PAGE_TEXT = {
   pageRequired: 'Please say which page it is about, starting with a /.',
   messageRequired: 'Please describe what should change.',
   messageTooLong: 'Your report is too long. Please keep it under 4000 characters.',
-  sent: 'Thank you. Your report {reference} was sent. You can follow it in Sent reports.',
+  sent: 'Thank you. Your report {reference} was sent. You can follow it in Support Tracker.',
   another: 'Write another report',
 } as const;
 

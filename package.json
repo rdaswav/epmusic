@@ -32,6 +32,7 @@
     "@fontsource-variable/fraunces": "^5.3.0",
     "@fontsource-variable/jost": "^5.3.0",
     "@fontsource-variable/oswald": "^5.3.0",
+    "@simplewebauthn/server": "^14.1.0",
     "@tinacms/astro": "0.8.0",
     "astro": "6.4.8",
     "pdf-lib": "^1.17.1",
