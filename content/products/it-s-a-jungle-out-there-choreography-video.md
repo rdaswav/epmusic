@@ -20,7 +20,7 @@ seo:
 
 It's a Jungle Out There - Choreography Video
 
-If choreography is not your strong suit, or if you'd just like to save some time, add 'It's a Jungle Out There - Choreography Video' to your musical purchase. Our talented co-choreographer, Elisa, will take you through each move for the 'It's a Jungle Out There' numbers in these instructional videos.
+If choreography is not your strong suit, or if you'd just like to save some time, add 'It's a Jungle Out There - Choreography Video' to your musical purchase. Our talented co-choreographer, Elisa, will take you through each move for the 'It's a Jungle Out There' numbers in these instructional and performance videos.
 
 1. It’s a Jungle Out There
 2. It’s a Jungle Out There (Tutorial)
