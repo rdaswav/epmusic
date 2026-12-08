@@ -1,4 +1,4 @@
-// A-21: the read-only Sent reports API (GET /api/manage/reports) and the Stripe address for the Home tiles
+// A-21: the read-only Support Tracker API (GET /api/manage/reports) and the Stripe address for the Home tiles
 // (GET /api/manage/links). Same session, allowlist and error behaviour as the other manage routes.
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { REPORTS_PAGE, REPORTS_TEXT, REPORT_MESSAGE_MAX, firstChars } from '../../src/lib/manage-reports';

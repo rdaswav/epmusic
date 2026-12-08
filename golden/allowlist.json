@@ -769,12 +769,12 @@
       "reason": "A-21: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the Home and Sent reports views of the unlisted /manage/ page. Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
     },
     {
-      "text": "Sent reports",
-      "reason": "A-21: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the Home and Sent reports views of the unlisted /manage/ page. Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+      "text": "Support Tracker",
+      "reason": "A-21: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the Home and Sent reports views of the unlisted /manage/ page. Not on the live site. Editable in the Manage page document (content/pages/manage.json). Renamed from Sent reports to Support Tracker on 2026-12-08 at the owner's request (needs the client's approval again)."
     },
     {
-      "text": "Read the problems and changes sent from the report form.",
-      "reason": "A-21: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the Home and Sent reports views of the unlisted /manage/ page. Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+      "text": "Follow the problems and changes you have reported.",
+      "reason": "A-21: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the Home and Sent reports views of the unlisted /manage/ page. Not on the live site. Editable in the Manage page document (content/pages/manage.json). Renamed from Sent reports to Support Tracker on 2026-12-08 at the owner's request (needs the client's approval again)."
     },
     {
       "text": "Tell the owner about a problem, or a change you would like.",
@@ -809,8 +809,8 @@
       "reason": "A-21: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the Home and Sent reports views of the unlisted /manage/ page. Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
     },
     {
-      "text": "Problems and changes sent from the report form, newest first.",
-      "reason": "A-21: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the Home and Sent reports views of the unlisted /manage/ page. Not on the live site. Editable in the Manage page document (content/pages/manage.json)."
+      "text": "Follow each problem or change you have reported, from received to done.",
+      "reason": "A-21: NEW WORDING NEEDING CLIENT APPROVAL. Shown on the Home and Sent reports views of the unlisted /manage/ page. Not on the live site. Editable in the Manage page document (content/pages/manage.json). Renamed from Sent reports to Support Tracker on 2026-12-08 at the owner's request (needs the client's approval again)."
     },
     {
       "text": "No reports yet.",
@@ -1237,24 +1237,24 @@
       "reason": "C-21: NEW WORDING NEEDING CLIENT APPROVAL. FEEDBACK_EMAIL_TEXT in src/lib/feedback-email.ts: the status emails to the signed-in reporter, written as from Claude, the AI assistant. {reference} is the report reference (#12). Code default; not editable in the editor yet (no schema change). Not on the live site."
     },
     {
-      "text": "Your report has arrived. Its reference is {reference}. You can follow it under Sent reports in the admin area.",
-      "reason": "C-21: NEW WORDING NEEDING CLIENT APPROVAL. FEEDBACK_EMAIL_TEXT in src/lib/feedback-email.ts: the status emails to the signed-in reporter, written as from Claude, the AI assistant. {reference} is the report reference (#12). Code default; not editable in the editor yet (no schema change). Not on the live site."
+      "text": "Your report has arrived. Its reference is {reference}. You can follow it under Support Tracker in the admin area.",
+      "reason": "C-21: NEW WORDING NEEDING CLIENT APPROVAL. FEEDBACK_EMAIL_TEXT in src/lib/feedback-email.ts: the status emails to the signed-in reporter, written as from Claude, the AI assistant. {reference} is the report reference (#12). Code default; not editable in the editor yet (no schema change). Not on the live site. Renamed from Sent reports to Support Tracker on 2026-12-08 at the owner's request (needs the client's approval again)."
     },
     {
       "text": "A question about your report {reference}",
       "reason": "C-21: NEW WORDING NEEDING CLIENT APPROVAL. FEEDBACK_EMAIL_TEXT in src/lib/feedback-email.ts: the status emails to the signed-in reporter, written as from Claude, the AI assistant. {reference} is the report reference (#12). Code default; not editable in the editor yet (no schema change). Not on the live site."
     },
     {
-      "text": "I have a question about your report {reference}. Please open it under Sent reports in the admin area and answer in the reply box there.",
-      "reason": "C-21: NEW WORDING NEEDING CLIENT APPROVAL. FEEDBACK_EMAIL_TEXT in src/lib/feedback-email.ts: the status emails to the signed-in reporter, written as from Claude, the AI assistant. {reference} is the report reference (#12). Code default; not editable in the editor yet (no schema change). Not on the live site."
+      "text": "I have a question about your report {reference}. Please open it under Support Tracker in the admin area and answer in the reply box there.",
+      "reason": "C-21: NEW WORDING NEEDING CLIENT APPROVAL. FEEDBACK_EMAIL_TEXT in src/lib/feedback-email.ts: the status emails to the signed-in reporter, written as from Claude, the AI assistant. {reference} is the report reference (#12). Code default; not editable in the editor yet (no schema change). Not on the live site. Renamed from Sent reports to Support Tracker on 2026-12-08 at the owner's request (needs the client's approval again)."
     },
     {
       "text": "Ready to look at: your report {reference}",
       "reason": "C-21: NEW WORDING NEEDING CLIENT APPROVAL. FEEDBACK_EMAIL_TEXT in src/lib/feedback-email.ts: the status emails to the signed-in reporter, written as from Claude, the AI assistant. {reference} is the report reference (#12). Code default; not editable in the editor yet (no schema change). Not on the live site."
     },
     {
-      "text": "The change for your report {reference} is ready to look at. Open the preview to see it, then press Looks good or Needs more work under Sent reports in the admin area.",
-      "reason": "C-21: NEW WORDING NEEDING CLIENT APPROVAL. FEEDBACK_EMAIL_TEXT in src/lib/feedback-email.ts: the status emails to the signed-in reporter, written as from Claude, the AI assistant. {reference} is the report reference (#12). Code default; not editable in the editor yet (no schema change). Not on the live site."
+      "text": "The change for your report {reference} is ready to look at. Open the preview to see it, then press Looks good or Needs more work under Support Tracker in the admin area.",
+      "reason": "C-21: NEW WORDING NEEDING CLIENT APPROVAL. FEEDBACK_EMAIL_TEXT in src/lib/feedback-email.ts: the status emails to the signed-in reporter, written as from Claude, the AI assistant. {reference} is the report reference (#12). Code default; not editable in the editor yet (no schema change). Not on the live site. Renamed from Sent reports to Support Tracker on 2026-12-08 at the owner's request (needs the client's approval again)."
     },
     {
       "text": "It is live: your report {reference}",
@@ -1277,12 +1277,12 @@
       "reason": "C-21: NEW WORDING NEEDING CLIENT APPROVAL. FEEDBACK_EMAIL_TEXT in src/lib/feedback-email.ts: the status emails to the signed-in reporter, written as from Claude, the AI assistant. {reference} is the report reference (#12). Code default; not editable in the editor yet (no schema change). Not on the live site."
     },
     {
-      "text": "Open Sent reports in the admin area",
-      "reason": "C-21: NEW WORDING NEEDING CLIENT APPROVAL. FEEDBACK_EMAIL_TEXT in src/lib/feedback-email.ts: the status emails to the signed-in reporter, written as from Claude, the AI assistant. {reference} is the report reference (#12). Code default; not editable in the editor yet (no schema change). Not on the live site."
+      "text": "Open Support Tracker in the admin area",
+      "reason": "C-21: NEW WORDING NEEDING CLIENT APPROVAL. FEEDBACK_EMAIL_TEXT in src/lib/feedback-email.ts: the status emails to the signed-in reporter, written as from Claude, the AI assistant. {reference} is the report reference (#12). Code default; not editable in the editor yet (no schema change). Not on the live site. Renamed from Sent reports to Support Tracker on 2026-12-08 at the owner's request (needs the client's approval again)."
     },
     {
-      "text": "To answer, please use the reply box under Sent reports in the admin area.",
-      "reason": "C-21: NEW WORDING NEEDING CLIENT APPROVAL. FEEDBACK_EMAIL_TEXT in src/lib/feedback-email.ts: the status emails to the signed-in reporter, written as from Claude, the AI assistant. {reference} is the report reference (#12). Code default; not editable in the editor yet (no schema change). Not on the live site."
+      "text": "To answer, please use the reply box under Support Tracker in the admin area.",
+      "reason": "C-21: NEW WORDING NEEDING CLIENT APPROVAL. FEEDBACK_EMAIL_TEXT in src/lib/feedback-email.ts: the status emails to the signed-in reporter, written as from Claude, the AI assistant. {reference} is the report reference (#12). Code default; not editable in the editor yet (no schema change). Not on the live site. Renamed from Sent reports to Support Tracker on 2026-12-08 at the owner's request (needs the client's approval again)."
     },
     {
       "text": "Cart",
@@ -1585,8 +1585,8 @@
       "reason": "C-22: NEW WORDING NEEDING CLIENT APPROVAL. Wording of the report assistant view in the unlisted /manage/ page (ASSISTANT_PAGE_TEXT in src/lib/manage-assistant-page.ts). Code default; not editable in the editor (no schema change). Not on the live site."
     },
     {
-      "text": "Thank you. Your report {reference} was sent. You can follow it in Sent reports.",
-      "reason": "C-22: NEW WORDING NEEDING CLIENT APPROVAL. Wording of the report assistant view in the unlisted /manage/ page (ASSISTANT_PAGE_TEXT in src/lib/manage-assistant-page.ts). Code default; not editable in the editor (no schema change). Not on the live site."
+      "text": "Thank you. Your report {reference} was sent. You can follow it in Support Tracker.",
+      "reason": "C-22: NEW WORDING NEEDING CLIENT APPROVAL. Wording of the report assistant view in the unlisted /manage/ page (ASSISTANT_PAGE_TEXT in src/lib/manage-assistant-page.ts). Code default; not editable in the editor (no schema change). Not on the live site. Renamed from Sent reports to Support Tracker on 2026-12-08 at the owner's request (needs the client's approval again)."
     },
     {
       "text": "Write another report",
