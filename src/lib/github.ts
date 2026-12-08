@@ -53,7 +53,7 @@ export async function githubOk<T = unknown>(
 
 export interface GhLabel { name?: unknown }
 export interface GhIssue {
-  number?: unknown; state?: unknown; state_reason?: unknown; body?: unknown; labels?: unknown;
+  number?: unknown; title?: unknown; state?: unknown; state_reason?: unknown; body?: unknown; labels?: unknown;
   html_url?: unknown; pull_request?: unknown; created_at?: unknown; closed_at?: unknown; comments?: unknown;
 }
 export interface GhComment { id?: unknown; body?: unknown; author_association?: unknown; created_at?: unknown; issue_url?: unknown }

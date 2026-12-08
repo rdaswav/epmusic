@@ -1357,7 +1357,8 @@ const assistantJson = JSON.stringify(ap);
           el('span', { class: 'chip manage__pill', text: typeName }),
           reference ? el('span', { class: 'manage__note', text: reference }) : null,
         ),
-        el('span', { class: 'manage__ticket-text', text: reportPreview(report.message, 100) }),
+        // The team's short title when there is one, else the start of her message (one line either way, cut by the CSS).
+        el('span', { class: 'manage__ticket-text', text: typeof report.title === 'string' && report.title.trim() ? report.title.trim() : reportPreview(report.message, 100) }),
         el('span', { class: 'manage__note manage__ticket-page', text: String(report.page ?? '') }),
         statusLine,
         meta,
