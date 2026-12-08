@@ -144,7 +144,7 @@ describe('perusal script for The Talent Show', () => {
   it('a form that was tampered with (another musical, or none) is refused and never reaches Stripe', async () => {
     const perusal = skuOf('perusal');
     const before = isMock() ? (await mockStripe()).sessions.length : 0;
-    for (const musical of ['the-prize', 'itsajungleoutthere', undefined]) {
+    for (const musical of ['not-a-musical', 'The Prize', undefined]) {
       const res = await worker('/api/checkout', json({ ...buyerAnswers(), sku: perusal.sku, ...(musical ? { musical } : {}) }));
       expect(res.status, String(musical)).toBe(400);
     }
