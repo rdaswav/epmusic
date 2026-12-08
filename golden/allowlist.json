@@ -1897,6 +1897,138 @@
       "reason": "[issue #34]: Elisa's own wording from her draft buyer email (her comment on #34, 2026-12-02), now a code default (EMAIL_TEXT in src/lib/email.ts): the offer of help. Emoji and headings left out of the plain email. Editable in Site settings > Order emails."
     },
     {
+      "text": "Sign in with a passkey",
+      "reason": "Passkey sign-in: NEW WORDING, approved by the owner on 2026-12-08 (no client sign-off needed). Wording of the passkey sign-in button, the 30-day option and the Passkeys section in the unlisted /manage/ page (PASSKEY_PAGE_TEXT in src/lib/manage-passkey-page.ts). Code default; not editable in the editor (no schema change). Not on the live site."
+    },
+    {
+      "text": "Use your fingerprint, face or device PIN. No email needed.",
+      "reason": "Passkey sign-in: NEW WORDING, approved by the owner on 2026-12-08 (no client sign-off needed). Wording of the passkey sign-in button, the 30-day option and the Passkeys section in the unlisted /manage/ page (PASSKEY_PAGE_TEXT in src/lib/manage-passkey-page.ts). Code default; not editable in the editor (no schema change). Not on the live site."
+    },
+    {
+      "text": "Or sign in with an emailed code",
+      "reason": "Passkey sign-in: NEW WORDING, approved by the owner on 2026-12-08 (no client sign-off needed). Wording of the passkey sign-in button, the 30-day option and the Passkeys section in the unlisted /manage/ page (PASSKEY_PAGE_TEXT in src/lib/manage-passkey-page.ts). Code default; not editable in the editor (no schema change). Not on the live site."
+    },
+    {
+      "text": "Waiting for your device…",
+      "reason": "Passkey sign-in: NEW WORDING, approved by the owner on 2026-12-08 (no client sign-off needed). Wording of the passkey sign-in button, the 30-day option and the Passkeys section in the unlisted /manage/ page (PASSKEY_PAGE_TEXT in src/lib/manage-passkey-page.ts). Code default; not editable in the editor (no schema change). Not on the live site."
+    },
+    {
+      "text": "That was cancelled. You can try again, or use an emailed code.",
+      "reason": "Passkey sign-in: NEW WORDING, approved by the owner on 2026-12-08 (no client sign-off needed). Wording of the passkey sign-in button, the 30-day option and the Passkeys section in the unlisted /manage/ page (PASSKEY_PAGE_TEXT in src/lib/manage-passkey-page.ts). Code default; not editable in the editor (no schema change). Not on the live site."
+    },
+    {
+      "text": "No passkey was found on this device. Sign in with an emailed code, then add a passkey.",
+      "reason": "Passkey sign-in: NEW WORDING, approved by the owner on 2026-12-08 (no client sign-off needed). Wording of the passkey sign-in button, the 30-day option and the Passkeys section in the unlisted /manage/ page (PASSKEY_PAGE_TEXT in src/lib/manage-passkey-page.ts). Code default; not editable in the editor (no schema change). Not on the live site."
+    },
+    {
+      "text": "Something went wrong with the passkey. Please use an emailed code instead.",
+      "reason": "Passkey sign-in: NEW WORDING, approved by the owner on 2026-12-08 (no client sign-off needed). Wording of the passkey sign-in button, the 30-day option and the Passkeys section in the unlisted /manage/ page (PASSKEY_PAGE_TEXT in src/lib/manage-passkey-page.ts). Code default; not editable in the editor (no schema change). Not on the live site."
+    },
+    {
+      "text": "Keep me signed in on this device for 30 days",
+      "reason": "Passkey sign-in: NEW WORDING, approved by the owner on 2026-12-08 (no client sign-off needed). Wording of the passkey sign-in button, the 30-day option and the Passkeys section in the unlisted /manage/ page (PASSKEY_PAGE_TEXT in src/lib/manage-passkey-page.ts). Code default; not editable in the editor (no schema change). Not on the live site."
+    },
+    {
+      "text": "Passkeys",
+      "reason": "Passkey sign-in: NEW WORDING, approved by the owner on 2026-12-08 (no client sign-off needed). Wording of the passkey sign-in button, the 30-day option and the Passkeys section in the unlisted /manage/ page (PASSKEY_PAGE_TEXT in src/lib/manage-passkey-page.ts). Code default; not editable in the editor (no schema change). Not on the live site."
+    },
+    {
+      "text": "A passkey lets you sign in with your fingerprint, face or device PIN, with no emailed code. Add one on each computer or phone you use.",
+      "reason": "Passkey sign-in: NEW WORDING, approved by the owner on 2026-12-08 (no client sign-off needed). Wording of the passkey sign-in button, the 30-day option and the Passkeys section in the unlisted /manage/ page (PASSKEY_PAGE_TEXT in src/lib/manage-passkey-page.ts). Code default; not editable in the editor (no schema change). Not on the live site."
+    },
+    {
+      "text": "Add a passkey on this device",
+      "reason": "Passkey sign-in: NEW WORDING, approved by the owner on 2026-12-08 (no client sign-off needed). Wording of the passkey sign-in button, the 30-day option and the Passkeys section in the unlisted /manage/ page (PASSKEY_PAGE_TEXT in src/lib/manage-passkey-page.ts). Code default; not editable in the editor (no schema change). Not on the live site."
+    },
+    {
+      "text": "You have no passkeys yet.",
+      "reason": "Passkey sign-in: NEW WORDING, approved by the owner on 2026-12-08 (no client sign-off needed). Wording of the passkey sign-in button, the 30-day option and the Passkeys section in the unlisted /manage/ page (PASSKEY_PAGE_TEXT in src/lib/manage-passkey-page.ts). Code default; not editable in the editor (no schema change). Not on the live site."
+    },
+    {
+      "text": "Added",
+      "reason": "Passkey sign-in: NEW WORDING, approved by the owner on 2026-12-08 (no client sign-off needed). Wording of the passkey sign-in button, the 30-day option and the Passkeys section in the unlisted /manage/ page (PASSKEY_PAGE_TEXT in src/lib/manage-passkey-page.ts). Code default; not editable in the editor (no schema change). Not on the live site."
+    },
+    {
+      "text": "Last used",
+      "reason": "Passkey sign-in: NEW WORDING, approved by the owner on 2026-12-08 (no client sign-off needed). Wording of the passkey sign-in button, the 30-day option and the Passkeys section in the unlisted /manage/ page (PASSKEY_PAGE_TEXT in src/lib/manage-passkey-page.ts). Code default; not editable in the editor (no schema change). Not on the live site."
+    },
+    {
+      "text": "Not used yet",
+      "reason": "Passkey sign-in: NEW WORDING, approved by the owner on 2026-12-08 (no client sign-off needed). Wording of the passkey sign-in button, the 30-day option and the Passkeys section in the unlisted /manage/ page (PASSKEY_PAGE_TEXT in src/lib/manage-passkey-page.ts). Code default; not editable in the editor (no schema change). Not on the live site."
+    },
+    {
+      "text": "Remove this passkey? It will stop working straight away.",
+      "reason": "Passkey sign-in: NEW WORDING, approved by the owner on 2026-12-08 (no client sign-off needed). Wording of the passkey sign-in button, the 30-day option and the Passkeys section in the unlisted /manage/ page (PASSKEY_PAGE_TEXT in src/lib/manage-passkey-page.ts). Code default; not editable in the editor (no schema change). Not on the live site."
+    },
+    {
+      "text": "Yes, remove it",
+      "reason": "Passkey sign-in: NEW WORDING, approved by the owner on 2026-12-08 (no client sign-off needed). Wording of the passkey sign-in button, the 30-day option and the Passkeys section in the unlisted /manage/ page (PASSKEY_PAGE_TEXT in src/lib/manage-passkey-page.ts). Code default; not editable in the editor (no schema change). Not on the live site."
+    },
+    {
+      "text": "Keep it",
+      "reason": "Passkey sign-in: NEW WORDING, approved by the owner on 2026-12-08 (no client sign-off needed). Wording of the passkey sign-in button, the 30-day option and the Passkeys section in the unlisted /manage/ page (PASSKEY_PAGE_TEXT in src/lib/manage-passkey-page.ts). Code default; not editable in the editor (no schema change). Not on the live site."
+    },
+    {
+      "text": "That was cancelled. You can try again.",
+      "reason": "Passkey sign-in: NEW WORDING, approved by the owner on 2026-12-08 (no client sign-off needed). Wording of the passkey sign-in button, the 30-day option and the Passkeys section in the unlisted /manage/ page (PASSKEY_PAGE_TEXT in src/lib/manage-passkey-page.ts). Code default; not editable in the editor (no schema change). Not on the live site."
+    },
+    {
+      "text": "This device already has a passkey for this site.",
+      "reason": "Passkey sign-in: NEW WORDING, approved by the owner on 2026-12-08 (no client sign-off needed). Wording of the passkey sign-in button, the 30-day option and the Passkeys section in the unlisted /manage/ page (PASSKEY_PAGE_TEXT in src/lib/manage-passkey-page.ts). Code default; not editable in the editor (no schema change). Not on the live site."
+    },
+    {
+      "text": "The passkey could not be added. Please try again.",
+      "reason": "Passkey sign-in: NEW WORDING, approved by the owner on 2026-12-08 (no client sign-off needed). Wording of the passkey sign-in button, the 30-day option and the Passkeys section in the unlisted /manage/ page (PASSKEY_PAGE_TEXT in src/lib/manage-passkey-page.ts). Code default; not editable in the editor (no schema change). Not on the live site."
+    },
+    {
+      "text": "Your passkeys could not be loaded.",
+      "reason": "Passkey sign-in: NEW WORDING, approved by the owner on 2026-12-08 (no client sign-off needed). Wording of the passkey sign-in button, the 30-day option and the Passkeys section in the unlisted /manage/ page (PASSKEY_PAGE_TEXT in src/lib/manage-passkey-page.ts). Code default; not editable in the editor (no schema change). Not on the live site."
+    },
+    {
+      "text": "Sign in faster next time",
+      "reason": "Passkey sign-in: NEW WORDING, approved by the owner on 2026-12-08 (no client sign-off needed). Wording of the passkey sign-in button, the 30-day option and the Passkeys section in the unlisted /manage/ page (PASSKEY_PAGE_TEXT in src/lib/manage-passkey-page.ts). Code default; not editable in the editor (no schema change). Not on the live site."
+    },
+    {
+      "text": "Add a passkey to this device and you can sign in with your fingerprint, face or device PIN instead of an emailed code.",
+      "reason": "Passkey sign-in: NEW WORDING, approved by the owner on 2026-12-08 (no client sign-off needed). Wording of the passkey sign-in button, the 30-day option and the Passkeys section in the unlisted /manage/ page (PASSKEY_PAGE_TEXT in src/lib/manage-passkey-page.ts). Code default; not editable in the editor (no schema change). Not on the live site."
+    },
+    {
+      "text": "Add a passkey",
+      "reason": "Passkey sign-in: NEW WORDING, approved by the owner on 2026-12-08 (no client sign-off needed). Wording of the passkey sign-in button, the 30-day option and the Passkeys section in the unlisted /manage/ page (PASSKEY_PAGE_TEXT in src/lib/manage-passkey-page.ts). Code default; not editable in the editor (no schema change). Not on the live site."
+    },
+    {
+      "text": "Not now",
+      "reason": "Passkey sign-in: NEW WORDING, approved by the owner on 2026-12-08 (no client sign-off needed). Wording of the passkey sign-in button, the 30-day option and the Passkeys section in the unlisted /manage/ page (PASSKEY_PAGE_TEXT in src/lib/manage-passkey-page.ts). Code default; not editable in the editor (no schema change). Not on the live site."
+    },
+    {
+      "text": "That passkey did not work. Please try again, or ask for an emailed code instead.",
+      "reason": "Passkey sign-in: NEW WORDING, approved by the owner on 2026-12-08 (no client sign-off needed). An answer message of the passkey routes (MANAGE_TEXT in src/lib/admin-auth.ts). Code default; not editable in the editor (no schema change). Not on the live site."
+    },
+    {
+      "text": "Passkey added. Next time you can sign in with it.",
+      "reason": "Passkey sign-in: NEW WORDING, approved by the owner on 2026-12-08 (no client sign-off needed). An answer message of the passkey routes (MANAGE_TEXT in src/lib/admin-auth.ts). Code default; not editable in the editor (no schema change). Not on the live site."
+    },
+    {
+      "text": "Passkey removed.",
+      "reason": "Passkey sign-in: NEW WORDING, approved by the owner on 2026-12-08 (no client sign-off needed). An answer message of the passkey routes (MANAGE_TEXT in src/lib/admin-auth.ts). Code default; not editable in the editor (no schema change). Not on the live site."
+    },
+    {
+      "text": "You have the most passkeys allowed. Remove one before adding another.",
+      "reason": "Passkey sign-in: NEW WORDING, approved by the owner on 2026-12-08 (no client sign-off needed). An answer message of the passkey routes (MANAGE_TEXT in src/lib/admin-auth.ts). Code default; not editable in the editor (no schema change). Not on the live site."
+    },
+    {
+      "text": "Added a passkey",
+      "reason": "NEW WORDING NEEDING CLIENT APPROVAL (waived by the owner on 2026-12-08: no client sign-off needed). Passkey sign-in: a label in the Recent changes list (FEEDBACK_CHANGE_TEXT in src/lib/manage-page.ts). Code default; not editable in the editor (no schema change)."
+    },
+    {
+      "text": "Removed a passkey",
+      "reason": "NEW WORDING NEEDING CLIENT APPROVAL (waived by the owner on 2026-12-08: no client sign-off needed). Passkey sign-in: a label in the Recent changes list (FEEDBACK_CHANGE_TEXT in src/lib/manage-page.ts). Code default; not editable in the editor (no schema change)."
+    },
+    {
+      "text": "A passkey sign-in was refused",
+      "reason": "NEW WORDING NEEDING CLIENT APPROVAL (waived by the owner on 2026-12-08: no client sign-off needed). Passkey sign-in: a label in the Recent changes list (FEEDBACK_CHANGE_TEXT in src/lib/manage-page.ts). Code default; not editable in the editor (no schema change)."
+    },
+    {
       "text": "Reports by stage",
       "reason": "Reports board: NEW WORDING NEEDING CLIENT APPROVAL. FEEDBACK_PAGE_TEXT.board in src/lib/manage-feedback-page.ts: the kanban board that replaced the Sent reports list and the What's changed view inside /manage/ (column headings, empty column line, message count, ticket for a change with no report on the board, dialog close button). {count} is filled in by the page. Code default; not editable in the editor yet (no schema change). Not on the live site."
     },

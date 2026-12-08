@@ -8,6 +8,7 @@ import { MANAGE_GROUPS, ORDER_STATUSES, groupTiles, helpLink } from '../lib/mana
 import { tf } from '../islands/field';
 import { BOARD_COLUMNS, FEEDBACK_PAGE_TEXT as ft } from '../lib/manage-feedback-page';
 import { ASSISTANT_PAGE_TEXT as ap } from '../lib/manage-assistant-page';
+import { PASSKEY_PAGE_TEXT as pk } from '../lib/manage-passkey-page';
 
 interface Props {
   copy: Record<string, any>;
@@ -49,13 +50,23 @@ const turnstileKey = sitekey || import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '1x
 const copyJson = JSON.stringify(c);
 const feedbackJson = JSON.stringify(ft);
 const assistantJson = JSON.stringify(ap);
+const passkeyJson = JSON.stringify(pk);
 ---
-<section class="section section--mint manage" data-component="manage" data-copy={copyJson} data-feedback-copy={feedbackJson} data-assistant-copy={assistantJson}>
+<section class="section section--mint manage" data-component="manage" data-copy={copyJson} data-feedback-copy={feedbackJson} data-assistant-copy={assistantJson} data-passkey-copy={passkeyJson}>
   <div class="container manage__wrap">
     <p class="manage__checking" data-zone="checking" role="status">{s.checking}</p>
 
     <div class="card manage__panel" data-zone="signin" hidden>
       <p class="manage__help" data-zone="signin-note">{ft.signInNote}</p>
+      <div class="manage__form" data-zone="passkey-signin" hidden>
+        <p class="manage__help">{pk.signIn.hint}</p>
+        <p class="manage__ok" data-zone="passkey-message" role="status"></p>
+        <p class="manage__error" data-zone="passkey-error" role="alert"></p>
+        <div class="manage__actions">
+          <button class="btn btn--accent" type="button" data-zone="passkey-button">{pk.signIn.button}</button>
+        </div>
+        <p class="manage__help" data-zone="passkey-or">{pk.signIn.or}</p>
+      </div>
       <form class="manage__form" data-form="login" data-zone="step-email">
         <p class="manage__field">
           <label for="mg-email" data-tina-field={tf(s, 'emailLabel')}>{s.emailLabel}</label>
@@ -75,6 +86,10 @@ const assistantJson = JSON.stringify(ap);
           <label for="mg-code" data-tina-field={tf(s, 'codeLabel')}>{s.codeLabel}</label>
           <input id="mg-code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" required maxlength="12" aria-describedby="mg-code-hint" />
           <span class="manage__help" id="mg-code-hint" data-tina-field={tf(s, 'codeHint')}>{s.codeHint}</span>
+        </p>
+        <p class="manage__field manage__check">
+          <input id="mg-trust" name="trust" type="checkbox" />
+          <label for="mg-trust">{pk.signIn.trust}</label>
         </p>
         <p class="manage__ok" data-zone="code-message" role="status"></p>
         <p class="manage__error" data-zone="code-error" role="alert"></p>
@@ -129,6 +144,25 @@ const assistantJson = JSON.stringify(ap);
         </ul>
         </section>
         ))}
+        <div class="card manage__panel" data-zone="passkey-prompt" hidden>
+          <h3>{pk.home.promptHeading}</h3>
+          <p>{pk.home.promptText}</p>
+          <div class="manage__actions">
+            <button class="btn btn--accent" type="button" data-action="passkey-prompt-add">{pk.home.promptAdd}</button>
+            <button class="btn btn--soft" type="button" data-action="passkey-prompt-later">{pk.home.promptLater}</button>
+          </div>
+        </div>
+        <section class="manage__passkeys" data-zone="passkeys" aria-labelledby="mg-group-passkeys" hidden>
+          <h3 id="mg-group-passkeys">{pk.home.heading}</h3>
+          <p class="manage__help">{pk.home.intro}</p>
+          <p class="manage__ok" data-zone="passkeys-message" role="status"></p>
+          <p class="manage__error" data-zone="passkeys-error" role="alert"></p>
+          <ul class="manage__files" data-zone="passkeys-list"></ul>
+          <p class="manage__note" data-zone="passkeys-none" hidden>{pk.home.none}</p>
+          <div class="manage__actions">
+            <button class="btn btn--soft" type="button" data-action="passkey-add">{pk.home.add}</button>
+          </div>
+        </section>
       </section>
 
       <section id="files" class="manage__view" data-view="files" aria-labelledby="mg-files-heading">
@@ -303,6 +337,9 @@ const assistantJson = JSON.stringify(ap);
     MANAGE_PART_BYTES, MANAGE_PART_RETRIES, messageFrom, needsSignIn, ordersQuery, planParts, reportPreview, reportsQuery, stepKey,
     uploadProblem, type PartPlan,
   } from '../lib/manage-page';
+  import {
+    PASSKEY_STORAGE, credentialToJSON, creationOptionsFromJSON, lastUsedLine, passkeyOutcome, passkeysSupported, requestOptionsFromJSON,
+  } from '../lib/manage-passkey-page';
   import { CHAT_LIMITS, draftProblem, hasUserMessage, messageProblem, viewportOf, type ChatTurn } from '../lib/manage-assistant-page';
   import {
     BOARD_COLUMNS, boardColumn, decisionChoices, fillText, isWaiting, messageCount, noteProblem, previewLink, replyProblem, shownChanges,
@@ -317,6 +354,15 @@ const assistantJson = JSON.stringify(ap);
     const FT = JSON.parse(root.dataset.feedbackCopy || '{}') as Record<string, any>;
     // C-22: the report assistant's wording (code defaults, src/lib/manage-assistant-page.ts).
     const AP = JSON.parse(root.dataset.assistantCopy || '{}') as Record<string, any>;
+    // Passkeys: the wording is a code default (src/lib/manage-passkey-page.ts).
+    const PK = JSON.parse(root.dataset.passkeyCopy || '{}') as Record<string, any>;
+    const canPasskey = passkeysSupported(window as any);
+    /** localStorage can be blocked (private mode): a failure is just "no memory". */
+    const store = {
+      get: (k: string) => { try { return localStorage.getItem(k); } catch { return null; } },
+      set: (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* ignore */ } },
+      del: (k: string) => { try { localStorage.removeItem(k); } catch { /* ignore */ } },
+    };
     const z = (name: string) => root.querySelector<HTMLElement>(`[data-zone="${name}"]`)!;
     const zi = <T extends HTMLElement = HTMLElement>(name: string) => root.querySelector<T>(`[data-zone="${name}"]`)!;
     const sec = (id: string) => document.getElementById(id) as HTMLElement;
@@ -406,6 +452,9 @@ const assistantJson = JSON.stringify(ap);
       setIntro(true);
       z('step-code').hidden = true;
       z('step-email').hidden = false;
+      z('passkey-signin').hidden = !canPasskey;
+      z('passkey-message').textContent = '';
+      z('passkey-error').textContent = '';
       z('signin-message').textContent = isError ? '' : message;
       z('signin-error').textContent = isError ? message : '';
       (root!.querySelector('#mg-email') as HTMLInputElement).focus();
@@ -437,6 +486,11 @@ const assistantJson = JSON.stringify(ap);
       z('reports-none').hidden = true;
       for (const tile of root!.querySelectorAll<HTMLAnchorElement>('[data-tile="payments"]')) tile.setAttribute('href', 'https://dashboard.stripe.com/');
       z('upload').hidden = true;
+      z('passkeys-list').replaceChildren();
+      z('passkeys').hidden = true;
+      z('passkey-prompt').hidden = true;
+      z('passkeys-message').textContent = '';
+      z('passkeys-error').textContent = '';
       (root!.querySelector('[data-form="verify"]') as HTMLFormElement).reset();
       (root!.querySelector('[data-form="login"]') as HTMLFormElement).reset();
       z('app-message').textContent = '';
@@ -460,6 +514,7 @@ const assistantJson = JSON.stringify(ap);
     const codeInput = root!.querySelector<HTMLInputElement>('#mg-code')!;
     const sendCodeBtn = z('send-code') as HTMLButtonElement;
     const signInBtn = z('sign-in') as HTMLButtonElement;
+    (root!.querySelector('#mg-trust') as HTMLInputElement).checked = store.get(PASSKEY_STORAGE.trust) === '1';
 
     loginForm.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -498,7 +553,9 @@ const assistantJson = JSON.stringify(ap);
       setBusy(signInBtn, true);
       let r: Result;
       try {
-        r = await call('POST', 'verify', { json: { email, code: codeInput.value }, expire: false });
+        const trust = (root!.querySelector('#mg-trust') as HTMLInputElement).checked;
+        store.set(PASSKEY_STORAGE.trust, trust ? '1' : '0');
+        r = await call('POST', 'verify', { json: { email, code: codeInput.value, trust }, expire: false });
       } finally {
         setBusy(signInBtn, false);
       }
@@ -538,6 +595,7 @@ const assistantJson = JSON.stringify(ap);
       z('app-error').textContent = '';
       showView();
       void loadLinks();
+      void loadPasskeys();
       // The Home tile's "waiting for you" count comes with the first page of reports (also the list's first load).
       if (!reportsLoaded) void loadReports(false);
     }
@@ -1650,6 +1708,141 @@ const assistantJson = JSON.stringify(ap);
       renderLooseChanges();
     }
 
+    // ------------------------------------------------------------------ Passkeys
+    const passkeyButton = z('passkey-button') as HTMLButtonElement;
+
+    /** Signs in with a passkey on this device. `quiet`: the automatic try on page load, which says nothing if it is cancelled. */
+    async function signInWithPasskey(quiet = false) {
+      if (!canPasskey || passkeyButton.disabled) return;
+      z('passkey-error').textContent = '';
+      z('passkey-message').textContent = '';
+      setBusy(passkeyButton, true);
+      try {
+        const o = await call('POST', 'passkey/login/options', { json: {}, expire: false });
+        if (!o.ok) { if (!quiet) z('passkey-error').textContent = failText(o); return; }
+        let cred: Credential | null;
+        try {
+          if (!quiet) z('passkey-message').textContent = PK.signIn.working;
+          cred = await navigator.credentials.get({ publicKey: requestOptionsFromJSON(o.body?.options) as PublicKeyCredentialRequestOptions });
+        } catch (err) {
+          z('passkey-message').textContent = '';
+          if (quiet) return;
+          z('passkey-error').textContent = passkeyOutcome(err) === 'cancelled' ? PK.signIn.cancelled : PK.signIn.failed;
+          return;
+        }
+        z('passkey-message').textContent = '';
+        if (!cred) return;
+        const v = await call('POST', 'passkey/login/verify', { json: { response: credentialToJSON(cred as any) }, expire: false });
+        if (v.ok) {
+          store.set(PASSKEY_STORAGE.has, '1');
+          onSignedIn(String(v.body?.email ?? ''));
+          return;
+        }
+        // A passkey the server does not know (removed, or made on another device name): forget the memory of it.
+        if (v.status === 401) store.del(PASSKEY_STORAGE.has);
+        if (!quiet) z('passkey-error').textContent = v.status === 401 ? PK.signIn.notFound : failText(v);
+      } finally {
+        setBusy(passkeyButton, false);
+      }
+    }
+    passkeyButton.addEventListener('click', () => { void signInWithPasskey(false); });
+
+    const passkeyAddButtons = Array.from(root!.querySelectorAll<HTMLButtonElement>('[data-action="passkey-add"], [data-action="passkey-prompt-add"]'));
+    /** Home: the list of this address's passkeys, the add button, and the one-time "sign in faster" card. */
+    async function loadPasskeys() {
+      if (!canPasskey) return;
+      const r = await call('GET', 'passkeys');
+      if (needsSignIn(r.status ?? 0)) return;
+      z('passkeys').hidden = false;
+      if (!r.ok) { z('passkeys-error').textContent = PK.home.loadFailed; return; }
+      z('passkeys-error').textContent = '';
+      const list: any[] = Array.isArray(r.body?.passkeys) ? r.body.passkeys : [];
+      const ul = z('passkeys-list');
+      ul.replaceChildren();
+      for (const p of list) ul.append(passkeyRow(p));
+      z('passkeys-none').hidden = list.length > 0;
+      const offer = store.get(PASSKEY_STORAGE.has) !== '1' && store.get(PASSKEY_STORAGE.later) !== '1';
+      z('passkey-prompt').hidden = !offer;
+    }
+
+    function passkeyRow(p: any): HTMLLIElement {
+      const li = el('li', { class: 'manage__file' });
+      const remove = el('button', { class: 'btn btn--light manage__danger', type: 'button', text: PK.home.remove });
+      remove.addEventListener('click', () => askRemovePasskey(li, p));
+      li.append(
+        el('div', { class: 'manage__file-info' },
+          el('p', { class: 'manage__file-name', text: String(p.name) }),
+          el('p', { class: 'manage__meta', text: `${PK.home.added} ${formatMelbourne(p.createdAt)} · ${lastUsedLine(p.lastUsedAt, formatMelbourne, PK.home)}` }),
+        ),
+        el('div', { class: 'manage__file-actions' }, remove),
+      );
+      return li;
+    }
+
+    function askRemovePasskey(li: HTMLElement, p: any) {
+      if (li.querySelector('[data-confirm]')) return;
+      const yes = el('button', { class: 'btn btn--primary', type: 'button', text: PK.home.yesRemove });
+      const no = el('button', { class: 'btn btn--soft', type: 'button', text: PK.home.keep });
+      const panel = el('div', { class: 'manage__question', 'data-confirm': true },
+        el('p', {}, el('strong', { text: PK.home.confirmRemove })),
+        el('div', { class: 'manage__actions' }, yes, no),
+        el('p', { class: 'manage__error', role: 'alert' }),
+      );
+      li.append(panel);
+      no.addEventListener('click', () => panel.remove());
+      yes.addEventListener('click', async () => {
+        setBusy(yes, true); no.disabled = true;
+        const r = await call('POST', 'passkeys/remove', { json: { id: p.id } });
+        if (needsSignIn(r.status ?? 0)) return;
+        if (r.ok || r.status === 404) {
+          z('passkeys-message').textContent = messageFrom(r.body, '');
+          await loadPasskeys();
+          return;
+        }
+        setBusy(yes, false); no.disabled = false;
+        (panel.querySelector('.manage__error') as HTMLElement).textContent = failText(r);
+      });
+    }
+
+    /** Adds a passkey on this device: ask the server for a challenge, let the device sign it, send it back. */
+    async function addPasskey() {
+      z('passkeys-message').textContent = '';
+      z('passkeys-error').textContent = '';
+      for (const b of passkeyAddButtons) setBusy(b, true);
+      try {
+        const o = await call('POST', 'passkey/register/options', { json: {} });
+        if (needsSignIn(o.status ?? 0)) return;
+        if (!o.ok) { z('passkeys-error').textContent = failText(o); return; }
+        let cred: Credential | null;
+        try {
+          z('passkeys-message').textContent = PK.home.adding;
+          cred = await navigator.credentials.create({ publicKey: creationOptionsFromJSON(o.body?.options) as PublicKeyCredentialCreationOptions });
+        } catch (err) {
+          z('passkeys-message').textContent = '';
+          const why = passkeyOutcome(err);
+          z('passkeys-error').textContent = why === 'cancelled' ? PK.home.cancelled : why === 'already-here' ? PK.home.alreadyHere : PK.home.failed;
+          if (why === 'already-here') store.set(PASSKEY_STORAGE.has, '1');
+          return;
+        }
+        z('passkeys-message').textContent = '';
+        if (!cred) return;
+        const v = await call('POST', 'passkey/register/verify', { json: { response: credentialToJSON(cred as any) } });
+        if (needsSignIn(v.status ?? 0)) return;
+        if (!v.ok) { z('passkeys-error').textContent = failText(v, PK.home.failed); return; }
+        store.set(PASSKEY_STORAGE.has, '1');
+        store.del(PASSKEY_STORAGE.later);
+        z('passkeys-message').textContent = messageFrom(v.body, '');
+        await loadPasskeys();
+      } finally {
+        for (const b of passkeyAddButtons) setBusy(b, false);
+      }
+    }
+    for (const b of passkeyAddButtons) b.addEventListener('click', () => { void addPasskey(); });
+    root!.querySelector<HTMLButtonElement>('[data-action="passkey-prompt-later"]')!.addEventListener('click', () => {
+      store.set(PASSKEY_STORAGE.later, '1');
+      z('passkey-prompt').hidden = true;
+    });
+
     // Initial state: is the person already signed in? Only a 401 means "show sign-in".
     void (async () => {
       let r: Result;
@@ -1659,7 +1852,12 @@ const assistantJson = JSON.stringify(ap);
         r = { status: null, ok: false, body: null, error: 'network' };
       }
       if (r.ok) { onSignedIn(String(r.body?.email ?? '')); return; }
-      if (needsSignIn(r.status ?? 0)) { showSignIn(); return; }
+      if (needsSignIn(r.status ?? 0)) {
+        showSignIn();
+        // A browser that already has a passkey for this site offers it straight away (once; cancelling just leaves the form).
+        if (canPasskey && store.get(PASSKEY_STORAGE.has) === '1') void signInWithPasskey(true);
+        return;
+      }
       showSignIn(failText(r), true);
     })();
   }
@@ -1699,7 +1897,12 @@ const assistantJson = JSON.stringify(ap);
   .manage__tabs, .manage__tabgroup { display: flex; flex-wrap: wrap; gap: var(--space-3); list-style: none; margin: 0; padding: 0; }
   .manage__group { display: grid; gap: var(--space-4); min-width: 0; }
   .manage__group > h3 { font-size: var(--step-1); margin: 0; }
+  .manage__passkeys { display: grid; gap: var(--space-4); min-width: 0; }
+  .manage__passkeys > h3 { font-size: var(--step-1); margin: 0; }
   .manage__who { margin: 0; overflow-wrap: anywhere; }
+  .manage__field.manage__check { display: flex; align-items: center; gap: var(--space-3); }
+  .manage__field.manage__check input { width: auto; min-height: 0; flex: 0 0 auto; }
+  .manage__field.manage__check label { font-weight: 400; font-size: var(--step-0); }
   .manage__drop {
     margin: 0; padding: var(--space-4); border: 2px dashed var(--color-border); border-radius: var(--radius-card);
     font-size: var(--step--1); color: var(--color-text-muted); text-align: center;
