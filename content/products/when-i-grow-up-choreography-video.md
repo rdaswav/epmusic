@@ -18,7 +18,7 @@ seo:
   title: "When I Grow Up - Choreography Videos | EPmusic"
 ---
 
-If choreography is not your strong suit, or if you'd just like to save some time, add 'When I Grow Up Choreography Videos' to your musical purchase. Elisa will take you through each move for the following musical numbers:
+If choreography is not your strong suit, or if you'd just like to save some time, add 'When I Grow Up Choreography Videos' to your musical purchase. Elisa will take you through each move in these instructional and performance videos for the following musical numbers:
 
 The Whole World at My Fingertips
 
