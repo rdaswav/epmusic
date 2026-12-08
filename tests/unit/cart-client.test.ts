@@ -73,7 +73,7 @@ describe('adding and removing', () => {
     r = addLine(r.lines, { sku: 'perusal', musical: 'whenigrowup' }, display);
     expect(r.lines).toEqual([{ sku: 'prize-pkg', performances: 4 }, { sku: 'perusal', musical: 'whenigrowup' }]);
     expect(addLine([], { sku: 'prize-pkg', performances: 99 }, display).lines[0].performances).toBe(6);
-    expect(addLine([], { sku: 'prize-pkg', performances: 1 }, display).lines[0].performances).toBe(2);
+    expect(addLine([], { sku: 'prize-pkg', performances: 1 }, display).lines[0].performances).toBe(1);
     expect(addLine([], { sku: 'prize-pkg' }, display).lines[0].performances).toBe(2);
     // Other kinds ignore a stray count or musical.
     expect(addLine([], { sku: 'prize-choreo', performances: 5, musical: 'x' }, display).lines).toEqual([{ sku: 'prize-choreo' }]);
@@ -109,6 +109,10 @@ describe('adding and removing', () => {
     expect(setPerformances(lines, 0, 50, display)[0].performances).toBe(6);
     expect(setPerformances(lines, 1, 5, display)[1]).toEqual({ sku: 'prize-choreo' });
     expect(clampPerformances(undefined, display)).toBe(2);
+    // #57: 1 performance is offered, included in the package like 2, so it costs no more than 2.
+    expect(clampPerformances(1, display)).toBe(1);
+    expect(clampPerformances(0, display)).toBe(1);
+    expect(lineAmount({ sku: 'prize-pkg', performances: 1 }, display)).toBe(lineAmount({ sku: 'prize-pkg', performances: 2 }, display));
   });
 });
 

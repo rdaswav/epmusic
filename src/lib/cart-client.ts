@@ -153,7 +153,8 @@ export function removeLine(lines: CartLine[], index: number): CartLine[] {
 
 export function clampPerformances(n: number | undefined, display: CartDisplay): number {
   const v = Number.isInteger(n) ? (n as number) : display.included;
-  return Math.min(display.max, Math.max(display.included, v));
+  // #57: 1 is offered too; it is priced and licensed as the included count (see extraPerformances and the Worker).
+  return Math.min(display.max, Math.max(1, v));
 }
 
 export function setPerformances(lines: CartLine[], index: number, n: number, display: CartDisplay): CartLine[] {
