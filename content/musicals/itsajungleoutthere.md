@@ -90,7 +90,7 @@ choreography:
   pillLabel: "Choreography"
   cardLabel: "Choreography Tutorial and Performance Videos (optional extra)"
   heading: "choreography videos (optional extra)."
-  body: "If choreography is not your strong suit, or if you'd just like to save some time, add 'It's a Jungle Out There - Choreography Videos' to your musical purchase. Elisa, our talented co-choreographers, will take you through each step for all of the 'It's a Jungle Out There' dance numbers in these instructional and performance videos."
+  body: "If choreography is not your strong suit, or if you'd just like to save some time, add 'It's a Jungle Out There - Choreography Videos' to your musical purchase. Elisa, our talented co-choreographer, will take you through each step for all of the 'It's a Jungle Out There' dance numbers in these instructional and performance videos."
   priceNote: "The videos are free for schools that purchase choreography workshops."
   product: "content/products/it-s-a-jungle-out-there-choreography-video.md"
   buyLabel: "Buy video"

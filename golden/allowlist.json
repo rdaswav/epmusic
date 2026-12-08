@@ -2111,6 +2111,10 @@
     {
       "text": "If choreography is not your strong suit, or you'd just like to save some time, add 'When I Grow Up - Choreography Videos' to your musical purchase. Elisa will take you through each step for nine of the 'When I Grow Up' numbers in these instructional and performance videos. Choreography by Laura Evans.",
       "reason": "Elisa's wording for the choreography video section on the musical page: instructional (and performance) videos, price moved under the title (issue #58, 2026-12-07). Not on the live site."
+    },
+    {
+      "text": "If choreography is not your strong suit, or if you'd just like to save some time, add 'It's a Jungle Out There - Choreography Videos' to your musical purchase. Elisa, our talented co-choreographer, will take you through each step for all of the 'It's a Jungle Out There' dance numbers in these instructional and performance videos.",
+      "reason": "client-specified typo fix, 2026-12-08 (issue #68): 'co-choreographers' to 'co-choreographer' on the It's a Jungle Out There page."
     }
   ]
 }
