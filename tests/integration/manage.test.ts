@@ -205,7 +205,7 @@ describe('client administration (/api/manage/)', () => {
     expect((await refused.json() as any).error).toBe('not_paid');
   });
 
-  it('Sent reports lists a report from the form (a screenshot is a yes, never a key); the Home link is the test dashboard', async () => {
+  it('Support Tracker lists a report from the form (a screenshot is a yes, never a key); the Home link is the test dashboard', async () => {
     if (!isMock()) return;
     const cookie = await session();
     const message = uniq('Elisa report ');
