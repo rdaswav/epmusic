@@ -80,8 +80,8 @@ choreography:
   pillLabel: "Choreography"
   cardLabel: "Choreography Tutorial and Performance Videos (optional extra)"
   heading: "choreography videos (optional extra)."
-  body: "If choreography is not your strong suit, or you'd just like to save some time, add 'When I Grow Up - Choreography Videos' to your musical purchase. Elisa will take you through each step for nine of the 'When I Grow Up' numbers in these instructional videos. Choreography by Laura Evans."
-  priceNote: "The cost of the videos is AU$100. The videos are free for schools that purchase choreography workshops."
+  body: "If choreography is not your strong suit, or you'd just like to save some time, add 'When I Grow Up - Choreography Videos' to your musical purchase. Elisa will take you through each step for nine of the 'When I Grow Up' numbers in these instructional and performance videos. Choreography by Laura Evans."
+  priceNote: "The videos are free for schools that purchase choreography workshops."
   product: "content/products/when-i-grow-up-choreography-video.md"
   buyLabel: "Buy video"
   youtubeId: FjncbCnqhW0

@@ -2079,6 +2079,22 @@
     {
       "text": "Website change",
       "reason": "Reports board: NEW WORDING NEEDING CLIENT APPROVAL. FEEDBACK_PAGE_TEXT.board in src/lib/manage-feedback-page.ts: the kanban board that replaced the Sent reports list and the What's changed view inside /manage/ (column headings, empty column line, message count, ticket for a change with no report on the board, dialog close button). {count} is filled in by the page. Code default; not editable in the editor yet (no schema change). Not on the live site."
+    },
+    {
+      "text": "If choreography is not your strong suit, or if you'd just like to save some time, add 'It's a Jungle Out There - Choreography Videos' to your musical purchase. Elisa, our talented co-choreographers, will take you through each step for all of the 'It's a Jungle Out There' dance numbers in these instructional and performance videos.",
+      "reason": "Elisa's wording for the choreography video section on the musical page: instructional (and performance) videos, price moved under the title (issue #58, 2026-12-07). Not on the live site."
+    },
+    {
+      "text": "If choreography is not your strong suit or if you'd just like to save some time, add 'The Prize Choreography Video' to your musical purchase. Our talented choreographer, Annabelle, will take you through each step for all ten of The Prize songs in these instructional videos.",
+      "reason": "Elisa's wording for the choreography video section on the musical page: instructional (and performance) videos, price moved under the title (issue #58, 2026-12-07). Not on the live site."
+    },
+    {
+      "text": "If choreography is not your strong suit or if you'd just like to save some time, 'The Talent Show Choreography Video' is now available for purchase. In these instructional and performance videos, Elisa will take you through each step for the following numbers in 'The Talent Show':",
+      "reason": "Elisa's wording for the choreography video section on the musical page: instructional (and performance) videos, price moved under the title (issue #58, 2026-12-07). Not on the live site."
+    },
+    {
+      "text": "If choreography is not your strong suit, or you'd just like to save some time, add 'When I Grow Up - Choreography Videos' to your musical purchase. Elisa will take you through each step for nine of the 'When I Grow Up' numbers in these instructional and performance videos. Choreography by Laura Evans.",
+      "reason": "Elisa's wording for the choreography video section on the musical page: instructional (and performance) videos, price moved under the title (issue #58, 2026-12-07). Not on the live site."
     }
   ]
 }
