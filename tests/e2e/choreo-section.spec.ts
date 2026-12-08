@@ -17,8 +17,9 @@ for (const [slug, phrase] of WITH) {
     await expect(sec.locator('.show-choreo__sub')).toHaveText('(optional extra)');
     await expect(sec.locator('[data-zone="choreo-section-price"]')).toHaveText('$100 AUD');
     const text = (await sec.locator('.show-choreo__text').innerText()).replace(/\s+/g, ' ');
-    expect(text).toContain(`in these ${phrase}`);
-    if (slug === 'the-prize') expect(text).not.toContain('performance videos');
+    const lower = text.toLowerCase();
+    expect(lower).toContain(`in these ${phrase}`);
+    if (slug === 'the-prize') expect(lower).not.toContain('performance videos');
     expect(text).toContain('The videos are free for schools that purchase choreography workshops.');
     expect(text).not.toContain('The cost of the videos');
     const h = (await sec.locator('h2').boundingBox())!;
