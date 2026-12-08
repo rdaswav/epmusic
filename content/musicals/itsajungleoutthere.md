@@ -91,7 +91,7 @@ choreography:
   cardLabel: "Optional extra: Choreography Videos."
   cardNote: "tutorial and performance videos"
   heading: "choreography videos (optional extra)."
-  body: "If choreography is not your strong suit, or if you'd just like to save some time, add 'It's a Jungle Out There - Choreography Videos' to your musical purchase. Elisa, our talented co-choreographers, will take you through each step for all of the 'It's a Jungle Out There' dance numbers in these instructional videos."
+  body: "If choreography is not your strong suit, or if you'd just like to save some time, add 'It's a Jungle Out There - Choreography Videos' to your musical purchase. Elisa, our talented co-choreographer, will take you through each step for all of the 'It's a Jungle Out There' dance numbers in these instructional videos."
   priceNote: "The cost of the videos is AU$100. The videos are free for schools that purchase choreography workshops."
   product: "content/products/it-s-a-jungle-out-there-choreography-video.md"
   buyLabel: "Buy video"
