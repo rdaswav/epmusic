@@ -8,9 +8,6 @@
 import { isSafeHttpUrl } from './manage-page';
 
 export const FEEDBACK_PAGE_TEXT = {
-  // The Home tile, the menu item and the view for "What's changed".
-  tiles: { changes: { title: "What's changed", text: 'See the changes made to the website because of your reports.' } },
-  nav: { changes: "What's changed" },
   waitingOne: '1 waiting for you',
   waitingMany: '{count} waiting for you',
   // The sign-in step: signed-out reports get no emails (DECISIONS.md [C-21]).
@@ -44,11 +41,24 @@ export const FEEDBACK_PAGE_TEXT = {
   // The list.
   progressUnavailable: 'The latest progress is not available right now, so a status may be out of date. Please check again later.',
   retry: 'Try again',
-  // The "What's changed" view.
-  changesHeading: "What's changed",
-  changesIntro: 'Changes made to the website because of your reports, newest first.',
-  changesNone: 'Nothing has changed yet.',
-  changesOff: 'The list of changes is not available right now. Please try again later.',
+  // The board (#reports): one column per stage, a ticket per report; a ticket opens the full report in a dialog.
+  // "What's changed" lives in the Done column: a change answering a report on the board dates its ticket; any other
+  // change gets a ticket of its own.
+  board: {
+    label: 'Reports by stage',
+    columns: {
+      waiting: 'Waiting for you',
+      received: 'Received',
+      working: 'Being worked on',
+      approved: 'Going live soon',
+      done: 'Done',
+    },
+    empty: 'Nothing here.',
+    messagesOne: '1 message',
+    messagesMany: '{count} messages',
+    change: 'Website change',
+    close: 'Close',
+  },
   changesFor: 'For your report {reference}',
   changesDate: 'Changed on',
   // The /report page, shown while signed in or out (src/components/ReportForm.astro).
@@ -165,3 +175,32 @@ export function shownChanges(body: unknown): ChangeView[] {
 
 /** Fills {name} placeholders in the page wording. */
 export const fillText = fill;
+
+/** The board's columns, in the order shown: what waits for her first, then the way a report travels. */
+export const BOARD_COLUMNS = ['waiting', 'received', 'working', 'approved', 'done'] as const;
+export type BoardColumn = (typeof BOARD_COLUMNS)[number];
+
+/** The column a report sits in, from its status (the API's keys, src/lib/feedback.ts). Unknown statuses count as received. */
+export function boardColumn(status: unknown): BoardColumn {
+  switch (status) {
+    case 'needs-info':
+    case 'ready':
+      return 'waiting';
+    case 'working':
+    case 'changes-requested':
+      return 'working';
+    case 'approved':
+      return 'approved';
+    case 'live':
+    case 'closed':
+      return 'done';
+    default:
+      return 'received';
+  }
+}
+
+/** "1 message" / "3 messages"; '' for none. */
+export function messageCount(count: number, text: Pick<FeedbackPageText['board'], 'messagesOne' | 'messagesMany'> = FEEDBACK_PAGE_TEXT.board): string {
+  if (!Number.isInteger(count) || count < 1) return '';
+  return count === 1 ? text.messagesOne : fill(text.messagesMany, { count });
+}

@@ -41,10 +41,11 @@ const withProduct = (over: Partial<CatalogueProduct>): Catalogue => {
 // ------------------------------------------------------------------ catalogue mapping
 
 describe('catalogue: perusalScripts mapping', () => {
-  it('carries the two uploaded scripts from content, with slug and title resolved', () => {
+  it('carries the three uploaded scripts from content, with slug and title resolved', () => {
     expect(perusal.perusalScripts).toEqual([
       { musical: 'the-talent-show', musicalTitle: 'The Talent Show', file: TALENT },
       { musical: 'whenigrowup', musicalTitle: 'When I Grow Up', file: GROW },
+      { musical: 'christmasmusical', musicalTitle: 'The Christmas Story', file: 'The Christmas Story - Perusal Script.pdf' },
     ]);
     // Only perusal products carry a mapping.
     for (const p of Object.values(catalogue.products).filter((x) => x.kind !== 'perusal')) expect(p.perusalScripts).toBeUndefined();
@@ -148,7 +149,7 @@ describe('checkout: the musical choice', () => {
   });
 
   it('a musical that exists but has no perusal file is refused', () => {
-    for (const musical of ['the-prize', 'christmasmusical', 'itsajungleoutthere']) {
+    for (const musical of ['the-prize', 'itsajungleoutthere']) {
       expect(() => buildCheckout({ ...A, sku: SKU, musical }, catalogue, opts)).toThrow(CHECKOUT_TEXT.musicalUnavailable);
     }
   });

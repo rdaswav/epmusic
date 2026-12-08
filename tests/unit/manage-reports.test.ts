@@ -1,4 +1,4 @@
-// A-21: the read-only Sent reports API (GET /api/manage/reports) and the Stripe address for the Home tiles
+// A-21: the read-only Support Tracker API (GET /api/manage/reports) and the Stripe address for the Home tiles
 // (GET /api/manage/links). Same session, allowlist and error behaviour as the other manage routes.
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { REPORTS_PAGE, REPORTS_TEXT, REPORT_MESSAGE_MAX, firstChars } from '../../src/lib/manage-reports';
@@ -63,7 +63,7 @@ describe('GET /api/manage/reports', () => {
     expect(res.status).toBe(200);
     const body = await res.json() as any;
     // Without GITHUB_ISSUES_TOKEN the list comes from D1 alone (C-21): github "off", no waiting count, no thread.
-    const none = { previewUrl: null, forElisa: null, thread: [], canDecide: false, canReply: false, waiting: false };
+    const none = { title: null, previewUrl: null, forElisa: null, thread: [], canDecide: false, canReply: false, waiting: false };
     expect(body).toEqual({
       ok: true,
       nextCursor: null,
