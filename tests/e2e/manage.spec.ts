@@ -813,7 +813,9 @@ test('Sent reports board: five columns, a ticket per report in its column, the f
   await expect(first).toContainText('We are working on it.');
   await expect(first).toContainText('#12');
 
-  // The ticket is short; the dialog has the whole report.
+  // The ticket shows one line of the message; the dialog has the whole report.
+  const lineBox = (await ticket(page, 'rpt_a2').locator('.manage__ticket-text').boundingBox())!;
+  expect(lineBox.height).toBeLessThan(32);
   await expect(ticket(page, 'rpt_a2')).not.toContainText(LONG_REPORT.slice(0, 160));
   const long = await openCard(page, 'rpt_a2');
   await expect(page.getByRole('dialog', { name: 'Design #11' })).toBeVisible();
