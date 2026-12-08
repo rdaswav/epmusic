@@ -20,7 +20,7 @@ const XMAS = 'The Christmas Story - Perusal Script.pdf';
 describe('perusal script for The Talent Show', () => {
   it('delivers that PDF only, issues the credit code, and tells the owner which musical', async () => {
     const perusal = skuOf('perusal');
-    expect(perusal.perusalScripts?.map((e) => e.file)).toEqual([TALENT, GROW, XMAS]);
+    expect(perusal.perusalScripts?.map((e) => e.file)).toEqual([GROW, TALENT, "It's a Jungle Out There - Perusal Script.pdf", 'The Prize - Perusal Script.pdf', XMAS]);
 
     const b = await buy({ sku: perusal.sku, musical: 'the-talent-show' });
     expect(b.webhook.status).toBe(200);

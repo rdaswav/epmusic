@@ -13,10 +13,14 @@ purchaseNote: "Please note: due to the non-returnable nature of digital products
   *If you would like to order a physical, ring-bound copy of the script, please let us know!"
 files: []
 perusalScripts:
-  - musical: "content/musicals/the-talent-show.md"
-    file: "The Talent Show - Perusal Script.pdf"
   - musical: "content/musicals/whenigrowup.md"
     file: "When I Grow Up - Perusal Script.pdf"
+  - musical: "content/musicals/the-talent-show.md"
+    file: "The Talent Show - Perusal Script.pdf"
+  - musical: "content/musicals/itsajungleoutthere.md"
+    file: "It's a Jungle Out There - Perusal Script.pdf"
+  - musical: "content/musicals/the-prize.md"
+    file: "The Prize - Perusal Script.pdf"
   - musical: "content/musicals/christmasmusical.md"
     file: "The Christmas Story - Perusal Script.pdf"
 seo:
