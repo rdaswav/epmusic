@@ -20,7 +20,7 @@ const XMAS = 'The Christmas Story - Perusal Script.pdf';
 describe('perusal script for The Talent Show', () => {
   it('delivers that PDF only, issues the credit code, and tells the owner which musical', async () => {
     const perusal = skuOf('perusal');
-    expect(perusal.perusalScripts?.map((e) => e.file)).toEqual([TALENT, GROW, XMAS]);
+    expect(perusal.perusalScripts?.map((e) => e.file)).toEqual([GROW, TALENT, "It's a Jungle Out There - Perusal Script.pdf", 'The Prize - Perusal Script.pdf', XMAS]);
 
     const b = await buy({ sku: perusal.sku, musical: 'the-talent-show' });
     expect(b.webhook.status).toBe(200);
@@ -144,7 +144,7 @@ describe('perusal script for The Talent Show', () => {
   it('a form that was tampered with (another musical, or none) is refused and never reaches Stripe', async () => {
     const perusal = skuOf('perusal');
     const before = isMock() ? (await mockStripe()).sessions.length : 0;
-    for (const musical of ['the-prize', 'itsajungleoutthere', undefined]) {
+    for (const musical of ['not-a-musical', 'The Prize', undefined]) {
       const res = await worker('/api/checkout', json({ ...buyerAnswers(), sku: perusal.sku, ...(musical ? { musical } : {}) }));
       expect(res.status, String(musical)).toBe(400);
     }

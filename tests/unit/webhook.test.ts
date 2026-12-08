@@ -362,7 +362,7 @@ describe('checkout events', () => {
 
     await resetDb(db);
     const bad = await deliver(event('checkout.session.completed',
-      session({ amount_total: perusal.unitAmount }, { ...meta, perusalMusical: 'the-prize' }), 'evt_unmapped'), { steps: [] });
+      session({ amount_total: perusal.unitAmount }, { ...meta, perusalMusical: 'not-a-musical' }), 'evt_unmapped'), { steps: [] });
     expect(bad.status).toBe(500);
     expect(await getOrderById(db, ORDER_ID)).toBeNull();
   });

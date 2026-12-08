@@ -18,7 +18,7 @@ seo:
   title: "The Prize - Choreography Videos | EPmusic"
 ---
 
-If choreography is not your strong suit, or if you'd just like to save some time, add 'The Prize Choreography Video' to your musical purchase. In these videos, our talented choreographer, Annabelle, will take you through the steps for each musical number in 'The Prize'.
+If choreography is not your strong suit, or if you'd just like to save some time, add 'The Prize Choreography Video' to your musical purchase. In these instructional videos, our talented choreographer, Annabelle, will take you through the steps for each musical number in 'The Prize'.
 
 1. The Silvercliff
 2. Eyes on the Prize

@@ -15,7 +15,6 @@ import VideoFacade from '../components/VideoFacade.astro';
 import Testimonial from '../components/Testimonial.astro';
 import Breadcrumb from '../components/Breadcrumb.astro';
 import { formatPrice, musicalPrice, splitTrailingPeriod } from '../lib/format';
-import { CART_TEXT, MAX_CART_ITEMS } from '../lib/cart';
 import { tf } from './field';
 
 const { musical, settings, pkg, founder, writers, choreoProductSlug, choreo: choreoProduct = null, display = null, text = null } = Astro.props as {
@@ -41,8 +40,7 @@ const hasScripts = (musical.scriptSamples ?? []).some((s: any) => s?.label);
 const hasAudio = (musical.musicSamples ?? []).some((s: any) => s?.title);
 // The optional choreography add-on under the buy box: a pill, the explanation beside it (price from the product) and Add to cart.
 const choreoPrice = choreoProduct && choreoProduct.available !== false && choreoProduct.price != null && choreoProduct.price !== '' ? formatPrice(choreoProduct.price) : '';
-const choreoPillText = choreo?.pillLabel && choreo?.cardLabel && choreoPrice ? [choreo.cardLabel, choreoPrice, choreo.cardNote].filter(Boolean).join(' ') : '';
-const cartMessages = { duplicate: CART_TEXT.duplicate, tooMany: CART_TEXT.tooMany.replace('{max}', String(MAX_CART_ITEMS)), notAvailable: CART_TEXT.notAvailable };
+const choreoPillText = choreo?.pillLabel && choreo?.cardLabel && choreoPrice ? `${choreoPrice}. ${choreo.cardLabel}` : '';
 const choreoNumbers = (choreo?.numbers ?? []) as string[];
 /** A heading's trailing full stop goes in its own span (the text itself is unchanged). */
 const split = (t: string | null | undefined) => splitTrailingPeriod(t);
@@ -50,6 +48,10 @@ const synopsis = split(musical.synopsisHeading);
 const songsHead = split(musical.songsHeading);
 const includedHead = split(musical.included?.heading);
 const choreoHead = split(choreo?.heading);
+// Issue #58: "(optional extra)" is shown as a smaller subheading under the title, with the price below it.
+const choreoTitleMatch = (choreoHead.head ?? '').match(/^(.*?)\s*(\(optional extra\))$/i);
+const choreoTitle = choreoTitleMatch ? choreoTitleMatch[1] : choreoHead.head;
+const choreoSub = choreoTitleMatch ? choreoTitleMatch[2] : '';
 const trailerHead = split(musical.trailer?.heading);
 const reviewsHead = split(musical.reviewsHeading);
 const studentHead = split(musical.studentReviewsHeading);
@@ -75,21 +77,16 @@ const royaltyInCost = !!(musical.included?.heading && settings.royaltyNote);
     )}
     <div class="show-hero__details">
       {musical.facts && <FactPanel facts={musical.facts} labels={settings.factLabels} />}
+      {choreoPillText && (
+        <div class="show-addon__row" data-zone="choreo-row">
+          <span class="chip chip--extra show-addon__pill" data-tina-field={tf(choreo, 'pillLabel')}>{choreo.pillLabel}</span>
+          <p class="show-addon__text" data-zone="choreo-price" data-tina-field={tf(choreo, 'cardLabel')}>{choreoPillText}</p>
+        </div>
+      )}
       {musical.included?.intro && <p class="show-hero__lead" data-tina-field={tf(musical.included, 'intro')}>{musical.included.intro}</p>}
       {pkg && (
         <div class="show-hero__buy">
           <BuyPanel product={pkg} settings={settings} buyLabel={musical.buyLabel} buyHref={buyHref} />
-          {choreoPillText && display && text && (
-            <div class="show-addon" data-component="choreo-addon" data-sku={choreoProduct._sys.filename}
-              data-display={JSON.stringify(display)} data-messages={JSON.stringify(cartMessages)} data-added={text.addedLabel}>
-              <div class="show-addon__row">
-                <span class="chip chip--extra show-addon__pill" data-tina-field={tf(choreo, 'pillLabel')}>{choreo.pillLabel}</span>
-                <p class="show-addon__text" data-zone="choreo-price" data-tina-field={tf(choreo, 'cardLabel')}>{choreoPillText}</p>
-              </div>
-              <button type="button" class="btn btn--accent show-addon__add" data-add aria-label={`${text.addToCartLabel}: ${choreoProduct.name}`}>{text.addToCartLabel}</button>
-              <p class="show-addon__feedback" role="status" data-feedback><span data-msg></span> <a href="/cart/" data-view hidden>{text.viewCartLabel}</a></p>
-            </div>
-          )}
         </div>
       )}
       {settings.royaltyNote && !royaltyInCost && <p class="show__note" data-tina-field={tf(settings, 'royaltyNote')}>{settings.royaltyNote}</p>}
@@ -164,7 +161,8 @@ const royaltyInCost = !!(musical.included?.heading && settings.royaltyNote);
       <div class="show-choreo">
         <div class="show-choreo__row">
           <div class="show-choreo__text">
-            <h2 id="show-choreo" class="display" data-tina-field={tf(choreo, 'heading')}>{choreoHead.head}{choreoHead.dot && <span class="display__dot">{choreoHead.dot}</span>}</h2>
+            <h2 id="show-choreo" class="display" data-tina-field={tf(choreo, 'heading')}>{choreoTitle}{choreoHead.dot && <span class="display__dot">{choreoHead.dot}</span>}{choreoSub && <span class="show-choreo__sub">{choreoSub}</span>}</h2>
+            {choreoPrice && <p class="show-choreo__price" data-zone="choreo-section-price">{choreoPrice}</p>}
             {choreo.body && <p data-tina-field={tf(choreo, 'body')}>{choreo.body}</p>}
             {choreoNumbers.length > 0 && (
               <ul class="show-choreo__numbers" data-tina-field={tf(choreo, 'numbers')}>
@@ -172,10 +170,10 @@ const royaltyInCost = !!(musical.included?.heading && settings.royaltyNote);
               </ul>
             )}
             {paragraphs(choreo.priceNote).map((p) => <p data-tina-field={tf(choreo, 'priceNote')}>{p}</p>)}
+            {choreoProductSlug && choreo.buyLabel && (
+              <a class="btn btn--light show-choreo__buy" href={`${BUY_PAGE}#${encodeURIComponent(choreoProductSlug)}`} data-tina-field={tf(choreo, 'buyLabel')}>{choreo.buyLabel}</a>
+            )}
           </div>
-          {choreoProductSlug && choreo.buyLabel && (
-            <a class="btn btn--light show-choreo__buy" href={`${BUY_PAGE}#${encodeURIComponent(choreoProductSlug)}`} data-tina-field={tf(choreo, 'buyLabel')}>{choreo.buyLabel}</a>
-          )}
         </div>
         <VideoFacade youtubeId={choreo.youtubeId} title={choreo.heading} />
       </div>
@@ -223,32 +221,6 @@ const royaltyInCost = !!(musical.included?.heading && settings.royaltyNote);
 {pkg && (
   <StickyCta price={price} label={musical.buyLabel || settings.ui?.buyLabel || ''} href={buyHref} name={musical.title} />
 )}
-<script>
-  // Add the choreography videos to the cart with the musical (same cart as the buy page; only the product is stored).
-  import { addLine, announce, readCart, writeCart, type CartDisplay } from '../lib/cart-client';
-  document.querySelectorAll<HTMLElement>('[data-component="choreo-addon"]').forEach((root) => {
-    const display = JSON.parse(root.dataset.display || '{}') as CartDisplay;
-    const messages = JSON.parse(root.dataset.messages || '{}') as Record<string, string>;
-    const button = root.querySelector<HTMLButtonElement>('[data-add]')!;
-    const feedback = root.querySelector<HTMLElement>('[data-feedback]')!;
-    const msg = feedback.querySelector<HTMLElement>('[data-msg]')!;
-    const view = feedback.querySelector<HTMLElement>('[data-view]')!;
-    button.addEventListener('click', () => {
-      const r = addLine(readCart(), { sku: root.dataset.sku! }, display);
-      if (r.failure) {
-        msg.textContent = r.failure === 'duplicate' ? messages.duplicate : r.failure === 'too_many' ? messages.tooMany : messages.notAvailable;
-        feedback.dataset.state = 'error';
-        view.hidden = r.failure !== 'duplicate' && r.failure !== 'too_many';
-        return;
-      }
-      writeCart(r.lines);
-      announce();
-      msg.textContent = root.dataset.added ?? '';
-      feedback.dataset.state = 'added';
-      view.hidden = false;
-    });
-  });
-</script>
 <style>
   /* breadcrumb strip */
   .show-crumbs { background: var(--color-surface); }
@@ -269,16 +241,9 @@ const royaltyInCost = !!(musical.included?.heading && settings.royaltyNote);
   .show-hero__lead { max-width: none; font-size: 18px; line-height: 1.3; color: var(--color-text); }
   .show-hero__buy { background: var(--color-bg); border-radius: var(--radius-card); padding: 8px; }
   /* choreography add-on under the buy box: pill, explanation beside it, Add to cart */
-  .show-addon { display: grid; gap: 10px; margin-top: 12px; padding: 14px 16px; background: var(--color-bg); border-radius: var(--radius-card); }
   .show-addon__row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 12px; }
-  .show-addon__pill { flex: none; }
+  .show-addon__pill { flex: none; min-width: 8rem; text-align: center; }
   .show-addon__text { flex: 1 1 14rem; margin: 0; max-width: none; font-size: 16px; line-height: 1.4; }
-  .show-addon__add { justify-self: start; }
-  .show-addon__feedback { margin: 0; max-width: none; font-size: 15px; font-weight: 600; }
-  .show-addon__feedback:has([data-msg]:empty) { display: none; }
-  .show-addon__feedback[data-state='error'] { color: var(--color-error); }
-  .show-addon__feedback a { display: inline-flex; align-items: center; min-height: var(--tap-target); }
-  .show-addon__feedback a[hidden] { display: none; }
   .show-hero__details .show__note { color: var(--color-text); }
   /* A-22: the sentence above the buy panel is one line more, so the desktop spacing is a little tighter: the price stays in the first viewport at 1280 by 900. */
   @media (min-width: 48rem) {
@@ -335,7 +300,9 @@ const royaltyInCost = !!(musical.included?.heading && settings.royaltyNote);
   .show-choreo__text { flex: 1 1 28rem; display: grid; gap: 12px; }
   .show-choreo__text p { white-space: pre-line; max-width: 70ch; }
   .show-choreo__numbers { margin: 0; padding-inline-start: 1.25rem; display: grid; gap: 4px; }
-  .show-choreo__buy { flex: none; }
+  .show-choreo__buy { justify-self: start; margin-top: 4px; }
+  .show-choreo__sub { display: block; margin-top: 4px; font-family: var(--font-body); font-size: 18px; font-weight: 500; letter-spacing: 0.02em; }
+  .show-choreo__price { margin: 0; font-family: var(--font-display); font-size: clamp(26px, 3.4vw, 32px); line-height: 1.1; }
   .show-choreo :global(a:not(.btn)) { color: inherit; }
 
   /* reviews: mint accent band, white quote cards in two columns */

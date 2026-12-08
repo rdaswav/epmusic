@@ -6,7 +6,7 @@ import {
   uploadProblem, groupTiles, MANAGE_GROUPS,
 } from '../../src/lib/manage-page';
 
-describe('manage page: Sent reports and Home helpers', () => {
+describe('manage page: Support Tracker and Home helpers', () => {
   it('shows the first 160 characters of a message, with an ellipsis only when it is cut', () => {
     expect(reportPreview('Short note')).toBe('Short note');
     expect(reportPreview(`  ${'a'.repeat(160)}  `)).toBe('a'.repeat(160));

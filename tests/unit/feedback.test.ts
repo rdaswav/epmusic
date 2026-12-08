@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   CLIENT_MARKER, DECISION_TEXT, forElisaOf, FROM_CLIENT_MARKER, fromClientBody, isClientComment, isFromClient, isPreviewUrl,
   latestPreview, linkedIssues, parseReportMeta, previewLinkIn, reportMeta, STATUS_TEXT, statusOf, threadOf, withoutGithubLinks,
+  shortTitleOf,
 } from '../../src/lib/feedback';
 import { FEEDBACK_EMAIL_TEXT, feedbackFrom, renderStatusEmail } from '../../src/lib/feedback-email';
 
@@ -165,5 +166,22 @@ describe('status emails', () => {
     expect(feedbackFrom({ EMAIL_FROM: 'EPmusic <orders@epmusic.test>' })).toBe('"Claude, the EPmusic website assistant (AI)" <orders@epmusic.test>');
     expect(feedbackFrom({ EMAIL_FROM: 'orders@epmusic.test' })).toBe('"Claude, the EPmusic website assistant (AI)" <orders@epmusic.test>');
     expect(feedbackFrom({})).toBe('"Claude, the EPmusic website assistant (AI)" <orders@epmusic.com.au>');
+  });
+});
+
+describe('the team\'s short title for a report', () => {
+  it('is the issue title once the team has set one', () => {
+    expect(shortTitleOf('Edit sample tracks')).toBe('Edit sample tracks');
+    expect(shortTitleOf('  Fix   typo ')).toBe('Fix typo');
+  });
+  it('is null while the issue still has the automatic "[type] first words" title, or no title', () => {
+    for (const t of ['[design] I noticed a typo. In the Choreography box', '[wording] x', '[order] x', '[broken] x', '[Design] x']) expect(shortTitleOf(t), t).toBeNull();
+    expect(shortTitleOf('')).toBeNull();
+    expect(shortTitleOf('   ')).toBeNull();
+    expect(shortTitleOf(undefined)).toBeNull();
+    expect(shortTitleOf(42)).toBeNull();
+  });
+  it('is cut at 60 characters so one odd title cannot flood a card', () => {
+    expect(Array.from(shortTitleOf('a'.repeat(100))!).length).toBe(60);
   });
 });
