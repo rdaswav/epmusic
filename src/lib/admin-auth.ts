@@ -15,6 +15,9 @@
 //          __Host-epm_manage=v1.<payload>.<HMAC>; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=43200
 //        payload = {sid, email, iat, exp} (12 hours). Never the code or the allowlist.
 //   POST /api/manage/logout  ends the session (D1) and clears the cookie.
+// Passkeys (admin-passkeys.ts) are the quick way in: a fingerprint, face or device PIN, no email. They sign in
+// for 30 days on that device. The emailed code stays as the way in on a new device, and as the way to add a
+// passkey; it can also ask to be trusted for 30 days ({trust: true}).
 // Every other /api/manage/* route: a valid cookie, a live session row, and the address still in
 // ADMIN_EMAILS (re-read on every request). State-changing routes also need a same-origin Origin header
 // and a non-form Content-Type (CSRF). Sign-ins, failures and every file or order action go to the D1
@@ -31,6 +34,8 @@ export const COOKIE_NAME = '__Host-epm_manage';
 export const CODE_TTL_SECONDS = 10 * 60;
 export const MAX_CODE_ATTEMPTS = 5;
 export const SESSION_TTL_SECONDS = 12 * 3600;
+/** A passkey sign-in, or an emailed-code sign-in that asked to keep this device signed in. */
+export const TRUSTED_SESSION_TTL_SECONDS = 30 * 24 * 3600;
 export const MIN_SECRET_BYTES = 32;
 export const LIMITS = {
   loginPerEmailHour: 5,
@@ -58,6 +63,10 @@ export const MANAGE_TEXT = {
   verificationDown: 'Verification is not available right now. Please try again.',
   tooMany: 'Too many attempts. Please wait a while and try again.',
   unauthenticated: 'Please sign in again.',
+  passkeyFailed: 'That passkey did not work. Please try again, or ask for an emailed code instead.',
+  passkeyAdded: 'Passkey added. Next time you can sign in with it.',
+  passkeyRemoved: 'Passkey removed.',
+  passkeyLimit: 'You have the most passkeys allowed. Remove one before adding another.',
   forbidden: 'This request was refused.',
   unsupportedType: 'This request was refused.',
   notConfigured: 'Sign-in is not available right now.',
@@ -209,7 +218,7 @@ export async function verifySessionToken(key: CryptoKey, token: string | null, n
   if (!Number.isInteger(o.iat) || !Number.isInteger(o.exp)) return null;
   const iat = o.iat as number;
   const exp = o.exp as number;
-  if (iat > nowSeconds + CLOCK_SKEW_SECONDS || nowSeconds >= exp || exp - iat > SESSION_TTL_SECONDS) return null;
+  if (iat > nowSeconds + CLOCK_SKEW_SECONDS || nowSeconds >= exp || exp - iat > TRUSTED_SESSION_TTL_SECONDS) return null;
   return { sid: o.sid, email: o.email, iat, exp };
 }
 
@@ -227,8 +236,8 @@ export function readCookie(request: Request, name: string): string | null {
   return found;
 }
 
-export const sessionCookie = (token: string) =>
-  `${COOKIE_NAME}=${token}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${SESSION_TTL_SECONDS}`;
+export const sessionCookie = (token: string, maxAge: number = SESSION_TTL_SECONDS) =>
+  `${COOKIE_NAME}=${token}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${maxAge}`;
 export const clearedCookie = () => `${COOKIE_NAME}=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0`;
 
 // ---------------------------------------------------------------- request checks
@@ -286,6 +295,8 @@ export const AUDIT_ACTIONS = [
   'report-decision', 'report-reply', 'status-email', 'github-webhook',
   // C-22: a report filed from the /manage/ report assistant.
   'report-assistant',
+  // Passkeys: one added or removed from the /manage/ page, and a passkey sign-in that was refused.
+  'passkey-added', 'passkey-removed', 'passkey-sign-in-failed',
 ] as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
 
@@ -475,16 +486,22 @@ export async function handleVerify(request: Request, env: AdminEnv, deps: AuthDe
     return invalid();
   }
 
+  const trust = body.trust === true;
+  await audit(env.DB, email, 'sign-in', trust ? 'trusted device (30 days)' : null, now);
+  logLine({ outcome: 'signed_in', trusted: trust });
+  return startSession(env, config, email, now, trust ? TRUSTED_SESSION_TTL_SECONDS : SESSION_TTL_SECONDS);
+}
+
+/** Creates the session row and answers 200 with the cookie. Shared by the emailed code and passkey sign-ins. */
+export async function startSession(env: AdminEnv, config: AdminConfig, email: string, now: Date, ttlSeconds: number): Promise<Response> {
   const sidBytes = new Uint8Array(16);
   crypto.getRandomValues(sidBytes);
   const iat = Math.floor(now.getTime() / 1000);
-  const session: AdminSession = { sid: b64urlEncode(sidBytes), email, iat, exp: iat + SESSION_TTL_SECONDS };
+  const session: AdminSession = { sid: b64urlEncode(sidBytes), email, iat, exp: iat + ttlSeconds };
   await env.DB.prepare('INSERT INTO admin_sessions (sid, email, created_at, expires_at, revoked_at) VALUES (?, ?, ?, ?, NULL)')
     .bind(session.sid, email, now.toISOString(), new Date(session.exp * 1000).toISOString()).run();
-  await audit(env.DB, email, 'sign-in', null, now);
-  logLine({ outcome: 'signed_in' });
   return json({ ok: true, message: MANAGE_TEXT.signedIn, email, expiresAt: new Date(session.exp * 1000).toISOString() }, 200,
-    { 'set-cookie': sessionCookie(await signSession(config.key, session)) });
+    { 'set-cookie': sessionCookie(await signSession(config.key, session), ttlSeconds) });
 }
 
 /** POST /api/manage/logout: always clears the cookie; ends the session row when the cookie is valid. */

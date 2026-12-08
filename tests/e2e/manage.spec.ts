@@ -191,7 +191,7 @@ test('sign-in: email, then the emailed six-digit code, then Files', async ({ pag
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   await expect(page.getByRole('link', { name: 'Files', exact: true })).toBeVisible();
   await expect(page.getByText(EMAIL).first()).toBeVisible();
-  expect(verifies).toEqual([{ email: EMAIL, code: '123 456' }]);
+  expect(verifies).toEqual([{ email: EMAIL, code: '123 456', trust: false }]);
   // Nothing is kept in the browser: no code, no session value in storage.
   const stored = await page.evaluate(() => JSON.stringify({ ...localStorage }) + JSON.stringify({ ...sessionStorage }));
   expect(stored).not.toContain('123 456');
@@ -728,7 +728,7 @@ const GROUP_PLAN = [
 test('Home groups its tiles under four headings, in order, each heading above its own tiles', async ({ page }) => {
   await signInHome(page, { 'GET links': LINKS, 'GET reports': reportsHandler });
   await expect(page.locator('#home > h2')).toHaveText('Home');
-  const headings = page.locator('#home h3');
+  const headings = page.locator('#home .manage__group > h3');
   await expect(headings).toHaveText(GROUP_PLAN.map((g) => g.heading));
   const groups = page.locator('#home .manage__group');
   await expect(groups).toHaveCount(4);
