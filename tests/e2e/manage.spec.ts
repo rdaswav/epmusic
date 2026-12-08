@@ -620,7 +620,7 @@ const REPORTS_PAGE_1 = [
   {
     created: '2026-11-26T03:00:00Z', type: 'broken', page: '/musicals/the-prize/',
     message: 'The buy button hides on my phone when I scroll down the page quickly, and it does not come back.',
-    hasScreenshot: true, issueUrl: null, id: 'rpt_a1', reference: '#12', status: 'working', statusText: 'We are working on it.',
+    hasScreenshot: true, issueUrl: null, id: 'rpt_a1', reference: '#12', title: 'Fix sticky button', status: 'working', statusText: 'We are working on it.',
     waiting: false, previewUrl: null, forElisa: null, thread: [], canDecide: false, canReply: true,
   },
   {
@@ -813,7 +813,12 @@ test('Sent reports board: five columns, a ticket per report in its column, the f
   await expect(first).toContainText('We are working on it.');
   await expect(first).toContainText('#12');
 
-  // The ticket is short; the dialog has the whole report.
+  // A report the team has titled shows that title on its ticket; one not yet titled shows a line of the message.
+  await expect(ticket(page, 'rpt_a1').locator('.manage__ticket-text')).toHaveText('Fix sticky button');
+  await expect(ticket(page, 'rpt_a2').locator('.manage__ticket-text')).toContainText('Spacing under the heading');
+  // The ticket shows one line of the message; the dialog has the whole report.
+  const lineBox = (await ticket(page, 'rpt_a2').locator('.manage__ticket-text').boundingBox())!;
+  expect(lineBox.height).toBeLessThan(32);
   await expect(ticket(page, 'rpt_a2')).not.toContainText(LONG_REPORT.slice(0, 160));
   const long = await openCard(page, 'rpt_a2');
   await expect(page.getByRole('dialog', { name: 'Design #11' })).toBeVisible();

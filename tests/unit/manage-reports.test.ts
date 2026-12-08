@@ -63,7 +63,7 @@ describe('GET /api/manage/reports', () => {
     expect(res.status).toBe(200);
     const body = await res.json() as any;
     // Without GITHUB_ISSUES_TOKEN the list comes from D1 alone (C-21): github "off", no waiting count, no thread.
-    const none = { previewUrl: null, forElisa: null, thread: [], canDecide: false, canReply: false, waiting: false };
+    const none = { title: null, previewUrl: null, forElisa: null, thread: [], canDecide: false, canReply: false, waiting: false };
     expect(body).toEqual({
       ok: true,
       nextCursor: null,

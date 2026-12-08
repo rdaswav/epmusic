@@ -1415,7 +1415,8 @@ const passkeyJson = JSON.stringify(pk);
           el('span', { class: 'chip manage__pill', text: typeName }),
           reference ? el('span', { class: 'manage__note', text: reference }) : null,
         ),
-        el('span', { class: 'manage__ticket-text', text: reportPreview(report.message, 100) }),
+        // The team's short title when there is one, else the start of her message (one line either way, cut by the CSS).
+        el('span', { class: 'manage__ticket-text', text: typeof report.title === 'string' && report.title.trim() ? report.title.trim() : reportPreview(report.message, 100) }),
         el('span', { class: 'manage__note manage__ticket-page', text: String(report.page ?? '') }),
         statusLine,
         meta,
@@ -1988,7 +1989,8 @@ const passkeyJson = JSON.stringify(pk);
   .manage .manage__ticket:not(.manage__ticket--plain):hover .manage__ticket-text { text-decoration: underline; text-underline-offset: 0.15em; }
   .manage__tickets > li.is-waiting .manage__ticket { border-inline-start: 4px solid var(--color-accent); }
   .manage__ticket-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
-  .manage__ticket-text { font-weight: 600; overflow-wrap: anywhere; }
+  /* One line per ticket: the dialog has the rest. The text is cut with an ellipsis at the card's edge. */
+  .manage .manage__ticket-text { display: block; min-width: 0; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .manage__ticket-page { overflow-wrap: anywhere; }
   .manage__ticket-status { color: var(--color-text); }
   .manage__dialog { margin: auto; inset: 0; width: min(48rem, calc(100vw - 2 * var(--space-4))); max-height: calc(100dvh - 2 * var(--space-4)); padding: var(--space-5); color: var(--color-text); }
