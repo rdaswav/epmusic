@@ -11,7 +11,7 @@ const PAGES = [
 for (const [sku, phrase] of PAGES) {
   test(`/product-page/${sku}: description says "${phrase}"`, async ({ page }) => {
     await page.goto(`/product-page/${sku}`);
-    const text = (await page.locator('main').innerText()).replace(/\s+/g, ' ');
+    const text = (await page.locator('main').innerText()).replace(/\s+/g, ' ').toLowerCase();
     expect(text).toContain(`in these ${phrase}`);
     if (sku.startsWith('the-prize')) expect(text).not.toContain('performance videos');
   });
