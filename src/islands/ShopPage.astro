@@ -84,7 +84,7 @@ const perusalAvailable = !!perusal && perusal.available !== false && perusalChoi
                       <p class="shop__performances">
                         <label for={`perf-${sku}`} data-tina-field={tf(ui, 'performancesLabel')}>{ui.performancesLabel}</label>
                         <select id={`perf-${sku}`} name="performances">
-                          {counts.map((n) => <option value={n} selected={n === display.included}>{display.included >= n ?`${n} (${includedLabel})` : n}</option>)}
+                          {counts.map((n) => <option value={n} selected={n === 1}>{display.included >= n ?`${n} (${includedLabel})` : n}</option>)}
                         </select>
                         {extra && <span class="shop__hint" data-zone="extra-price">{extra} {ui.extraPerformanceLabel}</span>}
                       </p>

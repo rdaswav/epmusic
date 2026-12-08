@@ -62,7 +62,7 @@ export function renderLines(list: HTMLElement, lines: CartLine[], o: RenderOptio
     const field = f('performances-field');
     const isPackage = p?.kind === 'package' && o.display.performanceCount;
     if (isPackage) {
-      const n = Math.min(o.display.max, Math.max(1, line.performances ?? o.display.included));
+      const n = Math.min(o.display.max, Math.max(1, line.performances ?? 1));
       if (o.editable) {
         const select = field.querySelector<HTMLSelectElement>('select')!;
         const label = field.querySelector<HTMLLabelElement>('label')!;
