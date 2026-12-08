@@ -6,7 +6,7 @@
 // Without JavaScript the page shows only its heading and the checking line (the console needs the script).
 import { MANAGE_GROUPS, ORDER_STATUSES, groupTiles, helpLink } from '../lib/manage-page';
 import { tf } from '../islands/field';
-import { FEEDBACK_PAGE_TEXT as ft } from '../lib/manage-feedback-page';
+import { BOARD_COLUMNS, FEEDBACK_PAGE_TEXT as ft } from '../lib/manage-feedback-page';
 import { ASSISTANT_PAGE_TEXT as ap } from '../lib/manage-assistant-page';
 
 interface Props {
@@ -31,8 +31,6 @@ const tiles: Tile[] = [
   { key: 'files', href: '#files', external: false, copy: tc.files ?? {} },
   { key: 'orders', href: '#orders', external: false, copy: tc.orders ?? {} },
   { key: 'reports', href: '#reports', external: false, copy: tc.reports ?? {} },
-  // A-28: the feedback loop's "What's changed" view (wording: src/lib/manage-feedback-page.ts).
-  { key: 'changes', href: '#changes', external: false, copy: ft.tiles.changes },
   // C-22: the report assistant (wording: src/lib/manage-assistant-page.ts).
   { key: 'assistant', href: '#assistant', external: false, copy: ap.tile },
   { key: 'report', href: '/report/', external: false, copy: tc.report ?? {} },
@@ -45,8 +43,8 @@ const tiles: Tile[] = [
 // A-29: Home tiles in labelled groups; the menu follows the same order (a group with no tiles has no heading).
 const groups = groupTiles(tiles);
 const tabGroups = MANAGE_GROUPS.filter((g) => g.tabs.length > 0);
-const tabLabel: Record<string, string> = { files: n.files, orders: n.orders, reports: n.reports, changes: ft.nav.changes, assistant: ap.nav };
-const tabField: Record<string, boolean> = { files: true, orders: true, reports: true, changes: false, assistant: false };
+const tabLabel: Record<string, string> = { files: n.files, orders: n.orders, reports: n.reports, assistant: ap.nav };
+const tabField: Record<string, boolean> = { files: true, orders: true, reports: true, assistant: false };
 const turnstileKey = sitekey || import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '1x00000000000000000000AA';
 const copyJson = JSON.stringify(c);
 const feedbackJson = JSON.stringify(ft);
@@ -223,11 +221,30 @@ const assistantJson = JSON.stringify(ap);
         <div class="manage__actions">
           <button class="btn btn--soft" type="button" data-action="reports-retry" data-zone="reports-retry" hidden>{ft.retry}</button>
         </div>
-        <ul class="manage__orders" data-zone="reports-list"></ul>
         <p class="manage__help" data-zone="reports-none" hidden data-tina-field={tf(rp, 'none')}>{rp.none}</p>
+        {/* The board: one column per stage (src/lib/manage-feedback-page.ts BOARD_COLUMNS); the script fills the tickets. */}
+        <div class="manage__board" data-zone="reports-board" role="region" aria-label={ft.board.label}>
+          {BOARD_COLUMNS.map((col) => (
+            <section class="manage__column" data-column={col} aria-labelledby={`mg-col-${col}`}>
+              <h3 class="manage__column-head" id={`mg-col-${col}`}>
+                <span>{ft.board.columns[col]}</span>
+                <span class="chip manage__pill manage__count" data-count={col}>0</span>
+              </h3>
+              <ul class="manage__tickets" data-list={col}></ul>
+              <p class="manage__note" data-empty={col}>{ft.board.empty}</p>
+            </section>
+          ))}
+        </div>
         <div class="manage__actions">
           <button class="btn btn--soft" type="button" data-action="reports-more" data-zone="reports-more" hidden data-tina-field={tf(rp, 'loadMore')}>{rp.loadMore}</button>
         </div>
+        <dialog class="card manage__dialog" data-zone="report-dialog" aria-labelledby="mg-dialog-heading">
+          <div class="manage__dialog-head">
+            <h3 id="mg-dialog-heading" data-zone="report-dialog-heading"></h3>
+            <button class="btn btn--soft" type="button" data-action="report-dialog-close">{ft.board.close}</button>
+          </div>
+          <div class="manage__dialog-body" data-zone="report-dialog-body"></div>
+        </dialog>
       </section>
 
       <section id="assistant" class="manage__view" data-view="assistant" aria-labelledby="mg-assistant-heading" hidden>
@@ -277,16 +294,6 @@ const assistantJson = JSON.stringify(ap);
         </div>
       </section>
 
-      <section id="changes" class="manage__view" data-view="changes" aria-labelledby="mg-changes-heading" hidden>
-        <h2 id="mg-changes-heading">{ft.changesHeading}</h2>
-        <p class="manage__help">{ft.changesIntro}</p>
-        <p class="manage__error" data-zone="changes-error" role="alert"></p>
-        <div class="manage__actions">
-          <button class="btn btn--soft" type="button" data-action="changes-retry" data-zone="changes-retry" hidden>{ft.retry}</button>
-        </div>
-        <ul class="manage__orders" data-zone="changes-list"></ul>
-        <p class="manage__help" data-zone="changes-none" hidden>{ft.changesNone}</p>
-      </section>
     </div>
   </div>
 </section>
@@ -298,8 +305,8 @@ const assistantJson = JSON.stringify(ap);
   } from '../lib/manage-page';
   import { CHAT_LIMITS, draftProblem, hasUserMessage, messageProblem, viewportOf, type ChatTurn } from '../lib/manage-assistant-page';
   import {
-    decisionChoices, fillText, isWaiting, noteProblem, previewLink, replyProblem, shownChanges, shownThread, threadLine, waitingBadge,
-    waitingFrom, type ThreadEntryView,
+    BOARD_COLUMNS, boardColumn, decisionChoices, fillText, isWaiting, messageCount, noteProblem, previewLink, replyProblem, shownChanges,
+    shownThread, threadLine, waitingBadge, waitingFrom, type BoardColumn, type ChangeView, type ThreadEntryView,
   } from '../lib/manage-feedback-page';
 
   // ------------------------------------------------------------------ setup
@@ -355,6 +362,7 @@ const assistantJson = JSON.stringify(ap);
     let reportsLoaded = false;
     let reportsCursor: string | null = null;
     let reportsLoading = false;
+    /** The Done column's changes (GET changes) are read once per sign-in, the first time the board is shown. */
     let changesLoaded = false;
     /** Reports waiting for her (the API's count over all of them), or null when it is not known. */
     let waitingCount: number | null = null;
@@ -420,14 +428,11 @@ const assistantJson = JSON.stringify(ap);
       z('samples').replaceChildren();
       z('recent-list').replaceChildren();
       z('orders-list').replaceChildren();
-      z('reports-list').replaceChildren();
+      clearBoard();
+      changes = [];
       z('reports-error').textContent = '';
       z('reports-note').hidden = true;
       z('reports-retry').hidden = true;
-      z('changes-list').replaceChildren();
-      z('changes-error').textContent = '';
-      z('changes-retry').hidden = true;
-      z('changes-none').hidden = true;
       z('reports-more').hidden = true;
       z('reports-none').hidden = true;
       for (const tile of root!.querySelectorAll<HTMLAnchorElement>('[data-tile="payments"]')) tile.setAttribute('href', 'https://dashboard.stripe.com/');
@@ -538,11 +543,12 @@ const assistantJson = JSON.stringify(ap);
     }
 
     const tabs = Array.from(root!.querySelectorAll<HTMLAnchorElement>('[data-tab]'));
-    /** Home is the default view: any hash other than #files, #orders, #reports, #changes or #assistant (or none) shows Home. */
-    const VIEW_HASHES: Record<string, string> = { '#files': 'files', '#orders': 'orders', '#reports': 'reports', '#changes': 'changes', '#assistant': 'assistant' };
+    /** Home is the default view: any hash other than #files, #orders, #reports or #assistant (or none) shows Home.
+        #changes (the old "What's changed" view, now the board's Done column) opens the board. */
+    const VIEW_HASHES: Record<string, string> = { '#files': 'files', '#orders': 'orders', '#reports': 'reports', '#changes': 'reports', '#assistant': 'assistant' };
     function showView() {
       const view = VIEW_HASHES[location.hash] ?? 'home';
-      for (const name of ['home', 'files', 'orders', 'reports', 'changes', 'assistant']) sec(name).hidden = name !== view;
+      for (const name of ['home', 'files', 'orders', 'reports', 'assistant']) sec(name).hidden = name !== view;
       for (const a of tabs) {
         if (a.dataset.tab === view) a.setAttribute('aria-current', 'page');
         else a.removeAttribute('aria-current');
@@ -551,7 +557,8 @@ const assistantJson = JSON.stringify(ap);
       if (view === 'files' && !filesLoaded) void loadFiles();
       if (view === 'orders' && !ordersLoaded) void loadOrders(false);
       if (view === 'reports' && !reportsLoaded) void loadReports(false);
-      if (view === 'changes' && !changesLoaded) void loadChanges();
+      if (view === 'reports' && !changesLoaded) void loadChanges();
+      if (view !== 'reports') closeDialog();
     }
     window.addEventListener('hashchange', showView);
 
@@ -1264,8 +1271,118 @@ const assistantJson = JSON.stringify(ap);
     root!.querySelector('[data-action="assistant-back"]')!.addEventListener('click', () => { zi('assistant-draft').hidden = true; asText.focus(); });
     asText.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); void assistantSend(); } });
 
-    // ------------------------------------------------------------------ Sent reports and the feedback loop (A-28)
-    const reportsList = z('reports-list');
+    // ------------------------------------------------------------------ The reports board and the feedback loop (A-28)
+    // Five columns (BOARD_COLUMNS); each report is a small ticket in the column for its status. A ticket opens the full
+    // report card (status, change, decision, messages) in a dialog; a decision or reply that changes the status moves
+    // the ticket. The Done column also carries "What's changed": a change answering a report on the board dates its
+    // ticket, any other change gets a plain ticket of its own.
+    const board = z('reports-board');
+    const dialog = zi<HTMLDialogElement>('report-dialog');
+    const dialogBody = z('report-dialog-body');
+    const dialogHeading = z('report-dialog-heading');
+    const columnList = (col: BoardColumn) => board.querySelector<HTMLUListElement>(`[data-list="${col}"]`)!;
+    interface BoardItem { ticket: HTMLLIElement; detail: HTMLElement; reference: string; column: BoardColumn; refresh: () => void }
+    const boardItems: BoardItem[] = [];
+    let changes: ChangeView[] = [];
+    let opener: HTMLElement | null = null;
+
+    function syncCounts() {
+      for (const col of BOARD_COLUMNS) {
+        const n = columnList(col).children.length;
+        board.querySelector<HTMLElement>(`[data-count="${col}"]`)!.textContent = String(n);
+        board.querySelector<HTMLElement>(`[data-empty="${col}"]`)!.hidden = n > 0;
+      }
+    }
+    function clearBoard() {
+      closeDialog();
+      boardItems.length = 0;
+      for (const col of BOARD_COLUMNS) columnList(col).replaceChildren();
+      syncCounts();
+    }
+    function openDialog(item: BoardItem, from: HTMLElement) {
+      opener = from;
+      dialogHeading.textContent = item.ticket.dataset.title ?? '';
+      dialogBody.replaceChildren(item.detail);
+      if (!dialog.open) dialog.showModal();
+    }
+    function closeDialog() {
+      if (dialog.open) dialog.close();
+    }
+    dialog.addEventListener('close', () => {
+      dialogBody.replaceChildren();
+      if (opener?.isConnected) opener.focus();
+      opener = null;
+    });
+    // A click on the backdrop (outside the dialog's box) closes it, as Escape does. The dialog's own padding is also
+    // the dialog element, so the click's position decides, not its target.
+    dialog.addEventListener('click', (e) => {
+      if (e.target !== dialog || (e.clientX === 0 && e.clientY === 0)) return;
+      const box = dialog.getBoundingClientRect();
+      const inside = e.clientX >= box.left && e.clientX <= box.right && e.clientY >= box.top && e.clientY <= box.bottom;
+      if (!inside) closeDialog();
+    });
+    root!.querySelector('[data-action="report-dialog-close"]')!.addEventListener('click', closeDialog);
+
+    /** The change (from GET changes) that answered this report, if any. */
+    const changeFor = (reference: string) => (reference ? changes.find((c) => c.references.includes(reference)) : undefined);
+
+    /** Changes that answered no report on the board get a plain ticket in Done (the old "What's changed" list). */
+    function renderLooseChanges() {
+      const done = columnList('done');
+      for (const li of done.querySelectorAll('[data-change]')) li.remove();
+      const onBoard = new Set(boardItems.map((i) => i.reference).filter(Boolean));
+      for (const c of changes) {
+        if (c.references.some((ref) => onBoard.has(ref))) continue;
+        done.append(el('li', { 'data-change': '' },
+          el('div', { class: 'card manage__ticket manage__ticket--plain' },
+            el('span', { class: 'manage__ticket-top' }, el('span', { class: 'chip manage__pill', text: FT.board.change })),
+            el('span', { class: 'manage__message manage__ticket-text', text: c.summary }),
+            el('span', { class: 'manage__note', text: `${FT.changesDate} ${formatMelbourne(c.mergedAt)}` }),
+            c.references.length ? el('span', { class: 'manage__note', text: c.references.map((ref) => fillText(FT.changesFor, { reference: ref })).join(', ') }) : null,
+          )));
+      }
+      for (const item of boardItems) item.refresh();
+      syncCounts();
+    }
+
+    /** One report on the board: its ticket, and the full card shown in the dialog. */
+    function addToBoard(report: any) {
+      const reference = typeof report.reference === 'string' && report.reference ? report.reference : '';
+      const typeName = reportTypeName(String(report.type ?? ''));
+      const title = reference ? `${typeName} ${reference}` : typeName;
+      const statusLine = el('span', { class: 'manage__note manage__ticket-status' });
+      const meta = el('span', { class: 'manage__note' });
+      const button = el('button', { class: 'card manage__ticket', type: 'button', 'aria-haspopup': 'dialog' },
+        el('span', { class: 'manage__ticket-top' },
+          el('span', { class: 'chip manage__pill', text: typeName }),
+          reference ? el('span', { class: 'manage__note', text: reference }) : null,
+        ),
+        el('span', { class: 'manage__ticket-text', text: reportPreview(report.message, 100) }),
+        el('span', { class: 'manage__note manage__ticket-page', text: String(report.page ?? '') }),
+        statusLine,
+        meta,
+      );
+      const ticket = el('li', { 'data-report': safeId(report.id), 'data-title': title }, button);
+      const item: BoardItem = { ticket, detail: el('div'), reference, column: boardColumn(report.status), refresh: () => {} };
+      item.detail = reportCard(report, (st) => {
+        statusLine.textContent = st.statusText;
+        const change = item.column === 'done' ? changeFor(reference) : undefined;
+        const when = change ? `${FT.changesDate} ${formatMelbourne(change.mergedAt)}` : `${C.reports.received} ${formatMelbourne(report.created)}`;
+        meta.textContent = [when, messageCount(st.thread.length, FT.board)].filter(Boolean).join(' · ');
+        ticket.classList.toggle('is-waiting', isWaiting(st.status));
+        const col = boardColumn(st.status);
+        if (col !== item.column || !ticket.isConnected) {
+          item.column = col;
+          columnList(col).prepend(ticket);
+          syncCounts();
+        }
+      });
+      item.refresh = () => item.detail.dispatchEvent(new Event('board-refresh'));
+      button.addEventListener('click', () => openDialog(item, button));
+      boardItems.push(item);
+      // The card's first sync ran before the ticket had a column: place it now, keeping the API's newest-first order.
+      columnList(item.column).append(ticket);
+    }
     const reportsMore = z('reports-more') as HTMLButtonElement;
     const reportsRetry = z('reports-retry') as HTMLButtonElement;
     reportsMore.addEventListener('click', () => { void loadReports(true); });
@@ -1287,7 +1404,7 @@ const assistantJson = JSON.stringify(ap);
     async function loadReports(append: boolean) {
       if (reportsLoading) return;
       reportsLoading = true;
-      if (!append) { reportsCursor = null; reportsList.replaceChildren(); }
+      if (!append) { reportsCursor = null; clearBoard(); }
       z('reports-error').textContent = '';
       reportsRetry.hidden = true;
       reportsMore.disabled = true;
@@ -1301,10 +1418,11 @@ const assistantJson = JSON.stringify(ap);
       if (needsSignIn(r.status ?? 0)) return;
       if (!r.ok) { z('reports-error').textContent = failText(r); reportsRetry.hidden = false; return; }
       reportsLoaded = true;
-      for (const report of r.body.reports ?? []) reportsList.append(reportCard(report));
+      for (const report of r.body.reports ?? []) addToBoard(report);
+      renderLooseChanges();
       reportsCursor = typeof r.body.nextCursor === 'string' ? r.body.nextCursor : null;
       reportsMore.hidden = !reportsCursor;
-      z('reports-none').hidden = reportsList.children.length > 0;
+      z('reports-none').hidden = boardItems.length > 0;
       // The first page carries the count for every report; the note says when the statuses may be out of date.
       if (!append) {
         setWaiting(waitingFrom(r.body));
@@ -1317,7 +1435,8 @@ const assistantJson = JSON.stringify(ap);
     const textArea = (id: string, max: number) => el('textarea', { id, rows: 4, maxlength: max, autocomplete: 'off' });
 
     /** One report: what was sent, where it stands in plain words, the change to look at, the decision and the messages. */
-    function reportCard(report: any): HTMLElement {
+    interface CardState { status: string; statusText: string; thread: ThreadEntryView[] }
+    function reportCard(report: any, onSync: (st: CardState) => void = () => {}): HTMLElement {
       const rid = String(report.id ?? '');
       const uid = safeId(rid) || String(Math.random()).slice(2, 10);
       const st = {
@@ -1386,7 +1505,8 @@ const assistantJson = JSON.stringify(ap);
       const okMsg = el('p', { class: 'manage__ok', role: 'status', tabindex: '-1' });
       const errMsg = el('p', { class: 'manage__error', role: 'alert' });
       const actions = el('div', { class: 'manage__actions' }, lookBtn, goodBtn, moreBtn, toggle);
-      const card = el('li', { class: 'card manage__order manage__report' }, facts, changed, actions, notePanel, okMsg, errMsg, messages);
+      const card = el('div', { class: 'manage__report' }, facts, changed, actions, notePanel, okMsg, errMsg, messages);
+      card.addEventListener('board-refresh', () => onSync(st));
 
       function renderThread() {
         threadList.replaceChildren(...st.thread.map((entry) => {
@@ -1418,6 +1538,7 @@ const assistantJson = JSON.stringify(ap);
         renderThread();
         const now = isWaiting(st.status);
         if (now !== st.waiting) { adjustWaiting(now ? 1 : -1); st.waiting = now; }
+        onSync(st);
       }
 
       /** Disables every control while one request is in flight, so a second click or tap sends nothing. */
@@ -1518,33 +1639,15 @@ const assistantJson = JSON.stringify(ap);
       return card;
     }
 
-    // ------------------------------------------------------------------ What's changed (A-28)
-    const changesRetry = z('changes-retry') as HTMLButtonElement;
-    changesRetry.addEventListener('click', () => { void loadChanges(); });
-
+    // ------------------------------------------------------------------ What's changed, on the board (A-28)
+    /** Reads the changes for the Done column. Quiet on failure: the board still works, the tickets just carry no change date. */
     async function loadChanges() {
-      const list = z('changes-list');
-      list.replaceChildren();
-      z('changes-error').textContent = '';
-      z('changes-none').hidden = true;
-      changesRetry.hidden = true;
+      changesLoaded = true;
       const r = await call('GET', 'changes');
       if (needsSignIn(r.status ?? 0)) return;
-      if (!r.ok) { z('changes-error').textContent = failText(r); changesRetry.hidden = false; return; }
-      // "off": the list cannot be read at all (no access to the report tracker), so say so rather than "nothing changed".
-      if (r.body.github === 'off') { z('changes-error').textContent = FT.changesOff; changesRetry.hidden = false; return; }
-      changesLoaded = true;
-      const changes = shownChanges(r.body);
-      for (const c of changes) {
-        list.append(el('li', { class: 'card manage__order manage__change' },
-          el('p', { class: 'manage__message manage__change-summary', text: c.summary }),
-          el('dl', { class: 'manage__facts' },
-            el('div', { class: 'manage__fact' }, el('dt', { text: FT.changesDate }), el('dd', { text: formatMelbourne(c.mergedAt) })),
-          ),
-          c.references.length ? el('p', { class: 'manage__note', text: c.references.map((ref) => fillText(FT.changesFor, { reference: ref })).join(', ') }) : null,
-        ));
-      }
-      z('changes-none').hidden = changes.length > 0;
+      if (!r.ok || r.body?.github !== 'ok') { changesLoaded = false; return; }
+      changes = shownChanges(r.body);
+      renderLooseChanges();
     }
 
     // Initial state: is the person already signed in? Only a 401 means "show sign-in".
@@ -1660,8 +1763,45 @@ const assistantJson = JSON.stringify(ap);
   .manage__tile-new { font-size: var(--step--1); font-weight: 400; color: var(--color-text-muted); }
   .manage__tile-text, .manage__tile-note { font-size: var(--step--1); color: var(--color-text-muted); overflow-wrap: anywhere; }
   .manage__tile-note { font-weight: 600; }
+  /* The reports board: columns on the mint section, white tickets. Stacked on a phone (what waits for her first),
+     two across on a tablet, all five across on a wide screen. Existing tokens only. */
+  .manage__board { display: grid; gap: var(--space-4); grid-template-columns: minmax(0, 1fr); align-items: start; min-width: 0; }
+  .manage__column {
+    display: grid; gap: var(--space-3); align-content: start; padding: var(--space-3);
+    background: var(--color-surface-alt); border-radius: var(--radius-card); border-top: 4px solid var(--color-line); min-width: 0;
+  }
+  .manage__column[data-column='waiting'] { border-top-color: var(--color-accent); }
+  .manage__column-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); margin: 0; font-size: var(--step-0); }
+  .manage__count { background: var(--color-bg); }
+  .manage__tickets { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); min-width: 0; }
+  .manage__tickets > li { display: flex; min-width: 0; }
+  .manage .manage__ticket {
+    display: grid; gap: var(--space-2); flex: 1 1 auto; width: 100%; min-width: 0; min-height: var(--tap-target);
+    padding: var(--space-3) var(--space-4); text-align: start; font: inherit; color: var(--color-text);
+    box-shadow: var(--shadow-card); cursor: pointer;
+  }
+  .manage .manage__ticket--plain { cursor: default; }
+  .manage .manage__ticket:not(.manage__ticket--plain):hover { border-color: var(--color-border); }
+  .manage .manage__ticket:not(.manage__ticket--plain):hover .manage__ticket-text { text-decoration: underline; text-underline-offset: 0.15em; }
+  .manage__tickets > li.is-waiting .manage__ticket { border-inline-start: 4px solid var(--color-accent); }
+  .manage__ticket-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
+  .manage__ticket-text { font-weight: 600; overflow-wrap: anywhere; }
+  .manage__ticket-page { overflow-wrap: anywhere; }
+  .manage__ticket-status { color: var(--color-text); }
+  .manage__dialog { margin: auto; inset: 0; width: min(48rem, calc(100vw - 2 * var(--space-4))); max-height: calc(100dvh - 2 * var(--space-4)); padding: var(--space-5); color: var(--color-text); }
+  .manage__dialog:not([open]) { display: none; }
+  .manage__dialog[open] { display: grid; gap: var(--space-4); }
+  .manage__dialog::backdrop { background: rgb(0 0 0 / 0.45); }
+  .manage__dialog-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+  .manage__dialog-head h3 { margin: 0; font-size: var(--step-1); overflow-wrap: anywhere; }
+  .manage__report { display: grid; gap: var(--space-4); min-width: 0; }
   @media (min-width: 40rem) {
     .manage__facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .manage__board { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (min-width: 64rem) {
+    .manage__board { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .manage__dialog .manage__facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
   @media (min-width: 48rem) {
     .manage__search { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto; align-items: end; }

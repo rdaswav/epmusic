@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
-  charCount, decisionChoices, FEEDBACK_PAGE_TEXT, fillText, isWaiting, NOTE_MAX_CHARS, noteProblem, previewLink, REPLY_MAX_CHARS, replyProblem,
+  BOARD_COLUMNS, boardColumn, messageCount, charCount, decisionChoices, FEEDBACK_PAGE_TEXT, fillText, isWaiting, NOTE_MAX_CHARS, noteProblem, previewLink, REPLY_MAX_CHARS, replyProblem,
   shownChanges, shownThread, threadLine, waitingBadge, waitingFrom,
 } from '../../src/lib/manage-feedback-page';
 import { auditLine, changeKey, FEEDBACK_CHANGE_TEXT } from '../../src/lib/manage-page';
@@ -152,6 +152,33 @@ describe('Recent changes labels for the feedback loop', () => {
     // The editor's own entry wins when one is added later.
     expect(auditLine({ action: 'report-reply' }, { ...manage.changes, reportReply: 'Edited label' }).what).toBe('Edited label');
     expect(changeKey('report-reply')).toBe('reportReply');
+  });
+});
+
+describe('the board', () => {
+  it('puts every status in one column: what waits for her, received, being worked on, going live, done', () => {
+    expect(BOARD_COLUMNS).toEqual(['waiting', 'received', 'working', 'approved', 'done']);
+    expect(boardColumn('needs-info')).toBe('waiting');
+    expect(boardColumn('ready')).toBe('waiting');
+    expect(boardColumn('not-filed')).toBe('received');
+    expect(boardColumn('received')).toBe('received');
+    expect(boardColumn('working')).toBe('working');
+    expect(boardColumn('changes-requested')).toBe('working');
+    expect(boardColumn('approved')).toBe('approved');
+    expect(boardColumn('live')).toBe('done');
+    expect(boardColumn('closed')).toBe('done');
+    expect(boardColumn('something-new')).toBe('received');
+    expect(boardColumn(undefined)).toBe('received');
+  });
+  it('waiting is the same idea as the Home count', () => {
+    for (const st of ['not-filed', 'received', 'working', 'needs-info', 'ready', 'approved', 'changes-requested', 'live', 'closed']) {
+      expect(boardColumn(st) === 'waiting', st).toBe(isWaiting(st));
+    }
+  });
+  it('counts messages in words', () => {
+    expect(messageCount(0)).toBe('');
+    expect(messageCount(1)).toBe('1 message');
+    expect(messageCount(4)).toBe('4 messages');
   });
 });
 
