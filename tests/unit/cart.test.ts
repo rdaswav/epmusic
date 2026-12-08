@@ -99,7 +99,7 @@ describe('cart validation (every path)', () => {
 
   it('a perusal line needs a mapped musical', () => {
     expect(refused({ ...A, items: [{ sku: perusal.sku }] })).toEqual({ errors: { 'items.0.musical': CART_TEXT.chooseMusical }, codes: { 'items.0.musical': 'musical_required' } });
-    expect(refused({ ...A, items: [{ sku: perusal.sku, musical: 'the-prize' }] }).codes).toEqual({ 'items.0.musical': 'musical_unavailable' });
+    expect(refused({ ...A, items: [{ sku: perusal.sku, musical: 'not-a-musical' }] }).codes).toEqual({ 'items.0.musical': 'musical_unavailable' });
     expect(refused({ ...A, items: [{ sku: perusal.sku, musical: '../x' }] }).codes).toEqual({ 'items.0.musical': 'musical_unavailable' });
     const c = clone();
     c.products[perusal.sku].perusalScripts = [];

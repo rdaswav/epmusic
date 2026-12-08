@@ -81,11 +81,10 @@ describe('hideFromBuyPage: content and catalogue', () => {
 });
 
 describe('which musicals show the perusal option', () => {
-  it('only a musical with a mapped PDF: today The Talent Show, When I Grow Up and The Christmas Story', () => {
+  it('only a musical with a mapped PDF: today all five', () => {
     const shown = musicals.filter((m) => perusalFor(doc(), m));
-    expect(shown.sort()).toEqual(['christmasmusical', 'the-talent-show', 'whenigrowup']);
+    expect(shown.sort()).toEqual(['christmasmusical', 'itsajungleoutthere', 'the-prize', 'the-talent-show', 'whenigrowup']);
     expect(perusalFor(doc(), 'the-talent-show')).toEqual({ slug: 'the-talent-show', title: 'The Talent Show' });
-    for (const m of ['the-prize', 'itsajungleoutthere']) expect(perusalFor(doc(), m), m).toBeUndefined();
     expect(perusalFor(doc(), 'christmasmusical')).toEqual({ slug: 'christmasmusical', title: 'The Christmas Story' });
   });
 
@@ -163,7 +162,7 @@ describe('checkout: the perusal script bought from a musical page', () => {
   });
 
   it('refuses an unmapped, tampered or missing musical with a field message', () => {
-    for (const musical of ['the-prize', 'itsajungleoutthere', 'The Talent Show', '../the-talent-show', 'the-talent-show/', 'x'.repeat(200)]) {
+    for (const musical of ['not-a-musical', 'The Talent Show', '../the-talent-show', 'the-talent-show/', 'x'.repeat(200)]) {
       try {
         buildCheckout({ ...A, sku: perusal.sku, musical }, catalogue, opts);
         throw new Error(`accepted ${musical}`);
@@ -207,7 +206,7 @@ describe('buy list rows: one perusal row per mapped musical, linking to its peru
   it('the hrefs the buy page builds are the musical pages with the #perusal anchor', () => {
     const rows = musicals.filter((m) => perusalFor(doc(), m)).map((m) => `/${m}/#perusal`);
     expect(rows).toEqual(expect.arrayContaining(['/the-talent-show/#perusal', '/whenigrowup/#perusal', '/christmasmusical/#perusal']));
-    expect(rows).toHaveLength(3);
+    expect(rows).toHaveLength(5);
   });
 
   it('every mapped musical has a page with that slug (so the link and the cancel address resolve)', () => {

@@ -113,7 +113,7 @@ test.describe('buy page', () => {
     await expect(rows).toHaveCount(1);
     await expect(rows.locator('[data-zone="price"]')).toHaveText(`$${PERUSAL_PRICE} AUD`);
     await expect(rows.locator('.shop__explain')).toContainText('subtracted');
-    expect(await rows.locator('select[name="musical"] option').evaluateAll((os) => os.map((o) => (o as HTMLOptionElement).value))).toEqual(['the-talent-show', 'whenigrowup', 'christmasmusical']);
+    expect(await rows.locator('select[name="musical"] option').evaluateAll((os) => os.map((o) => (o as HTMLOptionElement).value))).toEqual(['whenigrowup', 'the-talent-show', 'itsajungleoutthere', 'the-prize', 'christmasmusical']);
     await expect(page.locator('[data-component="product-card"][data-sku="additional-performing-rights-licence"]')).toHaveCount(0);
     await expect(page.locator('[data-component="product-card"][data-sku="perusal-scripts-1"]')).toHaveCount(0);
   });

@@ -26,9 +26,9 @@ const size = (page: Page, info: { project: { name: string } }) =>
   page.setViewportSize(isPhone(info) ? { width: 390, height: 844 } : { width: 1280, height: 900 });
 const prow = (page: Page) => page.locator('[data-component="perusal-row"]');
 
-test('the mapping is what the test expects (three musicals today, two without a PDF)', () => {
-  expect(mapped.sort()).toEqual(['christmasmusical', 'the-talent-show', 'whenigrowup']);
-  expect(unmapped.sort()).toEqual(['itsajungleoutthere', 'the-prize']);
+test('the mapping is what the test expects (all five musicals)', () => {
+  expect(mapped.sort()).toEqual(['christmasmusical', 'itsajungleoutthere', 'the-prize', 'the-talent-show', 'whenigrowup']);
+  expect(unmapped).toEqual([]);
 });
 
 for (const slug of allSlugs) {
@@ -56,7 +56,7 @@ test.describe('buy list', () => {
     await expect(row.locator('.shop__explain')).toContainText(explanation);
     await expect(row.locator('h2')).toHaveText('Perusal Scripts');
     const values = await row.locator('select[name="musical"] option').evaluateAll((os) => os.map((o) => (o as HTMLOptionElement).value));
-    expect([...values].sort()).toEqual([...mapped].sort());
+    expect([...values]).toEqual(['whenigrowup', 'the-talent-show', 'itsajungleoutthere', 'the-prize', 'christmasmusical']);
     for (const sku of HIDDEN) await expect(page.locator(`[data-component="product-card"][data-sku="${sku}"]`)).toHaveCount(0);
     await expect(page.locator('main')).not.toContainText('Additional Performing Rights Licence');
     // the block is the last group on the page

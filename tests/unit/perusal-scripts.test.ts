@@ -41,10 +41,12 @@ const withProduct = (over: Partial<CatalogueProduct>): Catalogue => {
 // ------------------------------------------------------------------ catalogue mapping
 
 describe('catalogue: perusalScripts mapping', () => {
-  it('carries the three uploaded scripts from content, with slug and title resolved', () => {
+  it('carries the five uploaded scripts from content, in buy-page order, with slug and title resolved', () => {
     expect(perusal.perusalScripts).toEqual([
-      { musical: 'the-talent-show', musicalTitle: 'The Talent Show', file: TALENT },
       { musical: 'whenigrowup', musicalTitle: 'When I Grow Up', file: GROW },
+      { musical: 'the-talent-show', musicalTitle: 'The Talent Show', file: TALENT },
+      { musical: 'itsajungleoutthere', musicalTitle: "It's A Jungle Out There", file: "It's a Jungle Out There - Perusal Script.pdf" },
+      { musical: 'the-prize', musicalTitle: 'The Prize', file: 'The Prize - Perusal Script.pdf' },
       { musical: 'christmasmusical', musicalTitle: 'The Christmas Story', file: 'The Christmas Story - Perusal Script.pdf' },
     ]);
     // Only perusal products carry a mapping.
@@ -148,8 +150,8 @@ describe('checkout: the musical choice', () => {
     expect(r.params.custom_fields).toBeUndefined();
   });
 
-  it('a musical that exists but has no perusal file is refused', () => {
-    for (const musical of ['the-prize', 'itsajungleoutthere']) {
+  it('a slug with no perusal file is refused', () => {
+    for (const musical of ['not-a-musical', 'the-christmas-story']) {
       expect(() => buildCheckout({ ...A, sku: SKU, musical }, catalogue, opts)).toThrow(CHECKOUT_TEXT.musicalUnavailable);
     }
   });
@@ -226,7 +228,7 @@ describe('links: only the chosen perusal file', () => {
   it('perusalObjectKey maps a slug to the file key under the sku, else null', () => {
     expect(perusalObjectKey(perusal, 'the-talent-show')).toBe(`products/${SKU}/${TALENT}`);
     expect(perusalObjectKey(perusal, 'whenigrowup')).toBe(`products/${SKU}/${GROW}`);
-    expect(perusalObjectKey(perusal, 'the-prize')).toBeNull();
+    expect(perusalObjectKey(perusal, 'not-a-musical')).toBeNull();
     expect(perusalObjectKey(perusal, null)).toBeNull();
     expect(perusalObjectKey(perusal, 'constructor')).toBeNull();
     const pkg = Object.values(catalogue.products).find((p) => p.kind === 'package')!;
@@ -242,7 +244,7 @@ describe('links: only the chosen perusal file', () => {
   });
 
   it('a recorded musical that is no longer mapped allows nothing; an old order without one keeps the product files', async () => {
-    expect((await orderObjectKeys(order({ perusal_musical: 'the-prize' }), catalogue)).size).toBe(0);
+    expect((await orderObjectKeys(order({ perusal_musical: 'not-a-musical' }), catalogue)).size).toBe(0);
     expect(await deliverableKeys(order({ perusal_musical: null }), withProduct({ files: ['Extra.pdf'] }).products[SKU])).toEqual([`products/${SKU}/Extra.pdf`]);
     expect((await orderObjectKeys(order({ perusal_musical: null }), catalogue)).size).toBe(0);
   });
@@ -259,7 +261,7 @@ describe('links: only the chosen perusal file', () => {
   });
 
   it('refuses to sign (so the webhook retries) when the chosen musical is no longer mapped', async () => {
-    await expect(signDownloadLinks(order({ perusal_musical: 'the-prize' }), perusal, env(), AT)).rejects.toBeInstanceOf(LinkConfigError);
+    await expect(signDownloadLinks(order({ perusal_musical: 'not-a-musical' }), perusal, env(), AT)).rejects.toBeInstanceOf(LinkConfigError);
   });
 
   it('the download-links step puts the one link in the job outputs (used by the buyer email and resend)', async () => {
@@ -358,7 +360,7 @@ describe('the order records the choice once', () => {
       { DB: db, STRIPE_SECRET_KEY: 'sk_test_fake', SITE_URL: 'https://example.test' }, { catalogue, fetch: fetchMock },
     );
 
-    const bad = await run({ ...A, sku: SKU, musical: 'the-prize' });
+    const bad = await run({ ...A, sku: SKU, musical: 'not-a-musical' });
     expect(bad.status).toBe(400);
     expect(await bad.text()).toBe(CHECKOUT_TEXT.musicalUnavailable);
     const missing = await run({ ...A, sku: SKU });
