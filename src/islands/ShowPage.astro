@@ -241,9 +241,9 @@ const royaltyInCost = !!(musical.included?.heading && settings.royaltyNote);
   .show-hero__lead { max-width: none; font-size: 18px; line-height: 1.3; color: var(--color-text); }
   .show-hero__buy { background: var(--color-bg); border-radius: var(--radius-card); padding: 8px; }
   /* choreography add-on under the buy box: pill, explanation beside it, Add to cart */
-  .show-addon__row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 12px; }
+  .show-addon__row { display: flex; align-items: baseline; gap: 12px; }
   .show-addon__pill { flex: none; min-width: 8rem; text-align: center; }
-  .show-addon__text { flex: 1 1 14rem; margin: 0; max-width: none; font-size: 16px; line-height: 1.4; }
+  .show-addon__text { flex: 1 1 0; min-width: 0; margin: 0; max-width: none; overflow-wrap: break-word; font-size: 16px; line-height: 1.4; }
   .show-hero__details .show__note { color: var(--color-text); }
   /* A-22: the sentence above the buy panel is one line more, so the desktop spacing is a little tighter: the price stays in the first viewport at 1280 by 900. */
   @media (min-width: 48rem) {
