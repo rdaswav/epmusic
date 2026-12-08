@@ -1931,6 +1931,10 @@
     {
       "text": "Website change",
       "reason": "Reports board: NEW WORDING NEEDING CLIENT APPROVAL. FEEDBACK_PAGE_TEXT.board in src/lib/manage-feedback-page.ts: the kanban board that replaced the Sent reports list and the What's changed view inside /manage/ (column headings, empty column line, message count, ticket for a change with no report on the board, dialog close button). {count} is filled in by the page. Code default; not editable in the editor yet (no schema change). Not on the live site."
+    },
+    {
+      "text": "If choreography is not your strong suit, or if you'd just like to save some time, add 'It's a Jungle Out There - Choreography Videos' to your musical purchase. Elisa, our talented co-choreographer, will take you through each step for all of the 'It's a Jungle Out There' dance numbers in these instructional videos.",
+      "reason": "client-specified typo fix, 2026-12-08 (issue #68): 'co-choreographers' to 'co-choreographer' on the It's a Jungle Out There page."
     }
   ]
 }
