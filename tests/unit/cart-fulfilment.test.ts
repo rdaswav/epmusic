@@ -318,7 +318,7 @@ describe('a mixed cart, paid by card', () => {
     expect((await deliver(event('checkout.session.completed', session, 'evt_cart_one'))).status).toBe(200);
     const b = buyerMails()[0];
     expect(b.subject).toBe('Your EPmusic order: The Prize');
-    expect(b.text).toContain('Thank you for your order of The Prize.');
+    expect(b.text).toContain('complete musical package for The Prize by EPmusic!');
     expect(b.text).toContain('Musical: The Prize');
     expect(b.attachments).toHaveLength(2);
     expect((await licencesOf(orderId)).map((l) => l.performances)).toEqual([4]);

@@ -321,7 +321,7 @@ export const buyerEmailStep: FulfilmentStep = {
       promoCode: credit?.code ?? null, promoAmountCents: credit?.amount ?? null,
       perusalMusical: perusalTitleOf(job),
       contactName: order.contact_name, performanceDates: order.performance_dates, performanceVenue: order.performance_venue,
-      playlistUrl: playlistFor(job.product),
+      playlistUrl: playlistFor(job.product), isPackage: job.product.kind === 'package',
       workshopsUrl: workshopsUrlFor(job), choreoOffers: choreoOffersFor(job),
     }, emails);
     await sendEmail(env, {
