@@ -41,7 +41,16 @@ export const EMAIL_TEXT = {
   buyerPlaylistLabel: 'Watch your choreography videos',
   buyerPlaylistNote: 'Your choreography videos are in this playlist. Please keep the link to your school.',
   buyerPromoNote: 'Your {creditAmount} credit code is {promoCode}. Enter it at checkout when you buy a complete musical package.',
-  buyerSignoff: 'Kind regards, EPmusic',
+  buyerSignoff: 'Warmest wishes,\nElisa\nEPmusic',
+  // Issue #45: Elisa's own template (2026-12-06), no emojis. Google Drive is not used: the links stay on the site's own address.
+  buyerGreeting: 'Hi {contactName},',
+  buyerGreetingNoName: 'Hello,',
+  buyerPackageIntro: 'I’m thrilled to send you the complete musical package for {musical} by EPmusic! Below are all your core resources to get your production underway:',
+  buyerPackageIncludes: 'Includes: script, sheet music, audio tracks, cover art, and digital backdrops.',
+  buyerFollowNote: 'Follow us for tips, behind-the-scenes fun, and updates from other schools producing EPmusic shows:',
+  buyerFollowChannels: 'Instagram: @epmusicmusicals\nFacebook: EPmusic',
+  buyerHowFoundNote: 'And if you have a moment, we’d love to know how you found out about us!',
+  buyerClosingNote: 'Wishing you all the very best for an amazing production!',
   // Issue #34: bonus blocks, Elisa's own wording from her draft email (2026-12-02), plain text. Editable in Site settings > Order emails.
   buyerWorkshopsNote: 'For schools located in Victoria, we offer choreography and performance direction workshops to support and enhance your production experience.',
   buyerChoreoNote: 'Choreography for {musical} is available as a video resource and may be purchased at any time.',
@@ -51,6 +60,10 @@ export const EMAIL_TEXT = {
   resendIntro: 'Here are new download links for your order of {musical}.',
   ownerSubject: 'New order {orderId}: {musical} for {school}',
   labels: {
+    // Issue #45: bold headings, Elisa's wording.
+    headCore: 'CORE MATERIALS', headPackage: 'Full Production Package', headChoreo: 'Choreography Videos',
+    headLicence: 'Performing Rights Licence', headHelp: 'Need a hand?', headShow: 'Share Your Show Details',
+    headStay: 'Stay in Touch & Get Inspired',
     musical: 'Musical', product: 'Product', school: 'School', licenceNumber: 'Licence number', validUntil: 'Valid until',
     order: 'Order', buyer: 'Buyer email', performances: 'Performances', datesAndVenue: 'Dates and venue',
     amount: 'Amount paid', discount: 'Promotion code discount', payment: 'Stripe payment', noPayment: 'not recorded yet',
@@ -159,6 +172,7 @@ export async function sendEmail(
 
 export type Block =
   | { t: 'p'; text: string }
+  | { t: 'h'; text: string }
   | { t: 'kv'; rows: [string, string][] }
   | { t: 'links'; items: { label: string; url: string }[] }
   | { t: 'link'; url: string };
@@ -175,6 +189,7 @@ export function renderBlocks(blocks: Block[]): { html: string; text: string } {
     safeHref(url) ? `<a href="${escapeHtml(url)}" style="${S.a}">${escapeHtml(label)}</a>` : escapeHtml(label);
   const html = blocks.map((b) => {
     switch (b.t) {
+      case 'h': return `<p style="${S.p}font-weight:bold;"><strong>${escapeHtml(b.text)}</strong></p>`;
       case 'p': return `<p style="${S.p}">${escapeHtml(b.text).replace(/\n/g, '<br>')}</p>`;
       case 'kv':
         return `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 16px 0;border-top:1px solid #cccccc;border-bottom:1px solid #cccccc;">${
@@ -187,6 +202,7 @@ export function renderBlocks(blocks: Block[]): { html: string; text: string } {
   const text = blocks.map((b) => {
     switch (b.t) {
       case 'p': return b.text;
+      case 'h': return b.text;
       case 'kv': return b.rows.map(([k, v]) => `${k}: ${v}`).join('\n');
       case 'links': return b.items.map((i) => `- ${i.label}: ${i.url}`).join('\n');
       case 'link': return b.url;
@@ -222,6 +238,8 @@ export interface BuyerEmailData {
   contactName?: string | null;
   performanceDates?: string | null;
   performanceVenue?: string | null;
+  /** Issue #45: a complete musical package order (the warm opening and the package heading apply). */
+  isPackage?: boolean;
   /** C-19: the choreography playlist (paid content), shown before the download links. Null for every other product. */
   playlistUrl?: string | null;
   /** Victorian schools only (issue #34): the workshops page address. Null for every other order. */
@@ -245,8 +263,8 @@ function bonusBlocks(
   for (const o of d.choreoOffers ?? []) {
     out.push({ t: 'p', text: w('buyerChoreoNote', { ...base, musical: o.musical }) }, { t: 'links', items: [bareLink(o.url)] });
   }
-  if (hasLicence) out.push({ t: 'p', text: w('buyerShowDetailsNote') });
-  out.push({ t: 'p', text: w('buyerHelpNote') });
+  out.push({ t: 'h', text: EMAIL_TEXT.labels.headHelp }, { t: 'p', text: w('buyerHelpNote') });
+  if (hasLicence) out.push({ t: 'h', text: EMAIL_TEXT.labels.headShow }, { t: 'p', text: w('buyerShowDetailsNote') });
   return out;
 }
 
@@ -254,6 +272,20 @@ function bonusBlocks(
 function playlistBlocks(url: string | null | undefined, w: (k: EmailTextKey) => string): Block[] {
   if (!url) return [];
   return [{ t: 'p', text: w('buyerPlaylistNote') }, { t: 'links', items: [{ label: w('buyerPlaylistLabel'), url }] }];
+}
+
+/** Issue #45: the greeting, by the contact person's name as typed at checkout. */
+function greetingBlock(contactName: string | null | undefined, w: (k: EmailTextKey, v?: Record<string, string>) => string, base: Record<string, string>): Block {
+  const name = (contactName ?? '').trim();
+  return { t: 'p', text: name ? w('buyerGreeting', { ...base, contactName: name }) : w('buyerGreetingNoName') };
+}
+
+/** Issue #45: the follow-us block and the closing line, before the sign-off. */
+function closingBlocks(w: (k: EmailTextKey) => string): Block[] {
+  return [
+    { t: 'h', text: EMAIL_TEXT.labels.headStay }, { t: 'p', text: w('buyerFollowNote') }, { t: 'p', text: w('buyerFollowChannels') },
+    { t: 'p', text: w('buyerHowFoundNote') }, { t: 'p', text: w('buyerClosingNote') },
+  ];
 }
 
 interface VarSource {
@@ -274,7 +306,7 @@ export function renderBuyerEmail(d: BuyerEmailData, s?: EmailSettings): Rendered
   const v = vars(d);
   const w = (k: EmailTextKey, o: Record<string, string> = v) => fill(wording(s, k), o);
   const L = EMAIL_TEXT.labels;
-  const blocks: Block[] = [{ t: 'p', text: w('buyerIntro') }];
+  const blocks: Block[] = [greetingBlock(d.contactName, w, v), { t: 'p', text: w(d.isPackage ? 'buyerPackageIntro' : 'buyerIntro') }];
   const rows: [string, string][] = [[L.musical, d.musical], [L.school, d.school]];
   if (d.contactName) rows.push([L.contactPerson, d.contactName]);
   if (d.performanceDates) rows.push([L.performanceDates, d.performanceDates]);
@@ -282,13 +314,17 @@ export function renderBuyerEmail(d: BuyerEmailData, s?: EmailSettings): Rendered
   if (d.perusalMusical) rows.push([L.perusalMusical, d.perusalMusical]);
   if (d.licence) rows.push([L.licenceNumber, d.licence.number], [L.validUntil, formatDate(d.licence.expiresAt)]);
   blocks.push({ t: 'kv', rows });
+  blocks.push({ t: 'h', text: L.headCore });
+  if (d.isPackage) blocks.push({ t: 'h', text: L.headPackage }, { t: 'p', text: w('buyerPackageIncludes') });
+  if (d.playlistUrl) blocks.push({ t: 'h', text: L.headChoreo });
   blocks.push(...playlistBlocks(d.playlistUrl, w));
   if (d.links.length) blocks.push({ t: 'p', text: w('buyerLinksNote') }, { t: 'links', items: d.links });
-  if (d.licence) blocks.push({ t: 'p', text: w('buyerLicenceNote') });
+  if (d.licence) blocks.push({ t: 'h', text: L.headLicence }, { t: 'p', text: w('buyerLicenceNote') });
   blocks.push(...bonusBlocks(d, !!d.licence, w, v));
   if (d.promoCode) blocks.push({ t: 'p', text: w('buyerPromoNote') });
   if (d.invoiceUrl) blocks.push({ t: 'p', text: w('buyerInvoiceNote') }, { t: 'link', url: d.invoiceUrl });
   else blocks.push({ t: 'p', text: w('buyerInvoiceFallback') });
+  blocks.push(...closingBlocks(w));
   blocks.push({ t: 'p', text: w('buyerSignoff') });
   return { subject: w('buyerSubject'), ...renderBlocks(blocks) };
 }
@@ -441,24 +477,29 @@ export function renderCartBuyerEmail(d: CartBuyerEmailData, s?: EmailSettings): 
   const L = EMAIL_TEXT.labels;
   const base = vars({ orderId: d.orderId, musical: cartTitle(d.items), school: d.school, licence: null, linksExpireAt: d.linksExpireAt });
   const w = (k: EmailTextKey, v: Record<string, string> = base) => fill(wording(s, k), v);
-  const blocks: Block[] = [{ t: 'p', text: w('buyerIntro') }];
+  const anyPackage = d.items.some((i) => i.performances);
+  const blocks: Block[] = [greetingBlock(d.contactName, w, base), { t: 'p', text: w(anyPackage ? 'buyerPackageIntro' : 'buyerIntro') }];
   const rows: [string, string][] = [[L.school, d.school]];
   if (d.contactName) rows.push([L.contactPerson, d.contactName]);
   if (d.performanceDates) rows.push([L.performanceDates, d.performanceDates]);
   if (d.performanceVenue) rows.push([L.performanceVenue, d.performanceVenue]);
   blocks.push({ t: 'kv', rows });
+  blocks.push({ t: 'h', text: L.headCore });
   if (d.items.some((i) => i.links.length)) blocks.push({ t: 'p', text: w('buyerLinksNote') });
   for (const i of d.items) {
     const v = itemVars(base, i);
     blocks.push({ t: 'kv', rows: itemRows(i) });
+    if (i.performances) blocks.push({ t: 'h', text: L.headPackage }, { t: 'p', text: w('buyerPackageIncludes') });
+    if (i.playlistUrl) blocks.push({ t: 'h', text: L.headChoreo });
     blocks.push(...playlistBlocks(i.playlistUrl, (k) => w(k, v)));
     if (i.links.length) blocks.push({ t: 'links', items: i.links });
-    if (i.licence) blocks.push({ t: 'p', text: w('buyerLicenceNote', v) });
+    if (i.licence) blocks.push({ t: 'h', text: L.headLicence }, { t: 'p', text: w('buyerLicenceNote', v) });
     if (i.promoCode) blocks.push({ t: 'p', text: w('buyerPromoNote', v) });
   }
   blocks.push(...bonusBlocks(d, d.items.some((i) => i.licence), w, base));
   if (d.invoiceUrl) blocks.push({ t: 'p', text: w('buyerInvoiceNote') }, { t: 'link', url: d.invoiceUrl });
   else blocks.push({ t: 'p', text: w('buyerInvoiceFallback') });
+  blocks.push(...closingBlocks(w));
   blocks.push({ t: 'p', text: w('buyerSignoff') });
   return { subject: w('buyerSubject'), ...renderBlocks(blocks) };
 }

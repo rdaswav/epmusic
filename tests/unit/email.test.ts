@@ -111,6 +111,22 @@ const buyerData = {
 };
 
 describe('rendering', () => {
+  it('issue #45: greets the contact by name, groups under bold headings, no Google Drive, no emoji', () => {
+    const b = renderBuyerEmail({ ...buyerData, contactName: 'Rhonda', isPackage: true, playlistUrl: 'https://www.youtube.com/playlist?list=x' });
+    expect(b.text.startsWith('Hi Rhonda,\n\nI’m thrilled to send you the complete musical package for The Prize by EPmusic!')).toBe(true);
+    for (const h of ['CORE MATERIALS', 'Full Production Package', 'Choreography Videos', 'Performing Rights Licence', 'Need a hand?', 'Share Your Show Details', 'Stay in Touch & Get Inspired']) {
+      expect(b.text).toContain(h);
+      expect(b.html).toContain(`<strong>${h.replace('&', '&amp;')}</strong>`);
+    }
+    expect(b.text).toContain('Warmest wishes,\nElisa\nEPmusic');
+    expect(b.text).not.toMatch(/google drive/i);
+    expect(b.text).not.toMatch(/\p{Extended_Pictographic}/u);
+  });
+  it('issue #45: no contact name gives a plain greeting; a non-package order keeps the plain opening', () => {
+    const b = renderBuyerEmail({ ...buyerData, licence: null });
+    expect(b.text.startsWith('Hello,\n\nThank you for your order of The Prize.')).toBe(true);
+    expect(b.text).not.toContain('Full Production Package');
+  });
   it('escapes every interpolated value, in html only', () => {
     const evil = `<script>alert("x")</script> & 'Co'`;
     const b = renderBuyerEmail({ ...buyerData, school: evil, musical: evil, links: [{ label: evil, url: 'https://x.test/?a=1&b="2"' }] });
@@ -239,7 +255,8 @@ describe('full fulfilment run', () => {
     expect(buyer.body.text).toContain('Performance venue: St Test hall');
     expect(buyer.body.text).not.toContain('A friend at a conference');
     expect(buyer.body.text).not.toContain('How they heard');
-    expect(buyer.body.text).toContain('Thank you for your order of');
+    expect(buyer.body.text).toContain('Hi Pat Smith,');
+    expect(buyer.body.text).toContain('complete musical package for');
     expect(buyer.body.to).toEqual(['buyer@example.com']);
 
     for (const line of [
