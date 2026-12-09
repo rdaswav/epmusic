@@ -62,22 +62,22 @@ export function renderLines(list: HTMLElement, lines: CartLine[], o: RenderOptio
     const field = f('performances-field');
     const isPackage = p?.kind === 'package' && o.display.performanceCount;
     if (isPackage) {
-      const n = Math.min(o.display.max, Math.max(o.display.included, line.performances ?? o.display.included));
+      const n = Math.min(o.display.max, Math.max(1, line.performances ?? 1));
       if (o.editable) {
         const select = field.querySelector<HTMLSelectElement>('select')!;
         const label = field.querySelector<HTMLLabelElement>('label')!;
         select.id = `cart-perf-${i}`;
         label.htmlFor = select.id;
-        for (let k = o.display.included; k <= o.display.max; k++) {
+        for (let k = 1; k <= o.display.max; k++) {
           const opt = document.createElement('option');
           opt.value = String(k);
-          opt.textContent = k === o.display.included ? `${k} (${includedLabel})` : String(k);
+          opt.textContent = k <= o.display.included ? `${k} (${includedLabel})` : String(k);
           opt.selected = k === n;
           select.append(opt);
         }
         select.addEventListener('change', () => o.onPerformances?.(i, Number(select.value)));
       } else {
-        field.querySelector('[data-f="performances-value"]')!.textContent = String(n);
+        field.querySelector('[data-f="performances-value"]')!.textContent = String(Math.max(n, o.display.included));
       }
       const extra = extraPerformances(line, o.display);
       const hint = f('extra');

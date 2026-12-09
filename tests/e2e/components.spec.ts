@@ -36,10 +36,11 @@ test('A-26: the buy panel has no form; the performances range on the buy page ma
   const card = page.locator('[data-component="product-card"][data-sku="the-prize-complete-musical-package"]');
   const values = await card.locator('select[name="performances"] option').evaluateAll((os) => os.map((o) => Number((o as HTMLOptionElement).value)));
   const { includedPerformances: inc, maxPerformances: max } = settings.licence;
-  expect(values[0]).toBe(inc);
+  expect(values[0]).toBe(1); // #57: 1 is offered too, included like 2
   expect(values.at(-1)).toBe(max);
-  expect(values).toHaveLength(max - inc + 1);
-  await expect(card.locator('select[name="performances"]')).toHaveValue(String(inc));
+  expect(values).toHaveLength(max);
+  await expect(card.locator('select[name="performances"]')).toHaveValue('1'); // #57: the drop-down opens on 1 (Included in package)
+  expect(inc).toBeGreaterThanOrEqual(1);
   await expect(card.locator('[data-zone="extra-price"]')).toContainText('$35');
 });
 

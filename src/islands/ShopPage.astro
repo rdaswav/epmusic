@@ -24,7 +24,7 @@ const cart = settings?.cart ?? {};
 // A-22: the included count's option reads "2 (Included in package)"; the value stays the number.
 const includedLabel = ui.includedInPackageLabel || 'Included in package';
 const showPerformances = !!display.performanceCount;
-const counts = Array.from({ length: Math.max(0, display.max - display.included) + 1 }, (_, i) => display.included + i);
+const counts = Array.from({ length: Math.max(1, display.max) }, (_, i) => i + 1);
 const extra = typeof licence?.price !== 'undefined' && licence?.price !== null ? formatPrice(licence.price) : '';
 const messages = { duplicate: CART_TEXT.duplicate, tooMany: CART_TEXT.tooMany.replace('{max}', String(MAX_CART_ITEMS)), notAvailable: CART_TEXT.notAvailable };
 
@@ -84,7 +84,7 @@ const perusalAvailable = !!perusal && perusal.available !== false && perusalChoi
                       <p class="shop__performances">
                         <label for={`perf-${sku}`} data-tina-field={tf(ui, 'performancesLabel')}>{ui.performancesLabel}</label>
                         <select id={`perf-${sku}`} name="performances">
-                          {counts.map((n) => <option value={n} selected={n === display.included}>{n === display.included ? `${n} (${includedLabel})` : n}</option>)}
+                          {counts.map((n) => <option value={n} selected={n === 1}>{display.included >= n ?`${n} (${includedLabel})` : n}</option>)}
                         </select>
                         {extra && <span class="shop__hint" data-zone="extra-price">{extra} {ui.extraPerformanceLabel}</span>}
                       </p>

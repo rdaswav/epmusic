@@ -102,7 +102,7 @@ test.describe('buy page', () => {
   test('a package chooses its number of performances here, counted per package (settings: 2 included, up to 6)', async ({ page }) => {
     await page.goto(BUY);
     const sel = row(page, PRIZE_PKG).locator('select[name="performances"]');
-    expect(await sel.locator('option').allTextContents()).toEqual(['2 (Included in package)', '3', '4', '5', '6']);
+    expect(await sel.locator('option').allTextContents()).toEqual(['1 (Included in package)', '2 (Included in package)', '3', '4', '5', '6']);
     await expect(row(page, PRIZE_PKG).locator('[data-zone="extra-price"]')).toHaveText(`$${EXTRA_PRICE} AUD per extra performance`);
     await expect(row(page, PRIZE_CHOREO).locator('select')).toHaveCount(0);
   });
@@ -229,7 +229,9 @@ test.describe('cart page', () => {
     await page.goto('/cart/');
     const first = page.locator('[data-line]').first();
     await expect(first.locator('[data-f="amount"]')).toHaveText(`$${PKG_PRICE} AUD`);
-    expect(await first.locator('select option').allTextContents()).toEqual(['2 (Included in package)', '3', '4', '5', '6']);
+    expect(await first.locator('select option').allTextContents()).toEqual(['1 (Included in package)', '2 (Included in package)', '3', '4', '5', '6']);
+    await first.locator('select').selectOption('1');
+    await expect(page.locator('[data-line]').first().locator('[data-f="amount"]')).toHaveText(`$${PKG_PRICE} AUD`);
     await first.locator('select').selectOption('6');
     await expect(page.locator('[data-line]').first().locator('[data-f="amount"]')).toHaveText(`$${PKG_PRICE + 4 * EXTRA_PRICE} AUD`);
     await expect(page.locator('[data-zone="total"]')).toHaveText(`$${PKG_PRICE + 4 * EXTRA_PRICE + CHOREO_PRICE} AUD`);
