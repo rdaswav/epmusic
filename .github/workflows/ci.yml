@@ -20,5 +20,6 @@ jobs:
       - run: pnpm check:copy
       - run: pnpm check:coverage
       - run: pnpm check:links
+      - run: pnpm exec tsc --noEmit
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm test:e2e

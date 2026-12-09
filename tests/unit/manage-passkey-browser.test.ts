@@ -69,7 +69,7 @@ beforeEach(async () => {
     headers.set('cf-connecting-ip', '10.20.30.40');
     headers.delete('host');
     const method = req.method();
-    const request = new Request(req.url(), { method, headers, body: method === 'GET' || method === 'HEAD' ? undefined : (req.postDataBuffer() ?? undefined) });
+    const request = new Request(req.url(), { method, headers, body: method === 'GET' || method === 'HEAD' ? undefined : (() => { const b = req.postDataBuffer(); return b ? new Uint8Array(b) : undefined; })() });
     const res = await handleManage(request, baseEnv(harness, { SITE_URL: origin }), { fetch: box.fetch, catalogue });
     const out: Record<string, string> = {};
     res.headers.forEach((v, k) => { out[k] = v; });
